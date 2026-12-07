@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#07070c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><title>جرد المحل</title><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#07070c;color:#efeef8}html{background:var(--bg,#07070c)}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#07070c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><title>إدارة المتجر</title><meta name="apple-mobile-web-app-title" content="إدارة المتجر"><meta name="application-name" content="إدارة المتجر"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#07070c;color:#efeef8}html{background:var(--bg,#07070c)}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <style>
 .fit{width:auto;min-width:110px;max-width:100%;display:block}
 .pr3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:2px}.pr3 label{display:flex!important;flex-direction:column;gap:4px;min-width:0;margin:0;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pr3 input{width:100%!important;min-width:0!important;max-width:100%;box-sizing:border-box;font-size:13px;padding:4px 3px;text-align:center;margin:0}
@@ -209,7 +209,7 @@ window.setRole=r=>{
       const f=document.createElement('form');
       f.autocomplete='off';
       f.style.cssText='width:100%;max-width:340px;display:flex;flex-direction:column;gap:14px;text-align:center';
-      const t1=document.createElement('div');t1.style.cssText='font-size:26px;font-weight:800';t1.textContent='جرد المحل';
+      const t1=document.createElement('div');t1.style.cssText='font-size:26px;font-weight:800';t1.textContent='إدارة المتجر';
       const t2=document.createElement('div');t2.style.cssText='color:#8f8ea8;font-size:13px;line-height:1.6';t2.textContent='سجّل دخول بحسابك. الصلاحية (مسؤول / موظف) بتتحدد من قاعدة البيانات.';
       const em=document.createElement('input');em.type='email';em.id='lkem';em.autocomplete='off';em.name='jard-u';em.placeholder='الإيميل';em.value='';
       em.style.cssText='font-size:16px;padding:14px;border-radius:14px;border:1px solid #252437;background:#12121c;color:#efeef8;text-align:center;outline:none;direction:ltr';
@@ -416,7 +416,8 @@ const LF=(()=>{
   const clone=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v));
   const sleepErr=ms=>new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),ms));
   /* IndexedDB بسيط */
-  const idbOpen=()=>new Promise(r=>{try{const o=indexedDB.open('jard-lf',1);o.onupgradeneeded=()=>o.result.createObjectStore('kv');o.onsuccess=()=>r(o.result);o.onerror=()=>r(null);o.onblocked=()=>r(null)}catch(e){r(null)}});
+  /* لو IndexedDB اتعلق لأي سبب، منستناش التطبيق كله عليه: بنكمل من غير كاش */
+  const idbOpen=()=>Promise.race([new Promise(r=>{try{const o=indexedDB.open('jard-lf',1);o.onupgradeneeded=()=>o.result.createObjectStore('kv');o.onsuccess=()=>r(o.result);o.onerror=()=>r(null);o.onblocked=()=>r(null)}catch(e){r(null)}}),new Promise(r=>setTimeout(()=>r(null),2500))]);
   const kvGet=k=>new Promise(r=>{if(!idb)return r(null);try{const t=idb.transaction('kv').objectStore('kv').get(k);t.onsuccess=()=>r(t.result===undefined?null:t.result);t.onerror=()=>r(null)}catch(e){r(null)}});
   const kvSet=(k,v)=>new Promise(r=>{if(!idb)return r();try{const t=idb.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>r();t.onerror=()=>r();t.onabort=()=>r()}catch(e){r()}});
   const persistQ=()=>kvSet('q',q);
@@ -528,7 +529,7 @@ const LF=(()=>{
 
 (async()=>{
   const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-  await LF.init();
+  await Promise.race([LF.init(),sleep(4000)]);
   const getReal=async()=>{try{return await window.__getFs()}catch(e){return null}};
   (async()=>{let r=null;while(!r){r=await getReal();if(!r)await sleep(8000)}
     const ok=await window.__roleGate();
@@ -1349,7 +1350,7 @@ async function fixPhotos(P,L){
 function doRestore(f){
   const fr=new FileReader();fr.onerror=()=>toast('الملف مش بيتقري');
   fr.onload=()=>{let d;try{d=JSON.parse(fr.result)}catch(e){return toast('الملف مش نسخة صحيحة')}
-    if(!d||d.app!=='jard-almahal'||(d.v!==1&&d.v!==2))return toast('الملف مش نسخة من جرد المحل');
+    if(!d||d.app!=='jard-almahal'||(d.v!==1&&d.v!==2))return toast('الملف مش نسخة من إدارة المتجر');
     const L=[['items',d.items],['sales',d.sales],['stock',d.stock],['days',d.days],['expenses',d.expenses],['cfg',d.cfg]].flatMap(([c,a])=>Array.isArray(a)?a.filter(o=>o&&o.id).map(o=>[c,o]):[]);
     if(!L.length)return toast('النسخة فاضية');
     ask('هترجع '+L.length+' سجل من نسخة '+dy(d.ts)+'. اللي بنفس الرقم هيتبدل بالقديم، واللي مش في النسخة هيفضل زي ما هو.','أيوه، استرجع',async()=>{
@@ -1688,7 +1689,7 @@ function openFilters(){
   $('#fclr').onclick=()=>{clearF();const s=$('.sh')?$('.sh').scrollTop:0;openFilters();const s2=$('.sh');if(s2)s2.scrollTop=s};
 }
 /* نسخة التطبيق — غيّر الرقم هنا وبس عند كل إصدار */
-const APP_VER='3.5';const BUILD_STAMP='2026-12-07 22:38';
+const APP_VER='3.6';const BUILD_STAMP='2026-12-07 22:54';
 
 /* ---------- 4) المعرض: نفس التفاعل القديم + فلتر بيغطي كل خصائص القطعة ---------- */
 function invLive(){
