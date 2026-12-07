@@ -244,11 +244,14 @@ window.setRole=r=>{
   try{firebase.auth().signOut().then(()=>{try{localStorage.removeItem('jard-out')}catch(e){}go()}).catch(go)}catch(e){go()}
 };
   /* بوابة الصلاحية: الدور من users/{uid} — أول مسؤول بيتعمل من الكونسول بالـ uid */
+  /* حساب صاحب المحل الوحيد اللي بيظهر له زرار التفعيل. أي حساب تاني بيتسجل pending وبس. */
+  const OWNER_UID='6yqtWHAjZkP7pppc0bhflEpB4Tz1';
   window.__roleGate=async()=>{
     let fs;try{fs=firebase.firestore()}catch(e){return false}
     const u=firebase.auth().currentUser;
     if(!u)return false;
     window.__myUid=u.uid;window.UID=u.uid;window.USEREMAIL=u.email||'';
+    const isOwner=u.uid===OWNER_UID;
     let role='',missing=false;
     try{
       const snap=await fs.collection('users').doc(u.uid).get();
@@ -256,18 +259,31 @@ window.setRole=r=>{
       else missing=true;
     }catch(e){role=''}
     if(role==='admin'||role==='staff'){setRole(role);return true}
-    setRole(role||'none');showGate(role,missing);return false;
+    /* مفيش مستند: بنسجّل الحساب بدور pending — ده الوحيد اللي القواعد المنشورة بتسمح بيه.
+       كده صاحب المحل بيشوف الموظف في شاشة المستخدمين ويفعّله، والموظف نفسه مش قادر يرفع صلاحيته. */
+    if(missing){
+      try{
+        await fs.collection('users').doc(u.uid).set({role:'pending',email:(u.email||''),ts:Date.now()});
+        missing=false;role='pending';
+      }catch(e){}
+    }
+    setRole(role||'none');showGate(role,missing,isOwner);return false;
   };
-  function showGate(role,missing){
+  function showGate(role,missing,isOwner){
+    const RL=r=>r==='admin'?'مسؤول':r==='staff'?'موظف':r==='pending'?'بانتظار التفعيل':'مش محددة';
     try{const o=document.getElementById('gate');if(o)o.remove()}catch(e){}
     const ov=document.createElement('div');ov.id='gate';
     ov.style.cssText='position:fixed;inset:0;z-index:1001;background:#07070c;color:#efeef8;display:flex;align-items:flex-start;justify-content:center;padding:24px 18px;direction:rtl;font-family:inherit;overflow:auto';
     const wrap=document.createElement('div');wrap.style.cssText='width:100%;max-width:360px;display:flex;flex-direction:column;gap:12px;text-align:center';
     const h=document.createElement('div');h.style.cssText='font-size:21px;font-weight:800';h.textContent='الصلاحية لسه مش متفعّلة';
     const p=document.createElement('div');p.style.cssText='color:#8f8ea8;font-size:13px;line-height:1.8';
-    p.textContent=missing
-      ?'دخلت بحساب '+(window.USEREMAIL||'')+' — لسه مفيش صلاحية متسجلة للحساب ده. لو انت صاحب المحل، فعّل حسابك من الزرار اللي تحت مرة واحدة.'
-      :'دخلت بحساب '+(window.USEREMAIL||'')+' — الحساب ده متسجل بصلاحية '+(role==='pending'?'معلّقة (pending)':role==='staff'?'موظف':'مش محددة')+'، والتغيير بيتم من صاحب المحل.';
+    p.textContent=isOwner
+      ?(missing
+        ?'دخلت بحساب صاحب المحل ('+(window.USEREMAIL||'')+') — لسه مفيش مستند صلاحية للحساب ده في القاعدة.'
+        :'دخلت بحساب صاحب المحل ('+(window.USEREMAIL||'')+') — الصلاحية المتسجلة '+RL(role)+'.')
+      :(missing
+        ?'دخلت بحساب '+(window.USEREMAIL||'')+' — اتسجل حسابك، بس لسه محتاج تفعيل من صاحب المحل.'
+        :'دخلت بحساب '+(window.USEREMAIL||'')+' — الحساب ده متسجل بصلاحية '+RL(role)+'، والتفعيل بيتم من صاحب المحل من شاشة المستخدمين والصلاحيات.');
     const box=document.createElement('div');box.style.cssText='background:#12121c;border:1px solid #252437;border-radius:12px;padding:10px;text-align:start';
     const lb=document.createElement('div');lb.style.cssText='color:#8f8ea8;font-size:12px';lb.textContent='معرّفك (uid)';
     const id=document.createElement('div');id.style.cssText='direction:ltr;text-align:left;unicode-bidi:isolate;font-size:12px;font-weight:700;word-break:break-all;margin-top:4px';id.textContent=window.__myUid||'';
@@ -281,29 +297,39 @@ window.setRole=r=>{
     const lo=document.createElement('button');lo.textContent='تسجيل خروج';lo.style.cssText='border:1px solid #252437;background:none;color:#8f8ea8;border-radius:12px;padding:12px;font:inherit';
     lo.onclick=()=>window.__logout&&window.__logout();
     wrap.appendChild(h);wrap.appendChild(p);
-    if(missing){
+    if(isOwner){
       const bs=document.createElement('button');
       bs.textContent='أنا المسؤول — فعّل حسابي';
       bs.style.cssText='border:0;background:#6c63ff;color:#fff;border-radius:12px;padding:15px;font:inherit;font-weight:800;font-size:16px';
       const note=document.createElement('div');
       note.style.cssText='color:#cbb46a;font-size:12px;line-height:1.8;background:#1a1710;border:1px solid #3a3218;border-radius:10px;padding:9px;text-align:start';
-      note.textContent='الزرار ده بيشتغل طول ما قواعد الأمان القديمة لسه منشورة. اضغطه الأول، وبعد كده انشر القواعد — بعد النشر مش هينفع تاني.';
+      note.textContent='الزرار ده لصاحب المحل بس. القواعد المنشورة بتسمح للتطبيق يسجّل مستند بدور pending، مش يرفع الدور لـ admin من المتصفح.';
       const err=document.createElement('div');err.style.cssText='color:#ff9d9d;font-size:12px;line-height:1.7';
       bs.onclick=async()=>{
         bs.disabled=true;const t0=bs.textContent;bs.textContent='بيتفعّل…';err.textContent='';
+        const fsx=firebase.firestore();
         try{
-          const fs=firebase.firestore();
-          let ts;try{ts=firebase.firestore.FieldValue.serverTimestamp()}catch(e){ts=Date.now()}
-          await fs.collection('users').doc(window.__myUid).set({role:'admin',email:(window.USEREMAIL||''),ts});
+          await fsx.collection('users').doc(window.__myUid).set({role:'admin',email:(window.USEREMAIL||''),ts:Date.now()});
           bs.textContent='اتفعّل ✓';location.reload();return;
-        }catch(e){
+        }catch(e1){
+          try{
+            await fsx.collection('users').doc(window.__myUid).set({role:'pending',email:(window.USEREMAIL||''),ts:Date.now()});
+            err.textContent='اتسجل حسابك بدور pending. القواعد المنشورة مش بتسمح للتطبيق يخليك مسؤول لوحده — غيّر role لـ admin مرة واحدة من الكونسول بالخطوات اللي تحت، وبعدها مش هتحتاجها تاني.';
+          }catch(e2){
+            err.textContent='مقدرتش أسجّل الحساب ('+((e2&&(e2.code||e2.message))||'مرفوض')+'). اتأكد من الاتصال، أو استخدم الـ uid والخطوات اللي تحت.';
+          }
           bs.disabled=false;bs.textContent=t0;
-          err.textContent='مقدرتش أفعّل الحساب ('+((e&&(e.code||e.message))||'مرفوض')+'). يا إما القواعد الجديدة اتنشرت قبل كده، يا إما مفيش اتصال. استخدم الـ uid والخطوات اللي تحت.';
         }
       };
       wrap.appendChild(bs);wrap.appendChild(note);wrap.appendChild(err);
+    }else{
+      const n2=document.createElement('div');
+      n2.style.cssText='color:#cbb46a;font-size:12.5px;line-height:1.9;background:#1a1710;border:1px solid #3a3218;border-radius:10px;padding:10px;text-align:start';
+      n2.textContent='مفيش زرار تفعيل هنا عن قصد: حساب الموظف بيتفعّل من حساب صاحب المحل، من شاشة المستخدمين والصلاحيات. لو انت صاحب المحل، اعمل تسجيل خروج وادخل بحسابك.';
+      wrap.appendChild(n2);
     }
-    wrap.appendChild(box);wrap.appendChild(steps);wrap.appendChild(bt);wrap.appendChild(lo);
+    if(isOwner){wrap.appendChild(box);wrap.appendChild(steps)}
+    wrap.appendChild(bt);wrap.appendChild(lo);
     ov.appendChild(wrap);document.body.appendChild(ov);
   }
   window.__getFs=()=>{
@@ -1663,7 +1689,7 @@ function openFilters(){
   $('#fclr').onclick=()=>{clearF();const s=$('.sh')?$('.sh').scrollTop:0;openFilters();const s2=$('.sh');if(s2)s2.scrollTop=s};
 }
 /* نسخة التطبيق — غيّر الرقم هنا وبس عند كل إصدار */
-const APP_VER='3.1';const BUILD_STAMP='2026-12-07 21:52';
+const APP_VER='3.2';const BUILD_STAMP='2026-12-07 22:10';
 
 /* ---------- 4) المعرض: نفس التفاعل القديم + فلتر بيغطي كل خصائص القطعة ---------- */
 function invLive(){
@@ -2075,6 +2101,7 @@ function openUsers(){
   if(!fs)return toast('مفيش اتصال بقاعدة البيانات');
   sheet(`<div class="nm" style="font-size:18px">المستخدمين والصلاحيات</div>
   <div class="sub">الصلاحية بتتقرأ من مستند users/{uid} في القاعدة، مش من الجهاز</div>
+  <div class="sub" style="margin-top:8px;padding:9px;border:1px solid var(--bd);border-radius:10px;background:var(--card);line-height:1.9">عشان تضيف موظف: خليه يسجّل دخول بحسابه مرة واحدة من شاشة الدخول، وبعدها اسمه يظهر هنا «بانتظار التفعيل» — اضغط «موظف» وهو يشتغل على طول. مفيش حاجة تتعمل من الكونسول.</div>
   <div style="display:flex;gap:8px;align-items:center;margin-top:10px;padding:10px;border:1px solid var(--bd);border-radius:12px;background:var(--card)">
     <div class="grow" style="min-width:0"><div class="sub" style="font-size:12px">معرّفك (uid)</div>
     <div style="direction:ltr;text-align:start;unicode-bidi:isolate;font-size:12px;font-weight:700;word-break:break-all">${esc(window.__myUid||'')}</div></div>
@@ -2085,7 +2112,8 @@ function openUsers(){
   const load=()=>{
     $('#ul').innerHTML='<div class="empty">جاري التحميل…</div>';
     fs.collection('users').get().then(s=>{
-      const list=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.role==='admin'?-1:b.role==='admin'?1:0));
+      const rk=r=>r==='pending'?0:r==='admin'?1:2;
+      const list=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>rk(a.role)-rk(b.role));
       if(!list.length){$('#ul').innerHTML='<div class="empty">مفيش مستخدمين</div>';return}
       $('#ul').innerHTML=list.map(u=>{
         const me=u.id===window.__myUid;
@@ -2095,7 +2123,7 @@ function openUsers(){
           <div class="nm" style="font-size:14px">${esc(mail||'بدون إيميل')}${me?' <span class="mut" style="font-size:12px">(أنت)</span>':''}</div>
           <div class="sub" style="direction:ltr;text-align:start;unicode-bidi:isolate;font-size:11px;word-break:break-all">${esc(u.id)}</div>
           <div class="sub" style="margin-top:2px;font-weight:700">${ROLELBL(u.role)}</div>
-          <div class="chips" style="flex-wrap:wrap;overflow:visible;padding:6px 0 0">${bt('admin','مسؤول')}${bt('staff','موظف')}${bt('pending','إيقاف')}</div></div>`}).join('');
+          <div class="chips" style="flex-wrap:wrap;overflow:visible;padding:6px 0 0">${u.role==='pending'?bt('staff','فعّله موظف'):bt('staff','موظف')}${bt('admin','مسؤول')}${bt('pending','إيقاف')}</div></div>`}).join('');
       document.querySelectorAll('[data-ur]').forEach(b=>b.onclick=async()=>{
         const [uid,r]=b.dataset.ur.split('|');
         if(uid===window.__myUid)return toast('مش تقدر تغيّر صلاحيتك بنفسك');
