@@ -230,7 +230,6 @@ window.setRole=r=>{
         if(!pw.value){ms.textContent='اكتب كلمة السر';return}
         bt.disabled=true;bt.textContent='...';ms.textContent='';
         try{const r=await auth.signInWithEmailAndPassword(mail,pw.value);
-          try{localStorage.setItem('jard-who',mail)}catch(_){}
           window.UID=(r&&r.user&&r.user.uid)||'';window.__myUid=window.UID;window.USEREMAIL=(r&&r.user&&r.user.email)||mail;
           ov.remove();done()}
         catch(e){ms.textContent=AMSG[e&&e.code]||('خطأ: '+((e&&(e.code||e.message))||'؟'));bt.disabled=false;bt.textContent='دخول';pw.select()}}
@@ -1689,7 +1688,7 @@ function openFilters(){
   $('#fclr').onclick=()=>{clearF();const s=$('.sh')?$('.sh').scrollTop:0;openFilters();const s2=$('.sh');if(s2)s2.scrollTop=s};
 }
 /* نسخة التطبيق — غيّر الرقم هنا وبس عند كل إصدار */
-const APP_VER='3.3';const BUILD_STAMP='2026-12-07 22:29';
+const APP_VER='3.4';const BUILD_STAMP='2026-12-07 22:36';
 
 /* ---------- 4) المعرض: نفس التفاعل القديم + فلتر بيغطي كل خصائص القطعة ---------- */
 function invLive(){
@@ -2482,27 +2481,11 @@ window.addEventListener('popstate',function(){
   }catch(e){}
 })();
 
-/* ---------- 16) الدخول: مفيش حساب بيتختار لوحده ---------- */
+/* ---------- 16) الدخول: مفيش شاشة تأكيد ومفيش حساب بيتختار لوحده ---------- */
 (function(){
   const g=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
-  const s=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
   const d=k=>{try{localStorage.removeItem(k)}catch(e){}};
   let started=false;
-  function card(email,last){
-    try{const o=document.getElementById('switchnote');if(o)o.remove()}catch(e){}
-    const ov=document.createElement('div');ov.id='switchnote';
-    ov.style.cssText='position:fixed;inset:0;z-index:1002;background:rgba(7,7,12,.94);color:#efeef8;display:flex;align-items:center;justify-content:center;padding:22px;direction:rtl;font-family:inherit';
-    const w=document.createElement('div');w.style.cssText='width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px;text-align:center;background:#12121c;border:1px solid #252437;border-radius:16px;padding:18px';
-    const h=document.createElement('div');h.style.cssText='font-size:18px;font-weight:800;color:#ffce6b';h.textContent='انت داخل بحساب مختلف';
-    const p=document.createElement('div');p.style.cssText='font-size:13px;line-height:1.9;color:#c9c7dd';
-    p.textContent='الحساب اللي فتح دلوقتي: '+(email||'')+(last?' — وآخر مرة دخلت بحساب: '+last:' — وده مش الحساب اللي سجّلت خروجه.');
-    const b1=document.createElement('button');b1.textContent='كمّل بالحساب ده';b1.style.cssText='border:1px solid #252437;background:#1b1840;color:#b7aeff;border-radius:12px;padding:13px;font:inherit;font-weight:700';
-    b1.onclick=()=>{if(email)s('jard-who',email);ov.remove()};
-    const b2=document.createElement('button');b2.textContent='تسجيل خروج واختار حساب تاني';b2.style.cssText='border:0;background:#6c63ff;color:#fff;border-radius:12px;padding:14px;font:inherit;font-weight:800;font-size:15px';
-    b2.onclick=()=>{ov.remove();if(window.__logout)window.__logout()};
-    w.appendChild(h);w.appendChild(p);w.appendChild(b1);w.appendChild(b2);ov.appendChild(w);
-    document.body.appendChild(ov);
-  }
   function start(){
     if(started)return;
     if(!window.firebase||!firebase.auth)return;
@@ -2510,15 +2493,12 @@ window.addEventListener('popstate',function(){
     let auth;try{auth=firebase.auth()}catch(e){started=false;return}
     auth.onAuthStateChanged(u=>{
       if(!u){d('jard-out');return}
-      const email=(u.email||'').toLowerCase();
+      /* لو كان سجّل خروج والجلسة رجعت لوحدها، نقفلها بدل ما التطبيق يفتح لوحده.
+         أي حالة تانية: بندخل على طول بالحساب اللي موجود، من غير أي شاشة في النص. */
       if(g('jard-out')==='1'){
-        /* كان سجّل خروج والجلسة رجعت لوحدها — منسيبها تفتح التطبيق */
         const go=()=>{d('jard-out');try{location.replace(location.pathname+location.search)}catch(e){location.reload()}};
         try{auth.signOut().then(go).catch(go)}catch(e){go()}
-        return;
       }
-      const last=(g('jard-who')||'').toLowerCase();
-      if(last&&email&&last!==email)card(u.email||'',g('jard-who')||'');
     });
   }
   const iv=setInterval(()=>{try{start()}catch(e){}if(started)clearInterval(iv)},300);
