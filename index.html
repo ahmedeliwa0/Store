@@ -580,7 +580,7 @@ const ytop=id=>{const a=$(id);return a?a.getBoundingClientRect().top:null};
 const anch=(y0,id)=>{const sh=$('.sh'),a=$(id);if(y0==null||!sh||!a)return;sh.scrollTop+=a.getBoundingClientRect().top-y0};
 const lockS=on=>{const v=on?'hidden':'';document.documentElement.style.overflow=v;document.body.style.overflow=v};
 function sheet(h,b,lg){const fresh=!$('#modal').firstChild;lockS(1);const f=b||close;navPush(b);$('#modal').innerHTML=`<div class="ov${fresh?' ovin':''}"><div class="sh${lg?' lg':''}${fresh?' shin':''}"><div class="bkbar"><button class="btn g" id="bkb">${ic('arrow')}رجوع</button></div>${h}</div></div>`;
-  $('#bkb').onclick=()=>navBack();
+  $('#bkb').onclick=()=>{if(typeof stepBack==='function'&&stepBack())return;try{f()}catch(e){}}
   $('.ov').onclick=e=>{if(e.target.classList.contains('ov'))close()};
   const sh=$('.sh'),ov=$('.ov');let y0=null,dy=0,t0=0;
   sh.addEventListener('touchstart',e=>{y0=null;if(sh.scrollTop>0||e.touches.length!==1||(e.target.closest&&e.target.closest('input,textarea,select')))return;y0=e.touches[0].clientY;dy=0;t0=Date.now();sh.style.transition='none'},{passive:true});
@@ -591,7 +591,7 @@ function sheet(h,b,lg){const fresh=!$('#modal').firstChild;lockS(1);const f=b||c
     else{sh.style.transform='';ov.style.background=''}};
   sh.addEventListener('touchend',end);sh.addEventListener('touchcancel',end)}
 function closeNow(){$('#modal').innerHTML='';ed=null;lockS(0)}
-function close(){closeNow();navDrop()}
+function close(){closeNow();navDrop();if(typeof consumeGuard==='function')consumeGuard()}
 
 function show(id){
   const it=items.find(i=>i.id===id);if(!it){close();return}
@@ -1663,7 +1663,7 @@ function openFilters(){
   $('#fclr').onclick=()=>{clearF();const s=$('.sh')?$('.sh').scrollTop:0;openFilters();const s2=$('.sh');if(s2)s2.scrollTop=s};
 }
 /* نسخة التطبيق — غيّر الرقم هنا وبس عند كل إصدار */
-const APP_VER='3.0';const BUILD_STAMP='2026-12-07 20:45';
+const APP_VER='3.0';const BUILD_STAMP='2026-12-07 21:47';
 
 /* ---------- 4) المعرض: نفس التفاعل القديم + فلتر بيغطي كل خصائص القطعة ---------- */
 function invLive(){
@@ -2565,7 +2565,7 @@ function scanForOrder(){
   },'مسح قطعة للأوردر')}
 
 /* ---------- 14) سجل التنقل: السحب/الرجوع بيرجع خطوة في الشيتات وفي الصفحات ---------- */
-var NAVSTK=[],NAVSKIP=0,NAVPOP=false;
+var NAVSTK=[],NAVSKIP=0,NAVPOP=false,SWIPEBACK=0;
 function navGuard(){try{if(!(history.state&&history.state.jardOv))history.pushState({jardOv:1},'')}catch(e){}}
 function navPush(b,kind){
   if(NAVPOP)return;
@@ -2593,9 +2593,22 @@ function navSync(){
   const m=document.getElementById('modal');
   if(m&&m.firstChild)return;
   while(NAVSTK.length&&NAVSTK[NAVSTK.length-1].kind==='ov')NAVSTK.pop();
-  if(!NAVSTK.length&&history.state&&history.state.jardOv){NAVSKIP++;try{history.back()}catch(e){NAVSKIP--}}
+}
+/* استهلاك مستوى التاريخ بتاعنا مرة واحدة بس، بإيدينا */
+function consumeGuard(){
+  if(history.state&&history.state.jardOv){NAVSKIP++;try{history.back()}catch(e){NAVSKIP--}}
 }
 function navDrop(){navSync()}
+/* مطابقة المكدس للواقع: بعد أي إغلاق مباشر (زرار رجوع جوه الشيت) — من غير انتظار popstate */
+function navResync(){
+  const m=document.getElementById('modal');
+  const open=!!(m&&m.firstChild);
+  if(open){
+    if(!NAVSTK.length||NAVSTK[NAVSTK.length-1].kind!=='ov')navPush(null,'ov');
+    return;
+  }
+  while(NAVSTK.length&&NAVSTK[NAVSTK.length-1].kind==='ov')NAVSTK.pop();
+}
 /* مستويات الصفحات (التبويبات) */
 function viewState(){return {tab:tab,stab:stab,sview:sview}}
 function applyView(v){
@@ -2612,6 +2625,8 @@ function viewPush(prev){
 }
 window.addEventListener('popstate',function(){
   if(NAVSKIP>0){NAVSKIP--;return}
+  /* صدى سحبنا إحنا: المتصفح كمان عمل رجوع لنفس الحركة — ممنوع مستوى تاني */
+  if(SWIPEBACK&&Date.now()-SWIPEBACK<900){SWIPEBACK=0;navGuard();return}
   if(!NAVSTK.length)return;         /* مفيش حاجة مفتوحة — المتصفح يخرج من التطبيق */
   navPopNow();
   navSync();
@@ -2681,6 +2696,73 @@ window.addEventListener('popstate',function(){
   }
   const iv=setInterval(()=>{try{start()}catch(e){}if(started)clearInterval(iv)},300);
   setTimeout(()=>clearInterval(iv),30000);
+})();
+
+/* ---------- 17) الرجوع لآخر صفحة كانت مفتوحة ---------- */
+(function(){
+  const KEY='jard-view';
+  let done=false;
+  const iv=setInterval(()=>{
+    if(done)return;
+    let r=false;try{r=!!ready}catch(e){}
+    if(!r)return;
+    done=true;clearInterval(iv);
+    let v=null;try{v=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+    if(v&&['inv','stk','sales'].indexOf(v.tab)>=0){
+      const sv=['n','o','p'].indexOf(v.sview)>=0?v.sview:'n';
+      const st=['s','r','e','d'].indexOf(v.stab)>=0?v.stab:'s';
+      NAVPOP=true;
+      try{tab=v.tab;stab=st;sview=(ROLE==='staff'&&sv!=='o')?'o':sv;editSales=false;render()}catch(e){}
+      NAVPOP=false;
+    }
+    /* بنحفظ الصفحة بس — مش الشيتات ولا الفلاتر */
+    setInterval(()=>{try{localStorage.setItem(KEY,JSON.stringify({tab:tab,stab:stab,sview:sview}))}catch(e){}},1200);
+  },200);
+  setTimeout(()=>clearInterval(iv),60000);
+})();
+
+/* ---------- 18) الرجوع خطوة واحدة: زرار «رجوع» والسحب من الحرف بنفس العملية ---------- */
+function stepBack(){
+  const m=document.getElementById('modal');
+  const open=!!(m&&m.firstChild);
+  let acted=false;
+  if(open){
+    const top=NAVSTK.length?NAVSTK[NAVSTK.length-1]:null;
+    if(top&&top.kind==='ov')NAVSTK.pop();
+    NAVPOP=true;
+    try{ if(top&&top.up)top.up(); else closeNow(); }catch(e){ try{closeNow()}catch(_){} }
+    NAVPOP=false;
+    acted=true;
+  }else if(NAVSTK.length){
+    navPopNow();acted=true;
+  }
+  if(!acted)return false;
+  navResync();
+  /* نستهلك مستوى التاريخ بتاعنا بإيدينا، من غير ما نستنى popstate */
+  consumeGuard();
+  return true;
+}
+(function(){
+  const EDGE=26,MIN=70;
+  let sx=0,sy=0,st=0;
+  const edge=x=>x<=EDGE||x>=window.innerWidth-EDGE;
+  document.addEventListener('touchstart',e=>{
+    sx=0;
+    if(!e.touches||e.touches.length!==1)return;
+    const t=e.touches[0];
+    if(!edge(t.clientX))return;
+    sx=t.clientX;sy=t.clientY;st=Date.now();
+  },{passive:true});
+  document.addEventListener('touchend',e=>{
+    if(!sx)return;
+    const t=(e.changedTouches&&e.changedTouches[0])||null;
+    const x0=sx,y0=sy,t0=st;sx=0;
+    if(!t)return;
+    const dx=t.clientX-x0,dy=Math.abs(t.clientY-y0),dt=Date.now()-t0;
+    if(Math.abs(dx)<MIN||Math.abs(dx)<=dy*1.4||dt>900)return;
+    SWIPEBACK=Date.now();
+    stepBack();
+  },{passive:true});
 })();
 
 </script></body></html>
