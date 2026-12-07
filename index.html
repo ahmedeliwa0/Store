@@ -173,6 +173,8 @@ window.setRole=r=>{
   window.ROLE=(r==='admin'?'admin':r==='staff'?'staff':r==='pending'?'pending':'none');
   document.body.classList.toggle('staff',ROLE!=='admin');
   try{if(typeof render==='function')render()}catch(e){}
+  /* لو الدرج مفتوح وقت ما الصلاحية اتحددت، نعيد رسمه فوراً بدل ما يفضل شكله قديم */
+  try{if(document.getElementById('drw')&&typeof toolsSheet==='function')toolsSheet()}catch(e){}
 };
 (function(){
   const loadScript=u=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.async=true;e.onload=ok;e.onerror=()=>no(new Error('load'));document.head.appendChild(e)});
@@ -201,37 +203,46 @@ window.setRole=r=>{
     try{await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)}catch(e){}
     const u=await new Promise(res=>{const un=auth.onAuthStateChanged(x=>{un();res(x)})});
     if(u){window.UID=u.uid;window.__myUid=u.uid;window.USEREMAIL=u.email||'';return}
-    let last='';try{last=localStorage.getItem('jard-email')||''}catch(e){}
     await new Promise(done=>{
       const ov=document.createElement('div');ov.id='lock';
       ov.style.cssText='position:fixed;inset:0;z-index:1000;background:#07070c;color:#efeef8;display:flex;align-items:center;justify-content:center;padding:24px;direction:rtl;font-family:inherit';
       const f=document.createElement('form');
+      f.autocomplete='off';
       f.style.cssText='width:100%;max-width:340px;display:flex;flex-direction:column;gap:14px;text-align:center';
       const t1=document.createElement('div');t1.style.cssText='font-size:26px;font-weight:800';t1.textContent='جرد المحل';
       const t2=document.createElement('div');t2.style.cssText='color:#8f8ea8;font-size:13px;line-height:1.6';t2.textContent='سجّل دخول بحسابك. الصلاحية (مسؤول / موظف) بتتحدد من قاعدة البيانات.';
-      const em=document.createElement('input');em.type='email';em.id='lkem';em.autocomplete='username';em.placeholder='الإيميل';em.value=last;
+      const em=document.createElement('input');em.type='email';em.id='lkem';em.autocomplete='off';em.name='jard-u';em.placeholder='الإيميل';em.value='';
       em.style.cssText='font-size:16px;padding:14px;border-radius:14px;border:1px solid #252437;background:#12121c;color:#efeef8;text-align:center;outline:none;direction:ltr';
-      const pw=document.createElement('input');pw.type='password';pw.id='lkpw';pw.autocomplete='current-password';pw.placeholder='كلمة السر';
+      const pw=document.createElement('input');pw.type='password';pw.id='lkpw';pw.autocomplete='new-password';pw.name='jard-p';pw.placeholder='كلمة السر';pw.value='';
       pw.style.cssText='font-size:18px;padding:14px;border-radius:14px;border:1px solid #252437;background:#12121c;color:#efeef8;text-align:center;outline:none';
       const bt=document.createElement('button');bt.type='submit';bt.id='lkbt';bt.textContent='دخول';
       bt.style.cssText='font-size:17px;font-weight:700;padding:14px;border-radius:14px;border:0;background:#6c63ff;color:#fff';
       const ms=document.createElement('div');ms.id='lkms';ms.style.cssText='min-height:20px;color:#ff6b7d;font-size:14px';
       f.appendChild(t1);f.appendChild(t2);f.appendChild(em);f.appendChild(pw);f.appendChild(bt);f.appendChild(ms);
       ov.appendChild(f);document.body.appendChild(ov);
-      setTimeout(()=>{try{(em.value?pw:em).focus()}catch(_){}},50);
+      /* الشاشة بتفتح فاضية كل مرة: مفيش إيميل محفوظ ومفيش كلمة سر متعبّية من المتصفح */
+      try{em.value='';pw.value=''}catch(_){}
+      setTimeout(()=>{try{em.focus()}catch(_){}},50);
+      setTimeout(()=>{try{em.value='';pw.value=''}catch(_){}},250);
       f.onsubmit=async ev=>{ev.preventDefault();
         const mail=em.value.trim();
         if(!mail){ms.textContent='اكتب الإيميل';return}
         if(!pw.value){ms.textContent='اكتب كلمة السر';return}
         bt.disabled=true;bt.textContent='...';ms.textContent='';
         try{const r=await auth.signInWithEmailAndPassword(mail,pw.value);
-          try{localStorage.setItem('jard-email',mail)}catch(_){}
+          try{localStorage.setItem('jard-who',mail)}catch(_){}
           window.UID=(r&&r.user&&r.user.uid)||'';window.__myUid=window.UID;window.USEREMAIL=(r&&r.user&&r.user.email)||mail;
           ov.remove();done()}
         catch(e){ms.textContent=AMSG[e&&e.code]||('خطأ: '+((e&&(e.code||e.message))||'؟'));bt.disabled=false;bt.textContent='دخول';pw.select()}}
     })};
 
-  window.__logout=()=>{try{firebase.auth().signOut().finally(()=>location.reload())}catch(e){location.reload()}};
+  window.__logout=()=>{
+  try{localStorage.removeItem('jard_role');localStorage.removeItem('jard-email')}catch(e){}
+  /* علامة إنه سجّل خروج: لو الجلسة رجعت لوحدها بعد كده، البوت بيمسحها بدل ما يفتح بحساب تاني */
+  try{localStorage.setItem('jard-out','1')}catch(e){}
+  const go=()=>{try{location.replace(location.pathname+location.search)}catch(e){location.reload()}};
+  try{firebase.auth().signOut().then(()=>{try{localStorage.removeItem('jard-out')}catch(e){}go()}).catch(go)}catch(e){go()}
+};
   /* بوابة الصلاحية: الدور من users/{uid} — أول مسؤول بيتعمل من الكونسول بالـ uid */
   window.__roleGate=async()=>{
     let fs;try{fs=firebase.firestore()}catch(e){return false}
@@ -364,7 +375,7 @@ applyTheme();if(MM&&MM.addEventListener)MM.addEventListener('change',applyTheme)
 {const inField=e=>e.target&&e.target.closest&&e.target.closest('input,textarea,select');
 ['contextmenu','selectstart','dragstart'].forEach(t=>document.addEventListener(t,e=>{if(!inField(e))e.preventDefault()}))}
 let tabAnim=false;
-function goTab(t){if(t!==tab)tabAnim=true;tab=t;editSales=false;render()}
+function goTab(t){if(t===tab){render();return}const pv=viewState();tabAnim=true;tab=t;editSales=false;render();if(viewState().tab!==pv.tab)viewPush(pv)}
 $('#t1').onclick=()=>goTab('inv');$('#t2').onclick=()=>goTab('sales');$('#t3').onclick=()=>goTab('stk');$('#tools').onclick=()=>toolsSheet();
 function movePill(){const b=document.querySelector('.tabs button.on'),p=$('#pill');if(!b||!p)return;
   if(!movePill.init){p.style.transition='none';p.style.left=b.offsetLeft+'px';p.style.width=b.offsetWidth+'px';void p.offsetWidth;p.style.transition='';movePill.init=1}
@@ -932,13 +943,13 @@ function renderSales(){
   <div id="slist"></div>
   <div style="height:70px"></div>`;
   document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{range=b.dataset.r;wday=-1;ywk=-1;upd()});
-  document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{stab=b.dataset.st;upd()});
+  document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const pv=viewState();stab=b.dataset.st;upd();const nv=viewState();if(nv.stab!==pv.stab||nv.tab!==pv.tab||nv.sview!==pv.sview)viewPush(pv)});
   bindWk();
   if($('#sq2'))$('#sq2').oninput=e=>{sq2=e.target.value;salesList()};
   document.querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>{payF=b.dataset.pf;upd()});
   if($('#rpc'))$('#rpc').onclick=()=>{const[f,t]=rng();copyTxt(repText(f,t,repLabel(f,t)),$('#rpt'))};
   if($('#rpx'))$('#rpx').onclick=openReports;
-  document.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{if(sview===b.dataset.sv)return;sview=b.dataset.sv;editSales=false;renderSales()});
+  document.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{if(sview===b.dataset.sv)return;const pv=viewState();sview=b.dataset.sv;editSales=false;renderSales();const nv=viewState();if(nv.sview!==pv.sview||nv.stab!==pv.stab)viewPush(pv)});
   if($('#de'))$('#de').onclick=dayEnd;if($('#ds'))$('#ds').onclick=dayStart;
   {const dc=$('#dayc');if(dc){if(sc0!=null)dc.scrollLeft=sc0;else{const a=dc.querySelector('.on');if(a)dc.scrollLeft+=(a.getBoundingClientRect().left+a.offsetWidth/2)-(dc.getBoundingClientRect().left+dc.clientWidth/2)}}}
   if(stab==='e'&&$('#es'))$('#es').style.display='none';
@@ -1652,7 +1663,7 @@ function openFilters(){
   $('#fclr').onclick=()=>{clearF();const s=$('.sh')?$('.sh').scrollTop:0;openFilters();const s2=$('.sh');if(s2)s2.scrollTop=s};
 }
 /* نسخة التطبيق — غيّر الرقم هنا وبس عند كل إصدار */
-const APP_VER='3.0';
+const APP_VER='3.0';const BUILD_STAMP='2026-12-07 20:45';
 
 /* ---------- 4) المعرض: نفس التفاعل القديم + فلتر بيغطي كل خصائص القطعة ---------- */
 function invLive(){
@@ -1759,7 +1770,8 @@ function toolsSheet(){
   ${admin?`<button class="btn g" id="tbk" style="width:100%;margin-top:10px;padding:16px;font-size:16px">حفظ نسخة احتياطية</button>
   <label class="btn g" id="trl" style="display:block;position:relative;text-align:center;margin:10px 0 0;padding:16px;font-size:16px;color:var(--tx)">استرجاع من نسخة<input id="trs" type="file" style="position:absolute;inset:0;opacity:0;width:100%;height:100%"></label>`:''}
   <button class="btn g" id="tlo" style="width:100%;margin-top:10px;padding:16px;font-size:16px">تسجيل خروج</button>
-  <div class="sub" style="margin-top:12px;text-align:center;font-size:12px">${esc(window.USEREMAIL||'')}${ROLE==='admin'?' • مسؤول':' • موظف'}</div>
+  <div id="drw" hidden></div>
+  <div class="sub" style="margin-top:12px;text-align:center;font-size:12px">${ROLE==='none'?'<span style="opacity:.75">جاري التحقق من الصلاحية…</span>':(window.USEREMAIL?esc(window.USEREMAIL):'<span style="opacity:.75">بدون إيميل</span>')+(ROLE==='admin'?' • مسؤول':ROLE==='staff'?' • موظف':ROLE==='pending'?' • موقوف':'')}</div>
   <div class="sub" style="margin-top:6px;text-align:center;font-size:11.5px;opacity:.65">الإصدار ${esc(APP_VER)}</div>
   ${admin?`<div style="margin-top:14px;padding-top:10px;border-top:1px solid var(--bd);text-align:center"><button id="tadv" style="background:none;border:0;color:var(--mut);font:inherit;font-size:12px;padding:8px 6px;text-decoration:underline;text-underline-offset:3px">إعدادات متقدمة</button></div>`:''}
   `);
@@ -2552,16 +2564,17 @@ function scanForOrder(){
     drawOrder();
   },'مسح قطعة للأوردر')}
 
-/* ---------- 14) سجل التنقل: زرار الرجوع/السحب بيقفل الشيت المفتوح ---------- */
+/* ---------- 14) سجل التنقل: السحب/الرجوع بيرجع خطوة في الشيتات وفي الصفحات ---------- */
 var NAVSTK=[],NAVSKIP=0,NAVPOP=false;
 function navGuard(){try{if(!(history.state&&history.state.jardOv))history.pushState({jardOv:1},'')}catch(e){}}
-function navPush(b){
+function navPush(b,kind){
   if(NAVPOP)return;
   const up=(typeof b==='function')?b:null;
+  const k=kind||'ov';
   const top=NAVSTK.length?NAVSTK[NAVSTK.length-1]:null;
   /* نفس الشيت بيتعاد رسمه (تغيير ثيم مثلاً) — نستبدل مكانه مش نضيف مستوى */
-  if(NAVSTK.length&&top===null&&!up){NAVSTK[NAVSTK.length-1]=null;return}
-  NAVSTK.push(up);
+  if(k==='ov'&&NAVSTK.length&&top&&top.kind==='ov'&&!top.up&&!up){NAVSTK[NAVSTK.length-1]={kind:'ov',up:null};return}
+  NAVSTK.push({kind:k,up});
   navGuard();
 }
 function navBack(){
@@ -2571,23 +2584,103 @@ function navBack(){
 }
 function navPopNow(){
   if(!NAVSTK.length)return;
-  const up=NAVSTK.pop();
+  const lv=NAVSTK.pop();
   NAVPOP=true;
-  try{ up?up():closeNow() }catch(e){ try{closeNow()}catch(_){} }
+  try{ lv&&lv.up?lv.up():closeNow() }catch(e){ try{closeNow()}catch(_){} }
   NAVPOP=false;
 }
-function navDrop(){
-  if(NAVPOP)return;
-  NAVSTK.length=0;
-  if(history.state&&history.state.jardOv){NAVSKIP++;try{history.back()}catch(e){NAVSKIP--}}
+function navSync(){
+  const m=document.getElementById('modal');
+  if(m&&m.firstChild)return;
+  while(NAVSTK.length&&NAVSTK[NAVSTK.length-1].kind==='ov')NAVSTK.pop();
+  if(!NAVSTK.length&&history.state&&history.state.jardOv){NAVSKIP++;try{history.back()}catch(e){NAVSKIP--}}
+}
+function navDrop(){navSync()}
+/* مستويات الصفحات (التبويبات) */
+function viewState(){return {tab:tab,stab:stab,sview:sview}}
+function applyView(v){
+  if(!v)return;
+  if(v.tab===tab&&v.stab===stab&&v.sview===sview)return;
+  NAVPOP=true;
+  try{tab=v.tab;stab=v.stab;sview=v.sview;editSales=false;render()}catch(e){}
+  NAVPOP=false;
+}
+function viewPush(prev){
+  /* الاستدعاء بيتحرس قبلها إن الصفحة اتغيرت فعلاً */
+  if(!prev)return;
+  navPush(function(){applyView(prev)},'view');
 }
 window.addEventListener('popstate',function(){
   if(NAVSKIP>0){NAVSKIP--;return}
-  if(!NAVSTK.length)return;         /* مفيش شيت مفتوح — المتصفح يخرج من التطبيق */
+  if(!NAVSTK.length)return;         /* مفيش حاجة مفتوحة — المتصفح يخرج من التطبيق */
   navPopNow();
-  const m=document.getElementById('modal');
-  if(!(m&&m.firstChild)){NAVSTK.length=0;return}
-  if(NAVSTK.length)navGuard();      /* لسه فيه شيت تحته — نسلّح الرجوع تاني */
+  navSync();
+  if(NAVSTK.length)navGuard();      /* لسه فيه مستوى تحته — نسلّح الرجوع تاني */
 });
+
+/* ---------- 15) تنظيف عامل الخدمة القديم: التطبيق ملف واحد ومش محتاج sw ---------- */
+(function(){
+  try{
+    if(!('serviceWorker' in navigator))return;
+    const clean=()=>{
+      navigator.serviceWorker.getRegistrations().then(rs=>{
+        if(!rs||!rs.length)return;
+        Promise.all(rs.map(r=>{try{return r.unregister()}catch(e){return null}}))
+          .then(()=>{try{if(window.caches&&caches.keys)return caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k))))}catch(e){}})
+          .then(()=>{
+            try{
+              if(navigator.serviceWorker.controller&&!sessionStorage.getItem('sw-clean')){
+                sessionStorage.setItem('sw-clean','1');location.reload();
+              }
+            }catch(e){}
+          }).catch(()=>{});
+      }).catch(()=>{});
+    };
+    if(document.readyState==='complete')clean();else window.addEventListener('load',clean);
+  }catch(e){}
+})();
+
+/* ---------- 16) الدخول: مفيش حساب بيتختار لوحده ---------- */
+(function(){
+  const g=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+  const s=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+  const d=k=>{try{localStorage.removeItem(k)}catch(e){}};
+  let started=false;
+  function card(email,last){
+    try{const o=document.getElementById('switchnote');if(o)o.remove()}catch(e){}
+    const ov=document.createElement('div');ov.id='switchnote';
+    ov.style.cssText='position:fixed;inset:0;z-index:1002;background:rgba(7,7,12,.94);color:#efeef8;display:flex;align-items:center;justify-content:center;padding:22px;direction:rtl;font-family:inherit';
+    const w=document.createElement('div');w.style.cssText='width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px;text-align:center;background:#12121c;border:1px solid #252437;border-radius:16px;padding:18px';
+    const h=document.createElement('div');h.style.cssText='font-size:18px;font-weight:800;color:#ffce6b';h.textContent='انت داخل بحساب مختلف';
+    const p=document.createElement('div');p.style.cssText='font-size:13px;line-height:1.9;color:#c9c7dd';
+    p.textContent='الحساب اللي فتح دلوقتي: '+(email||'')+(last?' — وآخر مرة دخلت بحساب: '+last:' — وده مش الحساب اللي سجّلت خروجه.');
+    const b1=document.createElement('button');b1.textContent='كمّل بالحساب ده';b1.style.cssText='border:1px solid #252437;background:#1b1840;color:#b7aeff;border-radius:12px;padding:13px;font:inherit;font-weight:700';
+    b1.onclick=()=>{if(email)s('jard-who',email);ov.remove()};
+    const b2=document.createElement('button');b2.textContent='تسجيل خروج واختار حساب تاني';b2.style.cssText='border:0;background:#6c63ff;color:#fff;border-radius:12px;padding:14px;font:inherit;font-weight:800;font-size:15px';
+    b2.onclick=()=>{ov.remove();if(window.__logout)window.__logout()};
+    w.appendChild(h);w.appendChild(p);w.appendChild(b1);w.appendChild(b2);ov.appendChild(w);
+    document.body.appendChild(ov);
+  }
+  function start(){
+    if(started)return;
+    if(!window.firebase||!firebase.auth)return;
+    started=true;
+    let auth;try{auth=firebase.auth()}catch(e){started=false;return}
+    auth.onAuthStateChanged(u=>{
+      if(!u){d('jard-out');return}
+      const email=(u.email||'').toLowerCase();
+      if(g('jard-out')==='1'){
+        /* كان سجّل خروج والجلسة رجعت لوحدها — منسيبها تفتح التطبيق */
+        const go=()=>{d('jard-out');try{location.replace(location.pathname+location.search)}catch(e){location.reload()}};
+        try{auth.signOut().then(go).catch(go)}catch(e){go()}
+        return;
+      }
+      const last=(g('jard-who')||'').toLowerCase();
+      if(last&&email&&last!==email)card(u.email||'',g('jard-who')||'');
+    });
+  }
+  const iv=setInterval(()=>{try{start()}catch(e){}if(started)clearInterval(iv)},300);
+  setTimeout(()=>clearInterval(iv),30000);
+})();
 
 </script></body></html>
