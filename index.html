@@ -1689,7 +1689,7 @@ function openFilters(){
   $('#fclr').onclick=()=>{clearF();const s=$('.sh')?$('.sh').scrollTop:0;openFilters();const s2=$('.sh');if(s2)s2.scrollTop=s};
 }
 /* نسخة التطبيق — غيّر الرقم هنا وبس عند كل إصدار */
-const APP_VER='3.2';const BUILD_STAMP='2026-12-07 22:10';
+const APP_VER='3.3';const BUILD_STAMP='2026-12-07 22:29';
 
 /* ---------- 4) المعرض: نفس التفاعل القديم + فلتر بيغطي كل خصائص القطعة ---------- */
 function invLive(){
@@ -1711,7 +1711,7 @@ function renderInv(){
   <div class="chips" id="chipsw"></div>
   <div class="chips" id="gchips"></div><div class="chips" id="lchips"></div>
   <div id="fbar">${fBar()}</div>
-  <div style="display:flex;gap:8px;margin:0 0 10px"><button class="btn" id="add" style="padding:8px 16px;font-size:14px;border-radius:20px">+ قطعة جديدة</button><button class="btn g" id="bkb" style="padding:8px 16px;font-size:14px;border-radius:20px">+ كمية كبيرة</button></div>
+  <div style="display:flex;gap:8px;margin:0 0 10px"><button class="btn" id="add" style="padding:8px 16px;font-size:14px;border-radius:20px">+ قطعة جديدة</button></div>
   <div id="lowban">${lowBanH()}</div>
   <div class="grid" id="grid"></div>
   <button class="fab sm" id="ordb" style="inset-inline-start:auto;inset-inline-end:18px">${ic('rcpt')}أوردر${ord.length?' ('+ord.reduce((a,l)=>a+l.n,0)+')':''}</button>`;
@@ -1721,7 +1721,6 @@ function renderInv(){
     if(hit){q=hit.it.code||hit.it.name;const s=$('#sq');if(s)s.value=q;grid();toast('لقيت: '+hit.it.name+(hit.si>=0?' — '+szT(hit.it.sizes[hit.si]):''))}
     else{q=code;const s=$('#sq');if(s)s.value=q;grid();toast('مفيش قطعة بالكود ده')}},'مسح للبحث');
   $('#add').onclick=()=>edit(null);$('#ordb').onclick=openOrder;
-  $('#bkb').onclick=()=>{BK=null;BK_MODE='new';openBulk()};
   invLive();
   bindC();bindF();lowBanBind();grid()}
 
@@ -1788,7 +1787,6 @@ function toolsSheet(){
     <button class="btn g" id="tlow" style="padding:14px;font-size:15px">⚠️ النواقص</button>
     <button class="btn g" id="tcsv" style="padding:14px;font-size:15px">📄 تصدير CSV</button>
     <button class="btn g" id="tcnt" style="padding:14px;font-size:15px">🧮 جرد المخزون</button>
-    <button class="btn g" id="tbkl" style="padding:14px;font-size:15px">📦 إدخال كمية</button>
     <button class="btn g" id="tlbl" style="padding:14px;font-size:15px">🏷️ ملصقات باركود</button>
   </div>
   <label>المظهر</label><div class="chips" style="gap:8px;overflow:visible;flex-wrap:wrap">${[['dark','moon','داكن'],['light','sun','فاتح'],['auto','auto','تلقائي']].map(([k,i,t])=>`<button class="chip ${THM()===k?'on':''}" data-th="${k}" style="padding:12px 18px;font-size:16px">${ic(i)}${t}</button>`).join('')}</div>
@@ -1807,7 +1805,6 @@ function toolsSheet(){
   if($('#tcnt'))$('#tcnt').onclick=countSheet;$('#tdl').onclick=daysSheet;
   if($('#tlow'))$('#tlow').onclick=openReorder;
   if($('#tcsv'))$('#tcsv').onclick=openCsv;
-  if($('#tbkl'))$('#tbkl').onclick=()=>{BK=null;BK_MODE='new';openBulk()};
   if($('#tlbl'))$('#tlbl').onclick=openLabels;
   if($('#trep'))$('#trep').onclick=openReports;
   if($('#tadv'))$('#tadv').onclick=openAdvanced;
@@ -2352,204 +2349,6 @@ function bcBlock(it){
 function bcBind(it){
   document.querySelectorAll('[data-bcx]').forEach(cv=>drawBarcode(cv,cv.dataset.bcx,{w:150,h:34}));
   if($('#bcpr'))$('#bcpr').onclick=openLabels;
-}
-
-/* ---------- 15) إدخال كمية كبيرة: شبكة مقاس × لون في شاشة واحدة ---------- */
-let BK=null,BK_MODE='new';
-const bkKey=(si,ci)=>si+'|'+ci;
-function bkBlank(){return{id:null,name:'',cat:'',code:'',loc:'',grp:'',price:'',cost:'',cols:[],sizes:[],q:{},addMode:true}}
-function bkFromItem(it){
-  const b=bkBlank();
-  b.id=it.id;b.name=it.name||'';b.cat=it.cat||'';b.code=it.code||'';b.loc=it.loc||'';b.grp=it.grp||'';
-  b.price=it.price==null?'':it.price;b.cost=it.cost==null?'':it.cost;
-  b.cols=colorsOf(it);
-  b.sizes=(it.sizes||[]).map(x=>szT(x));
-  (it.sizes||[]).forEach((x,si)=>{
-    if(x.cq&&x.cq.length)x.cq.forEach((e,ci)=>{b.q[bkKey(si,ci)]=e.q});
-    else b.q[bkKey(si,0)]=+x.q||0;
-  });
-  b.addMode=true;
-  return b}
-function bkLast(){
-  let L=null;try{L=JSON.parse(localStorage.getItem('jard-bk-last')||'null')}catch(e){}
-  if(!L)return null;
-  const b=bkBlank();b.name=L.name||'';b.cat=L.cat||'';b.loc=L.loc||'';b.grp=L.grp||'';
-  b.price=L.price==null?'':L.price;b.cost=L.cost==null?'':L.cost;b.cols=L.cols||[];b.sizes=L.sizes||[];
-  return b}
-function bkSync(){
-  if(!BK||!$('#bkgrid'))return;
-  BK.name=$('#bkn').value;BK.code=$('#bkc').value;BK.price=$('#bkp').value;BK.cost=$('#bkcs').value;
-  BK.loc=$('#bkl').value;BK.grp=$('#bkg').value;
-  document.querySelectorAll('#bkgrid [data-si]').forEach(i=>{
-    const k=bkKey(i.dataset.si,i.dataset.ci);
-    if(i.value==='')delete BK.q[k];else BK.q[k]=Math.max(0,Math.floor(+i.value)||0)});
-  document.querySelectorAll('#bkgrid [data-rp]').forEach(i=>{
-    if(!BK.rp)BK.rp={};if(i.value==='')delete BK.rp[i.dataset.rp];else BK.rp[i.dataset.rp]=+i.value});
-}
-function bkTotal(){let n=0;Object.keys(BK.q||{}).forEach(k=>n+=BK.q[k]||0);return n}
-function openBulk(){
-  if(!BK)BK=bkBlank();
-  const b=BK,cols=b.cols.length?b.cols:[''];
-  const head=cols.map((c,ci)=>`<th style="padding:4px;font-size:12px;color:var(--mut);font-weight:600">${esc(c||'العدد')}</th>`).join('');
-  const rows=b.sizes.length?b.sizes.map((s,si)=>`<tr><td style="padding:3px 4px;font-size:13px;font-weight:700;white-space:nowrap">${esc(s)}</td>`+
-    cols.map((c,ci)=>`<td style="padding:2px"><input data-si="${si}" data-ci="${ci}" type="number" inputmode="numeric" min="0" value="${b.q[bkKey(si,ci)]==null?'':b.q[bkKey(si,ci)]}" style="width:100%;min-width:46px;text-align:center;padding:8px 2px;font-size:15px"></td>`).join('')+
-    `<td style="padding:2px"><input data-rp="${si}" type="number" inputmode="decimal" placeholder="${esc(b.price||'')}" value="${b.rp&&b.rp[si]!=null?b.rp[si]:''}" style="width:64px;text-align:center;padding:8px 2px;font-size:12px"></td></tr>`).join(''):'';
-  sheet(`<div class="nm" style="font-size:18px">إدخال كمية كبيرة</div>
-  <div class="sub">اختار النوع، عبّي الشبكة، واحفظ مرة واحدة — بيحدّث كل المقاسات والألوان مع بعض</div>
-  <div class="chips" style="padding:8px 0">
-    <button class="chip ${BK_MODE==='new'?'on':''}" data-bm="new">قطعة جديدة</button>
-    <button class="chip ${BK_MODE==='last'?'on':''}" data-bm="last">زي آخر قطعة</button>
-    <button class="chip ${BK_MODE==='pick'?'on':''}" data-bm="pick">قطعة موجودة</button></div>
-  ${BK_MODE==='pick'?`<input id="bkq" placeholder="ابحث عن القطعة…" style="margin-bottom:6px"><div id="bklist" style="max-height:180px;overflow:auto"></div>`:''}
-  <label>النوع / الاسم</label><input id="bkn" value="${esc(b.name)}" placeholder="تيشيرت، بنطلون…">
-  <div style="display:flex;gap:6px"><label style="flex:1 1 0;margin:0;font-size:12px">الكود<input id="bkc" value="${esc(b.code)}" style="margin-top:4px;direction:ltr;text-align:center"></label>
-  <label style="flex:1 1 0;margin:0;font-size:12px">سعر البيع<input id="bkp" type="number" inputmode="decimal" value="${esc(b.price)}" style="margin-top:4px;text-align:center"></label>
-  <label style="flex:1 1 0;margin:0;font-size:12px">سعر الشراء<input id="bkcs" type="number" inputmode="decimal" value="${esc(b.cost)}" style="margin-top:4px;text-align:center"></label></div>
-  <div style="display:flex;gap:6px;margin-top:6px"><label style="flex:1 1 0;margin:0;font-size:12px">القسم<select id="bkl" style="margin-top:4px"><option value="">—</option>${allLocs().map(l=>`<option ${b.loc===l?'selected':''}>${esc(l)}</option>`).join('')}</select></label>
-  <label style="flex:1 1 0;margin:0;font-size:12px">التبويب<select id="bkg" style="margin-top:4px"><option value="">—</option>${allGrps().map(([k,n])=>`<option value="${k}" ${b.grp===k?'selected':''}>${n}</option>`).join('')}</select></label></div>
-  <label style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">الألوان <span class="sub" style="font-size:11px">اضغط على اللون يتحول لعمود</span></label>
-  <div class="chips" style="flex-wrap:wrap;overflow:visible;padding:2px 0">${b.cols.map((c,i)=>`<button class="chip on" data-bcd="${i}">${esc(c)} ×</button>`).join('')}</div>
-  <div style="display:flex;gap:6px"><input id="bkc2" placeholder="لون جديد" style="flex:1 1 0;min-width:0"><button class="btn g" id="bkcadd" style="white-space:nowrap">+ لون</button></div>
-  <label style="margin-top:10px">المقاسات</label>
-  <div class="chips" style="flex-wrap:wrap;overflow:visible;padding:2px 0">${szList().map(s=>`<button class="chip ${b.sizes.some(x=>norm(x)===norm(s))?'on':''}" data-bsz="${esc(s)}">${esc(s)}</button>`).join('')}</div>
-  <div style="display:flex;gap:6px"><input id="bks2" placeholder="مقاس جديد" style="flex:1 1 0;min-width:0"><button class="btn g" id="bksadd" style="white-space:nowrap">+ مقاس</button></div>
-  ${b.sizes.length?`<div style="overflow:auto;margin-top:12px"><table style="width:100%;border-collapse:collapse">
-    <tr><th style="padding:4px;font-size:11px;color:var(--mut);text-align:start">المقاس</th>${head}<th style="padding:4px;font-size:11px;color:var(--mut)">سعر خاص</th></tr>
-    ${rows}</table></div>
-  <div class="sub" style="margin-top:8px;font-weight:700">الإجمالي: ${bkTotal()} قطعة</div>
-  <label style="display:flex;align-items:center;gap:8px;margin-top:10px"><input type="checkbox" id="bkadd" ${b.addMode?'checked':''} style="width:auto;margin:0"> ${b.id?'ضيف على الموجود (مش استبدال)':'—'}</label>`
-  :'<div class="empty" style="padding:18px">اختار المقاسات الأول</div>'}
-  <div style="display:flex;gap:8px;margin-top:14px"><button class="btn grow" id="bksave" style="padding:14px">حفظ الكل (${bkTotal()})</button><button class="btn g" id="bkpst" style="padding:14px">لصق دفعة</button></div>`,()=>{BK=null;close()},1);
-  const rerender=()=>{bkSync();openBulk()};
-  document.querySelectorAll('[data-bm]').forEach(x=>x.onclick=()=>{
-    bkSync();BK_MODE=x.dataset.bm;
-    if(BK_MODE==='new')BK=bkBlank();
-    else if(BK_MODE==='last'){const L=bkLast();if(!L)return toast('مفيش قطعة سابقة');BK=L}
-    else BK=bkBlank();
-    openBulk()});
-  if($('#bkq')){
-    const fill=()=>{const t=norm($('#bkq').value);
-      const l=items.filter(i=>!t||norm(searchBlob(i)).includes(t)).slice(0,20);
-      $('#bklist').innerHTML=l.map(i=>`<div class="row" data-pick="${i.id}" style="cursor:pointer"><div class="grow" style="min-width:0"><div class="nm" style="font-size:14px">${esc(i.name)}</div><div class="sub">${esc([i.code&&'كود '+i.code,colorsOf(i).join('/'),tot(i)+' قطعة'].filter(Boolean).join(' • '))}</div></div></div>`).join('')||'<div class="empty">مفيش نتائج</div>';
-      document.querySelectorAll('[data-pick]').forEach(r=>r.onclick=()=>{const it=items.find(x=>x.id===r.dataset.pick);if(it){BK=bkFromItem(it);openBulk()}})};
-    $('#bkq').oninput=fill;fill()}
-  document.querySelectorAll('[data-bcd]').forEach(x=>x.onclick=()=>{bkSync();BK.cols.splice(+x.dataset.bcd,1);rerender()});
-  $('#bkcadd').onclick=()=>{const v=$('#bkc2').value.trim();if(!v)return;bkSync();if(!BK.cols.some(c=>norm(c)===norm(v)))BK.cols.push(v);rerender()};
-  $('#bkc2').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#bkcadd').click()}};
-  document.querySelectorAll('[data-bsz]').forEach(x=>x.onclick=()=>{bkSync();const v=x.dataset.bsz;
-    const i=BK.sizes.findIndex(s=>norm(s)===norm(v));
-    if(i>=0){BK.sizes.splice(i,1);Object.keys(BK.q).forEach(k=>{if(k.split('|')[0]===String(i))delete BK.q[k]})}
-    else BK.sizes.push(v);
-    rerender()});
-  $('#bksadd').onclick=()=>{const v=$('#bks2').value.trim();if(!v)return;bkSync();if(!BK.sizes.some(s=>norm(s)===norm(v)))BK.sizes.push(v);rerender()};
-  $('#bks2').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#bksadd').click()}};
-  if($('#bkadd'))$('#bkadd').onchange=e=>{BK.addMode=e.target.checked};
-  $('#bkpst').onclick=openPaste;
-  $('#bksave').onclick=bkSave;
-}
-
-async function bkSave(){
-  bkSync();
-  const b=BK;
-  if(!b.name.trim())return toast('اكتب اسم القطعة');
-  if(!b.sizes.length)return toast('اختار مقاس واحد على الأقل');
-  if(!(bkTotal()>0)&&!b.id)return toast('عبّي عدد في الشبكة');
-  const cols=b.cols.length?b.cols:[''];
-  const price=+b.price||0;
-  const newSizes=b.sizes.map((s,si)=>{
-    const row={s,t:'size'};
-    if(b.rp&&b.rp[si]!=null&&b.rp[si]!=='')row.pr=+b.rp[si];
-    const cq=cols.map((c,ci)=>({c,q:+b.q[bkKey(si,ci)]||0})).filter(e=>e.c);
-    if(cq.length){row.cq=cq;row.q=cq.reduce((a,e)=>a+e.q,0)}else row.q=+b.q[bkKey(si,0)]||0;
-    return row});
-  const bt=$('#bksave');if(bt){bt.disabled=true;bt.textContent='جاري الحفظ…'}
-  try{
-    if(b.id){
-      const it=items.find(x=>x.id===b.id);if(!it)throw new Error('gone');
-      const sz=JSON.parse(JSON.stringify(it.sizes||[]));
-      newSizes.forEach(n=>{
-        const cells=(n.cq||[]).filter(e=>!b.addMode||(+e.q||0)>0);
-        const hasQ=cells.length?cells.some(e=>(+e.q||0)>0):(!b.addMode||(+n.q||0)>0);
-        if(b.addMode&&!hasQ&&n.pr==null)return;
-        const j=sz.findIndex(x=>norm(szT(x))===norm(n.s));
-        if(j<0){
-          const row={s:n.s,t:n.t||'size'};
-          if(n.pr!=null)row.pr=n.pr;
-          if(cells.length){row.cq=cells.map(e=>({c:e.c,q:+e.q||0}));row.q=row.cq.reduce((a,e)=>a+(+e.q||0),0)}
-          else row.q=+n.q||0;
-          if(row.q>0||row.pr!=null)sz.push(row);
-          return;
-        }
-        const cur=sz[j];
-        if(cells.length){
-          cur.cq=cur.cq||[];
-          cells.forEach(e=>{const ce=cur.cq.find(y=>y.c===e.c);if(ce)ce.q=b.addMode?(+ce.q||0)+(+e.q||0):(+e.q||0);else cur.cq.push({c:e.c,q:+e.q||0})});
-          cur.q=cur.cq.reduce((a,e)=>a+(+e.q||0),0);
-        }else if(!b.addMode)cur.q=+n.q||0;
-        if(n.pr!=null)cur.pr=n.pr;
-      });
-      await db.collection('items').doc(b.id).update({sizes:sz});
-    }else{
-      const id=uid('i');
-      await db.collection('items').doc(id).set({name:b.name.trim(),code:(b.code||'').trim(),cat:(b.cat||b.name).trim(),
-        color:cols.filter(Boolean).join('، '),price,...(b.cost!==''&&b.cost!=null&&!isNaN(+b.cost)?{cost:+b.cost}:{}),
-        photo:'',photos:[],sizes:newSizes,loc:b.loc||'',grp:b.grp||''});
-    }
-    try{localStorage.setItem('jard-bk-last',JSON.stringify({name:b.name,cat:b.cat,loc:b.loc,grp:b.grp,price:b.price,cost:b.cost,cols:b.cols,sizes:b.sizes}))}catch(e){}
-    toast('اتحفظت '+bkTotal()+' قطعة');
-    BK=bkBlank();BK_MODE='new';close();
-  }catch(e){toast('الحفظ فشل، جرب تاني');if(bt){bt.disabled=false;bt.textContent='حفظ الكل'}}
-}
-
-/* لصق دفعة: اسم، مقاس، لون، عدد، سعر بيع، سعر شراء — كل سطر قطعة */
-function openPaste(){
-  sheet(`<div class="nm" style="font-size:17px">لصق دفعة</div>
-  <div class="sub">كل سطر: الاسم، المقاس، اللون، العدد، سعر البيع، سعر الشراء (الأخيرين اختياريين)</div>
-  <textarea id="pst" rows="9" style="width:100%;margin-top:8px;font-size:14px;line-height:1.7" placeholder="تيشيرت قطن، M، أبيض، 6، 250، 150
-تيشيرت قطن، L، أبيض، 4، 250، 150
-بنطلون جينز، 42، أزرق، 5، 480، 300"></textarea>
-  <div class="sub" id="pstn" style="margin-top:6px;min-height:18px"></div>
-  <button class="btn" id="pstok" style="width:100%;margin-top:10px;padding:14px">حفظ الدفعة</button>`,()=>openBulk(),1);
-  const parse=()=>{
-    const rows=$('#pst').value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean)
-      .map(l=>l.split(/\s*[,;\t]\s*/)).filter(c=>c.length>=4);
-    return rows.map(c=>{const [name,size,color,q,price,cost]=c;
-      return{name:(name||'').trim(),size:(size||'').trim(),color:(color||'').trim(),
-        q:Math.max(0,Math.floor(+normCode(q))||0),price:price!=null&&price!==''?+price:null,cost:cost!=null&&cost!==''?+cost:null}})
-      .filter(r=>r.name&&r.size&&r.q>0)};
-  $('#pst').oninput=()=>{const r=parse();const names=new Set(r.map(x=>norm(x.name)));
-    $('#pstn').textContent=r.length?r.length+' سطر • '+names.size+' قطعة • '+r.reduce((a,x)=>a+x.q,0)+' قطعة بضاعة':'مفيش سطور صالحة'};
-  $('#pstok').onclick=async()=>{
-    const r=parse();if(!r.length)return toast('مفيش سطور صالحة');
-    const bt=$('#pstok');bt.disabled=true;bt.textContent='جاري الحفظ…';
-    try{
-      const byName=new Map();
-      r.forEach(x=>{const k=norm(x.name);if(!byName.has(k))byName.set(k,{name:x.name,rows:[]});byName.get(k).rows.push(x)});
-      for(const g of byName.values()){
-        const ex=items.find(i=>norm(i.name)===norm(g.name));
-        const price=g.rows.find(x=>x.price!=null);
-        const cost=g.rows.find(x=>x.cost!=null);
-        if(ex){
-          const sz=JSON.parse(JSON.stringify(ex.sizes||[]));
-          g.rows.forEach(x=>{
-            const j=sz.findIndex(y=>norm(szT(y))===norm(szS('size',x.size)));
-            if(j<0)sz.push(x.color?{s:x.size,t:'size',q:x.q,cq:[{c:x.color,q:x.q}]}:{s:x.size,t:'size',q:x.q});
-            else{const cur=sz[j];
-              if(x.color){cur.cq=cur.cq||[];const ce=cur.cq.find(y=>y.c===x.color);if(ce)ce.q+=x.q;else cur.cq.push({c:x.color,q:x.q});cur.q=cur.cq.reduce((a,e)=>a+(+e.q||0),0)}
-              else cur.q=(+cur.q||0)+x.q}});
-          await db.collection('items').doc(ex.id).update({sizes:sz});
-        }else{
-          const cols=[...new Set(g.rows.map(x=>x.color).filter(Boolean))];
-          const sizes=g.rows.map(x=>x.color?{s:x.size,t:'size',q:x.q,cq:[{c:x.color,q:x.q}]}:{s:x.size,t:'size',q:x.q});
-          await db.collection('items').doc(uid('i')).set({name:g.name,code:'',cat:g.name,
-            color:cols.join('، '),price:price?+price.price:0,...(cost?{cost:+cost.cost}:{}),
-            photo:'',photos:[],sizes,loc:'',grp:''});
-        }
-      }
-      toast('اتحفظت '+r.reduce((a,x)=>a+x.q,0)+' قطعة في '+byName.size+' نوع');
-      close();
-    }catch(e){toast('الحفظ فشل، جرب تاني');bt.disabled=false;bt.textContent='حفظ الدفعة'}
-  };
 }
 
 /* ---------- 16) لمسات الشكل ---------- */
