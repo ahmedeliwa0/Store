@@ -1689,7 +1689,7 @@ function openFilters(){
   $('#fclr').onclick=()=>{clearF();const s=$('.sh')?$('.sh').scrollTop:0;openFilters();const s2=$('.sh');if(s2)s2.scrollTop=s};
 }
 /* نسخة التطبيق — غيّر الرقم هنا وبس عند كل إصدار */
-const APP_VER='3.6';const BUILD_STAMP='2026-12-07 22:54';
+const APP_VER='3.7';const BUILD_STAMP='2026-12-08 01:32';
 
 /* ---------- 4) المعرض: نفس التفاعل القديم + فلتر بيغطي كل خصائص القطعة ---------- */
 function invLive(){
@@ -1811,14 +1811,14 @@ function toolsSheet(){
   if($('#tbk'))$('#tbk').onclick=doBackup;
   if($('#trs'))$('#trs').onchange=e=>{const f=e.target.files[0];if(f)doRestore(f)}}
 
-/* ---------- 7) النواقص: تنبيه لكل مقاس/لون، وقائمة إعادة الطلب ---------- */
+/* ---------- 7) النواقص: تنبيه لكل مقاس/لون، وقائمة النواقص ---------- */
 function lowRows(){
   const out=[];
   items.forEach(it=>(it.sizes||[]).forEach((x,i)=>{
     const cols=(x.cq&&x.cq.length)?x.cq.map(e=>e.c):[''];
     cols.forEach(c=>{
       const q=c?cqGet(x,c):(+x.q||0);
-      if(q<=LOW)out.push({it,i,x,c,q,label:szT(x)+(c?' • '+c:'')});
+      if(q<=1)out.push({it,i,x,c,q,label:szT(x)+(c?' • '+c:'')});
     });
   }));
   return out.sort((a,b)=>a.q-b.q||norm(a.it.name).localeCompare(norm(b.it.name)))}
@@ -1827,35 +1827,32 @@ function lowBanH(){
   if(!L.length)return '';
   return `<div onclick="openReorder()" style="display:flex;align-items:center;gap:10px;padding:10px 12px;margin:0 0 10px;border:1px solid var(--amb);border-radius:14px;background:var(--card);cursor:pointer">
     <div class="grow" style="min-width:0"><b style="color:var(--amb);font-size:14px">${out?'خلص '+out+' مقاس':'فيه '+low+' مقاس ناقص'}</b>
-    <div class="sub">${out?out+' خلص خالص':'كل حاجة تمام'} • ${L.length} مقاس محتاج طلب — اضغط للقائمة</div></div>
+    <div class="sub">${L.length} مقاس ناقص — اضغط للقائمة</div></div>
     <span class="btn g" style="padding:7px 12px;font-size:13px">اعرض</span></div>`}
 function lowBanBind(){/* البانر بيشتغل بـ onclick مباشر، مفيش ربط مطلوب */}
 
-let RO_T=+(localStorage.getItem('jard-reorder-target')||3)||3;
 function openReorder(){
   const L=lowRows();
   const groups=new Map();
   L.forEach(r=>{if(!groups.has(r.it.id))groups.set(r.it.id,{it:r.it,rows:[]});groups.get(r.it.id).rows.push(r)});
-  const need=r=>Math.max(0,RO_T-r.q);
   const body=[...groups.values()].map(g=>`<div style="border:1px solid var(--bd);border-radius:12px;padding:10px;margin-top:10px;background:var(--card)">
     <div style="display:flex;gap:8px;align-items:center">${photosOf(g.it)[0]?`<img src="${esc(photosOf(g.it)[0])}" style="width:44px;height:44px;border-radius:8px;object-fit:cover" alt="">`:''}
     <div class="grow" style="min-width:0"><div class="nm" style="font-size:14px">${esc(g.it.name)}</div><div class="sub">${esc([g.it.code&&'كود '+g.it.code,g.it.loc&&'قسم '+g.it.loc].filter(Boolean).join(' • '))}</div></div>
-    <b class="pr" style="font-size:13px">اطلب ${g.rows.reduce((a,r)=>a+need(r),0)}</b></div>
+    <b class="pr" style="font-size:12px;color:var(--amb)">${g.rows.length} مقاس</b></div>
     <div style="margin-top:6px">${g.rows.map(r=>`<div style="display:flex;gap:8px;align-items:center;padding:5px 0;border-top:1px solid var(--bd);font-size:13px">
       <span class="grow" style="min-width:0">${esc(r.label)}</span>
-      <span class="${r.q<=0?'q z':'q l'}" style="min-width:52px">${r.q}</span>
-      <b style="min-width:52px;text-align:end;color:var(--ac)">${need(r)?'+'+need(r):'—'}</b></div>`).join('')}</div></div>`).join('')
-    ||'<div class="empty">مفيش نواقص — كل المقاسات فوق الحد</div>';
-  sheet(`<div class="nm" style="font-size:18px">النواقص وإعادة الطلب</div>
-  <div class="sub">${L.length} مقاس عند ${LOW} قطعة أو أقل</div>
-  <div style="display:flex;gap:8px;align-items:flex-end;margin-top:10px"><label style="flex:1 1 0;margin:0;font-size:12px">العدد اللي عايزه من كل مقاس<input id="rot" type="number" inputmode="numeric" min="1" value="${RO_T}" style="margin-top:4px"></label>
-  <button class="btn g" id="rocopy" style="padding:10px 12px;font-size:13px">نسخ القائمة</button>
+      <span class="${r.q<=0?'q z':'q l'}" style="min-width:52px">${r.q}</span></div>`).join('')}</div></div>`).join('')
+    ||'<div class="empty">مفيش نواقص — كل المقاسات فيها قطعتين أو أكتر</div>';
+  const zeros=L.filter(r=>r.q<=0).length,ones=L.length-zeros;
+  sheet(`<div class="nm" style="font-size:18px">النواقص</div>
+  <div class="sub">المقاسات اللي خلصت (${zeros}) أو فاضل منها واحد (${ones}) — ${L.length} مقاس في ${groups.size} قطعة</div>
+  <div style="display:flex;gap:8px;margin-top:10px">
+  <button class="btn g grow" id="rocopy" style="padding:10px 12px;font-size:13px">نسخ القائمة</button>
   <button class="btn g" id="rocsv" style="padding:10px 12px;font-size:13px">CSV</button></div>
   <div id="rolist">${body}</div>`,close,1);
-  $('#rot').oninput=e=>{const v=Math.max(1,Math.floor(+e.target.value)||1);RO_T=v;try{localStorage.setItem('jard-reorder-target',String(v))}catch(x){}openReorder()};
-  $('#rocopy').onclick=()=>{const txt='النواقص ('+L.length+'):\n'+[...groups.values()].map(g=>'• '+g.it.name+' — '+g.rows.map(r=>r.label+' ('+r.q+'→ اطلب '+need(r)+')').join(' / ')).join('\n');copyTxt(txt)};
+  $('#rocopy').onclick=()=>{const txt='النواقص ('+L.length+'):\n'+[...groups.values()].map(g=>'• '+g.it.name+' — '+g.rows.map(r=>r.label+' (فاضل '+r.q+')').join(' / ')).join('\n');copyTxt(txt)};
   $('#rocsv').onclick=()=>downloadCSV('jard-low-stock-'+csvDay(Date.now())+'.csv',
-    [['القطعة','الكود','القسم','المقاس','اللون','المتاح','الحد','المطلوب']].concat(L.map(r=>[r.it.name,r.it.code||'',r.it.loc||'',szT(r.x),r.c||'',r.q,LOW,need(r)])));
+    [['القطعة','الكود','القسم','المقاس','اللون','الفاضل']].concat(L.map(r=>[r.it.name,r.it.code||'',r.it.loc||'',szT(r.x),r.c||'',r.q])));
 }
 
 /* ---------- 8) ماسح الباركود بالكاميرا (BarcodeDetector + بديل كتابة) ---------- */
