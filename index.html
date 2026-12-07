@@ -579,8 +579,8 @@ function grid(){
 const ytop=id=>{const a=$(id);return a?a.getBoundingClientRect().top:null};
 const anch=(y0,id)=>{const sh=$('.sh'),a=$(id);if(y0==null||!sh||!a)return;sh.scrollTop+=a.getBoundingClientRect().top-y0};
 const lockS=on=>{const v=on?'hidden':'';document.documentElement.style.overflow=v;document.body.style.overflow=v};
-function sheet(h,b,lg){const fresh=!$('#modal').firstChild;lockS(1);const f=b||close;navPush(b);$('#modal').innerHTML=`<div class="ov${fresh?' ovin':''}"><div class="sh${lg?' lg':''}${fresh?' shin':''}"><div class="bkbar"><button class="btn g" id="bkb">${ic('arrow')}رجوع</button></div>${h}</div></div>`;
-  $('#bkb').onclick=()=>{if(typeof stepBack==='function'&&stepBack())return;try{f()}catch(e){}}
+function sheet(h,b,lg){const fresh=!$('#modal').firstChild;lockS(1);const f=b||close;navPush(b);$('#modal').innerHTML=`<div class="ov${fresh?' ovin':''}"><div class="sh${lg?' lg':''}${fresh?' shin':''}"><div class="bkbar"><button class="btn g" id="sback">${ic('arrow')}رجوع</button></div>${h}</div></div>`;
+  $('#sback').onclick=()=>{if(typeof stepBack==='function'&&stepBack())return;try{f()}catch(e){}}
   $('.ov').onclick=e=>{if(e.target.classList.contains('ov'))close()};
   const sh=$('.sh'),ov=$('.ov');let y0=null,dy=0,t0=0;
   sh.addEventListener('touchstart',e=>{y0=null;if(sh.scrollTop>0||e.touches.length!==1||(e.target.closest&&e.target.closest('input,textarea,select')))return;y0=e.touches[0].clientY;dy=0;t0=Date.now();sh.style.transition='none'},{passive:true});
@@ -1663,7 +1663,7 @@ function openFilters(){
   $('#fclr').onclick=()=>{clearF();const s=$('.sh')?$('.sh').scrollTop:0;openFilters();const s2=$('.sh');if(s2)s2.scrollTop=s};
 }
 /* نسخة التطبيق — غيّر الرقم هنا وبس عند كل إصدار */
-const APP_VER='3.0';const BUILD_STAMP='2026-12-07 21:47';
+const APP_VER='3.1';const BUILD_STAMP='2026-12-07 21:52';
 
 /* ---------- 4) المعرض: نفس التفاعل القديم + فلتر بيغطي كل خصائص القطعة ---------- */
 function invLive(){
@@ -2723,9 +2723,15 @@ window.addEventListener('popstate',function(){
 
 /* ---------- 18) الرجوع خطوة واحدة: زرار «رجوع» والسحب من الحرف بنفس العملية ---------- */
 function stepBack(){
+  /* التطبيق بيتقفل/رايح للخلفية: ممنوع نرسم أي شيت */
+  if(document.hidden||(window.__leaving&&Date.now()-window.__leaving<800))return false;
   const m=document.getElementById('modal');
   const open=!!(m&&m.firstChild);
   let acted=false;
+  if(!open){
+    /* مستويات شيتات قديمة من غير شيت ظاهر: تتشال بالسكات من غير ما نعيد رسمها */
+    while(NAVSTK.length&&NAVSTK[NAVSTK.length-1].kind==='ov')NAVSTK.pop();
+  }
   if(open){
     const top=NAVSTK.length?NAVSTK[NAVSTK.length-1]:null;
     if(top&&top.kind==='ov')NAVSTK.pop();
@@ -2755,6 +2761,7 @@ function stepBack(){
   },{passive:true});
   document.addEventListener('touchend',e=>{
     if(!sx)return;
+    if(document.hidden||(window.__leaving&&Date.now()-window.__leaving<800)){sx=0;return}
     const t=(e.changedTouches&&e.changedTouches[0])||null;
     const x0=sx,y0=sy,t0=st;sx=0;
     if(!t)return;
