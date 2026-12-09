@@ -1883,7 +1883,7 @@ function scanSheet(onCode,title){
       const code=await ss.decodeFile(f);
       if(code){finish(code);return}
       setT('مفيش باركود واضح في الصورة — جرّب صورة أقرب أو اكتب الكود');
-    }catch(err){setT('مش قادر أقرا الصورة — جرّب صورة تانية أو اكتب الكود')}
+    }catch(err){console.error('[scan]',err);setT('مش قادر أقرا الصورة — جرّب صورة تانية أو اكتب الكود')}
   };
   if(!can)return setTimeout(()=>{const i=$('#scm');if(i)i.focus()},60);
   (async()=>{

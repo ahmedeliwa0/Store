@@ -10,14 +10,11 @@
 //
 // Run it on a booted emulator with the APK installed:  node scripts/e2e-scan.mjs
 import { execFileSync } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 
 const PKG = 'com.ahmedeliwa.store';
-// The picture is pushed to the app's own folder: an app may read its own files without the
-// media permissions a photo in /sdcard/Pictures would need, and this machine cannot tap
-// through the system photo picker. It is the same file input the picker fills.
-const IMAGE = process.env.E2E_IMAGE || '/sdcard/Android/data/com.ahmedeliwa.store/files/ean13.png';
 const CODE = process.env.E2E_CODE || '6291041500213';
+const IMAGE_LOCAL = process.env.E2E_IMAGE_LOCAL || 'ean13.png';
 const ITEM = 'تيشيرت تجريبي';
 
 const adb = (...args) => execFileSync('adb', args, { encoding: 'utf8' }).trim();
@@ -52,6 +49,11 @@ function client(url) {
   const waiting = new Map();
   ws.addEventListener('message', (ev) => {
     const msg = JSON.parse(ev.data);
+    if (msg.method === 'Runtime.consoleAPICalled') {
+      const text = (msg.params.args || []).map((a) => a.value ?? a.description ?? '').join(' ');
+      console.log('[page]', text);
+      return;
+    }
     const p = waiting.get(msg.id);
     if (!p) return;
     waiting.delete(msg.id);
@@ -67,6 +69,25 @@ function client(url) {
     ws.send(JSON.stringify({ id: mid, method, params }));
   });
   return { ws, ready, send };
+}
+
+// The picture is pushed to the device (gallery + the app's own folder) and then handed to the
+// very input the photo picker fills, as the same File the picker would produce. Building it from
+// the bytes keeps the test independent of which paths the app is allowed to read.
+async function feedPicture(c, evaluate) {
+  const b64 = readFileSync(IMAGE_LOCAL).toString('base64');
+  const ok = await evaluate(`(function(){
+    const b=atob(${JSON.stringify(b64)});
+    const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
+    const f=new File([u],'ean13.png',{type:'image/png'});
+    const i=document.getElementById('scfile');
+    if(!i)return 'no-input';
+    const dt=new DataTransfer();dt.items.add(f);
+    i.files=dt.files;
+    i.dispatchEvent(new Event('change',{bubbles:true}));
+    return 'ok'})()`);
+  if (ok !== 'ok') fail('could not hand the picture to the gallery input: ' + ok);
+  await sleep(500);
 }
 
 async function main() {
@@ -125,17 +146,7 @@ async function main() {
   await waitFor("!!document.getElementById('scfile')", 8000, 'the scan sheet');
 
   // 3. give the gallery input the real picture (same input the photo picker fills)
-  const doc = await c.send('DOM.getDocument', { depth: -1 });
-  const { nodeId } = await c.send('DOM.querySelector', { nodeId: doc.root.nodeId, selector: '#scfile' });
-  if (!nodeId) fail('the gallery input is missing');
-  await c.send('DOM.setFileInputFiles', { files: [IMAGE], nodeId });
-  await sleep(1200);
-  // some builds set the files without firing change; the app starts by writing a note in #scgal
-  const started = await evaluate("(function(){const g=document.getElementById('scgal');return !!(g&&g.textContent)})()");
-  if (!started) {
-    await evaluate("(function(){const i=document.getElementById('scfile');if(i)i.dispatchEvent(new Event('change',{bubbles:true}));return true})()");
-    log('fired the change event by hand');
-  }
+  await feedPicture(c, evaluate);
   log('handed the picture to the gallery input');
 
   // 4. the card has to open with the item that code belongs to
@@ -161,14 +172,7 @@ async function main() {
   await evaluate('items=[]; true');
   await evaluate('scanForOrder(); true');
   await waitFor("!!document.getElementById('scfile')", 8000, 'the scan sheet again');
-  const doc2 = await c.send('DOM.getDocument', { depth: -1 });
-  const q2 = await c.send('DOM.querySelector', { nodeId: doc2.root.nodeId, selector: '#scfile' });
-  await c.send('DOM.setFileInputFiles', { files: [IMAGE], nodeId: q2.nodeId });
-  await sleep(1200);
-  const started2 = await evaluate("(function(){const g=document.getElementById('scgal');return !!(g&&g.textContent)})()");
-  if (!started2) {
-    await evaluate("(function(){const i=document.getElementById('scfile');if(i)i.dispatchEvent(new Event('change',{bubbles:true}));return true})()");
-  }
+  await feedPicture(c, evaluate);
   await waitFor("(function(){const s=document.querySelector('.sh');return !!(s&&s.innerText.includes('مفيش قطعة بالكود ده'))})()",
     20000, 'the unknown-code sheet');
   const unknown = await evaluate("document.querySelector('.sh').innerText");
