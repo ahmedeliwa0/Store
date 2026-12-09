@@ -33,7 +33,13 @@ node scripts/sync-web.mjs
 npx cap sync android
 rm -f android/app/src/main/assets/public/cordova.js android/app/src/main/assets/public/cordova_plugins.js
 
-(cd android && ./gradlew assembleRelease --no-daemon -PappVerName="$VER" -PappVerCode="$VCODE")
+# The APK version follows the web app's own APP_VER, so the number in Android's app info
+# always matches the number shown at the bottom of the app's settings screen.
+sed -i "s/versionName \"[^\"]*\"/versionName \"$VER\"/" android/app/build.gradle
+sed -i "s/versionCode [0-9]\+/versionCode $VCODE/" android/app/build.gradle
+grep -n 'versionName\|versionCode' android/app/build.gradle | head -4
+
+(cd android && ./gradlew assembleRelease --no-daemon)
 
 UNSIGNED=android/app/build/outputs/apk/release/app-release-unsigned.apk
 "$BT/zipalign" -p -f 4 "$UNSIGNED" "$OUT/app-aligned.apk"
