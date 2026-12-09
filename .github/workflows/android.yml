@@ -171,6 +171,8 @@ jobs:
             # يقراه من نفس input الصور، يلاقي القطعة، ويفتح كارت التفاصيل
             adb push ean13.png /sdcard/Pictures/ean13.png
             adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/ean13.png > /dev/null || true
+            adb shell mkdir -p /sdcard/Android/data/com.ahmedeliwa.store/files
+            adb push ean13.png /sdcard/Android/data/com.ahmedeliwa.store/files/ean13.png
             node scripts/e2e-scan.mjs
             adb logcat -d -s Capacitor/Console:* Capacitor:* chromium:* > logcat.txt || true
             # the APK-only shim (back hook, printing, saving) must really be running

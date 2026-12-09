@@ -13,7 +13,10 @@ import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 
 const PKG = 'com.ahmedeliwa.store';
-const IMAGE = process.env.E2E_IMAGE || '/sdcard/Pictures/ean13.png';
+// The picture is pushed to the app's own folder: an app may read its own files without the
+// media permissions a photo in /sdcard/Pictures would need, and this machine cannot tap
+// through the system photo picker. It is the same file input the picker fills.
+const IMAGE = process.env.E2E_IMAGE || '/sdcard/Android/data/com.ahmedeliwa.store/files/ean13.png';
 const CODE = process.env.E2E_CODE || '6291041500213';
 const ITEM = 'تيشيرت تجريبي';
 
@@ -82,12 +85,25 @@ async function main() {
     return r.result?.value;
   };
 
+  const diagnose = async () => {
+    try {
+      const info = await evaluate(`JSON.stringify({
+        sheet: (document.querySelector('.sh')||{}).innerText||'',
+        gal: (document.getElementById('scgal')||{}).textContent||'',
+        files: (document.getElementById('scfile')||{}).files ? document.getElementById('scfile').files.length : -1,
+        modal: !!document.querySelector('#modal .sh')
+      })`);
+      log('page state:', info);
+    } catch (e) { log('page state unavailable:', e.message); }
+  };
+
   const waitFor = async (expression, ms, what) => {
     const until = Date.now() + ms;
     while (Date.now() < until) {
       try { if (await evaluate(expression)) return true; } catch (e) { /* page busy */ }
       await sleep(400);
     }
+    await diagnose();
     return fail('timed out waiting for ' + what);
   };
 
