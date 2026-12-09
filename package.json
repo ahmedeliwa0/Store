@@ -1,0 +1,18 @@
+{
+  "name": "store-app-shell",
+  "version": "1.0.0",
+  "private": true,
+  "description": "إدارة المتجر — Android shell (Capacitor) around the web app in this repo",
+  "scripts": {
+    "web:sync": "node scripts/sync-web.mjs",
+    "android:sync": "npm run web:sync && npx cap sync android",
+    "android:build": "npm run android:sync && cd android && ./gradlew assembleRelease"
+  },
+  "dependencies": {
+    "@capacitor/android": "7.6.11",
+    "@capacitor/core": "7.6.11"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "7.6.11"
+  }
+}

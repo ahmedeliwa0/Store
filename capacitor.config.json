@@ -1,0 +1,12 @@
+{
+  "appId": "com.ahmedeliwa.store",
+  "appName": "إدارة المتجر",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "captureInput": true,
+    "webContentsDebuggingEnabled": true
+  }
+}

@@ -1,0 +1,128 @@
+name: Android APK
+
+# Builds the إدارة المتجر Android app on GitHub's machines, so no Android Studio is
+# needed anywhere. Every push to main rebuilds it, so the APK always carries the same
+# web app that GitHub Pages is serving. The signed APK is attached to the "apk" release:
+#   https://github.com/ahmedeliwa0/Store/releases/download/apk/store.apk
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'native.js'
+      - 'sw.js'
+      - 'manifest.json'
+      - 'icon-192.png'
+      - 'icon-512.png'
+      - 'apple-touch-icon.png'
+      - 'capacitor.config.json'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'scripts/**'
+      - 'android/**'
+      - '.github/workflows/android.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: assembleRelease
+    runs-on: ubuntu-latest
+    env:
+      # keep the Android user home (and the debug keystore it holds) somewhere writable;
+      # the runner context is not available in a job-level env, so use the workspace path
+      ANDROID_USER_HOME: ${{ github.workspace }}/.android-user-home
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      # The ubuntu runner image already ships the Android SDK; just make sure the
+      # platform and build-tools this project needs are installed and licensed.
+      - name: Install Android platform + build tools
+        run: |
+          mkdir -p "$ANDROID_USER_HOME"
+          SDKM="$(command -v sdkmanager || echo "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager")"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Install npm packages
+        run: npm ci
+
+      # The signing key is a repo secret (it is never committed). Decode it to
+      # $RUNNER_TEMP for this job only; never print it, never commit it.
+      - name: Restore signing key
+        env:
+          STORE_KEYSTORE_B64: ${{ secrets.STORE_KEYSTORE_B64 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          if [ -z "${STORE_KEYSTORE_B64:-}" ]; then
+            echo "::error::STORE_KEYSTORE_B64 is not set on this repo; the APK cannot be signed."
+            exit 1
+          fi
+          printf '%s' "$STORE_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/store-release.jks"
+          chmod 600 "$RUNNER_TEMP/store-release.jks"
+
+      - name: Build signed APK
+        id: build
+        env:
+          STORE_KEYSTORE: ${{ runner.temp }}/store-release.jks
+          STORE_KEYSTORE_PASS: ${{ secrets.STORE_KEYSTORE_PASS }}
+          STORE_KEY_ALIAS: ${{ secrets.STORE_KEY_ALIAS }}
+        run: |
+          chmod +x android/gradlew
+          bash scripts/build-apk.sh
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: store-apk
+          path: dist/store.apk
+          if-no-files-found: error
+
+      # One rolling release, so the download link never changes:
+      # /releases/download/apk/store.apk
+      - name: Publish the APK to the release
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          VER="${{ steps.build.outputs.version }}"
+          CODE="${{ steps.build.outputs.version_code }}"
+          SHA="${{ steps.build.outputs.sha256 }}"
+          SIZE="${{ steps.build.outputs.size }}"
+          TAG="apk"
+          NOTES="$(printf '%s\n' \
+            "APK لتطبيق إدارة المتجر — نسخة الويب $VER" \
+            "" \
+            "| | |" \
+            "|---|---|" \
+            "| versionName | $VER |" \
+            "| versionCode | $CODE |" \
+            "| sha256 | \`$SHA\` |" \
+            "| bytes | $SIZE |" \
+            "| commit | $GITHUB_SHA |" \
+            "" \
+            "ثبّت الملف store.apk على الموبايل (اسمح بالتثبيت من مصدر غير معروف). التحديث بيثبت فوق القديم من غير ما البيانات تتأثر.")"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "إدارة المتجر — APK" --notes "$NOTES"
+          fi
+          gh release upload "$TAG" "dist/store.apk" "dist/store-$VER.apk" --clobber
+          gh release edit "$TAG" --notes "$NOTES"
+          echo "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/store.apk"
