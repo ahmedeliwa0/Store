@@ -141,6 +141,9 @@ jobs:
           name: store-apk
           path: dist
 
+      - name: Draw the test barcode
+        run: python3 scripts/make-ean13.py ean13.png 629104150021
+
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -164,6 +167,11 @@ jobs:
             sleep 3
             adb exec-out screencap -p > shot-2-after-back.png
             adb shell dumpsys package com.ahmedeliwa.store | grep -m2 -E 'versionName|versionCode'
+            # مسح الباركود من صورة: الباركود التجريبي بيتحط في معرض الجهاز، والتطبيق لازم
+            # يقراه من نفس input الصور، يلاقي القطعة، ويفتح كارت التفاصيل
+            adb push ean13.png /sdcard/Pictures/ean13.png
+            adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/ean13.png > /dev/null || true
+            node scripts/e2e-scan.mjs
             adb logcat -d -s Capacitor/Console:* Capacitor:* chromium:* > logcat.txt || true
             # the APK-only shim (back hook, printing, saving) must really be running
             # (one line: the emulator action runs this script line by line)
@@ -175,4 +183,5 @@ jobs:
           name: smoke-shots
           path: |
             shot-*.png
+            scan-card.png
             logcat.txt

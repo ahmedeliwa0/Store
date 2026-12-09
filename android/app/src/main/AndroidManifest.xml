@@ -47,6 +47,9 @@
         </provider>
     </application>
 
+    <!-- the barcode scanner: getUserMedia inside the WebView needs the app to hold CAMERA,
+         Capacitor then grants the WebView's camera request when Android allows it -->
+    <uses-permission android:name="android.permission.CAMERA" />
     <!-- Firestore, Firebase Auth and the Firebase SDK downloads need the network -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- phones older than Android 10 save the exported backup/CSV next to the other Downloads -->

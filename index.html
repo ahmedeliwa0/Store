@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#07070c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><title>إدارة المتجر</title><meta name="apple-mobile-web-app-title" content="إدارة المتجر"><meta name="application-name" content="إدارة المتجر"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#07070c;color:#efeef8}html{background:var(--bg,#07070c)}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<script src="scan.js" defer></script>
 <style>
 .fit{width:auto;min-width:110px;max-width:100%;display:block}
 .pr3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:2px}.pr3 label{display:flex!important;flex-direction:column;gap:4px;min-width:0;margin:0;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pr3 input{width:100%!important;min-width:0!important;max-width:100%;box-sizing:border-box;font-size:13px;padding:4px 3px;text-align:center;margin:0}
@@ -1689,7 +1690,7 @@ function openFilters(){
   $('#fclr').onclick=()=>{clearF();const s=$('.sh')?$('.sh').scrollTop:0;openFilters();const s2=$('.sh');if(s2)s2.scrollTop=s};
 }
 /* نسخة التطبيق — غيّر الرقم هنا وبس عند كل إصدار */
-const APP_VER='3.9';const BUILD_STAMP='2026-12-08 13:50';
+const APP_VER='3.10';const BUILD_STAMP='2026-12-10 01:05';
 /* ---------- 4) المعرض: نفس التفاعل القديم + فلتر بيغطي كل خصائص القطعة ---------- */
 function invLive(){
   const cats=(facetDefs().find(f=>f.k==='cat')||{vals:[]}).vals;
@@ -1856,19 +1857,34 @@ function openReorder(){
 
 /* ---------- 8) ماسح الباركود بالكاميرا (BarcodeDetector + بديل كتابة) ---------- */
 let CAM=null,CAMRAF=0;
-function camStop(){try{if(CAM)CAM.getTracks().forEach(t=>t.stop())}catch(e){}CAM=null;try{if(CAMRAF)cancelAnimationFrame(CAMRAF)}catch(e){}CAMRAF=0}
+function camStop(){try{if(CAM)CAM.getTracks().forEach(t=>t.stop())}catch(e){}CAM=null;try{if(CAMRAF)cancelAnimationFrame(CAMRAF)}catch(e){}CAMRAF=0;try{if(window.StoreScan)StoreScan.stop()}catch(e){}}
 function scanSheet(onCode,title){
-  const can=('BarcodeDetector' in window)&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia;
+  const ss=window.StoreScan;
+  const can=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
   const finish=c=>{camStop();close();try{onCode(normCode(c))}catch(e){console.error(e)}};
   sheet(`<div class="nm" style="font-size:17px">${esc(title||'مسح الباركود')}</div>
-  ${can?`<div style="position:relative;margin-top:10px;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:3/4;max-height:46vh"><video id="scv" playsinline muted autoplay style="width:100%;height:100%;object-fit:cover"></video>
+  ${can?`<div style="position:relative;margin-top:10px;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:3/4;max-height:42vh"><video id="scv" playsinline muted autoplay style="width:100%;height:100%;object-fit:cover"></video>
   <div style="position:absolute;inset:18% 10%;border:2px solid rgba(116,102,247,.9);border-radius:12px"></div></div>
   <div class="sub" id="scst" style="text-align:center;margin-top:6px">وجّه الكاميرا على الباركود…</div>`
-  :`<div class="dis" style="margin:10px 0">المتصفح ده مش بيدعم قراءة الباركود بالكاميرا (بيشتغل على كروم أندرويد). اكتب الكود تحت.</div>`}
-  <label>أو اكتب الكود</label><div style="display:flex;gap:8px"><input id="scm" inputmode="numeric" autocomplete="off" autocapitalize="off" placeholder="الكود" style="flex:1 1 0;min-width:0"><button class="btn" id="scgo" style="padding:10px 16px">تأكيد</button></div>`,()=>{camStop();close()});
+  :`<div class="dis" style="margin:10px 0">مش قادر أفتح الكاميرا هنا. اختار صورة من المعرض أو اكتب الكود تحت.</div>`}
+  <label class="btn g" style="position:relative;margin:10px 0 0;text-align:center;padding:13px;font-size:14px;display:block">صورة من المعرض<input id="scfile" type="file" accept="image/*" style="position:absolute;inset:0;opacity:0;width:100%;height:100%"></label>
+  <div class="sub" id="scgal" style="text-align:center;margin-top:4px;min-height:16px"></div>
+  <label style="margin-top:8px">أو اكتب الكود</label><div style="display:flex;gap:8px"><input id="scm" inputmode="numeric" autocomplete="off" autocapitalize="off" placeholder="الكود" style="flex:1 1 0;min-width:0"><button class="btn" id="scgo" style="padding:10px 16px">تأكيد</button></div>`,()=>{camStop();close()});
   const ov=$('.ov');if(ov)ov.onclick=e=>{if(e.target.classList.contains('ov')){camStop();close()}};
   const go=()=>{const v=$('#scm').value.trim();if(!v)return $('#scm').focus();finish(v)};
   $('#scgo').onclick=go;$('#scm').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};
+  /* صورة من المعرض: نفس نتيجة المسح بالكاميرا بالظبط */
+  $('#scfile').onchange=async e=>{
+    const f=e.target.files&&e.target.files[0];if(!f)return;
+    const st=$('#scgal');const setT=t=>{const x=$('#scgal');if(x)x.textContent=t};
+    setT('جاري قراءة الصورة…');
+    if(!ss){setT('قراءة الباركود من الصور مش متاحة هنا — اكتب الكود');return}
+    try{
+      const code=await ss.decodeFile(f);
+      if(code){finish(code);return}
+      setT('مفيش باركود واضح في الصورة — جرّب صورة أقرب أو اكتب الكود');
+    }catch(err){setT('مش قادر أقرا الصورة — جرّب صورة تانية أو اكتب الكود')}
+  };
   if(!can)return setTimeout(()=>{const i=$('#scm');if(i)i.focus()},60);
   (async()=>{
     const v=$('#scv');if(!v)return;
@@ -1876,12 +1892,13 @@ function scanSheet(onCode,title){
       CAM=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
       v.srcObject=CAM;await v.play();
     }catch(e){
-      const s=$('#scst');if(s)s.textContent='مش قادر أفتح الكاميرا ('+((e&&e.name==='NotAllowedError')?'الصلاحية مرفوضة':'مش متاحة هنا')+'). اكتب الكود تحت.';
+      const s=$('#scst');if(s)s.textContent='مش قادر أفتح الكاميرا ('+((e&&e.name==='NotAllowedError')?'الصلاحية مرفوضة':'مش متاحة هنا')+'). اختار صورة أو اكتب الكود تحت.';
       const i=$('#scm');if(i)i.focus();return}
+    if(ss){ss.startVideo(v,code=>{hap(30);finish(code)});return}
     let det=null;
     try{det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','code_39','code_93','itf','codabar','qr_code']})}
     catch(e){try{det=new BarcodeDetector()}catch(x){}}
-    if(!det){const s=$('#scst');if(s)s.textContent='المتصفح مش بيدعم القراءة، اكتب الكود تحت';return}
+    if(!det){const s=$('#scst');if(s)s.textContent='المتصفح مش بيدعم القراءة، اختار صورة أو اكتب الكود تحت';return}
     const tick=async()=>{
       if(!CAM||!document.getElementById('scv'))return;
       try{const r=await det.detect(v);if(r&&r.length&&r[0].rawValue){hap(30);finish(r[0].rawValue);return}}catch(e){}
@@ -2383,17 +2400,82 @@ function bcBind(it){
   @media(prefers-reduced-motion:reduce){.card,.btn,.chip{transition:none}}`;
   document.head.appendChild(st)})();
 
-/* مسح كود → إضافة المقاس واللون بالظبط للأوردر */
-function scanForOrder(){
-  scanSheet(code=>{
-    const hit=findByCode(code);
-    if(!hit)return toast('مفيش قطعة بالكود ده — جرّب تدوّر بالاسم');
-    if(hit.si<0)return chooseVar(hit.it.id,null,pickItem);
-    if(!avail(hit.it,hit.si,hit.c)&&!tot(hit.it))return toast('القطعة دي خلصت');
-    if(avail(hit.it,hit.si,hit.c)<1)return toast('المقاس ده خلص');
-    addLine(hit.it.id,hit.si,hit.c||undefined);
-    drawOrder();
-  },'مسح قطعة للأوردر')}
+/* مسح كود → كارت القطعة (تفاصيل + إضافة للأوردر + تعديل + ملصق) */
+function scanForOrder(){scanSheet(code=>openScanResult(code),'مسح قطعة للأوردر')}
+
+/* كارت القطعة بعد المسح: الصورة، الاسم، الكود، المقاسات والألوان بالأعداد، السعر، آخر حركة */
+function openScanResult(code){
+  const hit=findByCode(code);
+  if(!hit){
+    sheet(`<div class="nm" style="font-size:17px">مفيش قطعة بالكود ده</div>
+    <div class="dis" style="margin:10px 0;font-size:17px;text-align:center;font-weight:800">${esc(code)}</div>
+    <button class="btn" id="snew" style="width:100%;padding:14px">أضف قطعة بالكود ده</button>
+    <button class="btn g" id="sagain" style="width:100%;margin-top:8px;padding:12px">امسح تاني</button>`,close,1);
+    $('#snew').onclick=()=>newItemWithCode(code);
+    $('#sagain').onclick=()=>scanForOrder();
+    return}
+  const it=hit.it,vs=variantCodes(it),ph=photosOf(it)[0];
+  const mv=sales.filter(x=>x.itemId===it.id||(it.code&&x.code===it.code)).sort((a,b)=>b.ts-a.ts)[0];
+  const lastMove=mv?((mv.ret?'مرتجع':'بيع')+' • '+dy(mv.ts)+' • '+N(mv.price)+' ج'+(mv.size?' • '+mv.size:'')+(mv.color?' • '+mv.color:'')):'مفيش حركة مسجلة';
+  const marked=v=>hit.si===v.si&&(hit.ci<0||hit.ci===v.ci);
+  const rows=vs.map((v,i)=>`<div class="row" data-svi="${i}" style="cursor:pointer;${marked(v)?'outline:2px solid var(--ac);border-radius:10px':''}">
+    <div class="grow"><div class="nm" style="font-size:13.5px">${esc(v.label)}</div>${v.bc?`<div class="sub">كود ${esc(v.bc)}</div>`:''}</div>
+    <div style="font-weight:800;color:${v.q>0?'var(--ok)':'var(--red)'}">${v.q}</div></div>`).join('');
+  sheet(`<div class="nm" style="font-size:17px">${esc(it.name)}</div>
+  <div style="display:flex;gap:10px;margin-top:10px;align-items:flex-start">
+    ${ph?`<img src="${esc(ph)}" style="width:88px;height:88px;object-fit:cover;border-radius:12px" alt="">`:''}
+    <div class="grow">
+      <div class="sub">كود: <b style="color:var(--tx)">${esc(code)}</b>${it.code&&it.code!==code?' • كود القطعة '+esc(it.code):''}</div>
+      <div style="font-size:19px;font-weight:800;margin-top:4px">${N(it.price)} ج</div>
+      <div class="sub">${esc([it.cat,it.loc].filter(Boolean).join(' • '))}</div>
+      <div class="sub">${vs.reduce((a,v)=>a+v.q,0)} قطعة متاحة</div>
+    </div></div>
+  <div class="sub" style="margin-top:12px;font-weight:700">المقاسات والألوان (المتاح)</div>
+  <div>${rows||'<div class="empty">مفيش مقاسات</div>'}</div>
+  <div class="sub" style="margin-top:12px">آخر حركة: ${esc(lastMove)}</div>
+  <div style="display:flex;gap:8px;margin-top:14px">
+    <button class="btn grow" id="sadd" style="padding:14px">أضف للأوردر</button>
+    <button class="btn g" id="sedit" style="padding:14px">تعديل</button>
+    <button class="btn g" id="sprt" style="padding:14px">ملصق</button></div>
+  <button class="btn g" id="sagain" style="width:100%;margin-top:8px;padding:12px">امسح تاني</button>`,close,1);
+  const addVariant=v=>{
+    if(!v)return;
+    if(v.q<1)return toast('المقاس ده خلص');
+    addLine(it.id,v.si,v.ci>=0?v.c:undefined);
+    drawOrder()};
+  const add=()=>{
+    if(hit.si<0)return chooseVar(it.id,null,pickItem);
+    addVariant({si:hit.si,ci:hit.ci,c:hit.c,q:avail(it,hit.si,hit.c)})};
+  $('#sadd').onclick=add;
+  $('#sedit').onclick=()=>edit(it.id);
+  $('#sprt').onclick=()=>printLabelItem(it);
+  $('#sagain').onclick=()=>scanForOrder();
+  document.querySelectorAll('[data-svi]').forEach(r=>r.onclick=()=>addVariant(vs[+r.dataset.svi]))}
+
+/* كود جديد مش موجود في المخزون: نفتح شاشة الإضافة والكود متكتوب جاهز */
+function newItemWithCode(code){
+  ed={id:null,name:'',code:code,cat:'',color:'',price:'',photo:'',sizes:[{s:'',q:1}]};
+  drawEd()}
+
+/* ملصق قطعة واحدة (كل مقاس ولون بكوده) */
+function printLabelItem(it){
+  printCSS();
+  const vs=variantCodes(it).filter(v=>v.bc);
+  if(!vs.length)return toast('القطعة دي ملهاش أكواد باركود لسه');
+  let box=document.getElementById('lblprint');
+  if(box)box.remove();
+  box=document.createElement('div');box.id='lblprint';
+  vs.forEach(v=>{
+    const d=document.createElement('div');d.className='lbl';
+    const nm=document.createElement('div');nm.className='n';nm.textContent=it.name;
+    const sm=document.createElement('div');sm.className='s';sm.textContent=v.label;
+    const pz=document.createElement('div');pz.className='p';pz.textContent=N(it.price)+' ج';
+    const cv=document.createElement('canvas');
+    d.appendChild(nm);d.appendChild(sm);d.appendChild(pz);d.appendChild(cv);
+    box.appendChild(d);
+    drawBarcode(cv,v.bc,{w:200,h:38})});
+  document.body.appendChild(box);
+  setTimeout(()=>{window.print();setTimeout(()=>{try{box.remove()}catch(e){}},2500)},200)}
 
 /* ---------- 14) سجل التنقل: السحب/الرجوع بيرجع خطوة في الشيتات وفي الصفحات ---------- */
 var NAVSTK=[],NAVSKIP=0,NAVPOP=false,SWIPEBACK=0;
