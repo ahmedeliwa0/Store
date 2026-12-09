@@ -180,6 +180,22 @@ async function main() {
   if (!unknown.includes(CODE)) fail('the unknown-code sheet does not show the scanned code');
   log('PASS: unknown code -> create with the code filled in');
 
+  // The camera path: the app has to be able to open the camera inside the WebView (getUserMedia
+  // needs Android to grant CAMERA to the app first). An emulator may not have a camera at all, so
+  // this one reports instead of failing.
+  await evaluate("items=[]; true");
+  await evaluate('scanForOrder(); true');
+  await waitFor("!!document.getElementById('scv')", 8000, 'the camera view');
+  await sleep(4000);
+  const cam = await evaluate(`JSON.stringify({
+    stream: !!(document.getElementById('scv')||{}).srcObject,
+    note: (document.getElementById('scst')||{}).textContent||''
+  })`);
+  log('camera:', cam);
+  const camInfo = JSON.parse(cam);
+  if (camInfo.stream) log('PASS: the camera stream runs inside the app');
+  else log('NOTE: no camera on this emulator (on the phone the app asks for the camera permission)');
+
   c.ws.close();
   log('all checks passed');
 }
