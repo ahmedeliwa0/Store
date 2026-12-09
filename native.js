@@ -56,4 +56,10 @@
   }, true);
 
   window.__storeShell = true;
+  // Printed to the WebView console so the CI smoke test can see that this file really ran
+  // inside the APK (and not only in the browser, where it is not loaded at all).
+  try {
+    console.log('[store-shell] ready back=' + (typeof window.__storeBack) +
+      ' print=' + (typeof shell.print) + ' save=' + (typeof shell.saveFile));
+  } catch (e) {}
 })();

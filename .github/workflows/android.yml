@@ -165,6 +165,9 @@ jobs:
             adb exec-out screencap -p > shot-2-after-back.png
             adb shell dumpsys package com.ahmedeliwa.store | grep -m2 -E 'versionName|versionCode'
             adb logcat -d -s Capacitor/Console:* Capacitor:* chromium:* > logcat.txt || true
+            # the APK-only shim (back hook, printing, saving) must really be running
+            grep -q 'store-shell] ready back=function' logcat.txt || {
+              echo "::error::native.js did not run inside the app (see logcat.txt)"; exit 1; }
 
       - uses: actions/upload-artifact@v4
         if: always()
