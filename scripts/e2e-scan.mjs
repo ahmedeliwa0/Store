@@ -23,8 +23,14 @@ const log = (...a) => console.log('[e2e]', ...a);
 const fail = (msg) => { console.error('[e2e] FAIL:', msg); process.exit(1); };
 
 async function connect() {
-  const pid = adb('shell', 'pidof', PKG);
-  if (!pid) fail('the app is not running');
+  adb('shell', 'am', 'start', '-n', `${PKG}/.MainActivity`);
+  let pid = '';
+  for (let i = 0; i < 20 && !pid; i++) {
+    try { pid = adb('shell', 'pidof', PKG); } catch (e) { pid = ''; }
+    if (!pid) await sleep(500);
+  }
+  if (!pid) fail('the app did not start');
+  await sleep(1500);
   adb('forward', 'tcp:9222', `localabstract:webview_devtools_remote_${pid}`);
   for (let i = 0; i < 30; i++) {
     try {
@@ -105,6 +111,13 @@ async function main() {
   const { nodeId } = await c.send('DOM.querySelector', { nodeId: doc.root.nodeId, selector: '#scfile' });
   if (!nodeId) fail('the gallery input is missing');
   await c.send('DOM.setFileInputFiles', { files: [IMAGE], nodeId });
+  await sleep(1200);
+  // some builds set the files without firing change; the app starts by writing a note in #scgal
+  const started = await evaluate("(function(){const g=document.getElementById('scgal');return !!(g&&g.textContent)})()");
+  if (!started) {
+    await evaluate("(function(){const i=document.getElementById('scfile');if(i)i.dispatchEvent(new Event('change',{bubbles:true}));return true})()");
+    log('fired the change event by hand');
+  }
   log('handed the picture to the gallery input');
 
   // 4. the card has to open with the item that code belongs to
@@ -133,6 +146,11 @@ async function main() {
   const doc2 = await c.send('DOM.getDocument', { depth: -1 });
   const q2 = await c.send('DOM.querySelector', { nodeId: doc2.root.nodeId, selector: '#scfile' });
   await c.send('DOM.setFileInputFiles', { files: [IMAGE], nodeId: q2.nodeId });
+  await sleep(1200);
+  const started2 = await evaluate("(function(){const g=document.getElementById('scgal');return !!(g&&g.textContent)})()");
+  if (!started2) {
+    await evaluate("(function(){const i=document.getElementById('scfile');if(i)i.dispatchEvent(new Event('change',{bubbles:true}));return true})()");
+  }
   await waitFor("(function(){const s=document.querySelector('.sh');return !!(s&&s.innerText.includes('مفيش قطعة بالكود ده'))})()",
     20000, 'the unknown-code sheet');
   const unknown = await evaluate("document.querySelector('.sh').innerText");
