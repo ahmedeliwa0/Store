@@ -8,5 +8,6 @@
   "android": {
     "captureInput": true,
     "webContentsDebuggingEnabled": true
-  }
+  },
+  "loggingBehavior": "production"
 }
