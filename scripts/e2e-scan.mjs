@@ -114,8 +114,10 @@ async function main() {
   if (!shell) fail('scan.js did not load inside the app');
 
   // 1. stand-in inventory: one item whose barcode is the code in the picture
+  // the barcode of a coloured variant lives on the colour entry (that is how the app stores it)
   await evaluate(`items=[{id:'e2e-1',name:${JSON.stringify(ITEM)},code:'',cat:'تيشيرت',loc:'أ',price:250,
-    photo:'',sizes:[{s:'M',t:'size',q:3,bc:${JSON.stringify(CODE)},cq:[{c:'أحمر',q:3}]}]}];true`);
+    photo:'',bc:${JSON.stringify(CODE)},
+    sizes:[{s:'M',t:'size',q:3,cq:[{c:'أحمر',q:3,bc:${JSON.stringify(CODE)}}]}]}];true`);
   log('inventory stubbed with one item for', CODE);
 
   // 2. open the scanner
