@@ -39,6 +39,36 @@ import { esc, N, tot, uid, norm, csvEsc, csvDate, csvDay } from './data/text';
 import { createStockScreen, mbarReserve, resetStockMode, setStockMode, stockState } from './screens/stock';
 import { createScanner } from './screens/scanner';
 import { createCountScreen } from './screens/count';
+import { createSheets } from './screens/sheets';
+/* The sheets and the piece form. It owns the draft, so the page reads it with
+   getEd() and writes it with setEd(); the rest of the page's names come in as
+   thunks because most of them are declared after this point. */
+var SHEETS = createSheets({
+  $: (s) => $(s), esc: (s) => esc(s), N: (n) => N(n), ic: (n) => ic(n), hap: (n) => hap(n),
+  toast: (m, u) => toast(m, u), uid: (p) => uid(p), norm: (s) => norm(s),
+  db: () => db, items: () => items, stk: () => stk,
+  cfg: () => cfg, setCfg: (v) => { cfg = v; },
+  ROLE: () => ROLE, PROFIT_ON: () => PROFIT_ON, LOCS: () => LOCS, GRPS: () => GRPS,
+  allLocs: () => allLocs(), allGrps: () => allGrps(), grpName: (k) => grpName(k),
+  colorsOf: (it) => colorsOf(it), cqGet: (x, c) => cqGet(x, c), cqPrGet: (x, c) => cqPrGet(x, c),
+  szH: (x) => szH(x), szPr: (it, x) => szPr(it, x), szList: () => szList(), saveSz: (x, sc) => saveSz(x, sc),
+  openSizes: (b) => openSizes(b), rowData: (r) => rowData(r), anch: (y0, id) => anch(y0, id),
+  ytop: (id) => ytop(id), lockS: (on) => lockS(on), navPush: (b, k) => navPush(b, k), navDrop: () => navDrop(),
+  stepBack: () => stepBack(), consumeGuard: () => consumeGuard(), ask: (m, o, f) => ask(m, o, f),
+  delDoc: (c, id) => delDoc(c, id), toStock: (it) => toStock(it), sellForm2: (id, i) => sellForm2(id, i),
+  ensureCodes: (it) => ensureCodes(it), bcBlock: (it) => bcBlock(it), bcBind: (it) => bcBind(it),
+  gal: (it) => gal(it), initGal: () => initGal(), scanSheet: (cb, t) => scanSheet(cb, t),
+  stkShow: (id) => stkShow(id), addRow: () => addRow(), renLRow: () => renLRow(), renRow: () => renRow(),
+});
+var sheet = SHEETS.sheet;
+var close = SHEETS.close;
+var closeNow = SHEETS.closeNow;
+var show = SHEETS.show;
+var edit = SHEETS.edit;
+var drawEd = SHEETS.drawEd;
+var photoNew = SHEETS.photoNew;
+var getEd = SHEETS.getEd;
+var setEd = SHEETS.setEd;
 var LF = createLocalFirst({ toast: (m, u) => toast(m, u) });
 var STOCK = createStockScreen({
   stk: () => stk, ready: () => ready, draft: () => stkDraft,

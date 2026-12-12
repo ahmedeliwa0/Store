@@ -35,6 +35,17 @@ declare var stockState: any;
 declare var scanSheet: any;
 /* created by the build head from src/screens/count.ts */
 declare var countSheet: any;
+/* created by the build head from src/screens/sheets.ts */
+declare var SHEETS: any;
+declare var sheet: any;
+declare var close: any;
+declare var closeNow: any;
+declare var show: any;
+declare var edit: any;
+declare var drawEd: any;
+declare var photoNew: any;
+declare var getEd: any;
+declare var setEd: any;
 declare var setRole: any;
 declare var showGate: any;
 declare var OWNER_UID: any;

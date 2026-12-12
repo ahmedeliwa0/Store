@@ -112,7 +112,7 @@ function stkAdd(){
   <div style="display:flex;gap:8px;margin-top:12px"><label class="btn g grow" style="${ls}">${ic('image')}من المعرض<input id="sf" type="file" accept="image/*" multiple style="${is}"></label><label class="btn g grow" style="${ls}">${ic('cam')}تصوير<input id="sf2" type="file" accept="image/*" capture="environment" style="${is}"></label></div>
   <button class="btn g" id="sn2" style="margin-top:10px;width:100%">+ قطعة بتفاصيلها (اسم، سعر، ألوان، مقاسات)</button><button class="btn g" id="sc" style="margin-top:14px;width:100%">إغلاق</button>`);
   dProg();
-  $('#sc').onclick=close;kcBind();if($('#ksc'))$('#ksc').onclick=()=>scanSheet(c=>{const i=$('#kc');if(i)i.value=c;const b=$('#kca');if(b)b.click()},'مسح كود الإضافة');$('#sn2').onclick=()=>{ed={id:null,name:'',code:'',cat:'',color:'',price:'',photos:[],sizes:[{s:'',q:1}],stockId:uid('k'),stockNew:true};drawEd()};
+  $('#sc').onclick=close;kcBind();if($('#ksc'))$('#ksc').onclick=()=>scanSheet(c=>{const i=$('#kc');if(i)i.value=c;const b=$('#kca');if(b)b.click()},'مسح كود الإضافة');$('#sn2').onclick=()=>{setEd({id:null,name:'',code:'',cat:'',color:'',price:'',photos:[],sizes:[{s:'',q:1}],stockId:uid('k'),stockNew:true});drawEd()};
   if($('#sres'))$('#sres').onclick=()=>{D.cam&&D.items.length?stkCam():stkGroup()};
   if($('#sdis'))$('#sdis').onclick=()=>{draftClear();stkAdd()};
   const go=cam=>e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;draftAdd(fs);const d=stkDraft;
@@ -185,9 +185,9 @@ function stkShow(id){const x=stk.find(i=>i.id===id);if(!x)return close();const i
   <div style="display:flex;gap:8px;margin-top:10px"><button class="btn g grow" id="sx">إغلاق</button><button class="btn r" id="sd">حذف</button></div>`);
   initGal();$('#sx').onclick=close;kcShowBind(id);
   const phs=x.photos&&x.photos.length?x.photos:(x.photo?[x.photo]:[]);
-  $('#se').onclick=()=>{ed={...(it?JSON.parse(JSON.stringify(it)):{name:x.note||'',code:x.code||'',cat:'',color:'',price:'',sizes:[{s:'',q:+x.qty||1}]}),id:null,photos:[...phs],stockId:id};drawEd()};
+  $('#se').onclick=()=>{setEd({...(it?JSON.parse(JSON.stringify(it)):{name:x.note||'',code:x.code||'',cat:'',color:'',price:'',sizes:[{s:'',q:+x.qty||1}]}),id:null,photos:[...phs],stockId:id});drawEd()};
   $('#sd').onclick=()=>ask('تحذف القطعة دي من المخزون؟','أيوه، احذف',()=>delDoc('stock',id));
-  $('#sm').onclick=()=>{if(it){ed={...JSON.parse(JSON.stringify(it)),id:null,restoreId:x.itemId,photos:[...phs],fromStock:id}}else ed={id:null,name:x.note||'',code:x.code||'',cat:'',color:'',price:'',photos:[...phs],sizes:[{s:'',q:+x.qty||1}],fromStock:id};drawEd()};
+  $('#sm').onclick=()=>{if(it){setEd({...JSON.parse(JSON.stringify(it)),id:null,restoreId:x.itemId,photos:[...phs],fromStock:id})}else setEd({id:null,name:x.note||'',code:x.code||'',cat:'',color:'',price:'',photos:[...phs],sizes:[{s:'',q:+x.qty||1}],fromStock:id});drawEd()};
 }
 const lastV={},RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 function animAll(){document.querySelectorAll('.sum b[id^=v]').forEach(el=>{

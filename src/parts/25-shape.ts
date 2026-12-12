@@ -80,7 +80,7 @@ function openScanResult(code){
 
 /* كود جديد مش موجود في المخزون: نفتح شاشة الإضافة والكود متكتوب جاهز */
 function newItemWithCode(code){
-  ed={id:null,name:'',code:code,cat:'',color:'',price:'',photo:'',sizes:[{s:'',q:1}]};
+  setEd({id:null,name:'',code:code,cat:'',color:'',price:'',photo:'',sizes:[{s:'',q:1}]});
   drawEd()}
 
 /* ملصق قطعة واحدة (كل مقاس ولون بكوده) */

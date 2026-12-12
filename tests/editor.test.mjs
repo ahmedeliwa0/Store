@@ -8,7 +8,7 @@ import { boot } from './lib/dom.mjs';
 import { seedData } from './lib/seed.mjs';
 
 const openEditor = app =>
-  app.ev("edit(null);ed.sizes=[{s:'M',t:'size',q:1}];ed.cat='تيشيرتات';ed.price='100';drawEd()");
+  app.ev("edit(null);const d=getEd();d.sizes=[{s:'M',t:'size',q:1}];d.cat='تيشيرتات';d.price='100';drawEd()");
 
 const itemWrites = app => app.fs.writes().filter(w => w.c === 'items' && w.op === 'set');
 
