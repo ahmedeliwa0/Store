@@ -35,17 +35,15 @@
   const sheet0=sheet;
   let routing=false;
   sheet=function(h,b,lg){
-    if(!routing){
+    if(!routing&&window.__ionicReady){
       const t=titleOf(String(h));
       if(GROUP.indexOf(t)>=0){
-        load().then(function(ok){
-          if(!ok){sheet0.call(null,h,b,lg);return}   /* مفيش شل؟ الشيت العادي */
-          routing=true;
-          try{window.__ionicPush(String(h),t)}finally{routing=false}
-        });
+        routing=true;
+        try{window.__ionicPush(String(h),t)}finally{routing=false}
         return;
       }
     }
+    /* لسه الملف ماجاش (أول ثانية بعد الفتح)؟ الشيت العادي — بيفضل شغال */
     return sheet0.apply(this,arguments);
   };
 
@@ -64,5 +62,5 @@
   };
 
   /* نجهّز الملف قبل ما يحتاجه، عشان أول ضغطة ماتستناش تحميل */
-  setTimeout(load,1200);
+  setTimeout(load,300);
 })();

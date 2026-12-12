@@ -7717,21 +7717,15 @@ function stepBack() {
   const sheet0 = sheet;
   let routing = false;
   sheet = function(h2, b, lg) {
-    if (!routing) {
+    if (!routing && window.__ionicReady) {
       const t3 = titleOf(String(h2));
       if (GROUP.indexOf(t3) >= 0) {
-        load().then(function(ok) {
-          if (!ok) {
-            sheet0.call(null, h2, b, lg);
-            return;
-          }
-          routing = true;
-          try {
-            window.__ionicPush(String(h2), t3);
-          } finally {
-            routing = false;
-          }
-        });
+        routing = true;
+        try {
+          window.__ionicPush(String(h2), t3);
+        } finally {
+          routing = false;
+        }
         return;
       }
     }
@@ -7753,5 +7747,5 @@ function stepBack() {
     }
     if (root0) return root0.apply(this, arguments);
   };
-  setTimeout(load, 1200);
+  setTimeout(load, 300);
 })();

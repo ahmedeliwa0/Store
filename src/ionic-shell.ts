@@ -10,31 +10,31 @@
 /* Only the elements this shell actually uses are registered, so the file stays
    small instead of pulling in every Ionic component. */
 import { defineCustomElement as defineNav } from '@ionic/core/components/ion-nav.js';
-import { defineCustomElement as defineHeader } from '@ionic/core/components/ion-header.js';
-import { defineCustomElement as defineToolbar } from '@ionic/core/components/ion-toolbar.js';
-import { defineCustomElement as defineTitle } from '@ionic/core/components/ion-title.js';
 import { defineCustomElement as defineContent } from '@ionic/core/components/ion-content.js';
-import { defineCustomElement as defineButtons } from '@ionic/core/components/ion-buttons.js';
 import coreCss from '@ionic/core/css/core.css';
 import mdCss from '@ionic/core/css/palettes/dark.always.css';
 import utilsCss from '@ionic/core/css/utils.bundle.css';
 
-[defineNav, defineHeader, defineToolbar, defineTitle, defineContent, defineButtons].forEach((f) => f());
+[defineNav, defineContent].forEach((f) => f());
 
 const style = document.createElement('style');
 style.id = 'ionic-shell-css';
 style.textContent = coreCss + mdCss + utilsCss + `
-  #ionic-shell{position:fixed;inset:0;z-index:40;background:var(--bg,#07070c);display:none;direction:rtl}
+  #ionic-shell{position:fixed;inset:0;z-index:1300;background:var(--bg,#07070c);display:none;direction:rtl}
   #ionic-shell.on{display:block}
   #ionic-shell ion-content{--background:var(--bg,#07070c);--color:var(--tx,#efeef8)}
-  #ionic-shell ion-toolbar{--background:var(--bg,#07070c);--color:var(--tx,#efeef8);
-    --border-color:var(--bd,#252437);--min-height:52px;flex-direction:row-reverse}
-  #ionic-shell ion-title{font:inherit;font-weight:700;font-size:16px;padding-inline:4px}
-  #ionic-shell .iback{background:none;border:0;color:var(--tx,#efeef8);font:inherit;font-size:15px;
-    display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:10px}
+  /* هيدر من عندنا مش ion-toolbar: صف واحد، RTL، وبيعمل stick فوق المحتوى */
+  #ionic-shell .ihead{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:6px;
+    padding:calc(8px + env(safe-area-inset-top,0px)) 8px 8px;
+    background:var(--bg,#07070c);border-bottom:1px solid var(--bd,#252437)}
+  #ionic-shell .ititle{flex:1;min-width:0;font-weight:700;font-size:16px;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;text-align:start;padding-inline:4px}
+  #ionic-shell .iback{flex:none;background:none;border:0;color:var(--tx,#efeef8);font:inherit;
+    font-size:15px;display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:10px}
   #ionic-shell .iback:active{background:rgba(255,255,255,.07)}
   #ionic-shell .app-page{padding:4px 16px calc(28px + env(safe-area-inset-bottom,0px))}
-  #ionic-shell .app-page .nm{font-size:19px}
+  /* العنوان مكتوب في الهيدر، فالسطر اللي جوه الشاشة بيتشال بدل ما يتكرر */
+  #ionic-shell .app-page>.nm:first-child{display:none}
 `;
 document.head.appendChild(style);
 
@@ -47,10 +47,10 @@ class AppPage extends HTMLElement {
   render() {
     const html = this.getAttribute('data-html') || '';
     const title = this.getAttribute('data-title') || '';
-    this.innerHTML = `<ion-header><ion-toolbar>
-        <ion-buttons slot="start"><button class="iback" type="button">رجوع</button></ion-buttons>
-        <ion-title>${title}</ion-title>
-      </ion-toolbar></ion-header>
+    this.innerHTML = `<div class="ihead">
+        <button class="iback" type="button">رجوع</button>
+        <div class="ititle">${title}</div>
+      </div>
       <ion-content><div class="app-page">${html}</div></ion-content>`;
     const back = this.querySelector('.iback');
     if (back) back.onclick = () => window.__ionicPop();
@@ -63,6 +63,15 @@ shell.id = 'ionic-shell';
 shell.innerHTML = '<ion-nav></ion-nav>';
 document.body.appendChild(shell);
 const nav = shell.querySelector('ion-nav');
+
+/* A page has to be in the document the moment sheet() returns: every screen
+   wires its own buttons by looking them up right after the call. So the page is
+   built into this staging box first, and ion-nav then moves it into its own
+   container (a move keeps the handlers). */
+const stage = document.createElement('div');
+stage.id = 'ionic-stage';
+stage.style.cssText = 'position:absolute;inset:0;visibility:hidden;pointer-events:none';
+shell.appendChild(stage);
 
 let depth = 0;
 const titles: string[] = [];
@@ -84,8 +93,10 @@ window.__ionicPush = function (html, title) {
   el.setAttribute('data-title', title || '');
   titles[depth] = title || '';
   show(true);
+  stage.appendChild(el);
   depth++;
-  if (depth === 1) nav.setRoot(el); else nav.push(el);
+  const moved = depth === 1 ? nav.setRoot(el) : nav.push(el);
+  if (moved && moved.catch) moved.catch(() => {});
   return true;
 };
 
