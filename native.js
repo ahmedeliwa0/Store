@@ -7,10 +7,14 @@
   var Cap = window.Capacitor;
   var shell = (Cap && Cap.Plugins && Cap.Plugins.StoreShell) || null;
 
-  /* 1) الرجوع: نفس منطق الموقع (NAVSTK / navBack) لكن من غير ما يقفل التطبيق
-        لو لسه فيه حاجة مفتوحة. لو مفيش حاجة، بنقول للأندرويد يقفل. */
+  /* 1) الرجوع: خطوة واحدة لورا، بنفس اللي بيعمله زرار «رجوع» جوه الشاشة.
+     stepBack هو اللي بيقفل الشيت المفتوح أو بيرجع للتاب اللي قبله، وبيقول false
+     لما نكون في أول شاشة — ساعتها التطبيق بيسيب الرجوع للخروج اللي له ترتيبه.
+     (navBack القديم بيتشال من app.js لما البناء بيشيل الكود اللي محدش بينادي عليه،
+     فبنعتمد على stepBack وبنحتفظ بالتاني كاحتياطي لو النسخة القديمة لسه موجودة.) */
   window.__storeBack = function () {
     try {
+      if (typeof window.stepBack === 'function') return !!window.stepBack();
       if (window.NAVSTK && window.NAVSTK.length && typeof window.navBack === 'function') {
         window.navBack();
         return true;

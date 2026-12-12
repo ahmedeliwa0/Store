@@ -151,6 +151,25 @@ async function main() {
   if (!running()) fail('the app closed when the question was dismissed');
   log('PASS: back dismisses the question and the app stays open');
 
+  // 2b) back inside the app steps back one level instead of asking to leave. A level is
+  //     pushed the way a tab switch pushes one, so this is the same pop the shop's own
+  //     back button and the gesture do.
+  const pushed = await evaluate("(function(){try{closeNow();NAVSTK.length=0;"
+    + "if(typeof navPush!=='function')return 'no-navpush';"
+    + "navPush(function(){window.__popped=(window.__popped||0)+1},'view');return String(NAVSTK.length)"
+    + "}catch(e){return 'err'}})()");
+  if (pushed === 'no-navpush') {
+    log('NOTE: navPush is not a page global any more, so the one-level back check was skipped');
+  } else {
+    adb('shell', 'input', 'keyevent', '4');
+    await sleep(1300);
+    const after = JSON.parse(await evaluate("JSON.stringify({nav:NAVSTK.length,popped:window.__popped||0,asked:!!document.getElementById('exy')})"));
+    if (after.nav !== 0 || after.popped !== 1) fail('back did not step back one level inside the app: ' + JSON.stringify(after));
+    if (after.asked) fail('back inside the app asked to leave instead of stepping back');
+    if (!running()) fail('the app closed instead of stepping back');
+    log('PASS: back inside the app steps back one level and does not ask to leave');
+  }
+
   // 3) a swipe from the edge at the root asks the same question
   await toRoot();
   swipe();
