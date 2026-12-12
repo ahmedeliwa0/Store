@@ -41,5 +41,3 @@ function doRestore(f){
       for(let i=0;i<L.length;i+=25)await Promise.all(L.slice(i,i+25).map(([c,o])=>{const {id,...r}=o;if(c==='cfg'){const cur=cfg.grps||[],m={locs:[...new Set([...(cfg.locs||[]),...(r.locs||[])])],grps:[...cur,...(r.grps||[]).filter(g=>!cur.some(x=>x.k===g.k))]};return db.collection('cfg').doc(id).set(m)}return db.collection(c).doc(id).set(r)}));
       toast('اترجعت النسخة')})};
   fr.readAsText(f)}
-let CNT={};
-function cntRows(){const r=[];items.forEach(it=>(it.sizes||[]).forEach((x,i)=>{const cs=x.cq&&x.cq.length?x.cq.map(e=>e.c):[''];cs.forEach(c=>r.push({it,i,c,k:it.id+'|'+i+'|'+c,rec:c?cqGet(x,c):(+x.q||0)}))}));return r}

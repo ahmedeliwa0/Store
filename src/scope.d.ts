@@ -33,6 +33,8 @@ declare var setStockMode: any;
 declare var stockState: any;
 /* created by the build head from src/screens/scanner.ts */
 declare var scanSheet: any;
+/* created by the build head from src/screens/count.ts */
+declare var countSheet: any;
 declare var setRole: any;
 declare var showGate: any;
 declare var OWNER_UID: any;

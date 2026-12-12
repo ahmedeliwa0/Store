@@ -38,6 +38,7 @@ import { spOf, cstO, lpOf, cqPrGet, r2, dv, alloc, walOf, payTot, splitC } from 
 import { esc, N, tot, uid, norm, csvEsc, csvDate, csvDay } from './data/text';
 import { createStockScreen, mbarReserve, resetStockMode, setStockMode, stockState } from './screens/stock';
 import { createScanner } from './screens/scanner';
+import { createCountScreen } from './screens/count';
 var LF = createLocalFirst({ toast: (m, u) => toast(m, u) });
 var STOCK = createStockScreen({
   stk: () => stk, ready: () => ready, draft: () => stkDraft,
@@ -53,6 +54,12 @@ var SCANNER = createScanner({
   sheet: (h, b, lg) => sheet(h, b, lg), close: () => close(), hap: (n) => hap(n),
 });
 var scanSheet = SCANNER.scanSheet;
+var COUNT = createCountScreen({
+  items: () => items, db: () => db, $: (s) => $(s), sheet: (h, b, lg) => sheet(h, b, lg), esc: (s) => esc(s), norm: (s) => norm(s),
+  photosOf: (x) => photosOf(x), tot: (x) => tot(x), szT: (x) => szT(x), cqGet: (x, c) => cqGet(x, c), cpS: (x) => cpS(x),
+  toast: (m, u) => toast(m, u), ask: (m, o, f) => ask(m, o, f), toolsSheet: () => toolsSheet(),
+});
+var countSheet = COUNT.countSheet;
 `;
 
 const out = buildSync({
