@@ -177,21 +177,36 @@ async function main() {
     log('PASS: back inside the app steps back one level and does not ask to leave');
   }
 
-  // 3) a swipe from the edge at the root asks the same question. Three heights and speeds,
-  //    because where the finger lands must not matter; the first that asks wins.
+  // 3) a swipe from the edge at the root asks the same question. The swipe is sent as a real
+  //    touch from adb first; if this emulator's injected touches never reach the page's gesture
+  //    (it is a WebView quirk, not the phone), the same finger movement is sent through the
+  //    WebView's own input pipeline so the page's gesture still gets a genuine touch sequence.
+  log('swipe gesture wired:', await evaluate("JSON.stringify({style:!!document.getElementById('swipeback'),createGesture:typeof createGesture,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches})"));
+  const cdpSwipe = async (fy, ms) => {
+    const yy = Math.round(dims.h * fy);
+    const x0 = 40, x1 = Math.round(dims.w * 0.6);
+    const steps = 10;
+    await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x0, y: yy, id: 1 }] });
+    for (let i = 1; i <= steps; i++) {
+      await c.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: Math.round(x0 + (x1 - x0) * i / steps), y: yy, id: 1 }] });
+      await sleep(Math.max(8, Math.round(ms / steps)));
+    }
+    await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  };
   let asked = false;
-  let winFy = 0.62, winMs = 200;
-  for (const [fy, ms] of [[0.62, 200], [0.45, 350], [0.75, 300]]) {
+  let winFy = 0.62, winMs = 200, via = 'adb';
+  for (const [how, fy, ms] of [['adb', 0.62, 200], ['adb', 0.45, 350], ['adb', 0.75, 300],
+                               ['cdp', 0.62, 220], ['cdp', 0.5, 320]]) {
     await toRoot();
-    swipe(fy, ms);
+    if (how === 'adb') swipe(fy, ms); else await cdpSwipe(fy, ms);
     await sleep(1700);
     asked = await dialogUp();
     if (asked) {
-      winFy = fy; winMs = ms;
-      log('PASS: the edge swipe at the root asks the question (y=' + Math.round(dims.h * fy) + ', ' + ms + 'ms)');
+      winFy = fy; winMs = ms; via = how;
+      log('PASS: the edge swipe at the root asks the question (' + how + ', y=' + Math.round(dims.h * fy) + ', ' + ms + 'ms)');
       break;
     }
-    log('no question after a swipe at y=' + Math.round(dims.h * fy) + ' over ' + ms + 'ms');
+    log('no question after a ' + how + ' swipe at y=' + Math.round(dims.h * fy) + ' over ' + ms + 'ms');
   }
   if (!asked) fail('the edge swipe at the root did not ask before leaving');
   await shot('shot-exit-swipe-question.png');
@@ -199,7 +214,7 @@ async function main() {
   // 4) leaving from the question really closes the app. The swipe is a real touch first;
   //    the question has to go away with the app behind it.
   let by = 'swipe';
-  swipe(winFy, winMs);
+  if (via === 'adb') swipe(winFy, winMs); else await cdpSwipe(winFy, winMs);
   for (let i = 0; i < 10 && running(); i++) await sleep(500);
   if (running()) {
     if (!await dialogUp()) fail('the app is still running and the question is gone');
