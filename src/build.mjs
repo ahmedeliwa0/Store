@@ -52,6 +52,7 @@ import { createExpenses } from './screens/expenses';
 import { createSaleDetail } from './screens/sale-detail';
 import { createPeriod } from './screens/period';
 import { createSales } from './screens/sales';
+import { createSync } from './data/sync';
 import * as APP_VERSION from './data/version';
 import { payLbl, tlab, bothP, szS, hasAB, szT, szH, cpS, cqGet, cqAdd, avail, rowData, saveSz, coverH, photosOf, gal, colorsOf, lineGroups, lineLabel } from './data/variants';
 import { createStockScreen, mbarReserve, resetStockMode, setStockMode, stockState } from './screens/stock';
@@ -416,6 +417,24 @@ var orderRow = SALES.orderRow;
 var profTab = SALES.profTab;
 var fixList = SALES.fixList;
 var dy = SALES.dy;
+/* The boot wiring: the engine, the sign-in and the collection listeners. */
+var SYNC = createSync({
+  state: {
+    get db() { return db; }, set db(v) { db = v; },
+    get items() { return items; }, set items(v) { items = v; },
+    get sales() { return sales; }, set sales(v) { sales = v; },
+    get salesLoaded() { return salesLoaded; }, set salesLoaded(v) { salesLoaded = v; },
+    get stk() { return stk; }, set stk(v) { stk = v; },
+    get days() { return days; }, set days(v) { days = v; },
+    get expenses() { return expenses; }, set expenses(v) { expenses = v; },
+    get cfg() { return cfg; }, set cfg(v) { cfg = v; },
+    get ready() { return ready; }, set ready(v) { ready = v; },
+    get thmMem() { return thmMem; }, set thmMem(v) { thmMem = v; },
+    get lastBk() { return lastBk; }, set lastBk(v) { lastBk = v; },
+  },
+  $: (s) => $(s), LF: () => LF, rnc: (c) => rnc(c), autoClose: () => autoClose(),
+  THM: () => THM(), applyTheme: () => applyTheme(), bkBan: () => bkBan(),
+});
 var downloadCSV = (name, rows) => saveCsv(name, rows, (m, u) => toast(m, u));
 /* the sign-in watcher: it polls for Firebase itself, so it can start here */
 startLoginWatch();
@@ -462,7 +481,7 @@ Object.assign(window, {
   costOf, profitOf, exSum, toLocal, monthWeeks, eod, dayKey, fd, szRows, lineSum,
   openDay, autoClose, noDay, daySum, dayBar, dayStart, dayEnd, dRange, dayBody, dayLog, dayShifts, repText, repLabel, copyTxt, ordW,
   expList, expSheet, ECATS, saleDetail, retDetail, okey, buildNums, rng, ywRow, dayChips,
-  renderSales, upd, bindWk, salesList, orderRow, profTab, fixList, dy,
+  renderSales, upd, bindWk, salesList, orderRow, profTab, fixList, dy, SYNC,
   downloadCSV, toolsSheet, daysSheet, bkBan, doBackup, doRestore, fixPhotos, seedCreate, seedClear, openReports, openLabels, bcBlock, bcBind, ensureCodes, findByCode, variantCodes, printCSS, drawBarcode,
   scanForOrder, openScanResult, newItemWithCode, printLabelItem,
   retOrder, retEdit, exOrder, cancelOrder, restock, colSel,

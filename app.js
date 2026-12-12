@@ -2559,6 +2559,88 @@ function createSales(pg) {
   return { renderSales: renderSales2, upd: upd2, bindWk: bindWk2, salesList: salesList2, orderRow: orderRow2, profTab: profTab2, fixList: fixList2, dy: dy2 };
 }
 
+// src/data/sync.ts
+function createSync(pg) {
+  const st = pg.state;
+  const $2 = pg.$;
+  const LF2 = pg.LF;
+  function start() {
+    (async () => {
+      const sleep = (ms) => new Promise((r3) => setTimeout(r3, ms));
+      await Promise.race([pg.LF().init(), sleep(4e3)]);
+      const getReal = async () => {
+        try {
+          return await window.__getFs();
+        } catch (e) {
+          return null;
+        }
+      };
+      (async () => {
+        let r3 = null;
+        while (!r3) {
+          r3 = await getReal();
+          if (!r3) await sleep(8e3);
+        }
+        const ok = await window.__roleGate();
+        if (ok) pg.LF().attach(r3);
+      })();
+      if (!pg.LF().hasCache()) setTimeout(() => {
+        if (!st.ready && !document.getElementById("diag")) pg.$("#view").innerHTML = '<div class="empty">مش قادر أوصل لقاعدة البيانات. اتأكد من النت ومن قواعد Firestore.</div>';
+      }, 12e3);
+      st.db = pg.LF().db;
+      const er = () => {
+      };
+      st.db.collection("items").onSnapshot((s3) => {
+        st.items = s3.docs.map((d) => ({ id: d.id, ...d.data() }));
+        st.ready = true;
+        pg.rnc("items");
+      }, er);
+      st.db.collection("sales").onSnapshot((s3) => {
+        st.sales = s3.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => b.ts - a.ts);
+        st.salesLoaded = true;
+        pg.rnc("sales");
+        pg.autoClose();
+      }, er);
+      st.db.collection("stock").onSnapshot((s3) => {
+        st.stk = s3.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => b.ts - a.ts);
+        pg.rnc("stock");
+      }, er);
+      st.db.collection("days").onSnapshot((s3) => {
+        st.days = s3.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => b.open - a.open);
+        pg.rnc("days");
+        pg.autoClose();
+      }, er);
+      st.db.collection("expenses").onSnapshot((s3) => {
+        st.expenses = s3.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => b.ts - a.ts);
+        pg.rnc("expenses");
+      }, er);
+      st.db.collection("cfg").onSnapshot((s3) => {
+        const d = s3.docs.find((x) => x.id === "lists"), v = d ? d.data() : {};
+        st.cfg = { locs: v.locs || [], grps: v.grps || [], hg: v.hg || [], hl: v.hl || [], gn: v.gn || {}, sz: v.sz || [] };
+        {
+          const th = s3.docs.find((x) => x.id === "theme"), tm = th && th.data().m;
+          if (tm && tm !== pg.THM()) {
+            st.thmMem = tm;
+            try {
+              localStorage.setItem("jard-theme", tm);
+            } catch (e) {
+            }
+            pg.applyTheme();
+          }
+        }
+        {
+          const bk = s3.docs.find((x) => x.id === "backup");
+          st.lastBk = bk ? +bk.data().ts || 0 : 0;
+        }
+        pg.bkBan();
+        pg.rnc("cfg");
+      }, er);
+      setInterval(pg.autoClose, 3e4);
+    })();
+  }
+  return { start };
+}
+
 // src/data/version.ts
 var APP_VER = "3.11";
 
@@ -5804,6 +5886,83 @@ var orderRow = SALES.orderRow;
 var profTab = SALES.profTab;
 var fixList = SALES.fixList;
 var dy = SALES.dy;
+var SYNC = createSync({
+  state: {
+    get db() {
+      return db;
+    },
+    set db(v) {
+      db = v;
+    },
+    get items() {
+      return items;
+    },
+    set items(v) {
+      items = v;
+    },
+    get sales() {
+      return sales;
+    },
+    set sales(v) {
+      sales = v;
+    },
+    get salesLoaded() {
+      return salesLoaded;
+    },
+    set salesLoaded(v) {
+      salesLoaded = v;
+    },
+    get stk() {
+      return stk;
+    },
+    set stk(v) {
+      stk = v;
+    },
+    get days() {
+      return days;
+    },
+    set days(v) {
+      days = v;
+    },
+    get expenses() {
+      return expenses;
+    },
+    set expenses(v) {
+      expenses = v;
+    },
+    get cfg() {
+      return cfg;
+    },
+    set cfg(v) {
+      cfg = v;
+    },
+    get ready() {
+      return ready;
+    },
+    set ready(v) {
+      ready = v;
+    },
+    get thmMem() {
+      return thmMem;
+    },
+    set thmMem(v) {
+      thmMem = v;
+    },
+    get lastBk() {
+      return lastBk;
+    },
+    set lastBk(v) {
+      lastBk = v;
+    }
+  },
+  $: (s3) => $(s3),
+  LF: () => LF,
+  rnc: (c) => rnc(c),
+  autoClose: () => autoClose(),
+  THM: () => THM(),
+  applyTheme: () => applyTheme(),
+  bkBan: () => bkBan()
+});
 var downloadCSV2 = (name, rows) => downloadCSV(name, rows, (m, u) => toast(m, u));
 startLoginWatch();
 registerServiceWorker();
@@ -5996,6 +6155,7 @@ Object.assign(window, {
   profTab,
   fixList,
   dy,
+  SYNC,
   downloadCSV: downloadCSV2,
   toolsSheet: toolsSheet2,
   daysSheet,
@@ -6657,79 +6817,8 @@ window.addEventListener("resize", () => {
     p.style.transition = "";
   }
 });
-(async () => {
-  const sleep = (ms) => new Promise((r3) => setTimeout(r3, ms));
-  await Promise.race([LF.init(), sleep(4e3)]);
-  const getReal = async () => {
-    try {
-      return await window.__getFs();
-    } catch (e) {
-      return null;
-    }
-  };
-  (async () => {
-    let r3 = null;
-    while (!r3) {
-      r3 = await getReal();
-      if (!r3) await sleep(8e3);
-    }
-    const ok = await window.__roleGate();
-    if (ok) LF.attach(r3);
-  })();
-  if (!LF.hasCache()) setTimeout(() => {
-    if (!ready && !document.getElementById("diag")) $("#view").innerHTML = '<div class="empty">مش قادر أوصل لقاعدة البيانات. اتأكد من النت ومن قواعد Firestore.</div>';
-  }, 12e3);
-  db = LF.db;
-  const er = () => {
-  };
-  db.collection("items").onSnapshot((s3) => {
-    items = s3.docs.map((d) => ({ id: d.id, ...d.data() }));
-    ready = true;
-    rnc("items");
-  }, er);
-  db.collection("sales").onSnapshot((s3) => {
-    sales = s3.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => b.ts - a.ts);
-    salesLoaded = true;
-    rnc("sales");
-    autoClose();
-  }, er);
-  db.collection("stock").onSnapshot((s3) => {
-    stk = s3.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => b.ts - a.ts);
-    rnc("stock");
-  }, er);
-  db.collection("days").onSnapshot((s3) => {
-    days = s3.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => b.open - a.open);
-    rnc("days");
-    autoClose();
-  }, er);
-  db.collection("expenses").onSnapshot((s3) => {
-    expenses = s3.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => b.ts - a.ts);
-    rnc("expenses");
-  }, er);
-  db.collection("cfg").onSnapshot((s3) => {
-    const d = s3.docs.find((x) => x.id === "lists"), v = d ? d.data() : {};
-    cfg = { locs: v.locs || [], grps: v.grps || [], hg: v.hg || [], hl: v.hl || [], gn: v.gn || {}, sz: v.sz || [] };
-    {
-      const th = s3.docs.find((x) => x.id === "theme"), tm = th && th.data().m;
-      if (tm && tm !== THM()) {
-        thmMem = tm;
-        try {
-          localStorage.setItem("jard-theme", tm);
-        } catch (e) {
-        }
-        applyTheme();
-      }
-    }
-    {
-      const bk = s3.docs.find((x) => x.id === "backup");
-      lastBk = bk ? +bk.data().ts || 0 : 0;
-    }
-    bkBan();
-    rnc("cfg");
-  }, er);
-  setInterval(autoClose, 3e4);
-})();
 var RELV = { inv: ["items", "cfg"], stk: ["stock"], sales: ["sales", "days", "expenses"] };
+SYNC.start();
 function dragTile(t3, onDrop) {
   let timer = null, sx = 0, sy = 0, act = false, cl = null, over = null, cw = 0, chh = 0;
   const clean = () => {
