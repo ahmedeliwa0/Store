@@ -10,8 +10,8 @@ import { loadGolden, saveGolden, sha, updating } from './lib/golden.mjs';
 
 const SCREENS = [
   { name: 'inventory', open: ev => ev("tab='inv';render()") },
-  { name: 'inventory-search', open: ev => ev("tab='inv';q='جينز';render()") },
-  { name: 'inventory-filter-loc', open: ev => ev("tab='inv';q='';lowF=false;setFQ({loc:new Set(['أ'])});render()") },
+  { name: 'inventory-search', open: ev => ev("tab='inv';setQ('جينز');render()") },
+  { name: 'inventory-filter-loc', open: ev => ev("tab='inv';setQ('');lowF=false;setFQ({loc:new Set(['أ'])});render()") },
   { name: 'inventory-filter-size', open: ev => ev("tab='inv';setFQ({__size:new Set(['M'])});render()") },
   { name: 'inventory-shortages-filter', open: ev => ev("tab='inv';setFQ({});lowF=true;render()") },
   { name: 'sales-accounts', open: ev => ev("tab='sales';stab='e';sview='n';render()") },

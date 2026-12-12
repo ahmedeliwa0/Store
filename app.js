@@ -3,7 +3,7 @@ function createLocalFirst(deps) {
   const COLS = ["items", "sales", "stock", "days", "expenses", "cfg"];
   const mir = {}, loaded = {}, subs = [], dirty = /* @__PURE__ */ new Set();
   COLS.forEach((c) => mir[c] = /* @__PURE__ */ new Map());
-  let real = null, idb = null, q2 = [], recent = [], seq = 0, cache = false, netOk = true, fl = false, fails = 0, ft = null, mt = null, wasOff = false, hadPend = false, bar = null;
+  let real = null, idb = null, q3 = [], recent = [], seq = 0, cache = false, netOk = true, fl = false, fails = 0, ft = null, mt = null, wasOff = false, hadPend = false, bar = null;
   const clone = (v) => v === void 0 ? void 0 : JSON.parse(JSON.stringify(v));
   const sleepErr = (ms) => new Promise((_, j) => setTimeout(() => j(new Error("timeout")), ms));
   const idbOpen = () => Promise.race([new Promise((r) => {
@@ -39,7 +39,7 @@ function createLocalFirst(deps) {
       r();
     }
   });
-  const persistQ = () => kvSet("q", q2);
+  const persistQ = () => kvSet("q", q3);
   const saveMir = () => {
     clearTimeout(mt);
     mt = null;
@@ -64,7 +64,7 @@ function createLocalFirst(deps) {
     const m = new Map(mir[c]), now = Date.now();
     recent = recent.filter((x) => x.t > now - 6e3);
     for (const o of recent) if (o.c === c) apply(m, o);
-    for (const o of q2) if (o.c === c) apply(m, o);
+    for (const o of q3) if (o.c === c) apply(m, o);
     return m;
   }
   let es = false;
@@ -100,7 +100,7 @@ function createLocalFirst(deps) {
     });
   }
   function write(c, id, op, data) {
-    q2.push({ n: ++seq, c, id, op, data: clone(data), t: Date.now(), tries: 0 });
+    q3.push({ n: ++seq, c, id, op, data: clone(data), t: Date.now(), tries: 0 });
     emit(c);
     setTimeout(flush, 0);
     return persistQ();
@@ -110,12 +110,12 @@ function createLocalFirst(deps) {
     return o.op === "delete" ? d.delete() : d[o.op](clone(o.data));
   };
   async function flush() {
-    if (fl || !real || !q2.length) return;
+    if (fl || !real || !q3.length) return;
     fl = true;
     let bad = false;
     try {
       const g = /* @__PURE__ */ new Map();
-      q2.slice().forEach((o) => {
+      q3.slice().forEach((o) => {
         const k = o.c + "/" + o.id;
         if (!g.has(k)) g.set(k, []);
         g.get(k).push(o);
@@ -124,14 +124,14 @@ function createLocalFirst(deps) {
         for (const o of arr) {
           try {
             await Promise.race([send(o), sleepErr(1e4)]);
-            q2 = q2.filter((x) => x !== o);
+            q3 = q3.filter((x) => x !== o);
             recent.push({ ...o, t: Date.now() });
             if (loaded[o.c]) apply(mir[o.c], o);
           } catch (e) {
             bad = true;
             o.tries = (o.tries || 0) + 1;
             if (navigator.onLine && e && e.message !== "timeout" && o.tries >= 6) {
-              q2 = q2.filter((x) => x !== o);
+              q3 = q3.filter((x) => x !== o);
               try {
                 deps.toast("عملية واحدة ماتزامنتش");
               } catch (_) {
@@ -154,7 +154,7 @@ function createLocalFirst(deps) {
     } else {
       fails = 0;
       netOk = true;
-      if (q2.length) setTimeout(flush, 0);
+      if (q3.length) setTimeout(flush, 0);
     }
     paintBar();
   }
@@ -212,14 +212,14 @@ function createLocalFirst(deps) {
   }
   function paintBar() {
     if (!bar) return;
-    const off = !navigator.onLine || !netOk, n = q2.length;
+    const off = !navigator.onLine || !netOk, n = q3.length;
     let txt = "", bg = "";
     if (off) {
       wasOff = true;
       if (n) hadPend = true;
       txt = "النت قاطع — كمّل شغل عادي، كله بيتحفظ على الجهاز" + (n ? " (" + n + " في الانتظار)" : "");
       bg = "#ff6b7d";
-    } else if (n && Date.now() - q2[0].t > 3e3) {
+    } else if (n && Date.now() - q3[0].t > 3e3) {
       txt = "جاري مزامنة " + n + " عملية…";
       bg = "#f4b740";
     } else if (wasOff && !n) {
@@ -244,8 +244,8 @@ function createLocalFirst(deps) {
     });
     const sq = await kvGet("q");
     if (Array.isArray(sq) && sq.length) {
-      q2 = sq;
-      seq = Math.max(...q2.map((o) => o.n || 0));
+      q3 = sq;
+      seq = Math.max(...q3.map((o) => o.n || 0));
       cache = true;
     }
     const h = document.querySelector("header");
@@ -272,7 +272,7 @@ function createLocalFirst(deps) {
       }
     });
     setInterval(() => {
-      if (q2.length) flush();
+      if (q3.length) flush();
       paintBar();
     }, 3e3);
     paintBar();
@@ -289,8 +289,8 @@ function createLocalFirst(deps) {
       };
     }
   }) };
-  return { init, attach, db: db2, hasCache: () => cache, pending: () => q2.length, _flush: flush };
-  return { init, attach, db: db2, hasCache: () => cache, pending: () => q2.length, _flush: flush };
+  return { init, attach, db: db2, hasCache: () => cache, pending: () => q3.length, _flush: flush };
+  return { init, attach, db: db2, hasCache: () => cache, pending: () => q3.length, _flush: flush };
 }
 
 // src/data/money.ts
@@ -1222,6 +1222,217 @@ function createReports(pg) {
   return { openReports: openReports2, repCalc: repCalc2, repBuckets: repBuckets2, repBar: repBar2, repRange: repRange2 };
 }
 
+// src/screens/barcode.ts
+function createBarcode(pg) {
+  const sheet2 = pg.sheet;
+  const $2 = pg.$;
+  const C128 = ["11011001100", "11001101100", "11001100110", "10010011000", "10010001100", "10001001100", "10011001000", "10011000100", "10001100100", "11001001000", "11001000100", "11000100100", "10110011100", "10011011100", "10011001110", "10111001100", "10011101100", "10011100110", "11001110010", "11001011100", "11001001110", "11011100100", "11001110100", "11101101110", "11101001100", "11100101100", "11100100110", "11101100100", "11100110100", "11100110010", "11011011000", "11011000110", "11000110110", "10100011000", "10001011000", "10001000110", "10110001000", "10001101000", "10001100010", "11010001000", "11000101000", "11000100010", "10110111000", "10110001110", "10001101110", "10111011000", "10111000110", "10001110110", "11101110110", "11010001110", "11000101110", "11011101000", "11011100010", "11011101110", "11101011000", "11101000110", "11100010110", "11101101000", "11101100010", "11100011010", "11101111010", "11001000010", "11110001010", "10100110000", "10100001100", "10010110000", "10010000110", "10000101100", "10000100110", "10110010000", "10110000100", "10011010000", "10011000010", "10000110100", "10000110010", "11000010010", "11001010000", "11110111010", "11000010100", "10001111010", "10100111100", "10010111100", "10010011110", "10111100100", "10011110100", "10011110010", "11110100100", "11110010100", "11110010010", "11011011110", "11011110110", "11110110110", "10101111000", "10100011110", "10001011110", "10111101000", "10111100010", "11110101000", "11110100010", "10111011110", "10111101110", "11101011110", "11110101110", "11010000100", "11010010000", "11010011100", "1100011101011"];
+  function code1282(str) {
+    const s = String(str || "").replace(/[^\x20-\x7E]/g, "");
+    if (!s) return "";
+    let out = C128[104], sum = 104;
+    for (let i = 0; i < s.length; i++) {
+      const v = s.charCodeAt(i) - 32;
+      out += C128[v];
+      sum += v * (i + 1);
+    }
+    return out + C128[sum % 103] + C128[106];
+  }
+  function drawBarcode2(cv, text, opt) {
+    opt = opt || {};
+    const pat = code1282(text);
+    if (!pat) {
+      cv.width = cv.height = 1;
+      return;
+    }
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const W = opt.w || 240, H = opt.h || 54, txtH = opt.text === false ? 0 : 11;
+    const mods = pat.length + 16, mw = Math.max(1, Math.floor(W / mods)), bw = mods * mw;
+    cv.width = Math.round(bw * dpr);
+    cv.height = Math.round((H + txtH) * dpr);
+    cv.style.width = bw + "px";
+    cv.style.height = H + txtH + "px";
+    cv.style.display = "block";
+    const g = cv.getContext("2d");
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.fillStyle = "#fff";
+    g.fillRect(0, 0, bw, H + txtH);
+    g.fillStyle = "#000";
+    for (let i = 0; i < pat.length; i++) if (pat[i] === "1") g.fillRect((8 + i) * mw, 0, mw, H);
+    if (txtH) {
+      g.font = "bold 9px ui-monospace,monospace";
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      g.fillText(text, bw / 2, H + txtH / 2);
+    }
+  }
+  const B32 = "0123456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+  const b32n = (n, len) => {
+    let s = "";
+    for (let i = 0; i < len; i++) {
+      s = B32[n % 32] + s;
+      n = Math.floor(n / 32);
+    }
+    return s;
+  };
+  function genBase2(it) {
+    let h = 2166136261;
+    const src = String(it.id || "") + "|" + String(it.name || "");
+    for (let i = 0; i < src.length; i++) {
+      h ^= src.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return "J" + b32n(h >>> 0, 4);
+  }
+  const genTail2 = () => b32n(Math.floor(Math.random() * 1024), 2);
+  function variantCodes2(it) {
+    const out = [];
+    (it.sizes || []).forEach((x, si) => {
+      if (x.cq && x.cq.length) x.cq.forEach((e, ci) => out.push({ si, ci, c: e.c, bc: e.bc || "", size: x, label: pg.szT(x) + (e.c ? " • " + e.c : ""), q: e.q }));
+      else out.push({ si, ci: -1, c: "", bc: x.bc || "", size: x, label: pg.szT(x), q: +x.q || 0 });
+    });
+    return out;
+  }
+  async function ensureCodes2(it) {
+    if (!it) return null;
+    const bc = it.bc || genBase2(it);
+    let changed = !it.bc;
+    const sz = JSON.parse(JSON.stringify(it.sizes || []));
+    sz.forEach((x, si) => {
+      if (x.cq && x.cq.length) {
+        x.cq.forEach((e) => {
+          if (!e.bc) {
+            e.bc = bc + "-" + (si + 1) + "-" + genTail2();
+            changed = true;
+          }
+        });
+      } else if (!x.bc) {
+        x.bc = bc + "-" + (si + 1);
+        changed = true;
+      }
+    });
+    if (changed && pg.db()) {
+      try {
+        await pg.db().collection("items").doc(it.id).update({ bc, sizes: sz });
+      } catch (e) {
+      }
+    }
+    return { bc, sizes: sz, changed };
+  }
+  function findByCode2(code) {
+    const c = pg.normCode(code).toUpperCase();
+    if (!c) return null;
+    for (const it of pg.items()) for (const v of variantCodes2(it))
+      if (v.bc && v.bc.toUpperCase() === c) return { it, si: v.si, ci: v.ci, c: v.c };
+    for (const it of pg.items()) {
+      if (it.bc && it.bc.toUpperCase() === c) return { it, si: -1, ci: -1, c: "" };
+      if (it.code && pg.normCode(it.code).toUpperCase() === c) return { it, si: -1, ci: -1, c: "" };
+    }
+    return null;
+  }
+  function printCSS2() {
+    if (document.getElementById("lblcss")) return;
+    const st = document.createElement("style");
+    st.id = "lblcss";
+    st.textContent = "#lblprint{display:none}@media print{body *{visibility:hidden!important}#lblprint,#lblprint *{visibility:visible!important}#lblprint{display:grid!important;position:absolute;inset:0;grid-template-columns:repeat(3,1fr);gap:3mm;padding:6mm;background:#fff}.lbl{border:1px dashed #bbb;border-radius:2mm;padding:2mm;text-align:center;break-inside:avoid;color:#000;font-family:system-ui,sans-serif;background:#fff}.lbl .n{font-size:8pt;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lbl .s{font-size:7pt;color:#333}.lbl .p{font-size:9pt;font-weight:800}.lbl canvas{max-width:100%;height:auto}#lblprint .lbl,#lblprint .lbl *{color:#000!important}#lblprint .lbl{border:1px solid #e3e3e3;border-radius:2px}@page{size:A4;margin:0}}";
+    document.head.appendChild(st);
+  }
+  let LBL_SCOPE = "all";
+  function openLabels2() {
+    printCSS2();
+    const lowIds = pg.lowRows().map((r) => r.it.id);
+    const list = () => LBL_SCOPE === "low" ? pg.items().filter((i) => lowIds.includes(i.id)) : LBL_SCOPE === "filtered" ? pg.items().filter((i) => pg.matchesF(i) && (!q || pg.norm(pg.searchBlob(i)).includes(pg.norm(q)))) : pg.items();
+    const total = list().reduce((a, it) => a + variantCodes2(it).length, 0);
+    pg.sheet(`<div class="nm" style="font-size:18px">ملصقات الباركود</div>
+  <div class="sub">التطبيق بيولّد كود لكل مقاس وكل لون، والملصقات بتطبع على A4 (24 ملصق في الصفحة)</div>
+  <label>القطع</label><div class="chips" style="flex-wrap:wrap;overflow:visible;padding:0">
+    <button class="chip ${LBL_SCOPE === "all" ? "on" : ""}" data-ls="all">كل القطع (${pg.items().length})</button>
+    <button class="chip ${LBL_SCOPE === "filtered" ? "on" : ""}" data-ls="filtered">المفلترة (${pg.items().filter((i) => pg.matchesF(i)).length})</button>
+    <button class="chip ${LBL_SCOPE === "low" ? "on" : ""}" data-ls="low">النواقص (${lowIds.length})</button></div>
+  <div class="sub" style="margin-top:10px;font-weight:700">${total} ملصق • ${Math.ceil(total / 24) || 1} صفحة</div>
+  <button class="btn" id="lgen" style="width:100%;margin-top:10px;padding:14px">تجهيز الملصقات</button>
+  <div id="lprev"></div>
+  <div id="lblprint"></div>`, pg.toolsSheet, 1);
+    document.querySelectorAll("[data-ls]").forEach((b) => b.onclick = () => {
+      LBL_SCOPE = b.dataset.ls;
+      openLabels2();
+    });
+    $2("#lgen").onclick = async () => {
+      const bt = $2("#lgen");
+      bt.disabled = true;
+      bt.textContent = "جاري تجهيز الأكواد…";
+      const box = $2("#lblprint"), prev = $2("#lprev");
+      box.innerHTML = "";
+      prev.innerHTML = "";
+      let n = 0;
+      for (const it0 of list()) {
+        const codes = await ensureCodes2(it0);
+        const it = { ...it0, ...codes || {} };
+        for (const v of variantCodes2(it)) {
+          if (!v.bc) continue;
+          const d = document.createElement("div");
+          d.className = "lbl";
+          const nm = document.createElement("div");
+          nm.className = "n";
+          nm.textContent = it.name;
+          const sm = document.createElement("div");
+          sm.className = "s";
+          sm.textContent = v.label;
+          const pz = document.createElement("div");
+          pz.className = "p";
+          pz.textContent = N(it.price) + " ج";
+          const cv = document.createElement("canvas");
+          d.appendChild(nm);
+          d.appendChild(sm);
+          d.appendChild(pz);
+          d.appendChild(cv);
+          box.appendChild(d);
+          n++;
+          drawBarcode2(cv, v.bc, { w: 200, h: 38 });
+          if (n <= 6) {
+            const cp = d.cloneNode(true);
+            prev.appendChild(cp);
+            drawBarcode2(cp.querySelector("canvas"), v.bc, { w: 130, h: 30 });
+          }
+          d.dataset.bc = v.bc;
+        }
+      }
+      bt.disabled = false;
+      bt.textContent = "اطبع (" + n + " ملصق)";
+      bt.onclick = () => window.print();
+      const note = document.createElement("div");
+      note.className = "sub";
+      note.style.fontWeight = "700";
+      note.textContent = n + " ملصق جاهز. اضغط اطبع، وبعدين قصّهم والصقهم على القطع.";
+      prev.insertBefore(note, prev.firstChild);
+    };
+  }
+  function bcBlock2(it) {
+    const vs = variantCodes2(it).filter((v) => v.bc);
+    if (!vs.length) return "";
+    return `<div style="margin-top:10px;border-top:1px solid var(--bd);padding-top:8px"><div class="sub" style="font-weight:700;margin-bottom:6px">أكواد الباركود</div>
+  ${vs.map((v) => `<div style="display:flex;gap:8px;align-items:center;padding:3px 0"><span class="sub grow" style="min-width:0">${pg.esc(v.label)}</span><canvas data-bcx="${pg.esc(v.bc)}"></canvas></div>`).join("")}
+  <button class="btn g" id="bcpr" style="width:100%;margin-top:8px;font-size:13px;padding:8px">طباعة ملصقات</button></div>`;
+  }
+  function bcBind2(it) {
+    document.querySelectorAll("[data-bcx]").forEach((cv) => drawBarcode2(cv, cv.dataset.bcx, { w: 150, h: 34 }));
+    if ($2("#bcpr")) $2("#bcpr").onclick = openLabels2;
+  }
+  return {
+    code128: code1282,
+    drawBarcode: drawBarcode2,
+    genBase: genBase2,
+    genTail: genTail2,
+    variantCodes: variantCodes2,
+    ensureCodes: ensureCodes2,
+    findByCode: findByCode2,
+    printCSS: printCSS2,
+    openLabels: openLabels2,
+    bcBlock: bcBlock2,
+    bcBind: bcBind2
+  };
+}
+
 // src/data/variants.ts
 var payLbl = (a) => {
   const p = a[0].pay;
@@ -1931,8 +2142,8 @@ function createSheets(d) {
         const pr = a - c;
         o.innerHTML = 'الربح: <b style="color:' + (pr >= 0 ? "var(--ok)" : "var(--red)") + '">' + N3(pr) + " ج</b> • نسبة الربح: <b>" + (a > 0 ? Math.round(pr / a * 100) + "%" : "—") + "</b> من البيع";
       };
-      ["#epr", "#ecs"].forEach((q2) => {
-        const e = $2(q2);
+      ["#epr", "#ecs"].forEach((q3) => {
+        const e = $2(q3);
         if (e) e.addEventListener("input", pf);
       });
       pf();
@@ -2857,8 +3068,8 @@ function createShortages(pg) {
     pg.items().forEach((it) => (it.sizes || []).forEach((x, i) => {
       const cols = x.cq && x.cq.length ? x.cq.map((e) => e.c) : [""];
       cols.forEach((c) => {
-        const q2 = c ? pg.cqGet(x, c) : +x.q || 0;
-        if (q2 <= 1) out.push({ it, i, x, c, q: q2, label: pg.szT(x) + (c ? " • " + c : "") });
+        const q3 = c ? pg.cqGet(x, c) : +x.q || 0;
+        if (q3 <= 1) out.push({ it, i, x, c, q: q3, label: pg.szT(x) + (c ? " • " + c : "") });
       });
     }));
     return out.sort((a, b) => a.q - b.q || pg.norm(a.it.name).localeCompare(pg.norm(b.it.name)));
@@ -4181,9 +4392,9 @@ var GALLERY = createGallery({
   items: () => items,
   ready: () => ready,
   LOW: () => LOW,
-  q: () => q,
+  q: () => q2,
   setQ: (v) => {
-    q = v;
+    q2 = v;
   },
   lowF: () => lowF,
   lOpen: () => lOpen,
@@ -4323,6 +4534,31 @@ var repCalc = REPORTS.repCalc;
 var repBuckets = REPORTS.repBuckets;
 var repBar = REPORTS.repBar;
 var repRange = REPORTS.repRange;
+var BARCODE = createBarcode({
+  $: (s) => $(s),
+  db: () => db,
+  items: () => items,
+  lowRows: () => lowRows(),
+  matchesF: (it) => matchesF(it),
+  searchBlob: (it) => searchBlob(it),
+  norm: (s) => norm(s),
+  normCode: (s) => normCode2(s),
+  sheet: (h, b, lg) => sheet(h, b, lg),
+  toolsSheet: () => toolsSheet2(),
+  esc: (s) => esc2(s),
+  szT: (x) => szT(x)
+});
+var code128 = BARCODE.code128;
+var drawBarcode = BARCODE.drawBarcode;
+var genBase = BARCODE.genBase;
+var genTail = BARCODE.genTail;
+var variantCodes = BARCODE.variantCodes;
+var ensureCodes = BARCODE.ensureCodes;
+var findByCode = BARCODE.findByCode;
+var printCSS = BARCODE.printCSS;
+var openLabels = BARCODE.openLabels;
+var bcBlock = BARCODE.bcBlock;
+var bcBind = BARCODE.bcBind;
 var downloadCSV2 = (name, rows) => downloadCSV(name, rows, (m, u) => toast(m, u));
 startLoginWatch();
 var LF = createLocalFirst({ toast: (m, u) => toast(m, u) });
@@ -4427,6 +4663,12 @@ Object.assign(window, {
   invLive,
   renderInv,
   grid,
+  /* the page's search text: outside the bundle (the tests) reaches it by name,
+     and esbuild renames the binding when it collides with one in a module */
+  getQ: () => q2,
+  setQ: (v) => {
+    q2 = v;
+  },
   /* the pure helpers the parts and the tests read by name */
   esc: esc2,
   N: N2,
@@ -4475,6 +4717,14 @@ Object.assign(window, {
   seedCreate,
   seedClear,
   openReports,
+  openLabels,
+  bcBlock,
+  bcBind,
+  ensureCodes,
+  findByCode,
+  variantCodes,
+  printCSS,
+  drawBarcode,
   retOrder,
   retEdit,
   exOrder,
@@ -4952,7 +5202,7 @@ var days = [];
 var expenses = [];
 var salesLoaded = false;
 var tab = "inv";
-var q = "";
+var q2 = "";
 var lOpen = false;
 var cfg = { locs: [], grps: [], hg: [], hl: [], gn: {}, sz: [] };
 var range = "today";
@@ -6350,8 +6600,8 @@ function retDetail(key, fromOrder) {
 }
 function szRows(t, sz) {
   if (t !== "both") return [[t === "age" ? "العمر" : "المقاس", sz]];
-  const q2 = String(sz), k = q2.lastIndexOf(" / ");
-  return k < 0 ? [["المقاس والعمر", q2]] : [["المقاس", q2.slice(0, k)], ["العمر", q2.slice(k + 3)]];
+  const q3 = String(sz), k = q3.lastIndexOf(" / ");
+  return k < 0 ? [["المقاس والعمر", q3]] : [["المقاس", q3.slice(0, k)], ["العمر", q3.slice(k + 3)]];
 }
 function dy(t) {
   const d = new Date(t);
@@ -6426,198 +6676,6 @@ function salesList() {
     if (e.target.closest("button")) return;
     (stab === "r" ? retDetail : saleDetail)(GRP[+r.dataset.gi].key);
   });
-}
-var C128 = ["11011001100", "11001101100", "11001100110", "10010011000", "10010001100", "10001001100", "10011001000", "10011000100", "10001100100", "11001001000", "11001000100", "11000100100", "10110011100", "10011011100", "10011001110", "10111001100", "10011101100", "10011100110", "11001110010", "11001011100", "11001001110", "11011100100", "11001110100", "11101101110", "11101001100", "11100101100", "11100100110", "11101100100", "11100110100", "11100110010", "11011011000", "11011000110", "11000110110", "10100011000", "10001011000", "10001000110", "10110001000", "10001101000", "10001100010", "11010001000", "11000101000", "11000100010", "10110111000", "10110001110", "10001101110", "10111011000", "10111000110", "10001110110", "11101110110", "11010001110", "11000101110", "11011101000", "11011100010", "11011101110", "11101011000", "11101000110", "11100010110", "11101101000", "11101100010", "11100011010", "11101111010", "11001000010", "11110001010", "10100110000", "10100001100", "10010110000", "10010000110", "10000101100", "10000100110", "10110010000", "10110000100", "10011010000", "10011000010", "10000110100", "10000110010", "11000010010", "11001010000", "11110111010", "11000010100", "10001111010", "10100111100", "10010111100", "10010011110", "10111100100", "10011110100", "10011110010", "11110100100", "11110010100", "11110010010", "11011011110", "11011110110", "11110110110", "10101111000", "10100011110", "10001011110", "10111101000", "10111100010", "11110101000", "11110100010", "10111011110", "10111101110", "11101011110", "11110101110", "11010000100", "11010010000", "11010011100", "1100011101011"];
-function code128(str) {
-  const s = String(str || "").replace(/[^\x20-\x7E]/g, "");
-  if (!s) return "";
-  let out = C128[104], sum = 104;
-  for (let i = 0; i < s.length; i++) {
-    const v = s.charCodeAt(i) - 32;
-    out += C128[v];
-    sum += v * (i + 1);
-  }
-  return out + C128[sum % 103] + C128[106];
-}
-function drawBarcode(cv, text, opt) {
-  opt = opt || {};
-  const pat = code128(text);
-  if (!pat) {
-    cv.width = cv.height = 1;
-    return;
-  }
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
-  const W = opt.w || 240, H = opt.h || 54, txtH = opt.text === false ? 0 : 11;
-  const mods = pat.length + 16, mw = Math.max(1, Math.floor(W / mods)), bw = mods * mw;
-  cv.width = Math.round(bw * dpr);
-  cv.height = Math.round((H + txtH) * dpr);
-  cv.style.width = bw + "px";
-  cv.style.height = H + txtH + "px";
-  cv.style.display = "block";
-  const g = cv.getContext("2d");
-  g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  g.fillStyle = "#fff";
-  g.fillRect(0, 0, bw, H + txtH);
-  g.fillStyle = "#000";
-  for (let i = 0; i < pat.length; i++) if (pat[i] === "1") g.fillRect((8 + i) * mw, 0, mw, H);
-  if (txtH) {
-    g.font = "bold 9px ui-monospace,monospace";
-    g.textAlign = "center";
-    g.textBaseline = "middle";
-    g.fillText(text, bw / 2, H + txtH / 2);
-  }
-}
-var B32 = "0123456789ABCDEFGHJKLMNPQRSTUVWXYZ";
-var b32n = (n, len) => {
-  let s = "";
-  for (let i = 0; i < len; i++) {
-    s = B32[n % 32] + s;
-    n = Math.floor(n / 32);
-  }
-  return s;
-};
-function genBase(it) {
-  let h = 2166136261;
-  const src = String(it.id || "") + "|" + String(it.name || "");
-  for (let i = 0; i < src.length; i++) {
-    h ^= src.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return "J" + b32n(h >>> 0, 4);
-}
-var genTail = () => b32n(Math.floor(Math.random() * 1024), 2);
-function variantCodes(it) {
-  const out = [];
-  (it.sizes || []).forEach((x, si) => {
-    if (x.cq && x.cq.length) x.cq.forEach((e, ci) => out.push({ si, ci, c: e.c, bc: e.bc || "", size: x, label: szT(x) + (e.c ? " • " + e.c : ""), q: e.q }));
-    else out.push({ si, ci: -1, c: "", bc: x.bc || "", size: x, label: szT(x), q: +x.q || 0 });
-  });
-  return out;
-}
-async function ensureCodes(it) {
-  if (!it) return null;
-  const bc = it.bc || genBase(it);
-  let changed = !it.bc;
-  const sz = JSON.parse(JSON.stringify(it.sizes || []));
-  sz.forEach((x, si) => {
-    if (x.cq && x.cq.length) {
-      x.cq.forEach((e) => {
-        if (!e.bc) {
-          e.bc = bc + "-" + (si + 1) + "-" + genTail();
-          changed = true;
-        }
-      });
-    } else if (!x.bc) {
-      x.bc = bc + "-" + (si + 1);
-      changed = true;
-    }
-  });
-  if (changed && db) {
-    try {
-      await db.collection("items").doc(it.id).update({ bc, sizes: sz });
-    } catch (e) {
-    }
-  }
-  return { bc, sizes: sz, changed };
-}
-function findByCode(code) {
-  const c = normCode2(code).toUpperCase();
-  if (!c) return null;
-  for (const it of items) for (const v of variantCodes(it))
-    if (v.bc && v.bc.toUpperCase() === c) return { it, si: v.si, ci: v.ci, c: v.c };
-  for (const it of items) {
-    if (it.bc && it.bc.toUpperCase() === c) return { it, si: -1, ci: -1, c: "" };
-    if (it.code && normCode2(it.code).toUpperCase() === c) return { it, si: -1, ci: -1, c: "" };
-  }
-  return null;
-}
-function printCSS() {
-  if (document.getElementById("lblcss")) return;
-  const st = document.createElement("style");
-  st.id = "lblcss";
-  st.textContent = "#lblprint{display:none}@media print{body *{visibility:hidden!important}#lblprint,#lblprint *{visibility:visible!important}#lblprint{display:grid!important;position:absolute;inset:0;grid-template-columns:repeat(3,1fr);gap:3mm;padding:6mm;background:#fff}.lbl{border:1px dashed #bbb;border-radius:2mm;padding:2mm;text-align:center;break-inside:avoid;color:#000;font-family:system-ui,sans-serif;background:#fff}.lbl .n{font-size:8pt;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lbl .s{font-size:7pt;color:#333}.lbl .p{font-size:9pt;font-weight:800}.lbl canvas{max-width:100%;height:auto}#lblprint .lbl,#lblprint .lbl *{color:#000!important}#lblprint .lbl{border:1px solid #e3e3e3;border-radius:2px}@page{size:A4;margin:0}}";
-  document.head.appendChild(st);
-}
-var LBL_SCOPE = "all";
-function openLabels() {
-  printCSS();
-  const lowIds = lowRows().map((r) => r.it.id);
-  const list = () => LBL_SCOPE === "low" ? items.filter((i) => lowIds.includes(i.id)) : LBL_SCOPE === "filtered" ? items.filter((i) => matchesF(i) && (!q || norm(searchBlob(i)).includes(norm(q)))) : items;
-  const total = list().reduce((a, it) => a + variantCodes(it).length, 0);
-  sheet(`<div class="nm" style="font-size:18px">ملصقات الباركود</div>
-  <div class="sub">التطبيق بيولّد كود لكل مقاس وكل لون، والملصقات بتطبع على A4 (24 ملصق في الصفحة)</div>
-  <label>القطع</label><div class="chips" style="flex-wrap:wrap;overflow:visible;padding:0">
-    <button class="chip ${LBL_SCOPE === "all" ? "on" : ""}" data-ls="all">كل القطع (${items.length})</button>
-    <button class="chip ${LBL_SCOPE === "filtered" ? "on" : ""}" data-ls="filtered">المفلترة (${items.filter((i) => matchesF(i)).length})</button>
-    <button class="chip ${LBL_SCOPE === "low" ? "on" : ""}" data-ls="low">النواقص (${lowIds.length})</button></div>
-  <div class="sub" style="margin-top:10px;font-weight:700">${total} ملصق • ${Math.ceil(total / 24) || 1} صفحة</div>
-  <button class="btn" id="lgen" style="width:100%;margin-top:10px;padding:14px">تجهيز الملصقات</button>
-  <div id="lprev"></div>
-  <div id="lblprint"></div>`, toolsSheet2, 1);
-  document.querySelectorAll("[data-ls]").forEach((b) => b.onclick = () => {
-    LBL_SCOPE = b.dataset.ls;
-    openLabels();
-  });
-  $("#lgen").onclick = async () => {
-    const bt = $("#lgen");
-    bt.disabled = true;
-    bt.textContent = "جاري تجهيز الأكواد…";
-    const box = $("#lblprint"), prev = $("#lprev");
-    box.innerHTML = "";
-    prev.innerHTML = "";
-    let n = 0;
-    for (const it0 of list()) {
-      const codes = await ensureCodes(it0);
-      const it = { ...it0, ...codes || {} };
-      for (const v of variantCodes(it)) {
-        if (!v.bc) continue;
-        const d = document.createElement("div");
-        d.className = "lbl";
-        const nm = document.createElement("div");
-        nm.className = "n";
-        nm.textContent = it.name;
-        const sm = document.createElement("div");
-        sm.className = "s";
-        sm.textContent = v.label;
-        const pz = document.createElement("div");
-        pz.className = "p";
-        pz.textContent = N2(it.price) + " ج";
-        const cv = document.createElement("canvas");
-        d.appendChild(nm);
-        d.appendChild(sm);
-        d.appendChild(pz);
-        d.appendChild(cv);
-        box.appendChild(d);
-        n++;
-        drawBarcode(cv, v.bc, { w: 200, h: 38 });
-        if (n <= 6) {
-          const cp = d.cloneNode(true);
-          prev.appendChild(cp);
-          drawBarcode(cp.querySelector("canvas"), v.bc, { w: 130, h: 30 });
-        }
-        d.dataset.bc = v.bc;
-      }
-    }
-    bt.disabled = false;
-    bt.textContent = "اطبع (" + n + " ملصق)";
-    bt.onclick = () => window.print();
-    const note = document.createElement("div");
-    note.className = "sub";
-    note.style.fontWeight = "700";
-    note.textContent = n + " ملصق جاهز. اضغط اطبع، وبعدين قصّهم والصقهم على القطع.";
-    prev.insertBefore(note, prev.firstChild);
-  };
-}
-function bcBlock(it) {
-  const vs = variantCodes(it).filter((v) => v.bc);
-  if (!vs.length) return "";
-  return `<div style="margin-top:10px;border-top:1px solid var(--bd);padding-top:8px"><div class="sub" style="font-weight:700;margin-bottom:6px">أكواد الباركود</div>
-  ${vs.map((v) => `<div style="display:flex;gap:8px;align-items:center;padding:3px 0"><span class="sub grow" style="min-width:0">${esc2(v.label)}</span><canvas data-bcx="${esc2(v.bc)}"></canvas></div>`).join("")}
-  <button class="btn g" id="bcpr" style="width:100%;margin-top:8px;font-size:13px;padding:8px">طباعة ملصقات</button></div>`;
-}
-function bcBind(it) {
-  document.querySelectorAll("[data-bcx]").forEach((cv) => drawBarcode(cv, cv.dataset.bcx, { w: 150, h: 34 }));
-  if ($("#bcpr")) $("#bcpr").onclick = openLabels;
 }
 (function() {
   if (document.getElementById("polish")) return;

@@ -39,6 +39,19 @@ declare var repCalc: any;
 declare var repBuckets: any;
 declare var repBar: any;
 declare var repRange: any;
+/* created by the build head from src/screens/barcode.ts */
+declare var BARCODE: any;
+declare var code128: any;
+declare var drawBarcode: any;
+declare var genBase: any;
+declare var genTail: any;
+declare var variantCodes: any;
+declare var ensureCodes: any;
+declare var findByCode: any;
+declare var printCSS: any;
+declare var openLabels: any;
+declare var bcBlock: any;
+declare var bcBind: any;
 /* created by the build head from src/data/variants.ts */
 declare var payLbl: any;
 declare var tlab: any;

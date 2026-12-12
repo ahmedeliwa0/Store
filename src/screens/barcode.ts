@@ -1,3 +1,28 @@
+/* Barcodes: the EAN-13 the shop scans, the code-128 label it prints, the label
+   sheet, and the block of codes on the piece card.
+
+   The label scope belongs to the screen and lives here. The pieces, the store,
+   the filters and the sheet helpers come in below. Behaviour is unchanged. */
+
+export interface BarcodeDeps {
+  $: (sel: string) => any;
+  db: () => any;
+  items: () => any[];
+  lowRows: () => any[];
+  matchesF: (it: any) => boolean;
+  searchBlob: (it: any) => string;
+  norm: (s: any) => string;
+  normCode: (s: any) => string;
+  sheet: (html: string, back?: any, lg?: boolean) => void;
+  toolsSheet: () => void;
+  esc: (s: any) => string;
+  szT: (x: any) => string;
+}
+
+export function createBarcode(pg: BarcodeDeps) {
+  const sheet = pg.sheet;
+  const $ = pg.$;
+
 /* ---------- 14) باركود Code128 + أكواد مولّدة + ورقة ملصقات ---------- */
 const C128=["11011001100","11001101100","11001100110","10010011000","10010001100","10001001100","10011001000","10011000100","10001100100","11001001000","11001000100","11000100100","10110011100","10011011100","10011001110","10111001100","10011101100","10011100110","11001110010","11001011100","11001001110","11011100100","11001110100","11101101110","11101001100","11100101100","11100100110","11101100100","11100110100","11100110010","11011011000","11011000110","11000110110","10100011000","10001011000","10001000110","10110001000","10001101000","10001100010","11010001000","11000101000","11000100010","10110111000","10110001110","10001101110","10111011000","10111000110","10001110110","11101110110","11010001110","11000101110","11011101000","11011100010","11011101110","11101011000","11101000110","11100010110","11101101000","11101100010","11100011010","11101111010","11001000010","11110001010","10100110000","10100001100","10010110000","10010000110","10000101100","10000100110","10110010000","10110000100","10011010000","10011000010","10000110100","10000110010","11000010010","11001010000","11110111010","11000010100","10001111010","10100111100","10010111100","10010011110","10111100100","10011110100","10011110010","11110100100","11110010100","11110010010","11011011110","11011110110","11110110110","10101111000","10100011110","10001011110","10111101000","10111100010","11110101000","11110100010","10111011110","10111101110","11101011110","11110101110","11010000100","11010010000","11010011100","1100011101011"];
 
@@ -35,8 +60,8 @@ const genTail=()=>b32n(Math.floor(Math.random()*1024),2);
 function variantCodes(it){
   const out=[];
   (it.sizes||[]).forEach((x,si)=>{
-    if(x.cq&&x.cq.length)x.cq.forEach((e,ci)=>out.push({si,ci,c:e.c,bc:e.bc||'',size:x,label:szT(x)+(e.c?' • '+e.c:''),q:e.q}));
-    else out.push({si,ci:-1,c:'',bc:x.bc||'',size:x,label:szT(x),q:+x.q||0});
+    if(x.cq&&x.cq.length)x.cq.forEach((e,ci)=>out.push({si,ci,c:e.c,bc:e.bc||'',size:x,label:pg.szT(x)+(e.c?' • '+e.c:''),q:e.q}));
+    else out.push({si,ci:-1,c:'',bc:x.bc||'',size:x,label:pg.szT(x),q:+x.q||0});
   });
   return out}
 
@@ -48,18 +73,18 @@ async function ensureCodes(it){
   sz.forEach((x,si)=>{
     if(x.cq&&x.cq.length){x.cq.forEach(e=>{if(!e.bc){e.bc=bc+'-'+(si+1)+'-'+genTail();changed=true}})}
     else if(!x.bc){x.bc=bc+'-'+(si+1);changed=true}});
-  if(changed&&db){try{await db.collection('items').doc(it.id).update({bc,sizes:sz})}catch(e){}}
+  if(changed&&pg.db()){try{await pg.db().collection('items').doc(it.id).update({bc,sizes:sz})}catch(e){}}
   return {bc,sizes:sz,changed}}
 
 /* البحث عن قطعة/مقاس بكود ممسوح أو مكتوب */
 function findByCode(code){
-  const c=normCode(code).toUpperCase();
+  const c=pg.normCode(code).toUpperCase();
   if(!c)return null;
-  for(const it of items)for(const v of variantCodes(it))
+  for(const it of pg.items())for(const v of variantCodes(it))
     if(v.bc&&v.bc.toUpperCase()===c)return{it,si:v.si,ci:v.ci,c:v.c};
-  for(const it of items){
+  for(const it of pg.items()){
     if(it.bc&&it.bc.toUpperCase()===c)return{it,si:-1,ci:-1,c:''};
-    if(it.code&&normCode(it.code).toUpperCase()===c)return{it,si:-1,ci:-1,c:''}}
+    if(it.code&&pg.normCode(it.code).toUpperCase()===c)return{it,si:-1,ci:-1,c:''}}
   return null}
 
 /* ورقة ملصقات: 3 × 8 في صفحة A4 */
@@ -78,20 +103,20 @@ function printCSS(){
 let LBL_SCOPE='all';
 function openLabels(){
   printCSS();
-  const lowIds=lowRows().map(r=>r.it.id);
-  const list=()=>LBL_SCOPE==='low'?items.filter(i=>lowIds.includes(i.id)):
-    (LBL_SCOPE==='filtered'?items.filter(i=>matchesF(i)&&(!q||norm(searchBlob(i)).includes(norm(q)))):items);
+  const lowIds=pg.lowRows().map(r=>r.it.id);
+  const list=()=>LBL_SCOPE==='low'?pg.items().filter(i=>lowIds.includes(i.id)):
+    (LBL_SCOPE==='filtered'?pg.items().filter(i=>pg.matchesF(i)&&(!q||pg.norm(pg.searchBlob(i)).includes(pg.norm(q)))):pg.items());
   const total=list().reduce((a,it)=>a+variantCodes(it).length,0);
-  sheet(`<div class="nm" style="font-size:18px">ملصقات الباركود</div>
+  pg.sheet(`<div class="nm" style="font-size:18px">ملصقات الباركود</div>
   <div class="sub">التطبيق بيولّد كود لكل مقاس وكل لون، والملصقات بتطبع على A4 (24 ملصق في الصفحة)</div>
   <label>القطع</label><div class="chips" style="flex-wrap:wrap;overflow:visible;padding:0">
-    <button class="chip ${LBL_SCOPE==='all'?'on':''}" data-ls="all">كل القطع (${items.length})</button>
-    <button class="chip ${LBL_SCOPE==='filtered'?'on':''}" data-ls="filtered">المفلترة (${items.filter(i=>matchesF(i)).length})</button>
+    <button class="chip ${LBL_SCOPE==='all'?'on':''}" data-ls="all">كل القطع (${pg.items().length})</button>
+    <button class="chip ${LBL_SCOPE==='filtered'?'on':''}" data-ls="filtered">المفلترة (${pg.items().filter(i=>pg.matchesF(i)).length})</button>
     <button class="chip ${LBL_SCOPE==='low'?'on':''}" data-ls="low">النواقص (${lowIds.length})</button></div>
   <div class="sub" style="margin-top:10px;font-weight:700">${total} ملصق • ${Math.ceil(total/24)||1} صفحة</div>
   <button class="btn" id="lgen" style="width:100%;margin-top:10px;padding:14px">تجهيز الملصقات</button>
   <div id="lprev"></div>
-  <div id="lblprint"></div>`,toolsSheet,1);
+  <div id="lblprint"></div>`,pg.toolsSheet,1);
   document.querySelectorAll('[data-ls]').forEach(b=>b.onclick=()=>{LBL_SCOPE=b.dataset.ls;openLabels()});
   $('#lgen').onclick=async()=>{
     const bt=$('#lgen');bt.disabled=true;bt.textContent='جاري تجهيز الأكواد…';
@@ -127,10 +152,16 @@ function bcBlock(it){
   const vs=variantCodes(it).filter(v=>v.bc);
   if(!vs.length)return '';
   return `<div style="margin-top:10px;border-top:1px solid var(--bd);padding-top:8px"><div class="sub" style="font-weight:700;margin-bottom:6px">أكواد الباركود</div>
-  ${vs.map(v=>`<div style="display:flex;gap:8px;align-items:center;padding:3px 0"><span class="sub grow" style="min-width:0">${esc(v.label)}</span><canvas data-bcx="${esc(v.bc)}"></canvas></div>`).join('')}
+  ${vs.map(v=>`<div style="display:flex;gap:8px;align-items:center;padding:3px 0"><span class="sub grow" style="min-width:0">${pg.esc(v.label)}</span><canvas data-bcx="${pg.esc(v.bc)}"></canvas></div>`).join('')}
   <button class="btn g" id="bcpr" style="width:100%;margin-top:8px;font-size:13px;padding:8px">طباعة ملصقات</button></div>`}
 function bcBind(it){
   document.querySelectorAll('[data-bcx]').forEach(cv=>drawBarcode(cv,cv.dataset.bcx,{w:150,h:34}));
   if($('#bcpr'))$('#bcpr').onclick=openLabels;
 }
 
+
+  return {
+    code128, drawBarcode, genBase, genTail, variantCodes, ensureCodes, findByCode,
+    printCSS, openLabels, bcBlock, bcBind,
+  };
+}

@@ -42,6 +42,7 @@ import { createTools } from './screens/tools';
 import { createBackup } from './screens/backup';
 import { createSeed } from './screens/seed';
 import { createReports } from './screens/reports';
+import { createBarcode } from './screens/barcode';
 import { payLbl, tlab, bothP, szS, hasAB, szT, szH, cpS, cqGet, cqAdd, avail, rowData, saveSz, coverH, photosOf, gal, colorsOf, lineGroups, lineLabel } from './data/variants';
 import { createStockScreen, mbarReserve, resetStockMode, setStockMode, stockState } from './screens/stock';
 import { createScanner } from './screens/scanner';
@@ -276,6 +277,23 @@ var repCalc = REPORTS.repCalc;
 var repBuckets = REPORTS.repBuckets;
 var repBar = REPORTS.repBar;
 var repRange = REPORTS.repRange;
+/* Barcodes: the codes, the labels and the label sheet. */
+var BARCODE = createBarcode({
+  $: (s) => $(s), db: () => db, items: () => items, lowRows: () => lowRows(), matchesF: (it) => matchesF(it),
+  searchBlob: (it) => searchBlob(it), norm: (s) => norm(s), normCode: (s) => normCode(s),
+  sheet: (h, b, lg) => sheet(h, b, lg), toolsSheet: () => toolsSheet(), esc: (s) => esc(s), szT: (x) => szT(x),
+});
+var code128 = BARCODE.code128;
+var drawBarcode = BARCODE.drawBarcode;
+var genBase = BARCODE.genBase;
+var genTail = BARCODE.genTail;
+var variantCodes = BARCODE.variantCodes;
+var ensureCodes = BARCODE.ensureCodes;
+var findByCode = BARCODE.findByCode;
+var printCSS = BARCODE.printCSS;
+var openLabels = BARCODE.openLabels;
+var bcBlock = BARCODE.bcBlock;
+var bcBind = BARCODE.bcBind;
 var downloadCSV = (name, rows) => saveCsv(name, rows, (m, u) => toast(m, u));
 /* the sign-in watcher: it polls for Firebase itself, so it can start here */
 startLoginWatch();
@@ -311,11 +329,14 @@ Object.assign(window, {
   openFilters, toggleF, clearF, FQV, dropF, setFQ,
   csvItems, csvSales, csvExpenses, openCsv, lowRows, lowBanH, lowBanBind, openReorder,
   openUsers, ROLELBL, openAdvanced, openRules, RULES_TXT, invLive, renderInv, grid,
+  /* the page's search text: outside the bundle (the tests) reaches it by name,
+     and esbuild renames the binding when it collides with one in a module */
+  getQ: () => q, setQ: (v) => { q = v; },
   /* the pure helpers the parts and the tests read by name */
   esc, N, tot, uid, norm, csvEsc, csvDate, csvDay,
   spOf, cstO, lpOf, cqPrGet, r2, dv, alloc, walOf, payTot, splitC,
   payLbl, tlab, bothP, szS, hasAB, szT, szH, cpS, cqGet, cqAdd, avail, rowData, saveSz, coverH, photosOf, gal, colorsOf, lineGroups, lineLabel,
-  downloadCSV, toolsSheet, daysSheet, bkBan, doBackup, doRestore, fixPhotos, seedCreate, seedClear, openReports,
+  downloadCSV, toolsSheet, daysSheet, bkBan, doBackup, doRestore, fixPhotos, seedCreate, seedClear, openReports, openLabels, bcBlock, bcBind, ensureCodes, findByCode, variantCodes, printCSS, drawBarcode,
   retOrder, retEdit, exOrder, cancelOrder, restock, colSel,
 });
 
