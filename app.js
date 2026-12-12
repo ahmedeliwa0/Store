@@ -352,7 +352,7 @@ var splitC = (total, n) => {
 };
 
 // src/data/text.ts
-var esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+var esc2 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 var N = (n) => (Math.round((+n || 0) * 100) / 100).toLocaleString("en-US");
 var tot = (it) => (it.sizes || []).reduce((a, x) => a + (+x.q || 0), 0);
 var uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
@@ -765,7 +765,7 @@ function createCountScreen(d) {
 function createSheets(d) {
   let ed = null;
   const $2 = d.$;
-  const esc2 = d.esc;
+  const esc3 = d.esc;
   const N2 = d.N;
   const ic2 = d.ic;
   const hap2 = d.hap;
@@ -893,9 +893,9 @@ function createSheets(d) {
       });
     }
     sheet2(`${gal2(it)}
-  <div class="row"><div class="grow"><div class="nm" style="font-size:18px">${esc2(it.name)}</div><div class="sub">${esc2([it.cat, it.color, it.code && "كود " + it.code].filter(Boolean).join(" • "))}</div></div><div class="pr" style="font-size:18px">${N2(it.price)} ج</div></div>
+  <div class="row"><div class="grow"><div class="nm" style="font-size:18px">${esc3(it.name)}</div><div class="sub">${esc3([it.cat, it.color, it.code && "كود " + it.code].filter(Boolean).join(" • "))}</div></div><div class="pr" style="font-size:18px">${N2(it.price)} ج</div></div>
   ${it.loc || it.grp ? `<div class="sub" style="margin:6px 0;font-weight:600">${[it.loc && "القسم " + it.loc, it.grp && grpName2(it.grp)].filter(Boolean).join(" • ")}</div>` : ""}
-  ${(it.sizes || []).map((x, i) => `<div class="row"><div class="grow">${szH2(x)}${szPr2(it, x)}${x.cq ? `<div class="sub">${x.cq.map((e) => esc2(e.c) + " " + e.q).join(" • ")}</div>` : ""}</div><span class="q ${x.q < 1 ? "z" : x.q <= 1 ? "l" : ""}" style="min-width:64px;white-space:nowrap">${x.q} <small style="font-weight:400">قطعة</small></span><button class="btn" data-i="${i}" ${x.q < 1 ? "disabled" : ""}>بيع</button></div>`).join("") || '<div class="empty">مفيش مقاسات</div>'}
+  ${(it.sizes || []).map((x, i) => `<div class="row"><div class="grow">${szH2(x)}${szPr2(it, x)}${x.cq ? `<div class="sub">${x.cq.map((e) => esc3(e.c) + " " + e.q).join(" • ")}</div>` : ""}</div><span class="q ${x.q < 1 ? "z" : x.q <= 1 ? "l" : ""}" style="min-width:64px;white-space:nowrap">${x.q} <small style="font-weight:400">قطعة</small></span><button class="btn" data-i="${i}" ${x.q < 1 ? "disabled" : ""}>بيع</button></div>`).join("") || '<div class="empty">مفيش مقاسات</div>'}
   ${bcBlock2(it)}
   <div style="display:flex;gap:8px;margin-top:14px"><button class="btn g grow" id="ed" style="font-size:13px;padding:7px 10px">تعديل</button><button class="btn g grow" id="cl" style="font-size:13px;padding:7px 10px">إغلاق</button></div>
   <div style="display:flex;gap:8px;margin-top:8px"><button class="btn g grow" id="tk" style="font-size:13px;padding:7px 10px">إرسال للمخزون</button><button class="btn r" id="dl2" style="font-size:13px;padding:7px 10px">حذف</button></div>`);
@@ -936,18 +936,18 @@ function createSheets(d) {
     });
     const cats = [...new Set(d.items().map((i) => i.cat).filter(Boolean))];
     sheet2(`<div class="nm" style="font-size:18px">${ed.stockId ? ed.stockNew ? "قطعة جديدة في المخزون" : "تعديل تفاصيل المخزون" : ed.id ? "تعديل القطعة" : "قطعة جديدة"}</div>
-  <div style="display:flex;gap:8px;overflow-x:auto;margin-top:10px">${ed.photos.map((u, i) => `<div style="position:relative;flex:0 0 84px"><img data-pc="${i}" src="${esc2(u)}" style="width:84px;height:84px;object-fit:cover;border-radius:10px;border:2px solid ${i ? "var(--bd)" : "var(--ac)"}" alt=""><b data-px="${i}" style="position:absolute;top:2px;right:2px;background:var(--red);color:#fff;border-radius:50%;width:22px;height:22px;text-align:center;line-height:22px;font-size:14px">×</b>${i ? "" : '<span class="tag" style="top:auto;bottom:4px;right:4px;left:auto;font-size:11px">الرئيسية</span>'}</div>`).join("")}</div>${ed.photos.length > 1 ? "" : ""}
+  <div style="display:flex;gap:8px;overflow-x:auto;margin-top:10px">${ed.photos.map((u, i) => `<div style="position:relative;flex:0 0 84px"><img data-pc="${i}" src="${esc3(u)}" style="width:84px;height:84px;object-fit:cover;border-radius:10px;border:2px solid ${i ? "var(--bd)" : "var(--ac)"}" alt=""><b data-px="${i}" style="position:absolute;top:2px;right:2px;background:var(--red);color:#fff;border-radius:50%;width:22px;height:22px;text-align:center;line-height:22px;font-size:14px">×</b>${i ? "" : '<span class="tag" style="top:auto;bottom:4px;right:4px;left:auto;font-size:11px">الرئيسية</span>'}</div>`).join("")}</div>${ed.photos.length > 1 ? "" : ""}
   <label>الصورة</label><div style="display:flex;gap:8px"><label class="btn g grow" style="position:relative;margin:0;text-align:center;font-size:16px;color:var(--tx)">${ic2("image")}من المعرض<input id="ef" type="file" accept="image/*" multiple style="position:absolute;inset:0;opacity:0;width:100%;height:100%"></label><label class="btn g grow" style="position:relative;margin:0;text-align:center;font-size:16px;color:var(--tx)">${ic2("cam")}تصوير<input id="ef2" type="file" accept="image/*" capture="environment" style="position:absolute;inset:0;opacity:0;width:100%;height:100%"></label></div>
-  <div style="display:flex;gap:8px"><div style="flex:1 1 0;min-width:0"><label>الاسم</label><input id="ec" value="${esc2(ed.cat || ed.name)}" placeholder="بناطيل، تيشيرتات…"></div><div style="flex:1 1 0;min-width:0"><label>الكود</label><div style="display:flex;gap:6px"><input id="ecd" value="${esc2(ed.code || "")}" style="flex:1 1 0;min-width:0"><button type="button" class="btn g" id="escd" aria-label="مسح كود" style="padding:8px 10px">📷</button></div></div></div>
-  <label style="display:flex;justify-content:space-between;align-items:center;gap:8px">الألوان <button type="button" class="chip" id="ecqp" style="font-size:12px">${ed.cqP ? "أسعار لكل لون ✓" : "سعر لكل لون"}</button></label><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px">${ed.cols.map((c, i) => `<span class="chip on">${esc2(c)} <b data-rc="${i}" style="padding:0 4px">×</b></span>`).join("")}</div>${ed.cols.length === 1 && /\s/.test(ed.cols[0]) ? `<div class="dis" style="margin-bottom:6px">لو "${esc2(ed.cols[0])}" لونين، امسحها (×) وضيف كل لون لوحده.</div>` : ""}<div style="display:flex;gap:8px"><input id="ecl" value="${esc2(ed.cl || "")}" style="flex:0 0 150px;width:150px;min-width:0"><button class="btn g" id="acl" style="white-space:nowrap">+ لون</button></div>
-  <div style="display:flex;gap:8px"><div style="flex:1 1 0;min-width:0"><label>سعر البيع (ج)</label><input id="epr" type="number" inputmode="decimal" value="${esc2(ed.price)}"></div><div style="flex:1 1 0;min-width:0"><label>سعر الشراء (ج)</label><input id="ecs" type="number" inputmode="decimal" value="${esc2(ed.cost == null ? "" : ed.cost)}"></div></div><div id="epf" class="sub" style="margin:6px 0 2px;min-height:18px"></div>
+  <div style="display:flex;gap:8px"><div style="flex:1 1 0;min-width:0"><label>الاسم</label><input id="ec" value="${esc3(ed.cat || ed.name)}" placeholder="بناطيل، تيشيرتات…"></div><div style="flex:1 1 0;min-width:0"><label>الكود</label><div style="display:flex;gap:6px"><input id="ecd" value="${esc3(ed.code || "")}" style="flex:1 1 0;min-width:0"><button type="button" class="btn g" id="escd" aria-label="مسح كود" style="padding:8px 10px">📷</button></div></div></div>
+  <label style="display:flex;justify-content:space-between;align-items:center;gap:8px">الألوان <button type="button" class="chip" id="ecqp" style="font-size:12px">${ed.cqP ? "أسعار لكل لون ✓" : "سعر لكل لون"}</button></label><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px">${ed.cols.map((c, i) => `<span class="chip on">${esc3(c)} <b data-rc="${i}" style="padding:0 4px">×</b></span>`).join("")}</div>${ed.cols.length === 1 && /\s/.test(ed.cols[0]) ? `<div class="dis" style="margin-bottom:6px">لو "${esc3(ed.cols[0])}" لونين، امسحها (×) وضيف كل لون لوحده.</div>` : ""}<div style="display:flex;gap:8px"><input id="ecl" value="${esc3(ed.cl || "")}" style="flex:0 0 150px;width:150px;min-width:0"><button class="btn g" id="acl" style="white-space:nowrap">+ لون</button></div>
+  <div style="display:flex;gap:8px"><div style="flex:1 1 0;min-width:0"><label>سعر البيع (ج)</label><input id="epr" type="number" inputmode="decimal" value="${esc3(ed.price)}"></div><div style="flex:1 1 0;min-width:0"><label>سعر الشراء (ج)</label><input id="ecs" type="number" inputmode="decimal" value="${esc3(ed.cost == null ? "" : ed.cost)}"></div></div><div id="epf" class="sub" style="margin:6px 0 2px;min-height:18px"></div>
   <div style="display:flex;justify-content:space-between;align-items:center"><label>القسم (مكان القطعة في المحل)</label><span style="display:flex;gap:6px"><button class="chip" data-rl="1">✎</button><button class="chip" data-dl="1" style="color:var(--red)">×</button></span></div><div class="chips" style="flex-wrap:wrap">${allLocs2().map((l) => `<button class="chip ${ed.loc === l ? "on" : ""}" data-el="${l}">${l}</button>`).join("")}<button class="chip" data-add="l">+ مكان</button></div>${ed.addMode === "l" ? addRow2() : ""}${ed.renL ? renLRow2() : ""}<div style="display:flex;justify-content:space-between;align-items:center"><label>التبويب</label><span style="display:flex;gap:6px"><button class="chip" data-rg="1">✎</button><button class="chip" data-dg="1" style="color:var(--red)">×</button></span></div><div class="chips" style="flex-wrap:wrap">${allGrps2().map(([k, n]) => `<button class="chip ${ed.grp === k ? "on" : ""}" data-eg="${k}">${n}</button>`).join("")}<button class="chip" data-add="g">+ قسم</button></div>${ed.addMode === "g" ? addRow2() : ""}${ed.renK ? renRow2() : ""}
   <label style="display:flex;justify-content:space-between;align-items:center;gap:8px">المقاس والعدد والسعر <button type="button" class="chip" id="esz" style="font-size:12px">المقاسات الجاهزة ✎</button></label><style>.srow input::placeholder{font-size:11px;opacity:.7}</style>
   ${ed.sizes.map((x, i) => {
       const bt = x.t === "both", pa = bt ? x.a != null ? x.a : String(x.s).split(" / ")[0] : "", pb = bt ? x.b != null ? x.b : String(x.s).split(" / ")[1] || "" : "";
-      return `<div class="srow" style="padding:10px 0;border-bottom:1px solid var(--bd)"><div class="row" style="border:0;padding:0;flex-wrap:nowrap;gap:5px"><select class="st" style="flex:${bt ? "1 1 0;min-width:96px" : "0 0 72px"};padding:11px 2px;font-size:14px"><option value="size" ${x.t !== "age" && !bt ? "selected" : ""}>مقاس</option><option value="age" ${x.t === "age" ? "selected" : ""}>عمر</option><option value="both" ${bt ? "selected" : ""}>مقاس وعمر</option></select>${bt ? "" : `<input class="ss" value="${esc2(x.s)}" placeholder="${x.t === "age" ? "مثلاً: 10 سنين" : "مثلاً: 42 / L"}" style="flex:1 1 0;min-width:0;width:auto;padding:11px 6px">`}${ed.cols.length ? "" : `<input class="sq" type="number" inputmode="numeric" style="flex:0 0 44px;min-width:0;width:auto;text-align:center;padding:11px 2px" value="${x.q}">`}<input class="spr" type="number" inputmode="decimal" placeholder="سعر ${esc2(ed.price)}" value="${x.pr != null && x.pr !== "" ? esc2(x.pr) : ""}" style="flex:0 0 66px;min-width:0;width:auto;text-align:center;padding:11px 2px;font-size:14px;border-color:var(--ac);background:var(--ac2)"><button class="btn r" data-d="${i}" style="padding:10px 9px">×</button></div>${bt ? `<div style="display:flex;flex-direction:column;gap:6px;margin-top:6px"><label style="margin:0;font-size:12px">المقاس<input class="sa" value="${esc2(pa)}" placeholder="مثلاً: L / 42"></label><label style="margin:0;font-size:12px">العمر<input class="sb" value="${esc2(pb)}" placeholder="مثلاً: 10 سنين"></label></div>` : ""}${ed.cols.length ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${ed.cols.map((c) => `<label style="flex:1 1 28%;margin:0">${esc2(c)}<input class="cqi" data-c="${esc2(c)}" type="number" inputmode="numeric" value="${cqGet2(x, c)}">${ed.cqP ? `<input class="cqp" data-c="${esc2(c)}" type="number" inputmode="decimal" placeholder="سعر" value="${esc2(cqPrGet2(x, c))}" style="margin-top:2px;font-size:12px;padding:4px">` : ""}</label>`).join("")}</div>` : ""}</div>`;
+      return `<div class="srow" style="padding:10px 0;border-bottom:1px solid var(--bd)"><div class="row" style="border:0;padding:0;flex-wrap:nowrap;gap:5px"><select class="st" style="flex:${bt ? "1 1 0;min-width:96px" : "0 0 72px"};padding:11px 2px;font-size:14px"><option value="size" ${x.t !== "age" && !bt ? "selected" : ""}>مقاس</option><option value="age" ${x.t === "age" ? "selected" : ""}>عمر</option><option value="both" ${bt ? "selected" : ""}>مقاس وعمر</option></select>${bt ? "" : `<input class="ss" value="${esc3(x.s)}" placeholder="${x.t === "age" ? "مثلاً: 10 سنين" : "مثلاً: 42 / L"}" style="flex:1 1 0;min-width:0;width:auto;padding:11px 6px">`}${ed.cols.length ? "" : `<input class="sq" type="number" inputmode="numeric" style="flex:0 0 44px;min-width:0;width:auto;text-align:center;padding:11px 2px" value="${x.q}">`}<input class="spr" type="number" inputmode="decimal" placeholder="سعر ${esc3(ed.price)}" value="${x.pr != null && x.pr !== "" ? esc3(x.pr) : ""}" style="flex:0 0 66px;min-width:0;width:auto;text-align:center;padding:11px 2px;font-size:14px;border-color:var(--ac);background:var(--ac2)"><button class="btn r" data-d="${i}" style="padding:10px 9px">×</button></div>${bt ? `<div style="display:flex;flex-direction:column;gap:6px;margin-top:6px"><label style="margin:0;font-size:12px">المقاس<input class="sa" value="${esc3(pa)}" placeholder="مثلاً: L / 42"></label><label style="margin:0;font-size:12px">العمر<input class="sb" value="${esc3(pb)}" placeholder="مثلاً: 10 سنين"></label></div>` : ""}${ed.cols.length ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${ed.cols.map((c) => `<label style="flex:1 1 28%;margin:0">${esc3(c)}<input class="cqi" data-c="${esc3(c)}" type="number" inputmode="numeric" value="${cqGet2(x, c)}">${ed.cqP ? `<input class="cqp" data-c="${esc3(c)}" type="number" inputmode="decimal" placeholder="سعر" value="${esc3(cqPrGet2(x, c))}" style="margin-top:2px;font-size:12px;padding:4px">` : ""}</label>`).join("")}</div>` : ""}</div>`;
     }).join("")}
-  <div class="chips" style="flex-wrap:wrap;overflow:visible;padding:6px 0">${szList2().map((s) => `<button type="button" class="chip" data-szq="${esc2(s)}">+ ${esc2(s)}</button>`).join("")}</div>
+  <div class="chips" style="flex-wrap:wrap;overflow:visible;padding:6px 0">${szList2().map((s) => `<button type="button" class="chip" data-szq="${esc3(s)}">+ ${esc3(s)}</button>`).join("")}</div>
   <button class="btn g" id="as" style="margin-top:8px">+ مقاس</button>
   <div style="display:flex;gap:8px;margin-top:16px"><button class="btn grow" id="sv">حفظ</button><button class="btn g" id="cn">إلغاء</button></div>
   ${ed.id ? '<button class="btn r" id="dl" style="margin-top:12px;width:100%">حذف القطعة</button>' : ""}`, () => ed.id ? show2(ed.id) : ed.fromStock ? stkShow2(ed.fromStock) : ed.stockId && !ed.stockNew ? stkShow2(ed.stockId) : close2());
@@ -1382,7 +1382,7 @@ function createSheets(d) {
 // src/screens/sizes.ts
 function createSizesSheet(d) {
   const $2 = d.$;
-  const esc2 = d.esc;
+  const esc3 = d.esc;
   const norm2 = d.norm;
   const toast2 = d.toast;
   const sheet2 = d.sheet;
@@ -1405,7 +1405,7 @@ function createSizesSheet(d) {
   function openSizes2(back) {
     const L = szList2();
     sheet2(`<div class="nm" style="font-size:17px">قائمة المقاسات</div><div class="sub">دي المقاسات اللي بتظهر كأزرار جاهزة وقت إضافة قطعة</div>
-  <div class="chips" style="flex-wrap:wrap;overflow:visible;padding:10px 0">${L.map((s, i) => `<span class="chip on">${esc2(s)} <b data-szd="${i}" style="padding:0 4px">×</b></span>`).join("") || '<span class="sub">فاضية</span>'}</div>
+  <div class="chips" style="flex-wrap:wrap;overflow:visible;padding:10px 0">${L.map((s, i) => `<span class="chip on">${esc3(s)} <b data-szd="${i}" style="padding:0 4px">×</b></span>`).join("") || '<span class="sub">فاضية</span>'}</div>
   <div style="display:flex;gap:8px"><input id="szi" placeholder="مقاس جديد" style="flex:1 1 0;min-width:0"><button class="btn g" id="sza" style="white-space:nowrap">+ ضيف</button></div>
   <label>قوالب جاهزة</label><div class="chips" style="flex-wrap:wrap;overflow:visible;padding:0">${SZ_PRESETS.map((p, i) => `<button class="chip" data-szp="${i}">${p[0]}</button>`).join("")}</div>
   <button class="btn" id="szok" style="width:100%;margin-top:14px;padding:14px">حفظ</button>`, () => back ? back() : close2());
@@ -1989,7 +1989,7 @@ function createAdvanced(pg) {
   const $2 = pg.$;
   const sheet2 = pg.sheet;
   const toolsSheet2 = pg.toolsSheet;
-  function openAdvanced2() {
+  function openAdvanced3() {
     if (pg.ROLE() !== "admin") return;
     pg.sheet(`<div class="nm" style="font-size:18px">إعدادات متقدمة</div>
   <div class="sub">أدوات صاحب المحل. مش محتاجها في الشغل اليومي.</div>
@@ -2003,13 +2003,137 @@ function createAdvanced(pg) {
     if (pg.$("#advs")) pg.$("#advs").onclick = () => pg.seedCreate();
     if (pg.$("#advc")) pg.$("#advc").onclick = () => pg.seedClear();
   }
-  return { openAdvanced: openAdvanced2 };
+  return { openAdvanced: openAdvanced3 };
+}
+
+// src/screens/rules.ts
+function createRules(pg) {
+  const $2 = pg.$;
+  const sheet2 = pg.sheet;
+  const RULES_TXT2 = `rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function myRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+    function isAdmin() { return signedIn() && myRole() == 'admin'; }
+    function isTeam() { return signedIn() && (myRole() == 'admin' || myRole() == 'staff'); }
+
+    /* ===== البيعة: الشكل + السعر ===== */
+    /* الخصم مفتوح للكل. القيد الوحيد على السعر إنه لازم يكون أكبر من صفر. */
+    function saleShape(d) {
+      return d.itemId is string && d.price is number && d.list is number
+        && d.price > 0
+        && d.get('pay', 'cash') in ['cash', 'wallet', 'split'];
+    }
+    /* المحفظة جزء من السعر، ومش موجودة غير في الدفع المقسّم */
+    function saleWalletOk(d) {
+      return d.get('wal', 0) >= 0
+        && d.get('wal', 0) <= d.price
+        && (d.get('wal', 0) == 0 || d.get('pay', 'cash') == 'split');
+    }
+    /* المرتجع مبيزيدش عن اللي اتدفع (هامش قرش واحد للتقريب) */
+    function refundOk(d) {
+      return !('refund' in d) || (d.refund is number && d.refund >= 0 && d.refund <= d.price + 0.01);
+    }
+    function retOk(d) {
+      return (!('ret' in d) || (d.ret is number && d.ret >= 0))
+        && (!('exch' in d) || (d.exch is number && d.exch >= 0));
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.role == 'pending'
+        && request.resource.data.keys().hasOnly(['role','email','name','ts']);
+      allow update: if isAdmin() && uid != request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role','email','name','ts'])
+        && request.resource.data.role in ['admin','staff','pending'];
+      allow delete: if isAdmin() && uid != request.auth.uid;
+    }
+
+    match /items/{id} {
+      allow read: if isTeam();
+      allow create: if isTeam();
+      allow update: if isAdmin() || (isTeam()
+        && request.resource.data.price == resource.data.price
+        && request.resource.data.name == resource.data.name
+        && request.resource.data.get('cost', null) == resource.data.get('cost', null));
+      allow delete: if isAdmin();
+    }
+
+    match /stock/{id} {
+      allow read: if isTeam();
+      allow create: if isTeam();
+      allow update: if isTeam();
+      allow delete: if isAdmin();
+    }
+
+    match /sales/{id} {
+      allow read: if isTeam();
+      /* بيعة جديدة: من غير مرتجع جاهز، وبسعر أكبر من صفر.
+         المسؤول مستثنى من شرط المرتجع بس (استرجاع النسخة الاحتياطية وإلغاء أوردر). */
+      allow create: if isTeam()
+        && saleShape(request.resource.data)
+        && saleWalletOk(request.resource.data)
+        && refundOk(request.resource.data)
+        && (isAdmin() || ((!('ret' in request.resource.data) || request.resource.data.ret == 0)
+          && (!('refund' in request.resource.data) || request.resource.data.refund == 0)));
+      /* تعديل بيعة: المرتجع والمحفظة بس، وبأرقام مستحيلة ممنوعة */
+      allow update: if isAdmin() || (isTeam()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ret','refund','exch','wal'])
+        && refundOk(request.resource.data)
+        && retOk(request.resource.data)
+        && saleWalletOk(request.resource.data));
+      allow delete: if isAdmin();
+    }
+
+    match /expenses/{id} {
+      allow read: if isTeam();
+      allow create: if isTeam();
+      allow update: if isTeam();
+      allow delete: if isAdmin();
+    }
+
+    match /days/{id} {
+      allow read: if isTeam();
+      /* اليوم بيتولد مفتوح بس */
+      allow create: if isAdmin() || (isTeam()
+        && request.resource.data.keys().hasOnly(['open','openCash','close']));
+      /* اليوم المقفول أرقامه اتقفلت: المسؤول بس يقدر يعدّلها */
+      allow update: if isAdmin() || (isTeam()
+        && (resource.data.get('close', 0) == 0
+          || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['closeCash'])));
+      allow delete: if isAdmin();
+    }
+
+    match /cfg/{id} {
+      allow read: if isTeam();
+      allow write: if isTeam();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}`;
+  function openRules2() {
+    pg.sheet(`<div class="nm" style="font-size:18px">قواعد Firestore</div>
+  <div class="sub">انسخ النص ده كله وحطه في Firebase ← Firestore Database ← Rules ← نشر</div>
+  <pre id="rtx" style="direction:ltr;text-align:left;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px;font-size:11px;line-height:1.5;overflow:auto;max-height:46vh;white-space:pre;-webkit-user-select:text;user-select:text">${esc(RULES_TXT2)}</pre>
+  <button class="btn" id="rcy" style="width:100%;margin-top:10px;padding:12px">نسخ القواعد</button>
+  <div class="dis" style="margin-top:12px;font-size:12px;line-height:1.7">قبل ما تنشرها: افتح التطبيق وسجّل دخول، هيظهرلك معرّفك (uid) — حطه في users كـ document ID واكتب role = admin، وبعد كده انشر القواعد. لو نشرتها الأول هتتقفل الكتابة لحد ما تعمل الخطوة دي.</div>`, openAdvanced, 1);
+    pg.$("#rcy").onclick = () => pg.copyTxt(RULES_TXT2);
+  }
+  return { openRules: openRules2, RULES_TXT: RULES_TXT2 };
 }
 
 // <stdin>
 var SHEETS = createSheets({
   $: (s) => $(s),
-  esc: (s) => esc(s),
+  esc: (s) => esc2(s),
   N: (n) => N(n),
   ic: (n) => ic(n),
   hap: (n) => hap(n),
@@ -2072,7 +2196,7 @@ var getEd = SHEETS.getEd;
 var setEd = SHEETS.setEd;
 var SIZES = createSizesSheet({
   $: (s) => $(s),
-  esc: (s) => esc(s),
+  esc: (s) => esc2(s),
   norm: (s) => norm(s),
   toast: (m, u) => toast(m, u),
   db: () => db,
@@ -2120,7 +2244,7 @@ var FILTERS = createFilters({
   colorsOf: (it) => colorsOf(it),
   grpName: (k) => grpName(k),
   N: (n) => N(n),
-  esc: (s) => esc(s),
+  esc: (s) => esc2(s),
   setH: (el, h, after) => setH(el, h, after),
   renderInv: () => renderInv(),
   sheet: (h, b, lg) => sheet(h, b, lg),
@@ -2173,7 +2297,7 @@ var SHORT = createShortages({
   szT: (x) => szT(x),
   norm: (s) => norm(s),
   photosOf: (x) => photosOf(x),
-  esc: (s) => esc(s),
+  esc: (s) => esc2(s),
   sheet: (h, b, lg) => sheet(h, b, lg),
   close: () => close(),
   copyTxt: (t) => copyTxt(t),
@@ -2186,10 +2310,10 @@ var openReorder = SHORT.openReorder;
 var USERS = createUsers({
   $: (s) => $(s),
   toast: (m, u) => toast(m, u),
-  esc: (s) => esc(s),
+  esc: (s) => esc2(s),
   copyTxt: (t) => copyTxt(t),
   sheet: (h, b, lg) => sheet(h, b, lg),
-  openAdvanced: () => openAdvanced()
+  openAdvanced: () => openAdvanced2()
 });
 var openUsers = USERS.openUsers;
 var ROLELBL = USERS.ROLELBL;
@@ -2203,7 +2327,59 @@ var ADV = createAdvanced({
   seedCreate: () => seedCreate(),
   seedClear: () => seedClear()
 });
-var openAdvanced = ADV.openAdvanced;
+var openAdvanced2 = ADV.openAdvanced;
+var RULES = createRules({ $: (s) => $(s), sheet: (h, b, lg) => sheet(h, b, lg), copyTxt: (t) => copyTxt(t) });
+var openRules = RULES.openRules;
+var RULES_TXT = RULES.RULES_TXT;
+Object.assign(window, {
+  sheet,
+  close,
+  closeNow,
+  show,
+  edit,
+  drawEd,
+  photoNew,
+  getEd,
+  setEd,
+  szList,
+  saveSzList,
+  openSizes,
+  render,
+  ytop,
+  anch,
+  lockS,
+  rnc,
+  morphGrid,
+  setH,
+  facetDefs,
+  matchesF,
+  fm,
+  searchBlob,
+  chipRow,
+  fBar,
+  fRows,
+  bindC,
+  bindF,
+  openFilters,
+  toggleF,
+  clearF,
+  FQV,
+  dropF,
+  setFQ,
+  csvItems,
+  csvSales,
+  csvExpenses,
+  openCsv,
+  lowRows,
+  lowBanH,
+  lowBanBind,
+  openReorder,
+  openUsers,
+  ROLELBL,
+  openAdvanced: openAdvanced2,
+  openRules,
+  RULES_TXT
+});
 var LF = createLocalFirst({ toast: (m, u) => toast(m, u) });
 var STOCK = createStockScreen({
   stk: () => stk,
@@ -2215,7 +2391,7 @@ var STOCK = createStockScreen({
   szT: (x) => szT(x),
   morphGrid: (g, t, k, b) => morphGrid(g, t, k, b),
   norm: (s) => norm(s),
-  esc: (s) => esc(s),
+  esc: (s) => esc2(s),
   $: (s) => $(s),
   dragTile: (t, f) => dragTile(t, f),
   stkMerge: (a, b) => stkMerge(a, b),
@@ -2229,7 +2405,7 @@ var STOCK = createStockScreen({
 var renderStock = STOCK.render;
 var SCANNER = createScanner({
   $: (s) => $(s),
-  esc: (s) => esc(s),
+  esc: (s) => esc2(s),
   normCode: (s) => normCode(s),
   sheet: (h, b, lg) => sheet(h, b, lg),
   close: () => close(),
@@ -2241,7 +2417,7 @@ var COUNT = createCountScreen({
   db: () => db,
   $: (s) => $(s),
   sheet: (h, b, lg) => sheet(h, b, lg),
-  esc: (s) => esc(s),
+  esc: (s) => esc2(s),
   norm: (s) => norm(s),
   photosOf: (x) => photosOf(x),
   tot: (x) => tot(x),
@@ -2755,8 +2931,8 @@ var allLocs = () => [...LOCS.filter((l) => !(cfg.hl || []).includes(l)), ...cfg.
 var allGrps = () => [...GRPS.filter((g) => !(cfg.hg || []).includes(g[0])).map((g) => [g[0], (cfg.gn || {})[g[0]] || g[1]]), ...(cfg.grps || []).map((g) => [g.k, g.n])];
 var grpName = (k) => (allGrps().find((g) => g[0] === k) || ["", ""])[1];
 var addRow = () => `<div style="display:flex;gap:8px;margin:6px 0"><input id="eai" placeholder="${getEd().addMode === "l" ? "اسم المكان الجديد" : "اسم القسم الجديد"}" style="flex:1 1 0;min-width:0"><button class="btn g" id="eaa">إضافة</button></div>`;
-var renLRow = () => `<div style="display:flex;gap:8px;margin:6px 0"><input id="elri" value="${esc(getEd().renL)}" style="flex:1 1 0;min-width:0"><button class="btn g" id="elrb">حفظ</button></div>`;
-var renRow = () => `<div style="display:flex;gap:8px;margin:6px 0"><input id="eri" value="${esc(grpName(getEd().renK))}" style="flex:1 1 0;min-width:0"><button class="btn g" id="erb">حفظ</button></div>`;
+var renLRow = () => `<div style="display:flex;gap:8px;margin:6px 0"><input id="elri" value="${esc2(getEd().renL)}" style="flex:1 1 0;min-width:0"><button class="btn g" id="elrb">حفظ</button></div>`;
+var renRow = () => `<div style="display:flex;gap:8px;margin:6px 0"><input id="eri" value="${esc2(grpName(getEd().renK))}" style="flex:1 1 0;min-width:0"><button class="btn g" id="erb">حفظ</button></div>`;
 var szPr = (it, x) => spOf(it, x) !== +it.price ? `<div class="sub" style="font-weight:600">${N(spOf(it, x))} ج</div>` : "";
 var hap = (n) => {
   try {
@@ -3116,8 +3292,8 @@ function boxOpen(id, sel) {
   const ph = photosOf(x);
   sel = sel || /* @__PURE__ */ new Set();
   const ns = sel.size;
-  sheet(`<div class="nm" style="font-size:18px">${esc(x.item && x.item.name || x.note || "مربع")} (${ph.length} ${ph.length === 1 ? "صورة" : "صور"})</div><div class="sub" style="margin-top:2px">اضغط على الصور اللي عايزها وبعدين اختار</div>
-  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px">${ph.map((u, i) => `<div data-bi="${i}" style="position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;outline:${sel.has(i) ? "3px solid var(--ac)" : "0"};outline-offset:-3px"><img src="${esc(u)}" alt="" draggable="false" style="width:100%;height:100%;object-fit:cover;display:block;${sel.has(i) ? "opacity:.65" : ""}">${sel.has(i) ? '<span style="position:absolute;top:6px;inset-inline-start:6px;width:24px;height:24px;border-radius:50%;background:var(--ac);color:var(--acx);display:flex;align-items:center;justify-content:center;font-weight:700">✓</span>' : ""}</div>`).join("")}</div>
+  sheet(`<div class="nm" style="font-size:18px">${esc2(x.item && x.item.name || x.note || "مربع")} (${ph.length} ${ph.length === 1 ? "صورة" : "صور"})</div><div class="sub" style="margin-top:2px">اضغط على الصور اللي عايزها وبعدين اختار</div>
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px">${ph.map((u, i) => `<div data-bi="${i}" style="position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;outline:${sel.has(i) ? "3px solid var(--ac)" : "0"};outline-offset:-3px"><img src="${esc2(u)}" alt="" draggable="false" style="width:100%;height:100%;object-fit:cover;display:block;${sel.has(i) ? "opacity:.65" : ""}">${sel.has(i) ? '<span style="position:absolute;top:6px;inset-inline-start:6px;width:24px;height:24px;border-radius:50%;background:var(--ac);color:var(--acx);display:flex;align-items:center;justify-content:center;font-weight:700">✓</span>' : ""}</div>`).join("")}</div>
   <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px">
   ${ph.length > 1 ? `<button class="btn g" id="bnw" ${ns ? "" : "disabled"}>مربع جديد بالصور المختارة${ns ? " (" + ns + ")" : ""}</button>` : ""}
   ${ns > 1 && ph.length > 1 ? `<button class="btn g" id="beh">كل صورة في مربع لوحدها</button>` : ""}
@@ -3156,7 +3332,7 @@ function stkCover(x) {
 }
 function stkBody(x) {
   const code = x.code || x.item && x.item.code || "", nm = x.item && x.item.name || x.note || "", co = x.code && !x.item && !photosOf(x).length;
-  return `<div class="b">${nm || !code ? `<div class="nm">${esc(nm || "بدون اسم")}</div>` : ""}${x.item ? `<div class="sub">${N(x.item.price)} ج • ${tot(x.item)} قطعة</div>` : x.code && !co && (+x.qty || 1) > 1 ? `<div class="sub">${+x.qty} قطعة</div>` : ""}${code ? `<div style="direction:ltr;text-align:left;unicode-bidi:isolate;font-weight:700;font-size:${co ? 16 : 14}px;margin-top:${nm ? 4 : 0}px">${esc(code)}</div>` : ""}</div>`;
+  return `<div class="b">${nm || !code ? `<div class="nm">${esc2(nm || "بدون اسم")}</div>` : ""}${x.item ? `<div class="sub">${N(x.item.price)} ج • ${tot(x.item)} قطعة</div>` : x.code && !co && (+x.qty || 1) > 1 ? `<div class="sub">${+x.qty} قطعة</div>` : ""}${code ? `<div style="direction:ltr;text-align:left;unicode-bidi:isolate;font-weight:700;font-size:${co ? 16 : 14}px;margin-top:${nm ? 4 : 0}px">${esc2(code)}</div>` : ""}</div>`;
 }
 function kcBind() {
   const inp = $("#kc"), kq = $("#kq"), btn = $("#kca"), st = $("#kcs");
@@ -3197,7 +3373,7 @@ function kcBind() {
   };
 }
 function kcRow(x) {
-  return `<div class="row" style="margin-top:6px"><div class="grow"><div class="sub">الكود</div><b style="direction:ltr;unicode-bidi:isolate;display:inline-block">${esc(x.code)}</b></div><button class="btn g" id="kdn" style="padding:6px 14px;font-size:18px">−</button><input id="kq" type="number" inputmode="numeric" enterkeyhint="done" min="1" value="${+x.qty || 1}" style="width:76px;flex:0 0 76px;min-width:0;text-align:center;font-size:18px;font-weight:700;padding:6px 4px"><button class="btn g" id="kup" style="padding:6px 14px;font-size:18px">+</button></div>`;
+  return `<div class="row" style="margin-top:6px"><div class="grow"><div class="sub">الكود</div><b style="direction:ltr;unicode-bidi:isolate;display:inline-block">${esc2(x.code)}</b></div><button class="btn g" id="kdn" style="padding:6px 14px;font-size:18px">−</button><input id="kq" type="number" inputmode="numeric" enterkeyhint="done" min="1" value="${+x.qty || 1}" style="width:76px;flex:0 0 76px;min-width:0;text-align:center;font-size:18px;font-weight:700;padding:6px 4px"><button class="btn g" id="kup" style="padding:6px 14px;font-size:18px">+</button></div>`;
 }
 function kcShowBind(id) {
   const up = $("#kup"), dn = $("#kdn");
@@ -3365,7 +3541,7 @@ function stkCam() {
   D.cam = true;
   const ls = "position:relative;margin:12px 0 0;text-align:center;font-size:16px;color:var(--tx);padding:14px", is = "position:absolute;inset:0;opacity:0;width:100%;height:100%";
   sheet(`<div class="nm" style="font-size:18px">صور متصوّرة (${ps.length})</div><div class="sub dprog" style="margin-top:4px"></div>
-  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px">${ps.map((e, i) => `<div style="position:relative"><img src="${esc(dSrc(e))}" alt="" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px"><b data-cx="${i}" style="position:absolute;top:4px;inset-inline-end:4px;background:var(--red);color:#fff;border-radius:50%;width:24px;height:24px;text-align:center;line-height:24px;font-size:15px">×</b></div>`).join("")}</div>
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px">${ps.map((e, i) => `<div style="position:relative"><img src="${esc2(dSrc(e))}" alt="" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px"><b data-cx="${i}" style="position:absolute;top:4px;inset-inline-end:4px;background:var(--red);color:#fff;border-radius:50%;width:24px;height:24px;text-align:center;line-height:24px;font-size:15px">×</b></div>`).join("")}</div>
   <label class="btn g" style="${ls}">${ic("cam")}صورة تانية<input id="cf" type="file" accept="image/*" capture="environment" style="${is}"></label>
   <button class="btn" id="cdn" style="margin-top:10px;width:100%;padding:14px;font-size:16px">${ps.length > 1 ? "تم، كمّل" : "حفظ"}</button>`, () => stkAdd());
   dProg();
@@ -3405,7 +3581,7 @@ function stkGroup() {
   };
   const tile = (l, k) => {
     const n = l.length, wide = mode === "all" && n > 1, cols = wide ? 3 : n <= 1 ? 1 : n <= 4 ? 2 : 3, shown = l.slice(0, 9);
-    const imgs = shown.map((i) => `<img src="${esc(dSrc(ps[i]))}" alt="" draggable="false" style="width:100%;${wide ? "aspect-ratio:1;" : "height:100%;"}object-fit:cover;display:block;min-height:0">`).join("");
+    const imgs = shown.map((i) => `<img src="${esc2(dSrc(ps[i]))}" alt="" draggable="false" style="width:100%;${wide ? "aspect-ratio:1;" : "height:100%;"}object-fit:cover;display:block;min-height:0">`).join("");
     return `<div class="gt" data-k="${k}" style="position:relative;${wide ? "grid-column:1/-1;" : "aspect-ratio:1;"}border-radius:12px;overflow:hidden;border:2px solid ${n > 1 ? "var(--ac)" : "var(--bd)"};background:var(--card)">
       <div style="${wide ? "" : "position:absolute;inset:0;"}display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));grid-auto-rows:${wide ? "auto" : "1fr"};gap:2px">${imgs}</div>
       ${n > 1 ? `<span style="position:absolute;bottom:5px;inset-inline-start:5px;background:var(--ac);color:var(--acx);border-radius:10px;padding:1px 8px;font-size:12px;font-weight:700">${n} صور</span>` : ""}
@@ -3543,9 +3719,9 @@ function stkShow(id) {
   if (!x) return close();
   const it = x.item;
   sheet(`${gal(x)}
-  ${it ? `<div class="row"><div class="grow"><div class="nm" style="font-size:18px">${esc(it.name)}</div><div class="sub">${esc([it.cat, it.color, it.code && "كود " + it.code].filter(Boolean).join(" • "))}</div></div><div class="pr" style="font-size:18px">${N(it.price)} ج</div></div>
+  ${it ? `<div class="row"><div class="grow"><div class="nm" style="font-size:18px">${esc2(it.name)}</div><div class="sub">${esc2([it.cat, it.color, it.code && "كود " + it.code].filter(Boolean).join(" • "))}</div></div><div class="pr" style="font-size:18px">${N(it.price)} ج</div></div>
   ${it.loc || it.grp ? `<div class="sub" style="margin:6px 0;font-weight:600">${[it.loc && "القسم " + it.loc, it.grp && grpName(it.grp)].filter(Boolean).join(" • ")}</div>` : ""}
-  ${(it.sizes || []).map((s) => `<div class="row"><div class="grow">${szH(s)}${szPr(it, s)}${s.cq ? `<div class="sub">${s.cq.map((e) => esc(e.c) + " " + e.q).join(" • ")}</div>` : ""}</div><span class="q" style="min-width:64px;white-space:nowrap">${s.q} <small style="font-weight:400">قطعة</small></span></div>`).join("")}` : `${x.code ? kcRow(x) : ""}<div class="sub" style="margin:10px 0">${esc(x.note || (x.code ? "" : "لسه مفيش تفاصيل للقطعة دي"))}</div>`}
+  ${(it.sizes || []).map((s) => `<div class="row"><div class="grow">${szH(s)}${szPr(it, s)}${s.cq ? `<div class="sub">${s.cq.map((e) => esc2(e.c) + " " + e.q).join(" • ")}</div>` : ""}</div><span class="q" style="min-width:64px;white-space:nowrap">${s.q} <small style="font-weight:400">قطعة</small></span></div>`).join("")}` : `${x.code ? kcRow(x) : ""}<div class="sub" style="margin:10px 0">${esc2(x.note || (x.code ? "" : "لسه مفيش تفاصيل للقطعة دي"))}</div>`}
   <div style="display:flex;gap:8px;margin-top:14px"><button class="btn grow" id="sm">نقل للمعرض</button><button class="btn g grow" id="se">${it ? "تعديل التفاصيل" : "إضافة التفاصيل"}</button></div>
   <div style="display:flex;gap:8px;margin-top:10px"><button class="btn g grow" id="sx">إغلاق</button><button class="btn r" id="sd">حذف</button></div>`);
   initGal();
@@ -3606,7 +3782,7 @@ function renderSales() {
   <div class="sc or pc">عدد القطع<b id="v4">${K.length}</b></div><div class="sc">المصاريف<b id="v6">${N(exSum(inR))}</b></div><div class="sc vi big">الصافي بعد المصاريف<b id="v7">${N(sum - rtn - exSum(inR))} ج</b></div></div>
   <div style="display:flex;gap:8px;justify-content:flex-end;margin:0 0 8px">${ROLE === "admin" ? '<button class="btn g" id="rpx" style="font-size:13px;padding:7px 14px">📊 التقارير</button>' : ""}<button class="btn g" id="rpc" style="font-size:13px;padding:7px 14px">نسخ التقرير</button></div><div id="rpt"></div>
   <div class="chips st">${["e"].map((k) => STB[k]).join("")}</div>
-  <div style="display:flex;justify-content:flex-end;margin:2px 0 8px"><button class="btn g" id="es" style="font-size:13px;padding:7px 14px">${editSales ? "تم" : "تعديل المبيعات"}</button></div>` : `<input id="sq2" placeholder="ابحث بالاسم أو الكود أو السعر…" value="${esc(sq2)}">
+  <div style="display:flex;justify-content:flex-end;margin:2px 0 8px"><button class="btn g" id="es" style="font-size:13px;padding:7px 14px">${editSales ? "تم" : "تعديل المبيعات"}</button></div>` : `<input id="sq2" placeholder="ابحث بالاسم أو الكود أو السعر…" value="${esc2(sq2)}">
   <div class="chips" style="padding:6px 0">${[["all", "كل الدفع"], ["cash", "كاش"], ["wallet", "محفظة"], ["split", "مقسّم"]].map(([k, l2]) => `<button class="chip ${payF === k ? "on" : ""}" data-pf="${k}">${l2}</button>`).join("")}</div>
   <div class="chips st">${["s", "r"].map((k) => STB[k]).join("")}</div>
   <div style="display:flex;justify-content:flex-end;margin:2px 0 8px"><button class="btn g" id="es" style="font-size:13px;padding:7px 14px">${editSales ? "تم" : "تعديل المبيعات"}</button></div>`}
@@ -3679,7 +3855,7 @@ function profTab(S, inR, PF) {
 }
 function fixList() {
   const [from, to] = rng(), inR = (ts) => ts >= from && ts < to, l = expenses.filter((e) => inR(e.ts) && FIXC.includes(e.cat));
-  $("#slist").innerHTML = '<div class="sub" style="margin:0 2px 8px">الإيجار والمرتبات والفواتير بتتسجل مرة في الشهر، اختار نوعها من القايمة وبتتخصم من الربح.</div><button class="btn" id="ae" style="width:100%;margin-bottom:10px">+ إضافة مصروف ثابت</button>' + (l.length ? l.map((e) => `<div class="sale" data-ex="${esc(e.id)}" style="cursor:pointer"><div class="grow"><div class="nm">${esc(e.title || e.cat)}${e.title ? ` <span class="mut" style="font-weight:400;font-size:12px">• ${esc(e.cat)}</span>` : ""}</div><div class="sub">${dy(e.ts)}${e.note ? " • " + esc(e.note) : ""}</div></div><b class="xp">−${N(e.amount)} ج</b></div>`).join("") : '<div class="empty">مفيش مصاريف ثابتة في الفترة دي</div>');
+  $("#slist").innerHTML = '<div class="sub" style="margin:0 2px 8px">الإيجار والمرتبات والفواتير بتتسجل مرة في الشهر، اختار نوعها من القايمة وبتتخصم من الربح.</div><button class="btn" id="ae" style="width:100%;margin-bottom:10px">+ إضافة مصروف ثابت</button>' + (l.length ? l.map((e) => `<div class="sale" data-ex="${esc2(e.id)}" style="cursor:pointer"><div class="grow"><div class="nm">${esc2(e.title || e.cat)}${e.title ? ` <span class="mut" style="font-weight:400;font-size:12px">• ${esc2(e.cat)}</span>` : ""}</div><div class="sub">${dy(e.ts)}${e.note ? " • " + esc2(e.note) : ""}</div></div><b class="xp">−${N(e.amount)} ج</b></div>`).join("") : '<div class="empty">مفيش مصاريف ثابتة في الفترة دي</div>');
   $("#ae").onclick = () => expSheet();
   document.querySelectorAll("[data-ex]").forEach((r) => r.onclick = () => expSheet(expenses.find((e) => e.id === r.dataset.ex)));
 }
@@ -3714,7 +3890,7 @@ var toLocal = (ts) => {
 function expList() {
   const [from, to] = rng(), inR = (ts) => ts >= from && ts < to, t = norm(sq2);
   const l = expenses.filter((e) => inR(e.ts) && (!t || norm([e.title, e.cat, e.note, e.amount].join(" ")).includes(t)));
-  $("#slist").innerHTML = '<div style="display:flex;justify-content:flex-end;margin:0 0 10px"><button class="btn" id="ae" style="font-size:13px;padding:7px 14px">+ إضافة مصروف</button></div>' + (l.length ? l.map((e) => `<div class="sale" data-ex="${esc(e.id)}" style="cursor:pointer"><div class="grow"><div class="nm">${esc(e.title || e.cat || "مصروف")}${e.cat && e.title ? ` <span class="mut" style="font-weight:400;font-size:12px">• ${esc(e.cat)}</span>` : ""}</div><div class="sub">${dy(e.ts)}${e.note ? " • " + esc(e.note) : ""}</div></div><b class="xp">−${N(e.amount)} ج</b></div>`).join("") : `<div class="empty">${t ? "مفيش نتائج" : "مفيش مصاريف في الفترة دي"}</div>`);
+  $("#slist").innerHTML = '<div style="display:flex;justify-content:flex-end;margin:0 0 10px"><button class="btn" id="ae" style="font-size:13px;padding:7px 14px">+ إضافة مصروف</button></div>' + (l.length ? l.map((e) => `<div class="sale" data-ex="${esc2(e.id)}" style="cursor:pointer"><div class="grow"><div class="nm">${esc2(e.title || e.cat || "مصروف")}${e.cat && e.title ? ` <span class="mut" style="font-weight:400;font-size:12px">• ${esc2(e.cat)}</span>` : ""}</div><div class="sub">${dy(e.ts)}${e.note ? " • " + esc2(e.note) : ""}</div></div><b class="xp">−${N(e.amount)} ج</b></div>`).join("") : `<div class="empty">${t ? "مفيش نتائج" : "مفيش مصاريف في الفترة دي"}</div>`);
   $("#ae").onclick = () => expSheet();
   document.querySelectorAll("[data-ex]").forEach((r) => r.onclick = () => expSheet(expenses.find((e) => e.id === r.dataset.ex)));
 }
@@ -3722,9 +3898,9 @@ function expSheet(e) {
   const isE = !!e;
   let cat = isE ? e.cat || "" : "";
   sheet(`<div class="nm" style="font-size:17px">${isE ? "تعديل مصروف" : "مصروف جديد"}</div>
-  <label>المبلغ (ج)</label><input id="xa" type="number" inputmode="decimal" placeholder="0" value="${isE ? esc(e.amount) : ""}">
-  <label>النوع</label><div class="chips" style="flex-wrap:wrap;padding-top:0">${ECATS.map((c) => `<button type="button" class="chip xc ${c === cat ? "on" : ""}" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div>
-  <label>بيان</label><input id="xt" value="${isE ? esc(e.title || "") : ""}">
+  <label>المبلغ (ج)</label><input id="xa" type="number" inputmode="decimal" placeholder="0" value="${isE ? esc2(e.amount) : ""}">
+  <label>النوع</label><div class="chips" style="flex-wrap:wrap;padding-top:0">${ECATS.map((c) => `<button type="button" class="chip xc ${c === cat ? "on" : ""}" data-c="${esc2(c)}">${esc2(c)}</button>`).join("")}</div>
+  <label>بيان</label><input id="xt" value="${isE ? esc2(e.title || "") : ""}">
   <label>التاريخ والوقت</label><input id="xd" type="datetime-local" value="${toLocal(isE ? e.ts : Date.now())}">
   <button class="btn" id="xs" style="margin-top:14px;width:100%">${isE ? "حفظ التعديل" : "حفظ المصروف"}</button>
   ${isE ? '<button class="btn r" id="xdl" style="margin-top:8px;width:100%">حذف المصروف</button>' : ""}`);
@@ -4090,10 +4266,10 @@ function saleDetail(key) {
   });
   const sum = mem.reduce((a, x) => a + x.price, 0), orig = mem.reduce((a, x) => a + x.list, 0), rt = mem.filter((x) => x.ret), rv = rt.reduce((a, x) => a + (+x.refund || 0), 0);
   sheet(`<div class="nm" style="font-size:17px">تفاصيل الأوردر ${NUMS.get(key) || buildNums().get(key) || ""}</div><div class="sub">${dy(mem[0].ts)}</div>
-  <div style="margin-top:6px">${[["طريقة الدفع", payLbl(mem)], mem[0].cname && ["اسم العميل", mem[0].cname], mem[0].cphone && ["رقم العميل", mem[0].cphone]].filter(Boolean).map((r) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:4px 0;font-size:14px"><span class="mut">${r[0]}</span><b>${esc(r[1])}</b></div>`).join("")}</div>
+  <div style="margin-top:6px">${[["طريقة الدفع", payLbl(mem)], mem[0].cname && ["اسم العميل", mem[0].cname], mem[0].cphone && ["رقم العميل", mem[0].cphone]].filter(Boolean).map((r) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:4px 0;font-size:14px"><span class="mut">${r[0]}</span><b>${esc2(r[1])}</b></div>`).join("")}</div>
   ${[...lines.values()].map((x) => {
-    const kv = (a, b) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:14px"><span class="mut">${a}</span><b>${esc(b)}</b></div>`;
-    return `<div style="padding:12px 0;border-bottom:1px solid var(--bd)"><div class="nm" style="font-size:17px;margin-bottom:4px">${esc(x.name)}</div>
+    const kv = (a, b) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:14px"><span class="mut">${a}</span><b>${esc2(b)}</b></div>`;
+    return `<div style="padding:12px 0;border-bottom:1px solid var(--bd)"><div class="nm" style="font-size:17px;margin-bottom:4px">${esc2(x.name)}</div>
     ${kv("العدد", x.n + " " + (x.n === 1 ? "قطعة" : x.n <= 10 ? "قطع" : "قطعة"))}${szRows(x.st, x.size).map((r) => kv(r[0], r[1])).join("")}${x.color ? kv("اللون", x.color) : ""}${x.code ? kv("الكود", x.code) : ""}${lines.size > 1 ? kv("السعر", x.n > 1 ? N(x.tp / x.n) + " ج × " + x.n + " = " + N(x.tp) + " ج" : N(x.tp) + " ج") + (x.tl > x.tp ? kv("الخصم", N(x.tl - x.tp) + " ج") : "") : ""}
     ${x.ret ? `<div style="color:var(--red);font-size:13px;font-weight:700;margin-top:4px">مرتجع −${N(x.tr)} ج • ${dy(x.ret)}</div>` : ""}</div>`;
   }).join("")}
@@ -4114,9 +4290,9 @@ function retDetail(key, fromOrder) {
     o.n++;
     o.tr += +x.refund || 0;
   });
-  const tot2 = mem.length, rv = mem.reduce((a, x) => a + (+x.refund || 0), 0), kv = (a, b) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:14px"><span class="mut">${a}</span><b>${esc(b)}</b></div>`;
+  const tot2 = mem.length, rv = mem.reduce((a, x) => a + (+x.refund || 0), 0), kv = (a, b) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:14px"><span class="mut">${a}</span><b>${esc2(b)}</b></div>`;
   sheet(`<div class="nm" style="font-size:17px">مرتجع أوردر ${NUMS.get(key) || buildNums().get(key) || ""}</div>
-  ${[...lines.values()].map((x) => `<div style="padding:12px 0;border-bottom:1px solid var(--bd)"><div class="nm" style="font-size:17px;margin-bottom:4px">${esc(x.name)}</div>${kv("العدد", x.n + " " + (x.n === 1 ? "قطعة" : x.n <= 10 ? "قطع" : "قطعة"))}${szRows(x.st, x.size).map((r) => kv(r[0], r[1])).join("")}${x.color ? kv("اللون", x.color) : ""}${x.code ? kv("الكود", x.code) : ""}${tot2 > 1 ? kv("سعر القطعة", x.n > 1 ? N(x.tr / x.n) + " ج × " + x.n + " = " + N(x.tr) + " ج" : N(x.tr) + " ج") : ""}<div style="color:var(--red);font-size:13px;font-weight:700;margin-top:4px">مرتجع −${N(x.tr)} ج • ${dy(x.ret)}</div></div>`).join("")}
+  ${[...lines.values()].map((x) => `<div style="padding:12px 0;border-bottom:1px solid var(--bd)"><div class="nm" style="font-size:17px;margin-bottom:4px">${esc2(x.name)}</div>${kv("العدد", x.n + " " + (x.n === 1 ? "قطعة" : x.n <= 10 ? "قطع" : "قطعة"))}${szRows(x.st, x.size).map((r) => kv(r[0], r[1])).join("")}${x.color ? kv("اللون", x.color) : ""}${x.code ? kv("الكود", x.code) : ""}${tot2 > 1 ? kv("سعر القطعة", x.n > 1 ? N(x.tr / x.n) + " ج × " + x.n + " = " + N(x.tr) + " ج" : N(x.tr) + " ج") : ""}<div style="color:var(--red);font-size:13px;font-weight:700;margin-top:4px">مرتجع −${N(x.tr)} ج • ${dy(x.ret)}</div></div>`).join("")}
   ${tot2 > 1 ? `<div class="sum" style="margin-top:12px"><div class="sc big" style="grid-column:auto">إجمالي المرتجع (${tot2} ${tot2 <= 10 ? "قطع" : "قطعة"})<b style="color:var(--red)">${N(rv)} ج</b></div></div>` : ""}`, fromOrder ? () => saleDetail(key) : close);
 }
 function szRows(t, sz) {
@@ -4132,11 +4308,11 @@ var GRP = [];
 function orderRow(g, i) {
   const u = g.units, n = u.length, names = /* @__PURE__ */ new Map();
   u.forEach((x) => names.set(x.name, (names.get(x.name) || 0) + 1));
-  const title = [...names].map(([k, v]) => "<span>" + esc(k) + "</span>" + (names.size > 1 ? '<span style="font-weight:400;color:var(--tx);text-align:right">(' + v + ")</span>" : "")).join("");
+  const title = [...names].map(([k, v]) => "<span>" + esc2(k) + "</span>" + (names.size > 1 ? '<span style="font-weight:400;color:var(--tx);text-align:right">(' + v + ")</span>" : "")).join("");
   const isR = stab === "r", sum = u.reduce((a, x) => a + x.price, 0), orig = u.reduce((a, x) => a + x.list, 0), ref = u.reduce((a, x) => a + (+x.refund || 0), 0), hasRet = !isR && g.all.some((x) => x.ret);
   const tm = (t) => new Date(t).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
   const codes = [...new Set(u.map((x) => x.code).filter(Boolean))];
-  const code = codes.map((c) => '<div class="mut" style="unicode-bidi:isolate;font-size:13px;line-height:1.35">كود ' + esc(c) + "</div>").join("");
+  const code = codes.map((c) => '<div class="mut" style="unicode-bidi:isolate;font-size:13px;line-height:1.35">كود ' + esc2(c) + "</div>").join("");
   const wal = u[0].pay === "wallet" ? '<span class="mut" style="font-size:12px">محفظة</span>' : u[0].pay === "split" ? '<span class="mut" style="font-size:12px">مقسّم</span>' : "";
   const price = isR ? `<div style="display:flex;justify-content:space-between;align-items:baseline;width:124px;flex:0 0 124px;white-space:nowrap"><span style="color:var(--red);font-weight:700;font-size:15px">−${N(ref)} ج</span>${wal}</div>` : `<div style="display:flex;flex-direction:column;align-items:flex-start;text-align:right;width:124px;flex:0 0 124px;line-height:1.25;white-space:nowrap">${orig > sum ? `<span class="mut" style="font-size:11px">${N(orig)} ج</span><span class="dis" style="font-size:11px">خصم ${N(orig - sum)}</span>` : ""}<div style="display:flex;justify-content:space-between;align-items:baseline;width:100%"><span class="pr" style="font-size:16px">${N(sum)} ج</span>${wal}</div></div>`;
   return `<div class="sale" data-gi="${i}" style="cursor:pointer${editSales ? ";flex-wrap:wrap;row-gap:8px" : ""}"><div class="grow" style="min-width:0"><div class="nm" style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div style="display:flex;gap:16px;min-width:0"><span style="font-weight:900;font-size:21px;line-height:1.15;color:var(--mut);min-width:26px;text-align:center">${NUMS.get(g.key) || ""}</span><div style="min-width:0;display:grid;grid-template-columns:auto auto;column-gap:8px;justify-content:start">${title}</div></div><b class="pr" style="${editSales ? "flex:0 0 auto;" : "width:124px;flex:0 0 124px;"}text-align:right;white-space:nowrap">${n} قطعة</b></div>
@@ -4235,9 +4411,9 @@ function chooseVar(id, i0, back, st, noAuto) {
   const av = (c) => st.si != null ? avail(it, st.si, c) : sz.reduce((a, i) => a + avail(it, i, c), 0);
   if (st.ci != null && cols.length > 1 && av(st.ci) < 1) st.ci = null;
   const big = "padding:14px 18px;font-size:17px;border-radius:14px";
-  sheet(`<div class="nm" style="font-size:18px">${esc(it.name)}${it.code ? ` <span class="mut" style="font-weight:400">كود ${esc(it.code)}</span>` : ""}</div><div class="sub">${N(it.price)} ج</div>
-  <label>اختار المقاس أو العمر</label><div class="chips" style="flex-wrap:wrap;gap:8px;overflow:visible">${sz.map((i) => `<button class="chip ${st.si === i ? "on" : ""}" data-cs="${i}" style="${big}">${esc(szT(it.sizes[i]))} <small>(${it.sizes[i].q})</small>${spOf(it, it.sizes[i]) !== +it.price ? ` <small>• ${N(spOf(it, it.sizes[i]))} ج</small>` : ""}</button>`).join("")}</div>
-  ${cols.length > 1 ? `<label>اختار اللون</label><div class="chips" style="flex-wrap:wrap;gap:8px;overflow:visible">${cols.map((c) => `<button class="chip ${st.ci === c ? "on" : ""}" data-cc="${esc(c)}" ${av(c) < 1 ? 'disabled style="opacity:.35;' + big + '"' : 'style="' + big + '"'}>${esc(c)} <small>(${av(c)})</small></button>`).join("")}</div>` : ""}
+  sheet(`<div class="nm" style="font-size:18px">${esc2(it.name)}${it.code ? ` <span class="mut" style="font-weight:400">كود ${esc2(it.code)}</span>` : ""}</div><div class="sub">${N(it.price)} ج</div>
+  <label>اختار المقاس أو العمر</label><div class="chips" style="flex-wrap:wrap;gap:8px;overflow:visible">${sz.map((i) => `<button class="chip ${st.si === i ? "on" : ""}" data-cs="${i}" style="${big}">${esc2(szT(it.sizes[i]))} <small>(${it.sizes[i].q})</small>${spOf(it, it.sizes[i]) !== +it.price ? ` <small>• ${N(spOf(it, it.sizes[i]))} ج</small>` : ""}</button>`).join("")}</div>
+  ${cols.length > 1 ? `<label>اختار اللون</label><div class="chips" style="flex-wrap:wrap;gap:8px;overflow:visible">${cols.map((c) => `<button class="chip ${st.ci === c ? "on" : ""}" data-cc="${esc2(c)}" ${av(c) < 1 ? 'disabled style="opacity:.35;' + big + '"' : 'style="' + big + '"'}>${esc2(c)} <small>(${av(c)})</small></button>`).join("")}</div>` : ""}
   <button class="btn" id="cvo" style="margin-top:18px;width:100%;padding:16px;font-size:18px" ${st.si == null || st.ci == null ? "disabled" : ""}>إضافة للأوردر</button>`, back, 1);
   document.querySelectorAll("[data-cs]").forEach((b) => b.onclick = () => {
     st.si = +b.dataset.cs;
@@ -4265,7 +4441,7 @@ function pickItem() {
   $("#psc").onclick = scanForOrder;
   const fill = () => {
     const t = norm($("#pq").value), l = items.filter((i) => !t || norm([i.name, i.color, i.code, i.cat].join(" ")).includes(t));
-    $("#pl").innerHTML = l.map((i) => `<div class="row" data-pk="${i.id}" style="cursor:pointer;opacity:${tot(i) ? 1 : 0.4}">${photosOf(i)[0] ? `<img src="${esc(photosOf(i)[0])}" style="width:44px;height:44px;object-fit:cover;border-radius:8px" alt="">` : ""}<div class="grow"><div class="nm" style="font-size:14px">${esc(i.name)}</div><div class="sub">${esc([i.color, i.code && "كود " + i.code].filter(Boolean).join(" • "))}</div></div><div class="pr">${N(i.price)}</div><span class="mut">${tot(i)}</span></div>`).join("") || '<div class="empty">مفيش نتائج</div>';
+    $("#pl").innerHTML = l.map((i) => `<div class="row" data-pk="${i.id}" style="cursor:pointer;opacity:${tot(i) ? 1 : 0.4}">${photosOf(i)[0] ? `<img src="${esc2(photosOf(i)[0])}" style="width:44px;height:44px;object-fit:cover;border-radius:8px" alt="">` : ""}<div class="grow"><div class="nm" style="font-size:14px">${esc2(i.name)}</div><div class="sub">${esc2([i.color, i.code && "كود " + i.code].filter(Boolean).join(" • "))}</div></div><div class="pr">${N(i.price)}</div><span class="mut">${tot(i)}</span></div>`).join("") || '<div class="empty">مفيش نتائج</div>';
     document.querySelectorAll("#pl [data-pk]").forEach((r) => r.onclick = () => {
       const it = items.find((x) => x.id === r.dataset.pk);
       if (!it || !tot(it)) return toast("القطعة دي خلصت");
@@ -4285,9 +4461,9 @@ function calc() {
 function lineHtml(l, k) {
   const it = itOf(l), cols = colorsOf(it);
   return `<div style="border:1px solid var(--bd);border-radius:12px;padding:8px;margin-top:8px;background:var(--card)">
-  <div style="display:flex;align-items:center;gap:6px"><div class="grow nm" style="font-size:14px">${esc(it.name)}${it.code ? ` <span class="mut" style="font-weight:400">كود ${esc(it.code)}</span>` : ""}</div><button class="btn g" data-plus="${k}" style="padding:3px 11px;font-size:15px;font-weight:700">+</button><button class="btn r" data-x="${k}" style="padding:3px 9px;font-size:12px">×</button></div>
-  <div class="row" style="gap:6px;padding:6px 0;border:0"><select class="sz" data-k="${k}" style="flex:1 1 0;min-width:0;font-size:12px;padding:4px 4px">${it.sizes.map((x, j) => `<option value="${j}" ${j === l.i ? "selected" : ""} ${x.q < 1 ? "disabled" : ""}>${esc(szT(x))}</option>`).join("")}</select>${cols.length > 1 ? `<select class="cs" data-k="${k}" style="flex:1 1 0;min-width:0;font-size:12px;padding:4px 4px">${cols.map((c) => `<option value="${esc(c)}" ${c === l.c ? "selected" : ""} ${it.sizes[l.i].cq && avail(it, l.i, c) < 1 ? "disabled" : ""}>${esc(c)}</option>`).join("")}</select>` : ""}<input class="qn" data-k="${k}" type="number" inputmode="numeric" min="1" value="${l.n}" style="flex:0 0 44px;width:44px;font-size:13px;padding:4px 3px;text-align:center"></div>
-  <div class="pr3"><label style="min-width:0;margin:0;font-size:12px;white-space:nowrap">سعر القطعة<input class="lp" data-k="${k}" type="number" inputmode="decimal" placeholder="${lpOf(it, l)}" value="${esc(l.p)}" style="font-size:13px;padding:4px 3px"></label><label style="min-width:0;margin:0;font-size:12px;white-space:nowrap">خصم %<input class="ldp" data-k="${k}" type="number" inputmode="decimal" min="0" max="100" placeholder="0" value="${dv(it, l).pct}" style="font-size:13px;padding:4px 3px"></label><label style="min-width:0;margin:0;font-size:12px;white-space:nowrap">خصم (ج)<input class="lda" data-k="${k}" type="number" inputmode="decimal" min="0" placeholder="0" value="${dv(it, l).amt}" style="font-size:13px;padding:4px 3px"></label></div>
+  <div style="display:flex;align-items:center;gap:6px"><div class="grow nm" style="font-size:14px">${esc2(it.name)}${it.code ? ` <span class="mut" style="font-weight:400">كود ${esc2(it.code)}</span>` : ""}</div><button class="btn g" data-plus="${k}" style="padding:3px 11px;font-size:15px;font-weight:700">+</button><button class="btn r" data-x="${k}" style="padding:3px 9px;font-size:12px">×</button></div>
+  <div class="row" style="gap:6px;padding:6px 0;border:0"><select class="sz" data-k="${k}" style="flex:1 1 0;min-width:0;font-size:12px;padding:4px 4px">${it.sizes.map((x, j) => `<option value="${j}" ${j === l.i ? "selected" : ""} ${x.q < 1 ? "disabled" : ""}>${esc2(szT(x))}</option>`).join("")}</select>${cols.length > 1 ? `<select class="cs" data-k="${k}" style="flex:1 1 0;min-width:0;font-size:12px;padding:4px 4px">${cols.map((c) => `<option value="${esc2(c)}" ${c === l.c ? "selected" : ""} ${it.sizes[l.i].cq && avail(it, l.i, c) < 1 ? "disabled" : ""}>${esc2(c)}</option>`).join("")}</select>` : ""}<input class="qn" data-k="${k}" type="number" inputmode="numeric" min="1" value="${l.n}" style="flex:0 0 44px;width:44px;font-size:13px;padding:4px 3px;text-align:center"></div>
+  <div class="pr3"><label style="min-width:0;margin:0;font-size:12px;white-space:nowrap">سعر القطعة<input class="lp" data-k="${k}" type="number" inputmode="decimal" placeholder="${lpOf(it, l)}" value="${esc2(l.p)}" style="font-size:13px;padding:4px 3px"></label><label style="min-width:0;margin:0;font-size:12px;white-space:nowrap">خصم %<input class="ldp" data-k="${k}" type="number" inputmode="decimal" min="0" max="100" placeholder="0" value="${dv(it, l).pct}" style="font-size:13px;padding:4px 3px"></label><label style="min-width:0;margin:0;font-size:12px;white-space:nowrap">خصم (ج)<input class="lda" data-k="${k}" type="number" inputmode="decimal" min="0" placeholder="0" value="${dv(it, l).amt}" style="font-size:13px;padding:4px 3px"></label></div>
   <div style="display:flex;align-items:center;font-size:13px;margin-top:6px"><span class="mut">الأصلي ${N(lpOf(it, l))} ج</span><span class="grow"></span><span class="lt" data-k="${k}" style="text-align:end"></span></div></div>`;
 }
 function refresh() {
@@ -4331,11 +4507,11 @@ function drawOrder() {
   ${ord.map((l, k) => lineHtml(l, k)).join("") || '<div class="empty" style="padding:20px">لسه مفيش قطع في الأوردر</div>'}
   <div style="display:flex;gap:8px;margin-top:10px"><button class="btn g grow" id="oa" style="font-size:13px;padding:8px">+ إضافة قطعة</button>${ord.length ? '<button class="btn r" id="oc" style="font-size:13px;padding:8px">تفريغ</button>' : ""}</div>
   <div style="display:flex;align-items:center;margin-top:12px"><label class="grow" style="margin:0">السعر الكلي للأوردر <b id="pcn" style="color:var(--tx);margin-inline-start:6px"></b></label>${!ordAuto ? '<button class="btn g" id="oau" style="font-size:11px;padding:3px 8px">حسب الأسعار</button>' : ""}</div>
-  <div style="display:flex;align-items:flex-end;gap:8px;margin-top:4px"><input id="sp" type="number" inputmode="decimal" style="padding:6px 8px;font-size:15px;width:104px;flex:0 0 104px" value="${esc(ordT)}"><label style="flex:0 0 64px;margin:0;font-size:12px;white-space:nowrap;display:flex;flex-direction:column;gap:4px">خصم %<input id="odp" type="number" inputmode="decimal" min="0" max="100" placeholder="0" style="padding:6px 4px;font-size:15px;width:100%;box-sizing:border-box;text-align:center;margin:0"></label><div id="df" style="font-size:12px;line-height:1.5;min-width:0;flex:1 1 0"></div></div>
+  <div style="display:flex;align-items:flex-end;gap:8px;margin-top:4px"><input id="sp" type="number" inputmode="decimal" style="padding:6px 8px;font-size:15px;width:104px;flex:0 0 104px" value="${esc2(ordT)}"><label style="flex:0 0 64px;margin:0;font-size:12px;white-space:nowrap;display:flex;flex-direction:column;gap:4px">خصم %<input id="odp" type="number" inputmode="decimal" min="0" max="100" placeholder="0" style="padding:6px 4px;font-size:15px;width:100%;box-sizing:border-box;text-align:center;margin:0"></label><div id="df" style="font-size:12px;line-height:1.5;min-width:0;flex:1 1 0"></div></div>
   <div id="dw"></div>
   <label>طريقة الدفع</label><div class="chips" style="gap:8px;overflow:visible"><button class="chip ${ordPay === "cash" ? "on" : ""}" data-pay="cash" style="padding:12px 22px;font-size:16px">كاش</button><button class="chip ${ordPay === "wallet" ? "on" : ""}" data-pay="wallet" style="padding:12px 22px;font-size:16px">محفظة إلكترونية</button><button class="chip ${ordPay === "split" ? "on" : ""}" data-pay="split" style="padding:12px 22px;font-size:16px">مقسّم</button></div>
-  ${ordPay === "split" ? `<div style="display:flex;gap:8px;margin-top:8px"><label style="flex:1 1 0;min-width:0;margin:0;font-size:13px">كاش (ج)<input id="spc" type="number" inputmode="decimal" min="0" placeholder="0" style="margin-top:4px"></label><label style="flex:1 1 0;min-width:0;margin:0;font-size:13px">محفظة (ج)<input id="spw" type="number" inputmode="decimal" min="0" placeholder="0" value="${esc(ordSW)}" style="margin-top:4px"></label></div><div id="spn" class="sub" style="margin-top:4px;min-height:18px"></div>` : ""}
-  <div style="display:flex;gap:8px;margin-top:4px"><label style="flex:1 1 0;min-width:0;margin:0;font-size:13px">اسم العميل<input id="cn" value="${esc(ordCust.n)}" style="margin-top:4px"></label><label style="flex:1 1 0;min-width:0;margin:0;font-size:13px">رقم العميل<input id="cp" type="text" inputmode="numeric" maxlength="11" pattern="[0-9]*" value="${esc(ordCust.p)}" style="margin-top:4px"></label></div>
+  ${ordPay === "split" ? `<div style="display:flex;gap:8px;margin-top:8px"><label style="flex:1 1 0;min-width:0;margin:0;font-size:13px">كاش (ج)<input id="spc" type="number" inputmode="decimal" min="0" placeholder="0" style="margin-top:4px"></label><label style="flex:1 1 0;min-width:0;margin:0;font-size:13px">محفظة (ج)<input id="spw" type="number" inputmode="decimal" min="0" placeholder="0" value="${esc2(ordSW)}" style="margin-top:4px"></label></div><div id="spn" class="sub" style="margin-top:4px;min-height:18px"></div>` : ""}
+  <div style="display:flex;gap:8px;margin-top:4px"><label style="flex:1 1 0;min-width:0;margin:0;font-size:13px">اسم العميل<input id="cn" value="${esc2(ordCust.n)}" style="margin-top:4px"></label><label style="flex:1 1 0;min-width:0;margin:0;font-size:13px">رقم العميل<input id="cp" type="text" inputmode="numeric" maxlength="11" pattern="[0-9]*" value="${esc2(ordCust.p)}" style="margin-top:4px"></label></div>
   <button class="btn" id="ok" style="margin-top:14px;width:100%">تأكيد البيع</button>`, () => close(), 1);
   anch(y0, "#oa");
   document.querySelectorAll(".sz").forEach((s) => s.onchange = () => {
@@ -4703,7 +4879,7 @@ function doRestore(f) {
   fr.readAsText(f);
 }
 function ask(msg, ok, fn) {
-  sheet(`<div class="nm" style="font-size:17px;line-height:1.6">${esc(msg)}</div><div style="display:flex;gap:8px;margin-top:16px"><button class="btn r grow" id="yes">${esc(ok)}</button><button class="btn g grow" id="no">رجوع</button></div>`);
+  sheet(`<div class="nm" style="font-size:17px;line-height:1.6">${esc2(msg)}</div><div style="display:flex;gap:8px;margin-top:16px"><button class="btn r grow" id="yes">${esc2(ok)}</button><button class="btn g grow" id="no">رجوع</button></div>`);
   $("#no").onclick = close;
   $("#yes").onclick = async () => {
     $("#yes").disabled = true;
@@ -4735,7 +4911,7 @@ var szS = (t, s) => {
 };
 var hasAB = (x) => x.t === "both" && (x.a != null || x.b != null);
 var szT = (x) => hasAB(x) ? bothP(x.a, x.b) : szS(x.t, x.s);
-var szH = (x) => hasAB(x) ? [x.a && `<span class="mut">مقاس</span> <b>${esc(x.a)}</b>`, x.b && `<span class="mut">عمر</span> <b>${esc(x.b)}</b>`].filter(Boolean).join(' <span class="mut">•</span> ') : x.t === "both" ? `<span class="mut">${esc(szS(x.t, x.s))}</span>` : `<span class="mut">${tlab(x.t)}</span> <b>${esc(x.s)}</b>`;
+var szH = (x) => hasAB(x) ? [x.a && `<span class="mut">مقاس</span> <b>${esc2(x.a)}</b>`, x.b && `<span class="mut">عمر</span> <b>${esc2(x.b)}</b>`].filter(Boolean).join(' <span class="mut">•</span> ') : x.t === "both" ? `<span class="mut">${esc2(szS(x.t, x.s))}</span>` : `<span class="mut">${tlab(x.t)}</span> <b>${esc2(x.s)}</b>`;
 var cpS2 = (x) => {
   const o = { ...x };
   if (x.cq) o.cq = x.cq.map((e) => ({ ...e }));
@@ -4793,9 +4969,9 @@ function saveSz(x, SC) {
 }
 function coverH(l) {
   if (!l.length) return '<div class="ph">بدون صورة</div>';
-  if (l.length === 1) return `<img class="ph" src="${esc(l[0])}" alt="">`;
+  if (l.length === 1) return `<img class="ph" src="${esc2(l[0])}" alt="">`;
   const sh = l.slice(0, 4), c = sh.length === 2 ? 2 : 2, more = l.length - 4;
-  return `<div class="ph" style="position:relative;display:grid;grid-template-columns:repeat(${c},minmax(0,1fr));grid-auto-rows:1fr;gap:2px;overflow:hidden;background:var(--bd)">${sh.map((u, i) => `<img src="${esc(u)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;min-height:0;${sh.length === 3 && i === 0 ? "grid-row:span 2;" : ""}">`).join("")}${more > 0 ? `<span style="position:absolute;bottom:4px;inset-inline-start:4px;background:rgba(0,0,0,.65);color:#fff;border-radius:9px;padding:1px 7px;font-size:12px;font-weight:700">+${more}</span>` : ""}</div>`;
+  return `<div class="ph" style="position:relative;display:grid;grid-template-columns:repeat(${c},minmax(0,1fr));grid-auto-rows:1fr;gap:2px;overflow:hidden;background:var(--bd)">${sh.map((u, i) => `<img src="${esc2(u)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;min-height:0;${sh.length === 3 && i === 0 ? "grid-row:span 2;" : ""}">`).join("")}${more > 0 ? `<span style="position:absolute;bottom:4px;inset-inline-start:4px;background:rgba(0,0,0,.65);color:#fff;border-radius:9px;padding:1px 7px;font-size:12px;font-weight:700">+${more}</span>` : ""}</div>`;
 }
 function photosOf(it) {
   return it.photos && it.photos.length ? it.photos : it.photo ? [it.photo] : [];
@@ -4803,8 +4979,8 @@ function photosOf(it) {
 function gal(it) {
   const p = photosOf(it);
   if (!p.length) return "";
-  if (p.length === 1) return `<img class="ph" style="border-radius:12px;max-height:300px" src="${esc(p[0])}" alt="">`;
-  return `<div style="position:relative"><div class="gal" id="gal">${p.map((u) => `<img src="${esc(u)}" alt="">`).join("")}</div><div id="gcn" style="direction:ltr;unicode-bidi:isolate;position:absolute;bottom:8px;left:8px;background:#000a;color:#fff;border-radius:10px;padding:2px 10px;font-size:13px">1 / ${p.length}</div><button class="btn g" id="gnx" style="position:absolute;top:45%;left:6px;padding:6px 14px;opacity:.85">‹</button><button class="btn g" id="gpv" style="position:absolute;top:45%;right:6px;padding:6px 14px;opacity:.85">›</button></div>`;
+  if (p.length === 1) return `<img class="ph" style="border-radius:12px;max-height:300px" src="${esc2(p[0])}" alt="">`;
+  return `<div style="position:relative"><div class="gal" id="gal">${p.map((u) => `<img src="${esc2(u)}" alt="">`).join("")}</div><div id="gcn" style="direction:ltr;unicode-bidi:isolate;position:absolute;bottom:8px;left:8px;background:#000a;color:#fff;border-radius:10px;padding:2px 10px;font-size:13px">1 / ${p.length}</div><button class="btn g" id="gnx" style="position:absolute;top:45%;left:6px;padding:6px 14px;opacity:.85">‹</button><button class="btn g" id="gpv" style="position:absolute;top:45%;right:6px;padding:6px 14px;opacity:.85">›</button></div>`;
 }
 function initGal() {
   const g = $("#gal");
@@ -4852,7 +5028,7 @@ function lineGroups(units) {
   return [...L.values()];
 }
 function lineLabel(x) {
-  return esc(szS(x.st, x.size) + (x.color ? " • " + x.color : ""));
+  return esc2(szS(x.st, x.size) + (x.color ? " • " + x.color : ""));
 }
 function retOrder(key) {
   const units = sales.filter((x) => okey(x) === key && !x.ret).sort((a, b) => a.ts - b.ts);
@@ -4864,7 +5040,7 @@ function retOrder(key) {
     o.ref = 0;
   });
   if (lines.length === 1) lines[0].n = 1;
-  sheet(`<div class="nm" style="font-size:17px">مرتجع أوردر ${NUMS.get(key) || ""}</div>${lines.map((o, i) => `<div style="border:1px solid var(--bd);border-radius:12px;padding:8px;margin-top:8px;background:var(--card)"><div class="nm" style="font-size:14px">${esc(o.units[0].name)}</div><div class="sub">${lineLabel(o.units[0])} • متاح للمرتجع ${o.units.length}</div>
+  sheet(`<div class="nm" style="font-size:17px">مرتجع أوردر ${NUMS.get(key) || ""}</div>${lines.map((o, i) => `<div style="border:1px solid var(--bd);border-radius:12px;padding:8px;margin-top:8px;background:var(--card)"><div class="nm" style="font-size:14px">${esc2(o.units[0].name)}</div><div class="sub">${lineLabel(o.units[0])} • متاح للمرتجع ${o.units.length}</div>
    <div style="display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px"><span class="mut">العدد</span><input class="rn" data-i="${i}" type="number" inputmode="numeric" min="0" value="${o.n}" style="width:60px;padding:6px;text-align:center"><span class="mut">المبلغ</span><input class="rr" data-i="${i}" type="number" inputmode="decimal" readonly tabindex="-1" style="width:100px;padding:6px"></div></div>`).join("")}
   <div id="rtt" style="margin-top:10px;font-weight:700"></div>
   <button class="btn" id="rok" style="margin-top:12px;width:100%">تأكيد المرتجع</button>`);
@@ -4976,15 +5152,15 @@ function exSumUi() {
 }
 function exLine(o, i) {
   const u = o.units[0], it = items.find((x) => x.id === o.nid), cols = it ? colorsOf(it) : [];
-  let h = `<div style="border:1px solid var(--bd);border-radius:12px;padding:8px;margin-top:8px;background:var(--card)"><div class="nm" style="font-size:14px">${esc(u.name)}</div><div class="sub">${lineLabel(u)} • متاح ${o.units.length} • ${N(u.price)} ج</div>
+  let h = `<div style="border:1px solid var(--bd);border-radius:12px;padding:8px;margin-top:8px;background:var(--card)"><div class="nm" style="font-size:14px">${esc2(u.name)}</div><div class="sub">${lineLabel(u)} • متاح ${o.units.length} • ${N(u.price)} ج</div>
   <div style="display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px"><span class="mut">العدد</span><input class="xn" data-i="${i}" type="number" inputmode="numeric" min="0" value="${o.n}" style="width:60px;padding:6px;text-align:center"><button class="btn g" data-xall="${i}" style="font-size:12px;padding:5px 10px">الكل</button></div>`;
   if (o.n > 0) {
     h += `<div class="chips" style="gap:8px;overflow:visible;margin-top:8px"><button class="chip ${o.mode === "same" ? "on" : ""}" data-xm="${i}|same">نفس القطعة</button><button class="chip ${o.mode === "other" ? "on" : ""}" data-xm="${i}|other">قطعة تانية من المحل</button></div>`;
-    if (o.mode === "other") h += `<button class="btn g" data-xp="${i}" style="width:100%;margin-top:8px;font-size:13px">${o.picked && it ? esc(it.name) : "اختار قطعة من المحل"}</button>`;
+    if (o.mode === "other") h += `<button class="btn g" data-xp="${i}" style="width:100%;margin-top:8px;font-size:13px">${o.picked && it ? esc2(it.name) : "اختار قطعة من المحل"}</button>`;
     if (exOk(o) && it) {
       if (o.ni < 0) h += '<div class="sub" style="color:var(--red);margin-top:8px">القطعة دي خلصت</div>';
-      else h += `<div class="row" style="gap:6px;padding:8px 0 4px;border:0"><select class="xs" data-i="${i}" style="flex:1 1 0;min-width:0;font-size:13px;padding:6px 4px">${it.sizes.map((x, j) => x.q > 0 ? `<option value="${j}" ${j === o.ni ? "selected" : ""}>${esc(szT(x))} (${x.q})</option>` : "").join("")}</select>${cols.length > 1 ? `<select class="xc" data-i="${i}" style="flex:1 1 0;min-width:0;font-size:13px;padding:6px 4px">${cols.map((c) => `<option value="${esc(c)}" ${c === o.nc ? "selected" : ""} ${avail(it, o.ni, c) < 1 ? "disabled" : ""}>${esc(c)}</option>`).join("")}</select>` : ""}</div>
-      <label style="margin:0;font-size:12px">سعر القطعة الجديدة (الأصلي ${N(lpOf(it, { i: o.ni }))} ج)<input class="xpr" data-i="${i}" type="number" inputmode="decimal" placeholder="${lpOf(it, { i: o.ni })}" value="${esc(o.np)}" style="margin-top:4px"></label>`;
+      else h += `<div class="row" style="gap:6px;padding:8px 0 4px;border:0"><select class="xs" data-i="${i}" style="flex:1 1 0;min-width:0;font-size:13px;padding:6px 4px">${it.sizes.map((x, j) => x.q > 0 ? `<option value="${j}" ${j === o.ni ? "selected" : ""}>${esc2(szT(x))} (${x.q})</option>` : "").join("")}</select>${cols.length > 1 ? `<select class="xc" data-i="${i}" style="flex:1 1 0;min-width:0;font-size:13px;padding:6px 4px">${cols.map((c) => `<option value="${esc2(c)}" ${c === o.nc ? "selected" : ""} ${avail(it, o.ni, c) < 1 ? "disabled" : ""}>${esc2(c)}</option>`).join("")}</select>` : ""}</div>
+      <label style="margin:0;font-size:12px">سعر القطعة الجديدة (الأصلي ${N(lpOf(it, { i: o.ni }))} ج)<input class="xpr" data-i="${i}" type="number" inputmode="decimal" placeholder="${lpOf(it, { i: o.ni })}" value="${esc2(o.np)}" style="margin-top:4px"></label>`;
     }
   }
   return h + "</div>";
@@ -5060,7 +5236,7 @@ function exPick(i) {
   }, "مسح قطعة الاستبدال");
   const fill = () => {
     const t = norm($("#pq").value), l = items.filter((x) => !t || norm([x.name, x.color, x.code, x.cat].join(" ")).includes(t));
-    $("#pl").innerHTML = l.map((x) => `<div class="row" data-pk="${x.id}" style="cursor:pointer;opacity:${tot(x) ? 1 : 0.4}">${photosOf(x)[0] ? `<img src="${esc(photosOf(x)[0])}" style="width:44px;height:44px;object-fit:cover;border-radius:8px" alt="">` : ""}<div class="grow"><div class="nm" style="font-size:14px">${esc(x.name)}</div><div class="sub">${esc([x.color, x.code && "كود " + x.code].filter(Boolean).join(" • "))}</div></div><div class="pr">${N(x.price)}</div><span class="mut">${tot(x)}</span></div>`).join("") || '<div class="empty">مفيش نتائج</div>';
+    $("#pl").innerHTML = l.map((x) => `<div class="row" data-pk="${x.id}" style="cursor:pointer;opacity:${tot(x) ? 1 : 0.4}">${photosOf(x)[0] ? `<img src="${esc2(photosOf(x)[0])}" style="width:44px;height:44px;object-fit:cover;border-radius:8px" alt="">` : ""}<div class="grow"><div class="nm" style="font-size:14px">${esc2(x.name)}</div><div class="sub">${esc2([x.color, x.code && "كود " + x.code].filter(Boolean).join(" • "))}</div></div><div class="pr">${N(x.price)}</div><span class="mut">${tot(x)}</span></div>`).join("") || '<div class="empty">مفيش نتائج</div>';
     document.querySelectorAll("#pl [data-pk]").forEach((r) => r.onclick = () => {
       const it = items.find((x) => x.id === r.dataset.pk);
       if (!it || !tot(it)) return toast("القطعة دي خلصت");
@@ -5134,7 +5310,7 @@ function retEdit(key) {
   if (!units.length) return close();
   const lines = lineGroups(units);
   sheet(`<div class="nm" style="font-size:17px">تعديل مرتجع أوردر ${NUMS.get(key) || ""}</div>
-  ${lines.map((o, i) => `<div style="border:1px solid var(--bd);border-radius:12px;padding:8px;margin-top:8px;background:var(--card)"><div class="nm" style="font-size:14px">${esc(o.units[0].name)} <span class="pr">×${o.units.length}</span></div><div class="sub">${lineLabel(o.units[0])} • ${dy(o.units[0].ret)}</div>
+  ${lines.map((o, i) => `<div style="border:1px solid var(--bd);border-radius:12px;padding:8px;margin-top:8px;background:var(--card)"><div class="nm" style="font-size:14px">${esc2(o.units[0].name)} <span class="pr">×${o.units.length}</span></div><div class="sub">${lineLabel(o.units[0])} • ${dy(o.units[0].ret)}</div>
    <div style="display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px"><span class="mut">المبلغ الكلي</span><input class="rr" data-i="${i}" type="number" inputmode="decimal" readonly tabindex="-1" value="${Math.round(o.units.reduce((a, x) => a + (+x.refund || 0), 0) * 100) / 100}" style="width:100px;padding:6px"><span class="grow"></span><button class="btn r" data-cu="${i}" style="font-size:12px;padding:6px 10px">إلغاء المرتجع</button></div></div>`).join("")}
   <button class="btn" id="rs" style="display:none">حفظ المبالغ</button>`);
   $("#rs").onclick = async () => {
@@ -5196,7 +5372,7 @@ function downloadCSV(name, rows) {
 function invLive() {
   const cats = (facetDefs().find((f) => f.k === "cat") || { vals: [] }).vals;
   const sel = FQV("cat");
-  const ch = `<button class="chip ${!sel.size ? "on" : ""}" data-fk="cat" data-fv="">الكل (${items.filter(matchesF).reduce((a, i) => a + tot(i), 0)})</button>` + cats.map((c) => `<button class="chip ${sel.has(c.v) ? "on" : ""}" data-fk="cat" data-fv="${esc(c.v)}">${esc(c.label)} (${c.n})</button>`).join("");
+  const ch = `<button class="chip ${!sel.size ? "on" : ""}" data-fk="cat" data-fv="">الكل (${items.filter(matchesF).reduce((a, i) => a + tot(i), 0)})</button>` + cats.map((c) => `<button class="chip ${sel.has(c.v) ? "on" : ""}" data-fk="cat" data-fv="${esc2(c.v)}">${esc2(c.label)} (${c.n})</button>`).join("");
   setH($("#chipsw"), ch, (el) => el.querySelectorAll(".chip").forEach((b) => b.onclick = () => {
     const k = b.dataset.fk;
     if (b.dataset.fv === "") dropF(k);
@@ -5218,7 +5394,7 @@ function renderInv() {
     invLive();
     return;
   }
-  $("#view").innerHTML = `<div style="display:flex;gap:8px;align-items:center"><input id="sq" placeholder="ابحث بالاسم أو الكود أو اللون أو المقاس…" value="${esc(q)}" style="flex:1 1 0;min-width:0"><button class="btn g" id="sqs" aria-label="مسح باركود" style="padding:10px 12px">📷</button></div>
+  $("#view").innerHTML = `<div style="display:flex;gap:8px;align-items:center"><input id="sq" placeholder="ابحث بالاسم أو الكود أو اللون أو المقاس…" value="${esc2(q)}" style="flex:1 1 0;min-width:0"><button class="btn g" id="sqs" aria-label="مسح باركود" style="padding:10px 12px">📷</button></div>
   <style>#lchips:empty{display:none}</style>
   <div class="chips" id="chipsw"></div>
   <div class="chips" id="gchips"></div><div class="chips" id="lchips"></div>
@@ -5267,7 +5443,7 @@ function grid() {
     return `<div class="card" data-id="${i.id}" style="display:flex;flex-direction:column">
    ${coverH(photosOf(i))}
    <span class="tag ${t2 === 0 ? "z" : t2 <= 2 ? "l" : ""}">${t2 === 0 ? "خلصت" : t2 + " متاح"}</span>
-   <div class="b" style="flex:1;display:flex;flex-direction:column"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px"><div class="nm">${esc(i.name)}</div>${i.code ? `<span class="sub" style="font-size:12px;unicode-bidi:isolate;margin:0">${esc(i.code)}</span>` : ""}</div><div class="sub" style="display:grid;grid-template-rows:repeat(3,auto);grid-auto-flow:column;justify-content:start;column-gap:16px;row-gap:1px">${colorsOf(i).map((c) => `<span>${esc(c)}</span>`).join("")}</div>${i.loc ? `<div class="sub" style="margin-top:4px;font-weight:600">القسم ${esc(i.loc)}</div>` : ""}<div class="pr" style="white-space:nowrap;margin-top:auto;padding-top:8px;text-align:left">${N(i.price)} ج</div></div></div>`;
+   <div class="b" style="flex:1;display:flex;flex-direction:column"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px"><div class="nm">${esc2(i.name)}</div>${i.code ? `<span class="sub" style="font-size:12px;unicode-bidi:isolate;margin:0">${esc2(i.code)}</span>` : ""}</div><div class="sub" style="display:grid;grid-template-rows:repeat(3,auto);grid-auto-flow:column;justify-content:start;column-gap:16px;row-gap:1px">${colorsOf(i).map((c) => `<span>${esc2(c)}</span>`).join("")}</div>${i.loc ? `<div class="sub" style="margin-top:4px;font-weight:600">القسم ${esc2(i.loc)}</div>` : ""}<div class="pr" style="white-space:nowrap;margin-top:auto;padding-top:8px;text-align:left">${N(i.price)} ج</div></div></div>`;
   }).join("") : `<div class="empty" style="grid-column:1/-1">${ready ? items.length ? "مفيش نتائج" : 'لسه مفيش قطع. دوس "قطعة جديدة".' : "جاري التحميل…"}</div>`;
   morphGrid(g, tmp, "id", (c) => {
     c.onclick = () => show(c.dataset.id);
@@ -5291,8 +5467,8 @@ function toolsSheet() {
   <label class="btn g" id="trl" style="display:block;position:relative;text-align:center;margin:10px 0 0;padding:16px;font-size:16px;color:var(--tx)">استرجاع من نسخة<input id="trs" type="file" style="position:absolute;inset:0;opacity:0;width:100%;height:100%"></label>` : ""}
   <button class="btn g" id="tlo" style="width:100%;margin-top:10px;padding:16px;font-size:16px">تسجيل خروج</button>
   <div id="drw" hidden></div>
-  <div class="sub" style="margin-top:12px;text-align:center;font-size:12px">${ROLE === "none" ? '<span style="opacity:.75">جاري التحقق من الصلاحية…</span>' : (window.USEREMAIL ? esc(window.USEREMAIL) : '<span style="opacity:.75">بدون إيميل</span>') + (ROLE === "admin" ? " • مسؤول" : ROLE === "staff" ? " • موظف" : ROLE === "pending" ? " • موقوف" : "")}</div>
-  <div class="sub" style="margin-top:6px;text-align:center;font-size:11.5px;opacity:.65">الإصدار ${esc(APP_VER)}</div>
+  <div class="sub" style="margin-top:12px;text-align:center;font-size:12px">${ROLE === "none" ? '<span style="opacity:.75">جاري التحقق من الصلاحية…</span>' : (window.USEREMAIL ? esc2(window.USEREMAIL) : '<span style="opacity:.75">بدون إيميل</span>') + (ROLE === "admin" ? " • مسؤول" : ROLE === "staff" ? " • موظف" : ROLE === "pending" ? " • موقوف" : "")}</div>
+  <div class="sub" style="margin-top:6px;text-align:center;font-size:11.5px;opacity:.65">الإصدار ${esc2(APP_VER)}</div>
   ${admin ? `<div style="margin-top:14px;padding-top:10px;border-top:1px solid var(--bd);text-align:center"><button id="tadv" style="background:none;border:0;color:var(--mut);font:inherit;font-size:12px;padding:8px 6px;text-decoration:underline;text-underline-offset:3px">إعدادات متقدمة</button></div>` : ""}
   `);
   document.querySelectorAll("[data-th]").forEach((b) => b.onclick = () => {
@@ -5308,7 +5484,7 @@ function toolsSheet() {
   if ($("#tcsv")) $("#tcsv").onclick = openCsv;
   if ($("#tlbl")) $("#tlbl").onclick = openLabels;
   if ($("#trep")) $("#trep").onclick = openReports;
-  if ($("#tadv")) $("#tadv").onclick = openAdvanced;
+  if ($("#tadv")) $("#tadv").onclick = openAdvanced2;
   if ($("#tbk")) $("#tbk").onclick = doBackup;
   if ($("#trs")) $("#trs").onchange = (e) => {
     const f = e.target.files[0];
@@ -5435,11 +5611,11 @@ function repBar(rows) {
   const mx = Math.max(1, ...rows.map((r) => Math.max(r.sales, r.ex)));
   return `<div style="display:flex;align-items:flex-end;gap:4px;height:96px;margin:10px 0 4px;padding:0 2px">${rows.map((r) => {
     const hs = Math.max(1, Math.round(r.sales / mx * 84)), he = Math.max(1, Math.round(r.ex / mx * 84));
-    return `<div style="flex:1;min-width:0;display:flex;align-items:flex-end;gap:1px;height:100%" title="${esc(r.label)} — بيع ${N(r.sales)} / مصاريف ${N(r.ex)}">
+    return `<div style="flex:1;min-width:0;display:flex;align-items:flex-end;gap:1px;height:100%" title="${esc2(r.label)} — بيع ${N(r.sales)} / مصاريف ${N(r.ex)}">
       <div style="flex:1;height:${hs}px;background:var(--ac);border-radius:2px 2px 0 0"></div>
       <div style="flex:1;height:${he}px;background:var(--amb);border-radius:2px 2px 0 0;opacity:.85"></div></div>`;
   }).join("")}</div>
-  <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--mut)"><span>${esc(rows[0] ? rows[0].label : "")}</span><span>${esc(rows[rows.length - 1] ? rows[rows.length - 1].label : "")}</span></div>
+  <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--mut)"><span>${esc2(rows[0] ? rows[0].label : "")}</span><span>${esc2(rows[rows.length - 1] ? rows[rows.length - 1].label : "")}</span></div>
   <div class="sub" style="font-size:11px;margin-top:2px"><span style="color:var(--ac)">■</span> مبيعات &nbsp; <span style="color:var(--amb)">■</span> مصاريف</div>`;
 }
 function openReports() {
@@ -5475,7 +5651,7 @@ function openReports() {
     <div><b>صافي الشهر</b> = مجموع الأرباح − المصاريف</div>
   </div>` : ""}
   <div class="chips" style="padding:8px 0 4px">${[["today", "النهارده"], ["week", "آخر 7 أيام"], ["month", "بالشهر"], ["year", "السنة"], ["all", "الكل"]].map(([k, l]) => `<button class="chip ${repR === k ? "on" : ""}" data-rr="${k}">${l}</button>`).join("")}</div>
-  ${repR === "month" ? `<div style="display:flex;align-items:center;gap:8px;margin:0 0 8px"><button class="chip" id="rmp">›</button><b class="grow" style="text-align:center">${esc(R.label)}</b><button class="chip" id="rmn">‹</button><button class="chip" id="rmall">الشهر الحالي</button></div>` : `<div class="sub" style="margin-bottom:8px">${esc(R.label)}</div>`}
+  ${repR === "month" ? `<div style="display:flex;align-items:center;gap:8px;margin:0 0 8px"><button class="chip" id="rmp">›</button><b class="grow" style="text-align:center">${esc2(R.label)}</b><button class="chip" id="rmn">‹</button><button class="chip" id="rmall">الشهر الحالي</button></div>` : `<div class="sub" style="margin-bottom:8px">${esc2(R.label)}</div>`}
   <div class="sum">
     <div class="sc bl">صافي المبيعات<b>${N(d.net)} ج</b><span class="dis" style="display:block;font-size:12px">خصم ${N(d.disc)} • مرتجع ${N(d.refund)}</span></div>
     <div class="sc or">المصاريف<b>${N(d.ex)} ج</b></div>
@@ -5489,20 +5665,20 @@ function openReports() {
   ${repBar(rows)}
   <div style="overflow:auto;margin-top:8px"><table style="width:100%;border-collapse:collapse;font-size:12.5px">
     <tr style="color:var(--mut)"><th style="text-align:start;padding:4px">الفترة</th><th style="padding:4px">قطع</th><th style="padding:4px">مبيعات</th>${PROFIT_ON ? '<th style="padding:4px">ربح البضاعة</th>' : ""}<th style="padding:4px">مصاريف</th>${PROFIT_ON ? '<th style="padding:4px">الصافي</th>' : ""}</tr>
-    ${rows.map((r) => `<tr style="border-top:1px solid var(--bd)"><td style="padding:4px;white-space:nowrap">${esc(r.label)}</td><td style="padding:4px;text-align:center">${r.pieces}</td><td style="padding:4px;text-align:center">${N(r.sales)}</td>${PROFIT_ON ? `<td style="padding:4px;text-align:center;color:var(--ok)">${N(r.profit)}</td>` : ""}<td style="padding:4px;text-align:center;color:var(--amb)">${N(r.ex)}</td>${PROFIT_ON ? `<td style="padding:4px;text-align:center;color:${r.profit - r.ex >= 0 ? "var(--ok)" : "var(--red)"}">${N(r.profit - r.ex)}</td>` : ""}</tr>`).join("")}
+    ${rows.map((r) => `<tr style="border-top:1px solid var(--bd)"><td style="padding:4px;white-space:nowrap">${esc2(r.label)}</td><td style="padding:4px;text-align:center">${r.pieces}</td><td style="padding:4px;text-align:center">${N(r.sales)}</td>${PROFIT_ON ? `<td style="padding:4px;text-align:center;color:var(--ok)">${N(r.profit)}</td>` : ""}<td style="padding:4px;text-align:center;color:var(--amb)">${N(r.ex)}</td>${PROFIT_ON ? `<td style="padding:4px;text-align:center;color:${r.profit - r.ex >= 0 ? "var(--ok)" : "var(--red)"}">${N(r.profit - r.ex)}</td>` : ""}</tr>`).join("")}
   </table></div>
   <label>أكتر حاجة بتتباع (بالعدد)</label>
-  ${best.length ? best.map((o) => kv(esc(o.name) + (o.code ? " • " + esc(o.code) : ""), o.unitsNet + " قطعة • " + (PROFIT_ON ? "ربح " + N(o.rev - o.cost) : "إيراد " + N(o.rev)) + " ج")).join("") : '<div class="empty">مفيش مبيعات في الفترة</div>'}
+  ${best.length ? best.map((o) => kv(esc2(o.name) + (o.code ? " • " + esc2(o.code) : ""), o.unitsNet + " قطعة • " + (PROFIT_ON ? "ربح " + N(o.rev - o.cost) : "إيراد " + N(o.rev)) + " ج")).join("") : '<div class="empty">مفيش مبيعات في الفترة</div>'}
   <label>أبطأ حاجة بتتحرك</label>
-  ${slowAll.map((o) => kv(esc(o.name), o.units + " قطعة" + (o.last ? " • آخر بيع " + csvDay(o.last) : " • مبيعتش خالص"))).join("")}
+  ${slowAll.map((o) => kv(esc2(o.name), o.units + " قطعة" + (o.last ? " • آخر بيع " + csvDay(o.last) : " • مبيعتش خالص"))).join("")}
   <label>المقاسات الأكتر مبيعًا</label>
-  ${sizes.length ? sizes.map(([k, v]) => kv(esc(k), v.n + " قطعة • " + N(v.rev) + " ج")).join("") : '<div class="empty">—</div>'}
+  ${sizes.length ? sizes.map(([k, v]) => kv(esc2(k), v.n + " قطعة • " + N(v.rev) + " ج")).join("") : '<div class="empty">—</div>'}
   <label>الألوان الأكتر مبيعًا</label>
-  ${colors.length ? colors.map(([k, v]) => kv(esc(k), v.n + " قطعة • " + N(v.rev) + " ج")).join("") : '<div class="empty">—</div>'}
+  ${colors.length ? colors.map(([k, v]) => kv(esc2(k), v.n + " قطعة • " + N(v.rev) + " ج")).join("") : '<div class="empty">—</div>'}
   ${PROFIT_ON ? `<label>الربح لكل قطعة (ربح القطعة = بيع − شراء)</label>
   ${prof.length ? prof.slice(0, 15).map((o) => {
     const u = o.unitsNet ? Math.round((o.rev - o.cost) / o.unitsNet * 100) / 100 : 0;
-    return kv(esc(o.name), "ربح القطعة " + N(u) + " ج • الإجمالي " + N(o.rev - o.cost) + " ج" + (o.noCost ? " ⚠" : "") + " • " + o.unitsNet + " قطعة");
+    return kv(esc2(o.name), "ربح القطعة " + N(u) + " ج • الإجمالي " + N(o.rev - o.cost) + " ج" + (o.noCost ? " ⚠" : "") + " • " + o.unitsNet + " قطعة");
   }).join("") : '<div class="empty">—</div>'}
   ${prof.length > 15 ? `<div class="sub" style="font-size:12px;margin-top:4px">… و${prof.length - 15} قطعة تانية في ملف CSV</div>` : ""}` : ""}
   <div style="display:flex;gap:8px;margin-top:16px"><button class="btn grow" id="rexp">تصدير التقرير CSV</button><button class="btn g" id="rcpy">نسخ الملخص</button></div>`, toolsSheet, 1);
@@ -5552,123 +5728,6 @@ function openReports() {
     );
     downloadCSV("jard-report-" + csvDay(Date.now()) + ".csv", out);
   };
-}
-var RULES_TXT = `rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-
-    function signedIn() { return request.auth != null; }
-    function myRole() {
-      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
-    }
-    function isAdmin() { return signedIn() && myRole() == 'admin'; }
-    function isTeam() { return signedIn() && (myRole() == 'admin' || myRole() == 'staff'); }
-
-    /* ===== البيعة: الشكل + السعر ===== */
-    /* الخصم مفتوح للكل. القيد الوحيد على السعر إنه لازم يكون أكبر من صفر. */
-    function saleShape(d) {
-      return d.itemId is string && d.price is number && d.list is number
-        && d.price > 0
-        && d.get('pay', 'cash') in ['cash', 'wallet', 'split'];
-    }
-    /* المحفظة جزء من السعر، ومش موجودة غير في الدفع المقسّم */
-    function saleWalletOk(d) {
-      return d.get('wal', 0) >= 0
-        && d.get('wal', 0) <= d.price
-        && (d.get('wal', 0) == 0 || d.get('pay', 'cash') == 'split');
-    }
-    /* المرتجع مبيزيدش عن اللي اتدفع (هامش قرش واحد للتقريب) */
-    function refundOk(d) {
-      return !('refund' in d) || (d.refund is number && d.refund >= 0 && d.refund <= d.price + 0.01);
-    }
-    function retOk(d) {
-      return (!('ret' in d) || (d.ret is number && d.ret >= 0))
-        && (!('exch' in d) || (d.exch is number && d.exch >= 0));
-    }
-
-    match /users/{uid} {
-      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
-      allow create: if signedIn() && request.auth.uid == uid
-        && request.resource.data.role == 'pending'
-        && request.resource.data.keys().hasOnly(['role','email','name','ts']);
-      allow update: if isAdmin() && uid != request.auth.uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role','email','name','ts'])
-        && request.resource.data.role in ['admin','staff','pending'];
-      allow delete: if isAdmin() && uid != request.auth.uid;
-    }
-
-    match /items/{id} {
-      allow read: if isTeam();
-      allow create: if isTeam();
-      allow update: if isAdmin() || (isTeam()
-        && request.resource.data.price == resource.data.price
-        && request.resource.data.name == resource.data.name
-        && request.resource.data.get('cost', null) == resource.data.get('cost', null));
-      allow delete: if isAdmin();
-    }
-
-    match /stock/{id} {
-      allow read: if isTeam();
-      allow create: if isTeam();
-      allow update: if isTeam();
-      allow delete: if isAdmin();
-    }
-
-    match /sales/{id} {
-      allow read: if isTeam();
-      /* بيعة جديدة: من غير مرتجع جاهز، وبسعر أكبر من صفر.
-         المسؤول مستثنى من شرط المرتجع بس (استرجاع النسخة الاحتياطية وإلغاء أوردر). */
-      allow create: if isTeam()
-        && saleShape(request.resource.data)
-        && saleWalletOk(request.resource.data)
-        && refundOk(request.resource.data)
-        && (isAdmin() || ((!('ret' in request.resource.data) || request.resource.data.ret == 0)
-          && (!('refund' in request.resource.data) || request.resource.data.refund == 0)));
-      /* تعديل بيعة: المرتجع والمحفظة بس، وبأرقام مستحيلة ممنوعة */
-      allow update: if isAdmin() || (isTeam()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ret','refund','exch','wal'])
-        && refundOk(request.resource.data)
-        && retOk(request.resource.data)
-        && saleWalletOk(request.resource.data));
-      allow delete: if isAdmin();
-    }
-
-    match /expenses/{id} {
-      allow read: if isTeam();
-      allow create: if isTeam();
-      allow update: if isTeam();
-      allow delete: if isAdmin();
-    }
-
-    match /days/{id} {
-      allow read: if isTeam();
-      /* اليوم بيتولد مفتوح بس */
-      allow create: if isAdmin() || (isTeam()
-        && request.resource.data.keys().hasOnly(['open','openCash','close']));
-      /* اليوم المقفول أرقامه اتقفلت: المسؤول بس يقدر يعدّلها */
-      allow update: if isAdmin() || (isTeam()
-        && (resource.data.get('close', 0) == 0
-          || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['closeCash'])));
-      allow delete: if isAdmin();
-    }
-
-    match /cfg/{id} {
-      allow read: if isTeam();
-      allow write: if isTeam();
-    }
-
-    match /{document=**} {
-      allow read, write: if false;
-    }
-  }
-}`;
-function openRules() {
-  sheet(`<div class="nm" style="font-size:18px">قواعد Firestore</div>
-  <div class="sub">انسخ النص ده كله وحطه في Firebase ← Firestore Database ← Rules ← نشر</div>
-  <pre id="rtx" style="direction:ltr;text-align:left;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px;font-size:11px;line-height:1.5;overflow:auto;max-height:46vh;white-space:pre;-webkit-user-select:text;user-select:text">${esc(RULES_TXT)}</pre>
-  <button class="btn" id="rcy" style="width:100%;margin-top:10px;padding:12px">نسخ القواعد</button>
-  <div class="dis" style="margin-top:12px;font-size:12px;line-height:1.7">قبل ما تنشرها: افتح التطبيق وسجّل دخول، هيظهرلك معرّفك (uid) — حطه في users كـ document ID واكتب role = admin، وبعد كده انشر القواعد. لو نشرتها الأول هتتقفل الكتابة لحد ما تعمل الخطوة دي.</div>`, openAdvanced, 1);
-  $("#rcy").onclick = () => copyTxt(RULES_TXT);
 }
 var C128 = ["11011001100", "11001101100", "11001100110", "10010011000", "10010001100", "10001001100", "10011001000", "10011000100", "10001100100", "11001001000", "11001000100", "11000100100", "10110011100", "10011011100", "10011001110", "10111001100", "10011101100", "10011100110", "11001110010", "11001011100", "11001001110", "11011100100", "11001110100", "11101101110", "11101001100", "11100101100", "11100100110", "11101100100", "11100110100", "11100110010", "11011011000", "11011000110", "11000110110", "10100011000", "10001011000", "10001000110", "10110001000", "10001101000", "10001100010", "11010001000", "11000101000", "11000100010", "10110111000", "10110001110", "10001101110", "10111011000", "10111000110", "10001110110", "11101110110", "11010001110", "11000101110", "11011101000", "11011100010", "11011101110", "11101011000", "11101000110", "11100010110", "11101101000", "11101100010", "11100011010", "11101111010", "11001000010", "11110001010", "10100110000", "10100001100", "10010110000", "10010000110", "10000101100", "10000100110", "10110010000", "10110000100", "10011010000", "10011000010", "10000110100", "10000110010", "11000010010", "11001010000", "11110111010", "11000010100", "10001111010", "10100111100", "10010111100", "10010011110", "10111100100", "10011110100", "10011110010", "11110100100", "11110010100", "11110010010", "11011011110", "11011110110", "11110110110", "10101111000", "10100011110", "10001011110", "10111101000", "10111100010", "11110101000", "11110100010", "10111011110", "10111101110", "11101011110", "11110101110", "11010000100", "11010010000", "11010011100", "1100011101011"];
 function code128(str) {
@@ -5855,7 +5914,7 @@ function bcBlock(it) {
   const vs = variantCodes(it).filter((v) => v.bc);
   if (!vs.length) return "";
   return `<div style="margin-top:10px;border-top:1px solid var(--bd);padding-top:8px"><div class="sub" style="font-weight:700;margin-bottom:6px">أكواد الباركود</div>
-  ${vs.map((v) => `<div style="display:flex;gap:8px;align-items:center;padding:3px 0"><span class="sub grow" style="min-width:0">${esc(v.label)}</span><canvas data-bcx="${esc(v.bc)}"></canvas></div>`).join("")}
+  ${vs.map((v) => `<div style="display:flex;gap:8px;align-items:center;padding:3px 0"><span class="sub grow" style="min-width:0">${esc2(v.label)}</span><canvas data-bcx="${esc2(v.bc)}"></canvas></div>`).join("")}
   <button class="btn g" id="bcpr" style="width:100%;margin-top:8px;font-size:13px;padding:8px">طباعة ملصقات</button></div>`;
 }
 function bcBind(it) {
@@ -5897,7 +5956,7 @@ function openScanResult(code) {
   const hit = findByCode(code);
   if (!hit) {
     sheet(`<div class="nm" style="font-size:17px">مفيش قطعة بالكود ده</div>
-    <div class="dis" style="margin:10px 0;font-size:17px;text-align:center;font-weight:800">${esc(code)}</div>
+    <div class="dis" style="margin:10px 0;font-size:17px;text-align:center;font-weight:800">${esc2(code)}</div>
     <button class="btn" id="snew" style="width:100%;padding:14px">أضف قطعة بالكود ده</button>
     <button class="btn g" id="sagain" style="width:100%;margin-top:8px;padding:12px">امسح تاني</button>`, close, 1);
     $("#snew").onclick = () => newItemWithCode(code);
@@ -5909,20 +5968,20 @@ function openScanResult(code) {
   const lastMove = mv ? (mv.ret ? "مرتجع" : "بيع") + " • " + dy(mv.ts) + " • " + N(mv.price) + " ج" + (mv.size ? " • " + mv.size : "") + (mv.color ? " • " + mv.color : "") : "مفيش حركة مسجلة";
   const marked = (v) => hit.si === v.si && (hit.ci < 0 || hit.ci === v.ci);
   const rows = vs.map((v, i) => `<div class="row" data-svi="${i}" style="cursor:pointer;${marked(v) ? "outline:2px solid var(--ac);border-radius:10px" : ""}">
-    <div class="grow"><div class="nm" style="font-size:13.5px">${esc(v.label)}</div>${v.bc ? `<div class="sub">كود ${esc(v.bc)}</div>` : ""}</div>
+    <div class="grow"><div class="nm" style="font-size:13.5px">${esc2(v.label)}</div>${v.bc ? `<div class="sub">كود ${esc2(v.bc)}</div>` : ""}</div>
     <div style="font-weight:800;color:${v.q > 0 ? "var(--ok)" : "var(--red)"}">${v.q}</div></div>`).join("");
-  sheet(`<div class="nm" style="font-size:17px">${esc(it.name)}</div>
+  sheet(`<div class="nm" style="font-size:17px">${esc2(it.name)}</div>
   <div style="display:flex;gap:10px;margin-top:10px;align-items:flex-start">
-    ${ph ? `<img src="${esc(ph)}" style="width:88px;height:88px;object-fit:cover;border-radius:12px" alt="">` : ""}
+    ${ph ? `<img src="${esc2(ph)}" style="width:88px;height:88px;object-fit:cover;border-radius:12px" alt="">` : ""}
     <div class="grow">
-      <div class="sub">كود: <b style="color:var(--tx)">${esc(code)}</b>${it.code && it.code !== code ? " • كود القطعة " + esc(it.code) : ""}</div>
+      <div class="sub">كود: <b style="color:var(--tx)">${esc2(code)}</b>${it.code && it.code !== code ? " • كود القطعة " + esc2(it.code) : ""}</div>
       <div style="font-size:19px;font-weight:800;margin-top:4px">${N(it.price)} ج</div>
-      <div class="sub">${esc([it.cat, it.loc].filter(Boolean).join(" • "))}</div>
+      <div class="sub">${esc2([it.cat, it.loc].filter(Boolean).join(" • "))}</div>
       <div class="sub">${vs.reduce((a, v) => a + v.q, 0)} قطعة متاحة</div>
     </div></div>
   <div class="sub" style="margin-top:12px;font-weight:700">المقاسات والألوان (المتاح)</div>
   <div>${rows || '<div class="empty">مفيش مقاسات</div>'}</div>
-  <div class="sub" style="margin-top:12px">آخر حركة: ${esc(lastMove)}</div>
+  <div class="sub" style="margin-top:12px">آخر حركة: ${esc2(lastMove)}</div>
   <div style="display:flex;gap:8px;margin-top:14px">
     <button class="btn grow" id="sadd" style="padding:14px">أضف للأوردر</button>
     <button class="btn g" id="sedit" style="padding:14px">تعديل</button>

@@ -96,6 +96,10 @@ declare var ROLELBL: any;
 /* created by the build head from src/screens/advanced.ts */
 declare var ADV: any;
 declare var openAdvanced: any;
+/* created by the build head from src/screens/rules.ts */
+declare var RULES: any;
+declare var openRules: any;
+declare var RULES_TXT: any;
 declare var setRole: any;
 declare var showGate: any;
 declare var OWNER_UID: any;

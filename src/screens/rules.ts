@@ -1,3 +1,17 @@
+/* The Firestore rules text and the screen that shows it: the owner copies it
+   into the console once, and it is kept here so the app and the database never
+   drift apart. Behaviour is unchanged. */
+
+export interface RulesDeps {
+  $: (sel: string) => any;
+  sheet: (html: string, back?: any, lg?: boolean) => void;
+  copyTxt: (t: string) => void;
+}
+
+export function createRules(pg: RulesDeps) {
+  const $ = pg.$;
+  const sheet = pg.sheet;
+
 /* ---------- 13) نص قواعد Firestore الجاهز للنسخ ---------- */
 const RULES_TXT = `rules_version = '2';
 service cloud.firestore {
@@ -109,11 +123,14 @@ service cloud.firestore {
   }
 }`;
 function openRules(){
-  sheet(`<div class="nm" style="font-size:18px">قواعد Firestore</div>
+  pg.sheet(`<div class="nm" style="font-size:18px">قواعد Firestore</div>
   <div class="sub">انسخ النص ده كله وحطه في Firebase ← Firestore Database ← Rules ← نشر</div>
   <pre id="rtx" style="direction:ltr;text-align:left;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px;font-size:11px;line-height:1.5;overflow:auto;max-height:46vh;white-space:pre;-webkit-user-select:text;user-select:text">${esc(RULES_TXT)}</pre>
   <button class="btn" id="rcy" style="width:100%;margin-top:10px;padding:12px">نسخ القواعد</button>
   <div class="dis" style="margin-top:12px;font-size:12px;line-height:1.7">قبل ما تنشرها: افتح التطبيق وسجّل دخول، هيظهرلك معرّفك (uid) — حطه في users كـ document ID واكتب role = admin، وبعد كده انشر القواعد. لو نشرتها الأول هتتقفل الكتابة لحد ما تعمل الخطوة دي.</div>`,openAdvanced,1);
-  $('#rcy').onclick=()=>copyTxt(RULES_TXT);
+  pg.$('#rcy').onclick=()=>pg.copyTxt(RULES_TXT);
 }
 
+
+  return { openRules, RULES_TXT };
+}

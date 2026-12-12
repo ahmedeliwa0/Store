@@ -47,6 +47,7 @@ import { createCsv } from './screens/csv';
 import { createShortages } from './screens/shortages';
 import { createUsers } from './screens/users';
 import { createAdvanced } from './screens/advanced';
+import { createRules } from './screens/rules';
 /* The sheets and the piece form. It owns the draft, so the page reads it with
    getEd() and writes it with setEd(); the rest of the page's names come in as
    thunks because most of them are declared after this point. */
@@ -159,6 +160,22 @@ var ADV = createAdvanced({
   openUsers: () => openUsers(), openRules: () => openRules(), seedCreate: () => seedCreate(), seedClear: () => seedClear(),
 });
 var openAdvanced = ADV.openAdvanced;
+/* The Firestore rules text and its screen. */
+var RULES = createRules({ $: (s) => $(s), sheet: (h, b, lg) => sheet(h, b, lg), copyTxt: (t) => copyTxt(t) });
+var openRules = RULES.openRules;
+var RULES_TXT = RULES.RULES_TXT;
+/* The bundle is one classic script, so these names are globals the page can
+   reach by name — inline handlers do, and the tests do. esbuild renames a
+   binding when it collides with one inside a module, which would quietly hide
+   it, so the page API is put back on window under its own name. */
+Object.assign(window, {
+  sheet, close, closeNow, show, edit, drawEd, photoNew, getEd, setEd,
+  szList, saveSzList, openSizes, render, ytop, anch, lockS, rnc, morphGrid, setH,
+  facetDefs, matchesF, fm, searchBlob, chipRow, fBar, fRows, bindC, bindF,
+  openFilters, toggleF, clearF, FQV, dropF, setFQ,
+  csvItems, csvSales, csvExpenses, openCsv, lowRows, lowBanH, lowBanBind, openReorder,
+  openUsers, ROLELBL, openAdvanced, openRules, RULES_TXT,
+});
 var LF = createLocalFirst({ toast: (m, u) => toast(m, u) });
 var STOCK = createStockScreen({
   stk: () => stk, ready: () => ready, draft: () => stkDraft,
