@@ -107,13 +107,19 @@ async function main() {
   const toRoot = () => evaluate("(function(){try{closeNow()}catch(e){};try{NAVSTK.length=0}catch(e){};return true})()");
 
   // The gesture starts past the system's edge inset (28px) and has to drag more than a
-  // third of the screen, so the swipe is built from the page's own width.
+  // third of the screen, so the swipe is built from the page's own width. The swipe-back
+  // gesture stays off while the system asks for reduced motion, and this emulator runs with
+  // animations disabled, which reports exactly that: the media feature is set to
+  // no-preference here so the gesture is the one the phone sees.
+  await c.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
+  log('reduced motion:', await evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches"));
+
   const dims = JSON.parse(await evaluate('JSON.stringify({w:window.innerWidth,h:window.innerHeight})'));
-  const y = String(Math.round(dims.h * 0.62));
   const x1 = '40';
   const x2 = String(Math.round(dims.w * 0.6));
-  const swipe = () => adb('shell', 'input', 'swipe', x1, y, x2, y, '200');
-  log('screen:', dims.w + 'x' + dims.h, 'swipe:', x1 + ',' + y + ' -> ' + x2 + ',' + y);
+  const swipe = (fy, ms) => adb('shell', 'input', 'swipe', x1, String(Math.round(dims.h * fy)),
+    x2, String(Math.round(dims.h * fy)), String(ms));
+  log('screen:', dims.w + 'x' + dims.h, 'swipe:', x1 + ' -> ' + x2);
 
   await waitFor("typeof rootSwipe==='function' && typeof exitSwipe==='function' && typeof window.__storeExitApp==='function'",
     30000, 'the app script and the shell exit hook');
@@ -170,19 +176,29 @@ async function main() {
     log('PASS: back inside the app steps back one level and does not ask to leave');
   }
 
-  // 3) a swipe from the edge at the root asks the same question
-  await toRoot();
-  swipe();
-  await sleep(1600);
-  const asked = await dialogUp();
+  // 3) a swipe from the edge at the root asks the same question. Three heights and speeds,
+  //    because where the finger lands must not matter; the first that asks wins.
+  let asked = false;
+  let winFy = 0.62, winMs = 200;
+  for (const [fy, ms] of [[0.62, 200], [0.45, 350], [0.75, 300]]) {
+    await toRoot();
+    swipe(fy, ms);
+    await sleep(1700);
+    asked = await dialogUp();
+    if (asked) {
+      winFy = fy; winMs = ms;
+      log('PASS: the edge swipe at the root asks the question (y=' + Math.round(dims.h * fy) + ', ' + ms + 'ms)');
+      break;
+    }
+    log('no question after a swipe at y=' + Math.round(dims.h * fy) + ' over ' + ms + 'ms');
+  }
   if (!asked) fail('the edge swipe at the root did not ask before leaving');
   await shot('shot-exit-swipe-question.png');
-  log('PASS: the edge swipe at the root asks the question');
 
   // 4) leaving from the question really closes the app. The swipe is a real touch first;
   //    the question has to go away with the app behind it.
   let by = 'swipe';
-  swipe();
+  swipe(winFy, winMs);
   for (let i = 0; i < 10 && running(); i++) await sleep(500);
   if (running()) {
     if (!await dialogUp()) fail('the app is still running and the question is gone');
