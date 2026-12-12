@@ -111,7 +111,7 @@ function drawEx(){
 function exPick(i){
   const o=EX.lines[i];
   pg.sheet(`<div class="nm" style="font-size:16px">اختار القطعة الجديدة</div><div style="display:flex;gap:8px;margin-top:8px"><input id="pq" placeholder="ابحث بالاسم أو الكود أو اللون…" style="flex:1 1 0;min-width:0"><button class="btn g" id="psc2" aria-label="مسح باركود" style="padding:10px 12px">📷</button></div><div id="pl"></div>`,()=>drawEx(),1);
-  $('#psc2').onclick=()=>pg.scanSheet(code=>{const it=pg.items().find(x=>normCode(x.code).toLowerCase()===normCode(code).toLowerCase());
+  $('#psc2').onclick=()=>pg.scanSheet(code=>{const it=pg.items().find(x=>pg.normCode(x.code).toLowerCase()===pg.normCode(code).toLowerCase());
     if(!it)return pg.toast('مفيش قطعة بالكود ده');if(!tot(it))return pg.toast('القطعة دي خلصت');
     o.nid=it.id;o.ni=-1;o.nc='';o.np='';o.picked=true;o.mode='other';drawEx()},'مسح قطعة الاستبدال');
   const fill=()=>{const t=norm($('#pq').value),l=pg.items().filter(x=>!t||norm([x.name,x.color,x.code,x.cat].join(' ')).includes(t));
