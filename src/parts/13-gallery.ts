@@ -4,7 +4,7 @@ function invLive(){
   const sel=FQV('cat');
   const ch=`<button class="chip ${!sel.size?'on':''}" data-fk="cat" data-fv="">الكل (${items.filter(matchesF).reduce((a,i)=>a+tot(i),0)})</button>`+
     cats.map(c=>`<button class="chip ${sel.has(c.v)?'on':''}" data-fk="cat" data-fv="${esc(c.v)}">${esc(c.label)} (${c.n})</button>`).join('');
-  setH($('#chipsw'),ch,el=>el.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const k=b.dataset.fk;if(b.dataset.fv==='')delete FQ[k];else toggleF(k,b.dataset.fv);renderInv()}));
+  setH($('#chipsw'),ch,el=>el.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const k=b.dataset.fk;if(b.dataset.fv==='')dropF(k);else toggleF(k,b.dataset.fv);renderInv()}));
   setH($('#fbar'),fBar(),bindC);
   {const f=fRows();setH($('#gchips'),f[0],bindF);setH($('#lchips'),f[1],bindF)}
   setH($('#lowban'),lowBanH(),lowBanBind);

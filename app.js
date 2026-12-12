@@ -1535,6 +1535,249 @@ function createRender(d) {
   return { rnc: rnc2, morphGrid: morphGrid2, setH: setH2, render: render2, ytop: ytop2, anch: anch2, lockS: lockS2 };
 }
 
+// src/screens/filters.ts
+function createFilters(pg) {
+  const $2 = pg.$;
+  const setH2 = pg.setH;
+  const sheet2 = pg.sheet;
+  const close2 = pg.close;
+  let FQ = {};
+  let PB = [];
+  const FK = {
+    __size: "المقاس",
+    __color: "اللون",
+    __qty: "المتاح",
+    __price: "السعر",
+    cat: "النوع",
+    loc: "القسم",
+    grp: "التبويب",
+    code: "الكود",
+    color: "الألوان",
+    cost: "سعر الشراء",
+    supplier: "المورد",
+    season: "الموسم",
+    brand: "الماركة",
+    fabric: "القماش",
+    note: "ملاحظات"
+  };
+  const fLabel = (k) => FK[k] || k;
+  const QTYV = ["خلص", "ناقص", "متاح"];
+  const qtyOf = (it) => pg.tot(it) <= 0 ? "خلص" : pg.tot(it) <= pg.LOW() ? "ناقص" : "متاح";
+  function priceBuckets() {
+    const ps = pg.items().map((i) => +i.price || 0).filter((p) => p > 0);
+    if (!ps.length) return [];
+    const mn = Math.min(...ps), mx = Math.max(...ps);
+    if (mx <= mn) return [{ lo: mn, hi: mx, label: pg.N(mn) + " ج" }];
+    const step = (mx - mn) / 3, out = [];
+    for (let k = 0; k < 3; k++) {
+      const lo = Math.round(mn + step * k), hi = k < 2 ? Math.round(mn + step * (k + 1)) : mx;
+      out.push({ lo, hi, label: pg.N(lo) + "–" + pg.N(hi) + " ج" });
+    }
+    return out;
+  }
+  const priceLabel = (p) => {
+    const b = PB.find((b2) => p >= b2.lo && p <= b2.hi);
+    return b ? b.label : "";
+  };
+  function itemAttrs(it) {
+    const m = {};
+    Object.keys(it).forEach((k) => {
+      if (k === "id" || k === "name" || k === "photo" || k === "photos" || k === "sizes" || k === "code" || k === "color" || k === "price") return;
+      const v = it[k];
+      if (v == null || v === "" || typeof v === "object") return;
+      if (typeof v === "string" || typeof v === "number" || typeof v === "boolean") m[k] = [String(v)];
+    });
+    const sz = /* @__PURE__ */ new Set(), cols = /* @__PURE__ */ new Set();
+    (it.sizes || []).forEach((x) => {
+      const t = pg.szT(x);
+      if (t) sz.add(t);
+      (x.cq || []).forEach((e) => {
+        if (e.c) cols.add(e.c);
+      });
+    });
+    pg.colorsOf(it).forEach((c) => cols.add(c));
+    if (sz.size) m.__size = [...sz];
+    if (cols.size) m.__color = [...cols];
+    m.__qty = [qtyOf(it)];
+    const pl = priceLabel(+it.price || 0);
+    if (pl) m.__price = [pl];
+    return m;
+  }
+  function facetDefs2() {
+    PB = priceBuckets();
+    const cnt = {};
+    const add = (k, v) => {
+      if (v == null || v === "") return;
+      (cnt[k] = cnt[k] || {})[v] = (cnt[k][v] || 0) + 1;
+    };
+    pg.items().forEach((it) => {
+      const a = itemAttrs(it);
+      Object.keys(a).forEach((k) => a[k].forEach((v) => add(k, v)));
+    });
+    const out = [];
+    Object.keys(cnt).forEach((k) => {
+      const vals = Object.keys(cnt[k]), uniq = vals.length;
+      const fixed = ["__qty", "__price", "__size", "__color", "cat", "loc", "grp"].includes(k);
+      if (!fixed) {
+        if (uniq > 40) return;
+        if (pg.items().length > 6 && uniq >= pg.items().length * 0.8) return;
+      }
+      if (!uniq) return;
+      out.push({ k, label: fLabel(k), vals: vals.sort((a, b) => cnt[k][b] - cnt[k][a]).map((v) => ({
+        v,
+        n: cnt[k][v],
+        label: k === "grp" ? pg.grpName(v) : k === "loc" ? "قسم " + v : v
+      })) });
+    });
+    const ord2 = (k) => {
+      const i = ["__qty", "__size", "__color", "__price", "cat", "grp", "loc"].indexOf(k);
+      return i < 0 ? 99 : i;
+    };
+    out.sort((a, b) => ord2(a.k) - ord2(b.k));
+    return out;
+  }
+  function matchesF2(it) {
+    const ks = Object.keys(FQ);
+    if (!ks.length) return true;
+    const a = itemAttrs(it);
+    for (const k of ks) {
+      const s = FQ[k];
+      if (!s || !s.size) continue;
+      const vs = a[k] || [];
+      if (!vs.some((v) => s.has(v))) return false;
+    }
+    return true;
+  }
+  const fm2 = (i) => matchesF2(i);
+  function searchBlob2(it) {
+    const a = itemAttrs(it), parts = [it.name || "", it.code || "", it.cat || "", it.color || "", it.loc || "", it.grp ? pg.grpName(it.grp) : ""];
+    Object.keys(a).forEach((k) => parts.push(...a[k]));
+    return parts.join(" ");
+  }
+  const FQV2 = (k) => FQ[k] || /* @__PURE__ */ new Set();
+  function toggleF2(k, v) {
+    const s = new Set(FQV2(k));
+    s.has(v) ? s.delete(v) : s.add(v);
+    if (s.size) FQ[k] = s;
+    else delete FQ[k];
+  }
+  function clearF2() {
+    FQ = {};
+    pg.setLowF(false);
+  }
+  function chipRow2(k, allLabel, short) {
+    const def = facetDefs2().find((f) => f.k === k);
+    if (!def) return "";
+    const sel = FQV2(k);
+    const cnt = pg.items().filter(matchesF2).length;
+    return `<button class="chip ${!sel.size ? "on" : ""}" data-fk="${k}" data-fv="">${allLabel}</button>` + def.vals.slice(0, short || 60).map((v) => `<button class="chip ${sel.has(v.v) ? "on" : ""}" data-fk="${k}" data-fv="${pg.esc(v.v)}">${pg.esc(v.label)} (${v.n})</button>`).join("");
+  }
+  function fBar2() {
+    const ks = Object.keys(FQ).filter((k) => FQ[k] && FQ[k].size);
+    if (!ks.length) return "";
+    const chips = ks.map((k) => [...FQ[k]].map((v) => `<button class="chip on" data-unf="${k}|${pg.esc(v)}">${pg.esc(k === "grp" ? pg.grpName(v) : k === "loc" ? "قسم " + v : v)} ×</button>`).join("")).join("");
+    return `<div class="chips" style="padding:4px 0"><span class="sub" style="align-self:center;font-weight:700">الفلاتر:</span>${chips}<button class="chip" data-clr="1" style="color:var(--red)">مسح الكل</button></div>`;
+  }
+  const bindC2 = () => {
+    document.querySelectorAll("#fbar [data-clr]").forEach((b) => b.onclick = () => {
+      clearF2();
+      pg.renderInv();
+    });
+    document.querySelectorAll("#fbar [data-unf]").forEach((b) => b.onclick = () => {
+      const [k, v] = b.dataset.unf.split("|");
+      toggleF2(k, v);
+      pg.renderInv();
+    });
+    document.querySelectorAll("#fbar [data-fk]").forEach((b) => b.onclick = () => {
+      const k = b.dataset.fk;
+      if (b.dataset.fv === "") delete FQ[k];
+      else toggleF2(k, b.dataset.fv);
+      pg.renderInv();
+    });
+  };
+  function fRows2() {
+    const g = `<button class="chip ${pg.lowF() ? "on" : ""}" data-low="1" style="color:var(--amb)">الناقص (${pg.items().filter((i) => pg.tot(i) <= pg.LOW() && matchesF2(i)).length})</button><button class="chip" data-openf="1" style="border-style:dashed">＋ فلتر</button><button class="chip ${!FQV2("grp").size ? "on" : ""}" data-fk="grp" data-fv="">الكل</button>` + (facetDefs2().find((f) => f.k === "grp") || { vals: [] }).vals.map((v) => `<button class="chip ${FQV2("grp").has(v.v) ? "on" : ""}" data-fk="grp" data-fv="${pg.esc(v.v)}">${pg.esc(v.label)} (${v.n})</button>`).join("");
+    const l = facetDefs2().find((f) => f.k === "loc");
+    const lrow = pg.lOpen() && l ? `<button class="chip ${!FQV2("loc").size ? "on" : ""}" data-fk="loc" data-fv="">كل الأقسام</button>` + l.vals.map((v) => `<button class="chip ${FQV2("loc").has(v.v) ? "on" : ""}" data-fk="loc" data-fv="${pg.esc(v.v)}">${pg.esc(v.label)} (${v.n})</button>`).join("") : "";
+    return [g, lrow];
+  }
+  const bindF2 = () => {
+    const bind = (root) => {
+      if (!root) return;
+      root.querySelectorAll(".chip").forEach((x) => x.onclick = () => {
+        if (x.dataset.low) {
+          pg.setLowF(!pg.lowF());
+          pg.renderInv();
+          return;
+        }
+        if (x.dataset.openf) {
+          openFilters2();
+          return;
+        }
+        if (x.dataset.fk != null) {
+          const k = x.dataset.fk;
+          if (x.dataset.fv === "") delete FQ[k];
+          else toggleF2(k, x.dataset.fv);
+          pg.renderInv();
+        }
+      });
+    };
+    bind(pg.$("#gchips"));
+    bind(pg.$("#lchips"));
+  };
+  function openFilters2() {
+    const defs = facetDefs2();
+    const body = defs.map((d) => {
+      const sel = FQV2(d.k);
+      return `<div style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:14px">${pg.esc(d.label)}</b><span class="sub">${sel.size ? sel.size + " مختار" : "—"}</span></div>
+    <div class="chips" style="flex-wrap:wrap;overflow:visible;padding:6px 0">${d.vals.slice(0, 40).map((v) => `<button class="chip ${sel.has(v.v) ? "on" : ""}" data-fk="${pg.esc(d.k)}" data-fv="${pg.esc(v.v)}">${pg.esc(v.label)} <small>(${v.n})</small></button>`).join("")}</div></div>`;
+    }).join("") || '<div class="empty">مفيش خصائص للفلترة لسه</div>';
+    pg.sheet(`<div class="nm" style="font-size:18px">الفلاتر</div><div class="sub">كل خاصية في القطعة بتبان هنا لوحدها — ضيف أي حقل جديد للقطعة وهتلاقيه</div>
+  <div id="fl">${body}</div>
+  <div style="display:flex;gap:8px;margin-top:16px"><button class="btn grow" id="fok">تمام</button><button class="btn g" id="fclr">مسح الكل</button></div>`, pg.close, 1);
+    document.querySelectorAll("#fl [data-fk]").forEach((b) => b.onclick = () => {
+      toggleF2(b.dataset.fk, b.dataset.fv);
+      const s = pg.$(".sh") ? pg.$(".sh").scrollTop : 0;
+      openFilters2();
+      const s2 = pg.$(".sh");
+      if (s2) s2.scrollTop = s;
+    });
+    pg.$("#fok").onclick = () => {
+      pg.close();
+      pg.renderInv();
+    };
+    pg.$("#fclr").onclick = () => {
+      clearF2();
+      const s = pg.$(".sh") ? pg.$(".sh").scrollTop : 0;
+      openFilters2();
+      const s2 = pg.$(".sh");
+      if (s2) s2.scrollTop = s;
+    };
+  }
+  return {
+    facetDefs: facetDefs2,
+    matchesF: matchesF2,
+    fm: fm2,
+    searchBlob: searchBlob2,
+    chipRow: chipRow2,
+    fBar: fBar2,
+    fRows: fRows2,
+    bindC: bindC2,
+    bindF: bindF2,
+    openFilters: openFilters2,
+    toggleF: toggleF2,
+    clearF: clearF2,
+    FQV: FQV2,
+    dropF: (k) => {
+      delete FQ[k];
+    },
+    /** the whole chosen set at once, for restoring a state (the tests do this) */
+    setFQ: (v) => {
+      FQ = v;
+    }
+  };
+}
+
 // <stdin>
 var SHEETS = createSheets({
   $: (s) => $(s),
@@ -1640,6 +1883,41 @@ var render = RENDER.render;
 var ytop = RENDER.ytop;
 var anch = RENDER.anch;
 var lockS = RENDER.lockS;
+var FILTERS = createFilters({
+  $: (s) => $(s),
+  items: () => items,
+  LOW: () => LOW,
+  tot: (it) => tot(it),
+  szT: (x) => szT(x),
+  colorsOf: (it) => colorsOf(it),
+  grpName: (k) => grpName(k),
+  N: (n) => N(n),
+  esc: (s) => esc(s),
+  setH: (el, h, after) => setH(el, h, after),
+  renderInv: () => renderInv(),
+  sheet: (h, b, lg) => sheet(h, b, lg),
+  close: () => close(),
+  lowF: () => lowF,
+  setLowF: (v) => {
+    lowF = v;
+  },
+  lOpen: () => lOpen
+});
+var facetDefs = FILTERS.facetDefs;
+var matchesF = FILTERS.matchesF;
+var fm = FILTERS.fm;
+var searchBlob = FILTERS.searchBlob;
+var chipRow = FILTERS.chipRow;
+var fBar = FILTERS.fBar;
+var fRows = FILTERS.fRows;
+var bindC = FILTERS.bindC;
+var bindF = FILTERS.bindF;
+var openFilters = FILTERS.openFilters;
+var toggleF = FILTERS.toggleF;
+var clearF = FILTERS.clearF;
+var FQV = FILTERS.FQV;
+var dropF = FILTERS.dropF;
+var setFQ = FILTERS.setFQ;
 var LF = createLocalFirst({ toast: (m, u) => toast(m, u) });
 var STOCK = createStockScreen({
   stk: () => stk,
@@ -1689,6 +1967,7 @@ var COUNT = createCountScreen({
   toolsSheet: () => toolsSheet()
 });
 var countSheet = COUNT.countSheet;
+var APP_VER = "3.10";
 (function() {
   const show2 = (m) => {
     try {
@@ -4628,218 +4907,13 @@ function downloadCSV(name, rows) {
   setTimeout(() => URL.revokeObjectURL(u), 5e3);
   toast("اتنزّل الملف: " + name);
 }
-var FQ = {};
-var PB = [];
-var FK = {
-  __size: "المقاس",
-  __color: "اللون",
-  __qty: "المتاح",
-  __price: "السعر",
-  cat: "النوع",
-  loc: "القسم",
-  grp: "التبويب",
-  code: "الكود",
-  color: "الألوان",
-  cost: "سعر الشراء",
-  supplier: "المورد",
-  season: "الموسم",
-  brand: "الماركة",
-  fabric: "القماش",
-  note: "ملاحظات"
-};
-var fLabel = (k) => FK[k] || k;
-var qtyOf = (it) => tot(it) <= 0 ? "خلص" : tot(it) <= LOW ? "ناقص" : "متاح";
-function priceBuckets() {
-  const ps = items.map((i) => +i.price || 0).filter((p) => p > 0);
-  if (!ps.length) return [];
-  const mn = Math.min(...ps), mx = Math.max(...ps);
-  if (mx <= mn) return [{ lo: mn, hi: mx, label: N(mn) + " ج" }];
-  const step = (mx - mn) / 3, out = [];
-  for (let k = 0; k < 3; k++) {
-    const lo = Math.round(mn + step * k), hi = k < 2 ? Math.round(mn + step * (k + 1)) : mx;
-    out.push({ lo, hi, label: N(lo) + "–" + N(hi) + " ج" });
-  }
-  return out;
-}
-var priceLabel = (p) => {
-  const b = PB.find((b2) => p >= b2.lo && p <= b2.hi);
-  return b ? b.label : "";
-};
-function itemAttrs(it) {
-  const m = {};
-  Object.keys(it).forEach((k) => {
-    if (k === "id" || k === "name" || k === "photo" || k === "photos" || k === "sizes" || k === "code" || k === "color" || k === "price") return;
-    const v = it[k];
-    if (v == null || v === "" || typeof v === "object") return;
-    if (typeof v === "string" || typeof v === "number" || typeof v === "boolean") m[k] = [String(v)];
-  });
-  const sz = /* @__PURE__ */ new Set(), cols = /* @__PURE__ */ new Set();
-  (it.sizes || []).forEach((x) => {
-    const t = szT(x);
-    if (t) sz.add(t);
-    (x.cq || []).forEach((e) => {
-      if (e.c) cols.add(e.c);
-    });
-  });
-  colorsOf(it).forEach((c) => cols.add(c));
-  if (sz.size) m.__size = [...sz];
-  if (cols.size) m.__color = [...cols];
-  m.__qty = [qtyOf(it)];
-  const pl = priceLabel(+it.price || 0);
-  if (pl) m.__price = [pl];
-  return m;
-}
-function facetDefs() {
-  PB = priceBuckets();
-  const cnt = {};
-  const add = (k, v) => {
-    if (v == null || v === "") return;
-    (cnt[k] = cnt[k] || {})[v] = (cnt[k][v] || 0) + 1;
-  };
-  items.forEach((it) => {
-    const a = itemAttrs(it);
-    Object.keys(a).forEach((k) => a[k].forEach((v) => add(k, v)));
-  });
-  const out = [];
-  Object.keys(cnt).forEach((k) => {
-    const vals = Object.keys(cnt[k]), uniq = vals.length;
-    const fixed = ["__qty", "__price", "__size", "__color", "cat", "loc", "grp"].includes(k);
-    if (!fixed) {
-      if (uniq > 40) return;
-      if (items.length > 6 && uniq >= items.length * 0.8) return;
-    }
-    if (!uniq) return;
-    out.push({ k, label: fLabel(k), vals: vals.sort((a, b) => cnt[k][b] - cnt[k][a]).map((v) => ({
-      v,
-      n: cnt[k][v],
-      label: k === "grp" ? grpName(v) : k === "loc" ? "قسم " + v : v
-    })) });
-  });
-  const ord2 = (k) => {
-    const i = ["__qty", "__size", "__color", "__price", "cat", "grp", "loc"].indexOf(k);
-    return i < 0 ? 99 : i;
-  };
-  out.sort((a, b) => ord2(a.k) - ord2(b.k));
-  return out;
-}
-function matchesF(it) {
-  const ks = Object.keys(FQ);
-  if (!ks.length) return true;
-  const a = itemAttrs(it);
-  for (const k of ks) {
-    const s = FQ[k];
-    if (!s || !s.size) continue;
-    const vs = a[k] || [];
-    if (!vs.some((v) => s.has(v))) return false;
-  }
-  return true;
-}
-function searchBlob(it) {
-  const a = itemAttrs(it), parts = [it.name || "", it.code || "", it.cat || "", it.color || "", it.loc || "", it.grp ? grpName(it.grp) : ""];
-  Object.keys(a).forEach((k) => parts.push(...a[k]));
-  return parts.join(" ");
-}
-var FQV = (k) => FQ[k] || /* @__PURE__ */ new Set();
-function toggleF(k, v) {
-  const s = new Set(FQV(k));
-  s.has(v) ? s.delete(v) : s.add(v);
-  if (s.size) FQ[k] = s;
-  else delete FQ[k];
-}
-function clearF() {
-  FQ = {};
-  lowF = false;
-}
-function fBar() {
-  const ks = Object.keys(FQ).filter((k) => FQ[k] && FQ[k].size);
-  if (!ks.length) return "";
-  const chips = ks.map((k) => [...FQ[k]].map((v) => `<button class="chip on" data-unf="${k}|${esc(v)}">${esc(k === "grp" ? grpName(v) : k === "loc" ? "قسم " + v : v)} ×</button>`).join("")).join("");
-  return `<div class="chips" style="padding:4px 0"><span class="sub" style="align-self:center;font-weight:700">الفلاتر:</span>${chips}<button class="chip" data-clr="1" style="color:var(--red)">مسح الكل</button></div>`;
-}
-var bindC = () => {
-  document.querySelectorAll("#fbar [data-clr]").forEach((b) => b.onclick = () => {
-    clearF();
-    renderInv();
-  });
-  document.querySelectorAll("#fbar [data-unf]").forEach((b) => b.onclick = () => {
-    const [k, v] = b.dataset.unf.split("|");
-    toggleF(k, v);
-    renderInv();
-  });
-  document.querySelectorAll("#fbar [data-fk]").forEach((b) => b.onclick = () => {
-    const k = b.dataset.fk;
-    if (b.dataset.fv === "") delete FQ[k];
-    else toggleF(k, b.dataset.fv);
-    renderInv();
-  });
-};
-function fRows() {
-  const g = `<button class="chip ${lowF ? "on" : ""}" data-low="1" style="color:var(--amb)">الناقص (${items.filter((i) => tot(i) <= LOW && matchesF(i)).length})</button><button class="chip" data-openf="1" style="border-style:dashed">＋ فلتر</button><button class="chip ${!FQV("grp").size ? "on" : ""}" data-fk="grp" data-fv="">الكل</button>` + (facetDefs().find((f) => f.k === "grp") || { vals: [] }).vals.map((v) => `<button class="chip ${FQV("grp").has(v.v) ? "on" : ""}" data-fk="grp" data-fv="${esc(v.v)}">${esc(v.label)} (${v.n})</button>`).join("");
-  const l = facetDefs().find((f) => f.k === "loc");
-  const lrow = lOpen && l ? `<button class="chip ${!FQV("loc").size ? "on" : ""}" data-fk="loc" data-fv="">كل الأقسام</button>` + l.vals.map((v) => `<button class="chip ${FQV("loc").has(v.v) ? "on" : ""}" data-fk="loc" data-fv="${esc(v.v)}">${esc(v.label)} (${v.n})</button>`).join("") : "";
-  return [g, lrow];
-}
-var bindF = () => {
-  const bind = (root) => {
-    if (!root) return;
-    root.querySelectorAll(".chip").forEach((x) => x.onclick = () => {
-      if (x.dataset.low) {
-        lowF = !lowF;
-        renderInv();
-        return;
-      }
-      if (x.dataset.openf) {
-        openFilters();
-        return;
-      }
-      if (x.dataset.fk != null) {
-        const k = x.dataset.fk;
-        if (x.dataset.fv === "") delete FQ[k];
-        else toggleF(k, x.dataset.fv);
-        renderInv();
-      }
-    });
-  };
-  bind($("#gchips"));
-  bind($("#lchips"));
-};
-function openFilters() {
-  const defs = facetDefs();
-  const body = defs.map((d) => {
-    const sel = FQV(d.k);
-    return `<div style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:14px">${esc(d.label)}</b><span class="sub">${sel.size ? sel.size + " مختار" : "—"}</span></div>
-    <div class="chips" style="flex-wrap:wrap;overflow:visible;padding:6px 0">${d.vals.slice(0, 40).map((v) => `<button class="chip ${sel.has(v.v) ? "on" : ""}" data-fk="${esc(d.k)}" data-fv="${esc(v.v)}">${esc(v.label)} <small>(${v.n})</small></button>`).join("")}</div></div>`;
-  }).join("") || '<div class="empty">مفيش خصائص للفلترة لسه</div>';
-  sheet(`<div class="nm" style="font-size:18px">الفلاتر</div><div class="sub">كل خاصية في القطعة بتبان هنا لوحدها — ضيف أي حقل جديد للقطعة وهتلاقيه</div>
-  <div id="fl">${body}</div>
-  <div style="display:flex;gap:8px;margin-top:16px"><button class="btn grow" id="fok">تمام</button><button class="btn g" id="fclr">مسح الكل</button></div>`, close, 1);
-  document.querySelectorAll("#fl [data-fk]").forEach((b) => b.onclick = () => {
-    toggleF(b.dataset.fk, b.dataset.fv);
-    const s = $(".sh") ? $(".sh").scrollTop : 0;
-    openFilters();
-    const s2 = $(".sh");
-    if (s2) s2.scrollTop = s;
-  });
-  $("#fok").onclick = () => {
-    close();
-    renderInv();
-  };
-  $("#fclr").onclick = () => {
-    clearF();
-    const s = $(".sh") ? $(".sh").scrollTop : 0;
-    openFilters();
-    const s2 = $(".sh");
-    if (s2) s2.scrollTop = s;
-  };
-}
-var APP_VER = "3.10";
 function invLive() {
   const cats = (facetDefs().find((f) => f.k === "cat") || { vals: [] }).vals;
   const sel = FQV("cat");
   const ch = `<button class="chip ${!sel.size ? "on" : ""}" data-fk="cat" data-fv="">الكل (${items.filter(matchesF).reduce((a, i) => a + tot(i), 0)})</button>` + cats.map((c) => `<button class="chip ${sel.has(c.v) ? "on" : ""}" data-fk="cat" data-fv="${esc(c.v)}">${esc(c.label)} (${c.n})</button>`).join("");
   setH($("#chipsw"), ch, (el) => el.querySelectorAll(".chip").forEach((b) => b.onclick = () => {
     const k = b.dataset.fk;
-    if (b.dataset.fv === "") delete FQ[k];
+    if (b.dataset.fv === "") dropF(k);
     else toggleF(k, b.dataset.fv);
     renderInv();
   }));

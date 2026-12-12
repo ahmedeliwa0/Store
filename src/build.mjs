@@ -42,6 +42,7 @@ import { createCountScreen } from './screens/count';
 import { createSheets } from './screens/sheets';
 import { createSizesSheet } from './screens/sizes';
 import { createRender } from './screens/render';
+import { createFilters } from './screens/filters';
 /* The sheets and the piece form. It owns the draft, so the page reads it with
    getEd() and writes it with setEd(); the rest of the page's names come in as
    thunks because most of them are declared after this point. */
@@ -96,6 +97,30 @@ var render = RENDER.render;
 var ytop = RENDER.ytop;
 var anch = RENDER.anch;
 var lockS = RENDER.lockS;
+/* The filter engine. It owns the chosen filters and the price buckets; the
+   pieces, the flags and the screens stay on the page. */
+var FILTERS = createFilters({
+  $: (s) => $(s), items: () => items, LOW: () => LOW, tot: (it) => tot(it), szT: (x) => szT(x),
+  colorsOf: (it) => colorsOf(it), grpName: (k) => grpName(k), N: (n) => N(n), esc: (s) => esc(s),
+  setH: (el, h, after) => setH(el, h, after), renderInv: () => renderInv(),
+  sheet: (h, b, lg) => sheet(h, b, lg), close: () => close(),
+  lowF: () => lowF, setLowF: (v) => { lowF = v; }, lOpen: () => lOpen,
+});
+var facetDefs = FILTERS.facetDefs;
+var matchesF = FILTERS.matchesF;
+var fm = FILTERS.fm;
+var searchBlob = FILTERS.searchBlob;
+var chipRow = FILTERS.chipRow;
+var fBar = FILTERS.fBar;
+var fRows = FILTERS.fRows;
+var bindC = FILTERS.bindC;
+var bindF = FILTERS.bindF;
+var openFilters = FILTERS.openFilters;
+var toggleF = FILTERS.toggleF;
+var clearF = FILTERS.clearF;
+var FQV = FILTERS.FQV;
+var dropF = FILTERS.dropF;
+var setFQ = FILTERS.setFQ;
 var LF = createLocalFirst({ toast: (m, u) => toast(m, u) });
 var STOCK = createStockScreen({
   stk: () => stk, ready: () => ready, draft: () => stkDraft,

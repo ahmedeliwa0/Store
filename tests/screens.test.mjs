@@ -11,9 +11,9 @@ import { loadGolden, saveGolden, sha, updating } from './lib/golden.mjs';
 const SCREENS = [
   { name: 'inventory', open: ev => ev("tab='inv';render()") },
   { name: 'inventory-search', open: ev => ev("tab='inv';q='جينز';render()") },
-  { name: 'inventory-filter-loc', open: ev => ev("tab='inv';q='';lowF=false;FQ={loc:new Set(['أ'])};render()") },
-  { name: 'inventory-filter-size', open: ev => ev("tab='inv';FQ={__size:new Set(['M'])};render()") },
-  { name: 'inventory-shortages-filter', open: ev => ev("tab='inv';FQ={};lowF=true;render()") },
+  { name: 'inventory-filter-loc', open: ev => ev("tab='inv';q='';lowF=false;setFQ({loc:new Set(['أ'])});render()") },
+  { name: 'inventory-filter-size', open: ev => ev("tab='inv';setFQ({__size:new Set(['M'])});render()") },
+  { name: 'inventory-shortages-filter', open: ev => ev("tab='inv';setFQ({});lowF=true;render()") },
   { name: 'sales-accounts', open: ev => ev("tab='sales';stab='e';sview='n';render()") },
   { name: 'sales-orders', open: ev => ev("tab='sales';stab='s';sview='o';render()") },
   { name: 'sales-orders-returns', open: ev => ev("tab='sales';stab='r';sview='o';render()") },
