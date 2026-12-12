@@ -77,6 +77,12 @@ declare var clearF: any;
 declare var FQV: any;
 declare var dropF: any;
 declare var setFQ: any;
+/* created by the build head from src/screens/csv.ts */
+declare var CSV: any;
+declare var csvItems: any;
+declare var csvSales: any;
+declare var csvExpenses: any;
+declare var openCsv: any;
 declare var setRole: any;
 declare var showGate: any;
 declare var OWNER_UID: any;

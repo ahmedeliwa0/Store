@@ -43,6 +43,7 @@ import { createSheets } from './screens/sheets';
 import { createSizesSheet } from './screens/sizes';
 import { createRender } from './screens/render';
 import { createFilters } from './screens/filters';
+import { createCsv } from './screens/csv';
 /* The sheets and the piece form. It owns the draft, so the page reads it with
    getEd() and writes it with setEd(); the rest of the page's names come in as
    thunks because most of them are declared after this point. */
@@ -121,6 +122,17 @@ var clearF = FILTERS.clearF;
 var FQV = FILTERS.FQV;
 var dropF = FILTERS.dropF;
 var setFQ = FILTERS.setFQ;
+/* The CSV export screen. It owns the chosen period; the rows come from the page. */
+var CSV = createCsv({
+  $: (s) => $(s), items: () => items, sales: () => sales, expenses: () => expenses,
+  NUMS: () => NUMS, okey: (s) => okey(s), grpName: (k) => grpName(k), colorsOf: (it) => colorsOf(it),
+  szT: (x) => szT(x), costOf: (s) => costOf(s), lowRows: () => lowRows(),
+  downloadCSV: (n, r) => downloadCSV(n, r), sheet: (h, b, lg) => sheet(h, b, lg), toolsSheet: () => toolsSheet(),
+});
+var csvItems = CSV.csvItems;
+var csvSales = CSV.csvSales;
+var csvExpenses = CSV.csvExpenses;
+var openCsv = CSV.openCsv;
 var LF = createLocalFirst({ toast: (m, u) => toast(m, u) });
 var STOCK = createStockScreen({
   stk: () => stk, ready: () => ready, draft: () => stkDraft,
