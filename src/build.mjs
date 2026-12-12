@@ -37,6 +37,7 @@ const head = `import { createLocalFirst } from './data/lf';
 import { spOf, cstO, lpOf, cqPrGet, r2, dv, alloc, walOf, payTot, splitC } from './data/money';
 import { esc, N, tot, uid, norm, csvEsc, csvDate, csvDay } from './data/text';
 import { createStockScreen, mbarReserve, resetStockMode, setStockMode, stockState } from './screens/stock';
+import { createScanner } from './screens/scanner';
 var LF = createLocalFirst({ toast: (m, u) => toast(m, u) });
 var STOCK = createStockScreen({
   stk: () => stk, ready: () => ready, draft: () => stkDraft,
@@ -47,6 +48,11 @@ var STOCK = createStockScreen({
   stkDelIds: (ids) => stkDelIds(ids), toast: (m, u) => toast(m, u),
 });
 var renderStock = STOCK.render;
+var SCANNER = createScanner({
+  $: (s) => $(s), esc: (s) => esc(s), normCode: (s) => normCode(s),
+  sheet: (h, b, lg) => sheet(h, b, lg), close: () => close(), hap: (n) => hap(n),
+});
+var scanSheet = SCANNER.scanSheet;
 `;
 
 const out = buildSync({

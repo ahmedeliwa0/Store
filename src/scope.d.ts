@@ -31,6 +31,8 @@ declare var mbarReserve: any;
 declare var resetStockMode: any;
 declare var setStockMode: any;
 declare var stockState: any;
+/* created by the build head from src/screens/scanner.ts */
+declare var scanSheet: any;
 declare var setRole: any;
 declare var showGate: any;
 declare var OWNER_UID: any;
