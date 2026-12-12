@@ -8373,14 +8373,23 @@ function stepBack() {
     if (!r3.width || !r3.height) return;
     from = null;
     sh.classList.add("xp");
-    const dx = f.x - r3.left, dy2 = f.y - r3.top, sx = Math.max(0.12, f.w / r3.width), sy = Math.max(0.06, f.h / r3.height);
+    const s3 = Math.max(0.12, f.w / r3.width);
+    const dx = f.x + f.w - (r3.left + r3.width), dy2 = f.y - r3.top;
     const radius = getComputedStyle(sh).borderRadius;
+    const oldOrigin = sh.style.transformOrigin;
+    sh.style.transformOrigin = "top right";
     try {
-      sh.animate([
-        { transform: "translate3d(" + dx + "px," + dy2 + "px,0) scale(" + sx + "," + sy + ")", opacity: 0.6, borderRadius: "14px" },
-        { transform: "translate3d(0,0,0) scale(1,1)", opacity: 1, borderRadius: radius }
+      const a = sh.animate([
+        { transform: "translate3d(" + dx + "px," + dy2 + "px,0) scale(" + s3 + ")", borderRadius: "14px" },
+        { transform: "translate3d(0,0,0) scale(1)", borderRadius: radius }
       ], { duration: 300, easing: "cubic-bezier(.2,.9,.25,1)", fill: "both" });
+      const done = () => {
+        sh.style.transformOrigin = oldOrigin;
+      };
+      a.onfinish = done;
+      setTimeout(done, 420);
     } catch (e) {
+      sh.style.transformOrigin = oldOrigin;
     }
     const ov = document.querySelector("#modal .ov");
     if (ov && ov.animate) {

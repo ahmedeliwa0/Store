@@ -36,14 +36,21 @@
     if(!r.width||!r.height)return;   /* لسه من غير مقاس: بنستنى الفريم اللي بعده */
     from=null;
     sh.classList.add('xp');
-    const dx=f.x-r.left, dy=f.y-r.top, sx=Math.max(.12,f.w/r.width), sy=Math.max(.06,f.h/r.height);
+    /* مقياس واحد للناحيتين: الصورة جوه الشيت ماتتمطشش، والشيت بيطلع من
+       ركن البطاقة اللي فوق يمين (RTL) وبيوصل لمكانه بالحجم الطبيعي */
+    const s=Math.max(.12,f.w/r.width);
+    const dx=(f.x+f.w)-(r.left+r.width), dy=f.y-r.top;
     const radius=getComputedStyle(sh).borderRadius;
+    const oldOrigin=sh.style.transformOrigin;
+    sh.style.transformOrigin='top right';
     try{
-      sh.animate([
-        {transform:'translate3d('+dx+'px,'+dy+'px,0) scale('+sx+','+sy+')',opacity:.6,borderRadius:'14px'},
-        {transform:'translate3d(0,0,0) scale(1,1)',opacity:1,borderRadius:radius}
+      const a=sh.animate([
+        {transform:'translate3d('+dx+'px,'+dy+'px,0) scale('+s+')',borderRadius:'14px'},
+        {transform:'translate3d(0,0,0) scale(1)',borderRadius:radius}
       ],{duration:300,easing:'cubic-bezier(.2,.9,.25,1)',fill:'both'});
-    }catch(e){}
+      const done=()=>{sh.style.transformOrigin=oldOrigin};
+      a.onfinish=done;setTimeout(done,420);
+    }catch(e){sh.style.transformOrigin=oldOrigin}
     const ov=document.querySelector('#modal .ov');
     if(ov&&ov.animate){try{ov.animate([{opacity:0},{opacity:1}],{duration:220,easing:'linear'})}catch(e){}}
   }
