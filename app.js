@@ -4223,6 +4223,20 @@ function grid() {
     c.onclick = () => show(c.dataset.id);
   });
 }
+var MBAR_GAP = 14;
+var BODY_RESERVE = 80;
+var mbarReserve = (h) => Math.max(0, Math.ceil(+h || 0) + MBAR_GAP - BODY_RESERVE);
+function reserveBar(vw) {
+  const g = vw.querySelector("#sgrid");
+  if (!g) return;
+  const b = vw.querySelector(".mbar");
+  if (!b) {
+    g.style.paddingBottom = "";
+    return;
+  }
+  const h = b.getBoundingClientRect().height || 48;
+  g.style.paddingBottom = "calc(" + mbarReserve(h) + "px + env(safe-area-inset-bottom,0px))";
+}
 var stkSrch = "";
 var stkF = "all";
 function renderStock() {
@@ -4271,6 +4285,7 @@ function renderStock() {
       bindCard(e);
     });
   }
+  reserveBar(vw);
   const done = () => {
     stkMode = null;
     stkSel.clear();

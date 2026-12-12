@@ -1,3 +1,15 @@
+/* شريط التحديد/الترتيب ثابت فوق آخر الصفوف. الصفحة بتحجز 80px للأزرار الثابتة
+   أصلاً، فلو الشريط أطول من كده (شاشة ضيقة + منطقة آمنة تحت) بيغطي آخر صف.
+   بنحسب الفرق من ارتفاع الشريط الحقيقي ونحجزه في شبكة المخزون. */
+const MBAR_GAP=14,BODY_RESERVE=80;
+const mbarReserve=h=>Math.max(0,Math.ceil(+h||0)+MBAR_GAP-BODY_RESERVE);
+function reserveBar(vw){const g=vw.querySelector('#sgrid');if(!g)return;
+  const b=vw.querySelector('.mbar');
+  if(!b){g.style.paddingBottom='';return}
+  /* لو المتصفح لسه ماقاسش الشريط، بنحجز ارتفاعه المعتاد */
+  const h=b.getBoundingClientRect().height||48;
+  g.style.paddingBottom='calc('+mbarReserve(h)+'px + env(safe-area-inset-bottom,0px))'}
+
 /* ---------- 5) المخزون: بحث وفلاتر فورية ---------- */
 let stkSrch='',stkF='all';
 function renderStock(){
@@ -23,6 +35,7 @@ function renderStock(){
   const shell=top+'\u0001'+bar,vw=$('#view'),g0=vw.querySelector('#sgrid');
   if(g0&&stkShell===shell){const tmp=document.createElement('div');tmp.innerHTML=gh;morphGrid(g0,tmp,'s',bindCard)}
   else{vw.innerHTML=`${top}<div class="grid" id="sgrid">${gh}</div>${bar}`;stkShell=shell;vw.querySelectorAll('#sgrid>[data-s]').forEach(e=>{e._h=e.outerHTML;bindCard(e)})}
+  reserveBar(vw);
   const done=()=>{stkMode=null;stkSel.clear();renderStock()};
   if($('#stkq')){$('#stkq').oninput=e=>{stkSrch=e.target.value;const g1=$('#sgrid');if(!g1)return;
     const l2=filtered(),tmp=document.createElement('div');
