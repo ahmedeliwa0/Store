@@ -15,6 +15,11 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createFakeFs } from './fake-fs.mjs';
 
+/* The shop is in Egypt and the app prints times and day boundaries in local
+   time, so the baseline is captured in the shop's timezone wherever the tests
+   run. Without this the same data renders a different screen on a UTC runner. */
+process.env.TZ = 'Africa/Cairo';
+
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const ROOT = resolve(HERE, '../..');
 export const NOW = Date.UTC(2026, 11, 12, 12, 0, 0);

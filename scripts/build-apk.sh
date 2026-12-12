@@ -16,9 +16,10 @@ cd "$(dirname "$0")/.."
 [ -f "$STORE_KEYSTORE" ] || { echo "keystore not found at $STORE_KEYSTORE" >&2; exit 1; }
 
 # The version comes from the web app itself, so the APK number always matches the
-# number shown at the bottom of the app's settings screen.
-VER="$(sed -n "s/.*const APP_VER='\([0-9][0-9.]*\)'.*/\1/p" index.html | head -1)"
-[ -n "$VER" ] || { echo "could not read APP_VER from index.html" >&2; exit 1; }
+# number shown at the bottom of the app's settings screen. The code lives in
+# src/parts and is built into app.js, so the built file is what we read here.
+VER="$(sed -n 's/.*APP_VER *= *"\([0-9][0-9.]*\)".*/\1/p' app.js | head -1)"
+[ -n "$VER" ] || { echo "could not read APP_VER from app.js (run npm run build)" >&2; exit 1; }
 MAJ="${VER%%.*}"; REST="${VER#*.}"
 MIN="${REST%%.*}"; PAT="0"
 case "$REST" in *.*) PAT="${REST#*.}";; esac
