@@ -92,7 +92,7 @@ export function createStockScreen(d: StockDeps) {
     :m==='org'?`<div class="mbar"><span class="grow" style="font-size:14px">وضع الترتيب</span><button class="btn" id="sdone" style="padding:7px 18px;font-size:13px">تم</button></div>`
     :`<button class="fab" id="addS">+ إضافة${d.draft()&&d.draft().items.length?' ('+d.draft().items.length+')':''}</button>`;
   const gh=base.length?base.map(cardH).join(''):`<div class="empty" style="grid-column:1/-1">${d.ready()?(n?'مفيش نتائج':'المخزون فاضي. دوس "+ إضافة".'):'جاري التحميل…'}</div>`;
-  const bindCard=c=>{const id=c.dataset.s;c.onclick=()=>{if(m==='del'){stockState.sel.has(id)?stockState.sel.delete(id):stockState.sel.add(id);render()}else if(m==='org')boxOpen(id);else stkShow(id)};if(m==='org')dragTile(c,d.stkMerge)};
+  const bindCard=c=>{const id=c.dataset.s;c.onclick=()=>{if(m==='del'){stockState.sel.has(id)?stockState.sel.delete(id):stockState.sel.add(id);render()}else if(m==='org')boxOpen(id);else stkShow(id)};if(m==='org')dragTile(c,stkMerge)};
   const shell=top+'\u0001'+bar,vw=d.$('#view'),g0=vw.querySelector('#sgrid');
   if(g0&&shellCache===shell){const tmp=document.createElement('div');tmp.innerHTML=gh;d.morphGrid(g0,tmp,'s',bindCard)}
   else{vw.innerHTML=`${top}<div class="grid" id="sgrid">${gh}</div>${bar}`;shellCache=shell;vw.querySelectorAll('#sgrid>[data-s]').forEach(e=>{e._h=e.outerHTML;bindCard(e)})}
@@ -103,9 +103,9 @@ export function createStockScreen(d: StockDeps) {
     tmp.innerHTML=l2.length?l2.map(cardH).join(''):`<div class="empty" style="grid-column:1/-1">مفيش نتائج</div>`;
     d.morphGrid(g1,tmp,'s',bindCard)}}
   document.querySelectorAll('[data-sf]').forEach(b=>b.onclick=()=>{filter=b.dataset.sf;shellCache=null;render()});
-  if(d.$('#sedit'))d.$('#sedit').onclick=d.stkEditMenu;
+  if(d.$('#sedit'))d.$('#sedit').onclick=stkEditMenu;
   if(d.$('#sdone'))d.$('#sdone').onclick=done;
-  if(d.$('#addS'))d.$('#addS').onclick=d.stkAdd;
+  if(d.$('#addS'))d.$('#addS').onclick=stkAdd;
   if(d.$('#sall'))d.$('#sall').onclick=()=>{if(stockState.sel.size===d.stk().length)stockState.sel.clear();else d.stk().forEach(x=>stockState.sel.add(x.id));render()};
   if(d.$('#sdelsel'))d.$('#sdelsel').onclick=async()=>{const ids=[...stockState.sel];if(!ids.length)return;d.$('#sdelsel').disabled=true;
     try{await stkDelIds(ids);stockState.sel.clear();stockState.mode=null;render()}catch(e){d.toast('الحذف فشل، جرب تاني');render()}};

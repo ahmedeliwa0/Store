@@ -3451,7 +3451,7 @@ function createStockScreen(d) {
         } else if (m === "org") boxOpen(id);
         else stkShow2(id);
       };
-      if (m === "org") dragTile(c, d.stkMerge);
+      if (m === "org") dragTile(c, stkMerge);
     };
     const shell = top + "" + bar, vw = d.$("#view"), g0 = vw.querySelector("#sgrid");
     if (g0 && shellCache === shell) {
@@ -3487,9 +3487,9 @@ function createStockScreen(d) {
       shellCache = null;
       render3();
     });
-    if (d.$("#sedit")) d.$("#sedit").onclick = d.stkEditMenu;
+    if (d.$("#sedit")) d.$("#sedit").onclick = stkEditMenu;
     if (d.$("#sdone")) d.$("#sdone").onclick = done;
-    if (d.$("#addS")) d.$("#addS").onclick = d.stkAdd;
+    if (d.$("#addS")) d.$("#addS").onclick = stkAdd;
     if (d.$("#sall")) d.$("#sall").onclick = () => {
       if (stockState.sel.size === d.stk().length) stockState.sel.clear();
       else d.stk().forEach((x) => stockState.sel.add(x.id));
