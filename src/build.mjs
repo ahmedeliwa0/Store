@@ -49,6 +49,7 @@ import { createUsers } from './screens/users';
 import { createAdvanced } from './screens/advanced';
 import { createRules } from './screens/rules';
 import { createOrder } from './screens/order';
+import { createGallery } from './screens/gallery';
 /* The sheets and the piece form. It owns the draft, so the page reads it with
    getEd() and writes it with setEd(); the rest of the page's names come in as
    thunks because most of them are declared after this point. */
@@ -175,7 +176,10 @@ Object.assign(window, {
   facetDefs, matchesF, fm, searchBlob, chipRow, fBar, fRows, bindC, bindF,
   openFilters, toggleF, clearF, FQV, dropF, setFQ,
   csvItems, csvSales, csvExpenses, openCsv, lowRows, lowBanH, lowBanBind, openReorder,
-  openUsers, ROLELBL, openAdvanced, openRules, RULES_TXT,
+  openUsers, ROLELBL, openAdvanced, openRules, RULES_TXT, invLive, renderInv, grid,
+  /* the pure helpers the parts and the tests read by name */
+  esc, N, tot, uid, norm, csvEsc, csvDate, csvDay,
+  spOf, cstO, lpOf, cqPrGet, r2, dv, alloc, walOf, payTot, splitC,
 });
 /* The order draft. It owns the draft; the page reads it with getOrd and friends. */
 var ORDER = createOrder({
@@ -204,6 +208,24 @@ var getOrdAuto = ORDER.getOrdAuto;
 var setOrdAuto = ORDER.setOrdAuto;
 var getOrdPay = ORDER.getOrdPay;
 var setOrdPay = ORDER.setOrdPay;
+/* The gallery (the inventory screen). It owns nothing; the page's pieces, search
+   text and flags come in, and the drawing goes through the filters, the
+   shortages banner and the order draft. */
+var GALLERY = createGallery({
+  $: (s) => $(s), items: () => items, ready: () => ready, LOW: () => LOW,
+  q: () => q, setQ: (v) => { q = v; }, lowF: () => lowF, lOpen: () => lOpen, getOrd: () => getOrd(),
+  tot: (it) => tot(it), norm: (s) => norm(s), esc: (s) => esc(s), szT: (x) => szT(x), colorsOf: (it) => colorsOf(it),
+  coverH: (ph) => coverH(ph), photosOf: (x) => photosOf(x), ic: (n) => ic(n), toast: (m, u) => toast(m, u),
+  setH: (el, h, after) => setH(el, h, after), morphGrid: (g, t, k, b) => morphGrid(g, t, k, b),
+  facetDefs: () => facetDefs(), FQV: (k) => FQV(k), matchesF: (it) => matchesF(it), searchBlob: (it) => searchBlob(it),
+  dropF: (k) => dropF(k), toggleF: (k, v) => toggleF(k, v), fBar: () => fBar(), bindC: () => bindC(),
+  fRows: () => fRows(), bindF: () => bindF(), lowBanH: () => lowBanH(), lowBanBind: () => lowBanBind(),
+  show: (id) => show(id), edit: (id) => edit(id), openOrder: () => openOrder(),
+  scanSheet: (cb, t) => scanSheet(cb, t), findByCode: (c) => findByCode(c),
+});
+var invLive = GALLERY.invLive;
+var renderInv = GALLERY.renderInv;
+var grid = GALLERY.grid;
 var LF = createLocalFirst({ toast: (m, u) => toast(m, u) });
 var STOCK = createStockScreen({
   stk: () => stk, ready: () => ready, draft: () => stkDraft,

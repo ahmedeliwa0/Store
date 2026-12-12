@@ -353,7 +353,7 @@ var splitC = (total, n) => {
 
 // src/data/text.ts
 var esc2 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-var N = (n) => (Math.round((+n || 0) * 100) / 100).toLocaleString("en-US");
+var N2 = (n) => (Math.round((+n || 0) * 100) / 100).toLocaleString("en-US");
 var tot = (it) => (it.sizes || []).reduce((a, x) => a + (+x.q || 0), 0);
 var uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 function norm(s) {
@@ -766,7 +766,7 @@ function createSheets(d) {
   let ed = null;
   const $2 = d.$;
   const esc3 = d.esc;
-  const N2 = d.N;
+  const N3 = d.N;
   const ic2 = d.ic;
   const hap2 = d.hap;
   const toast2 = d.toast;
@@ -893,7 +893,7 @@ function createSheets(d) {
       });
     }
     sheet2(`${gal2(it)}
-  <div class="row"><div class="grow"><div class="nm" style="font-size:18px">${esc3(it.name)}</div><div class="sub">${esc3([it.cat, it.color, it.code && "كود " + it.code].filter(Boolean).join(" • "))}</div></div><div class="pr" style="font-size:18px">${N2(it.price)} ج</div></div>
+  <div class="row"><div class="grow"><div class="nm" style="font-size:18px">${esc3(it.name)}</div><div class="sub">${esc3([it.cat, it.color, it.code && "كود " + it.code].filter(Boolean).join(" • "))}</div></div><div class="pr" style="font-size:18px">${N3(it.price)} ج</div></div>
   ${it.loc || it.grp ? `<div class="sub" style="margin:6px 0;font-weight:600">${[it.loc && "القسم " + it.loc, it.grp && grpName2(it.grp)].filter(Boolean).join(" • ")}</div>` : ""}
   ${(it.sizes || []).map((x, i) => `<div class="row"><div class="grow">${szH2(x)}${szPr2(it, x)}${x.cq ? `<div class="sub">${x.cq.map((e) => esc3(e.c) + " " + e.q).join(" • ")}</div>` : ""}</div><span class="q ${x.q < 1 ? "z" : x.q <= 1 ? "l" : ""}" style="min-width:64px;white-space:nowrap">${x.q} <small style="font-weight:400">قطعة</small></span><button class="btn" data-i="${i}" ${x.q < 1 ? "disabled" : ""}>بيع</button></div>`).join("") || '<div class="empty">مفيش مقاسات</div>'}
   ${bcBlock2(it)}
@@ -974,7 +974,7 @@ function createSheets(d) {
           return;
         }
         const pr = a - c;
-        o.innerHTML = 'الربح: <b style="color:' + (pr >= 0 ? "var(--ok)" : "var(--red)") + '">' + N2(pr) + " ج</b> • نسبة الربح: <b>" + (a > 0 ? Math.round(pr / a * 100) + "%" : "—") + "</b> من البيع";
+        o.innerHTML = 'الربح: <b style="color:' + (pr >= 0 ? "var(--ok)" : "var(--red)") + '">' + N3(pr) + " ج</b> • نسبة الربح: <b>" + (a > 0 ? Math.round(pr / a * 100) + "%" : "—") + "</b> من البيع";
       };
       ["#epr", "#ecs"].forEach((q2) => {
         const e = $2(q2);
@@ -2168,8 +2168,8 @@ function createOrder(pg) {
     const av = (c) => st.si != null ? pg.avail(it, st.si, c) : sz.reduce((a, i) => a + pg.avail(it, i, c), 0);
     if (st.ci != null && cols.length > 1 && av(st.ci) < 1) st.ci = null;
     const big = "padding:14px 18px;font-size:17px;border-radius:14px";
-    pg.sheet(`<div class="nm" style="font-size:18px">${esc2(it.name)}${it.code ? ` <span class="mut" style="font-weight:400">كود ${esc2(it.code)}</span>` : ""}</div><div class="sub">${N(it.price)} ج</div>
-  <label>اختار المقاس أو العمر</label><div class="chips" style="flex-wrap:wrap;gap:8px;overflow:visible">${sz.map((i) => `<button class="chip ${st.si === i ? "on" : ""}" data-cs="${i}" style="${big}">${esc2(pg.szT(it.sizes[i]))} <small>(${it.sizes[i].q})</small>${spOf(it, it.sizes[i]) !== +it.price ? ` <small>• ${N(spOf(it, it.sizes[i]))} ج</small>` : ""}</button>`).join("")}</div>
+    pg.sheet(`<div class="nm" style="font-size:18px">${esc2(it.name)}${it.code ? ` <span class="mut" style="font-weight:400">كود ${esc2(it.code)}</span>` : ""}</div><div class="sub">${N2(it.price)} ج</div>
+  <label>اختار المقاس أو العمر</label><div class="chips" style="flex-wrap:wrap;gap:8px;overflow:visible">${sz.map((i) => `<button class="chip ${st.si === i ? "on" : ""}" data-cs="${i}" style="${big}">${esc2(pg.szT(it.sizes[i]))} <small>(${it.sizes[i].q})</small>${spOf(it, it.sizes[i]) !== +it.price ? ` <small>• ${N2(spOf(it, it.sizes[i]))} ج</small>` : ""}</button>`).join("")}</div>
   ${cols.length > 1 ? `<label>اختار اللون</label><div class="chips" style="flex-wrap:wrap;gap:8px;overflow:visible">${cols.map((c) => `<button class="chip ${st.ci === c ? "on" : ""}" data-cc="${esc2(c)}" ${av(c) < 1 ? 'disabled style="opacity:.35;' + big + '"' : 'style="' + big + '"'}>${esc2(c)} <small>(${av(c)})</small></button>`).join("")}</div>` : ""}
   <button class="btn" id="cvo" style="margin-top:18px;width:100%;padding:16px;font-size:18px" ${st.si == null || st.ci == null ? "disabled" : ""}>إضافة للأوردر</button>`, back, 1);
     document.querySelectorAll("[data-cs]").forEach((b) => b.onclick = () => {
@@ -2198,7 +2198,7 @@ function createOrder(pg) {
     pg.$("#psc").onclick = pg.scanForOrder;
     const fill = () => {
       const t = norm(pg.$("#pq").value), l = pg.items().filter((i) => !t || norm([i.name, i.color, i.code, i.cat].join(" ")).includes(t));
-      pg.$("#pl").innerHTML = l.map((i) => `<div class="row" data-pk="${i.id}" style="cursor:pointer;opacity:${tot(i) ? 1 : 0.4}">${pg.photosOf(i)[0] ? `<img src="${esc2(pg.photosOf(i)[0])}" style="width:44px;height:44px;object-fit:cover;border-radius:8px" alt="">` : ""}<div class="grow"><div class="nm" style="font-size:14px">${esc2(i.name)}</div><div class="sub">${esc2([i.color, i.code && "كود " + i.code].filter(Boolean).join(" • "))}</div></div><div class="pr">${N(i.price)}</div><span class="mut">${tot(i)}</span></div>`).join("") || '<div class="empty">مفيش نتائج</div>';
+      pg.$("#pl").innerHTML = l.map((i) => `<div class="row" data-pk="${i.id}" style="cursor:pointer;opacity:${tot(i) ? 1 : 0.4}">${pg.photosOf(i)[0] ? `<img src="${esc2(pg.photosOf(i)[0])}" style="width:44px;height:44px;object-fit:cover;border-radius:8px" alt="">` : ""}<div class="grow"><div class="nm" style="font-size:14px">${esc2(i.name)}</div><div class="sub">${esc2([i.color, i.code && "كود " + i.code].filter(Boolean).join(" • "))}</div></div><div class="pr">${N2(i.price)}</div><span class="mut">${tot(i)}</span></div>`).join("") || '<div class="empty">مفيش نتائج</div>';
       document.querySelectorAll("#pl [data-pk]").forEach((r) => r.onclick = () => {
         const it = pg.items().find((x) => x.id === r.dataset.pk);
         if (!it || !tot(it)) return pg.toast("القطعة دي خلصت");
@@ -2221,7 +2221,7 @@ function createOrder(pg) {
   <div style="display:flex;align-items:center;gap:6px"><div class="grow nm" style="font-size:14px">${esc2(it.name)}${it.code ? ` <span class="mut" style="font-weight:400">كود ${esc2(it.code)}</span>` : ""}</div><button class="btn g" data-plus="${k}" style="padding:3px 11px;font-size:15px;font-weight:700">+</button><button class="btn r" data-x="${k}" style="padding:3px 9px;font-size:12px">×</button></div>
   <div class="row" style="gap:6px;padding:6px 0;border:0"><select class="sz" data-k="${k}" style="flex:1 1 0;min-width:0;font-size:12px;padding:4px 4px">${it.sizes.map((x, j) => `<option value="${j}" ${j === l.i ? "selected" : ""} ${x.q < 1 ? "disabled" : ""}>${esc2(pg.szT(x))}</option>`).join("")}</select>${cols.length > 1 ? `<select class="cs" data-k="${k}" style="flex:1 1 0;min-width:0;font-size:12px;padding:4px 4px">${cols.map((c) => `<option value="${esc2(c)}" ${c === l.c ? "selected" : ""} ${it.sizes[l.i].cq && pg.avail(it, l.i, c) < 1 ? "disabled" : ""}>${esc2(c)}</option>`).join("")}</select>` : ""}<input class="qn" data-k="${k}" type="number" inputmode="numeric" min="1" value="${l.n}" style="flex:0 0 44px;width:44px;font-size:13px;padding:4px 3px;text-align:center"></div>
   <div class="pr3"><label style="min-width:0;margin:0;font-size:12px;white-space:nowrap">سعر القطعة<input class="lp" data-k="${k}" type="number" inputmode="decimal" placeholder="${lpOf(it, l)}" value="${esc2(l.p)}" style="font-size:13px;padding:4px 3px"></label><label style="min-width:0;margin:0;font-size:12px;white-space:nowrap">خصم %<input class="ldp" data-k="${k}" type="number" inputmode="decimal" min="0" max="100" placeholder="0" value="${dv(it, l).pct}" style="font-size:13px;padding:4px 3px"></label><label style="min-width:0;margin:0;font-size:12px;white-space:nowrap">خصم (ج)<input class="lda" data-k="${k}" type="number" inputmode="decimal" min="0" placeholder="0" value="${dv(it, l).amt}" style="font-size:13px;padding:4px 3px"></label></div>
-  <div style="display:flex;align-items:center;font-size:13px;margin-top:6px"><span class="mut">الأصلي ${N(lpOf(it, l))} ج</span><span class="grow"></span><span class="lt" data-k="${k}" style="text-align:end"></span></div></div>`;
+  <div style="display:flex;align-items:center;font-size:13px;margin-top:6px"><span class="mut">الأصلي ${N2(lpOf(it, l))} ج</span><span class="grow"></span><span class="lt" data-k="${k}" style="text-align:end"></span></div></div>`;
   }
   function refresh2() {
     const c = calc2(), al = alloc(c), lt = ord.map(() => 0);
@@ -2233,7 +2233,7 @@ function createOrder(pg) {
       const k = +s.dataset.k, l = ord[k], it = itOf(l);
       if (!it) return;
       const t = lt[k] / 100, d2 = lpOf(it, l) * l.n - t;
-      s.innerHTML = `<b>${N(t)} ج</b>${d2 > 4e-3 ? `<div class="dis" style="font-size:11px">خصم ${N(d2)} ج</div>` : d2 < -4e-3 ? `<div class="dis" style="font-size:11px">زيادة ${N(-d2)} ج</div>` : ""}`;
+      s.innerHTML = `<b>${N2(t)} ج</b>${d2 > 4e-3 ? `<div class="dis" style="font-size:11px">خصم ${N2(d2)} ج</div>` : d2 < -4e-3 ? `<div class="dis" style="font-size:11px">زيادة ${N2(-d2)} ج</div>` : ""}`;
     });
     const sp = pg.$("#sp");
     if (ordAuto || !c.free.length) {
@@ -2250,10 +2250,10 @@ function createOrder(pg) {
     if (ordPay === "split" && pg.$("#spc")) {
       const w = Math.max(0, +ordSW || 0), cs = r2(c.T - w), a = pg.$("#spc"), n = pg.$("#spn");
       if (document.activeElement !== a) a.value = ordSW === "" ? "" : cs;
-      if (n) n.innerHTML = w > c.T + 4e-3 ? '<span style="color:var(--red)">مبلغ المحفظة أكبر من إجمالي الأوردر</span>' : "المجموع " + N(c.T) + " ج • كاش " + N(cs) + " + محفظة " + N(w);
+      if (n) n.innerHTML = w > c.T + 4e-3 ? '<span style="color:var(--red)">مبلغ المحفظة أكبر من إجمالي الأوردر</span>' : "المجموع " + N2(c.T) + " ج • كاش " + N2(cs) + " + محفظة " + N2(w);
     }
     pg.$("#pcn").textContent = "• " + c.pieces + " قطعة";
-    pg.$("#df").innerHTML = `<div>الأصلي: <b>${N(c.orig)} ج</b></div><div>${d >= 0 ? "الخصم" : "زيادة"}: <b class="dis">${N(Math.abs(d))} ج</b></div>`;
+    pg.$("#df").innerHTML = `<div>الأصلي: <b>${N2(c.orig)} ج</b></div><div>${d >= 0 ? "الخصم" : "زيادة"}: <b class="dis">${N2(Math.abs(d))} ج</b></div>`;
     pg.$("#dw").innerHTML = bad ? '<div style="color:var(--red);margin-top:4px;font-size:13px">السعر الكلي أقل من أسعار القطع المحددة</div>' : "";
   }
   function drawOrder2() {
@@ -2456,7 +2456,7 @@ function createOrder(pg) {
         return pg.db().collection("sales").doc(uid("s")).set({ itemId: e.it.id, name: e.it.name, color: e.l.c || e.it.color || "", code: e.it.code || "", size: x.s, st: x.t || "size", list: lpOf(e.it, e.l), price: e.cents / 100, ...cstO(e.it), oid, ts: ts + n, ...px, ...px.pay === "split" ? { wal: walA[n] } : {} });
       });
       await Promise.all([...writes, pg.restock(rs)]);
-      pg.toast("اتباع " + al.length + " قطعة بإجمالي " + N(c.T) + " ج");
+      pg.toast("اتباع " + al.length + " قطعة بإجمالي " + N2(c.T) + " ج");
     } catch (e) {
       ord = snap.ord;
       ordAuto = snap.ordAuto;
@@ -2498,11 +2498,99 @@ function createOrder(pg) {
   };
 }
 
+// src/screens/gallery.ts
+function createGallery(pg) {
+  const $2 = pg.$;
+  const colorsOf2 = pg.colorsOf;
+  const searchBlob2 = pg.searchBlob;
+  function invLive2() {
+    const cats = (pg.facetDefs().find((f) => f.k === "cat") || { vals: [] }).vals;
+    const sel = pg.FQV("cat");
+    const ch = `<button class="chip ${!sel.size ? "on" : ""}" data-fk="cat" data-fv="">الكل (${pg.items().filter(pg.matchesF).reduce((a, i) => a + pg.tot(i), 0)})</button>` + cats.map((c) => `<button class="chip ${sel.has(c.v) ? "on" : ""}" data-fk="cat" data-fv="${pg.esc(c.v)}">${pg.esc(c.label)} (${c.n})</button>`).join("");
+    pg.setH(pg.$("#chipsw"), ch, (el) => el.querySelectorAll(".chip").forEach((b) => b.onclick = () => {
+      const k = b.dataset.fk;
+      if (b.dataset.fv === "") pg.dropF(k);
+      else pg.toggleF(k, b.dataset.fv);
+      renderInv2();
+    }));
+    pg.setH(pg.$("#fbar"), pg.fBar(), pg.bindC);
+    {
+      const f = pg.fRows();
+      pg.setH(pg.$("#gchips"), f[0], pg.bindF);
+      pg.setH(pg.$("#lchips"), f[1], pg.bindF);
+    }
+    pg.setH(pg.$("#lowban"), pg.lowBanH(), pg.lowBanBind);
+    pg.setH(pg.$("#ordb"), `${pg.ic("rcpt")}أوردر${pg.getOrd().length ? " (" + pg.getOrd().reduce((a, l) => a + l.n, 0) + ")" : ""}`);
+    grid2();
+  }
+  function renderInv2() {
+    if (pg.$("#grid") && pg.$("#sq") && pg.$("#chipsw") && pg.$("#gchips") && pg.$("#lchips") && pg.$("#fbar") && pg.$("#ordb")) {
+      invLive2();
+      return;
+    }
+    pg.$("#view").innerHTML = `<div style="display:flex;gap:8px;align-items:center"><input id="sq" placeholder="ابحث بالاسم أو الكود أو اللون أو المقاس…" value="${pg.esc(pg.q())}" style="flex:1 1 0;min-width:0"><button class="btn g" id="sqs" aria-label="مسح باركود" style="padding:10px 12px">📷</button></div>
+  <style>#lchips:empty{display:none}</style>
+  <div class="chips" id="chipsw"></div>
+  <div class="chips" id="gchips"></div><div class="chips" id="lchips"></div>
+  <div id="fbar">${pg.fBar()}</div>
+  <div style="display:flex;gap:8px;margin:0 0 10px"><button class="btn" id="add" style="padding:8px 16px;font-size:14px;border-radius:20px">+ قطعة جديدة</button></div>
+  <div id="lowban">${pg.lowBanH()}</div>
+  <div class="grid" id="grid"></div>
+  <button class="fab sm" id="ordb" style="inset-inline-start:auto;inset-inline-end:18px">${pg.ic("rcpt")}أوردر${pg.getOrd().length ? " (" + pg.getOrd().reduce((a, l) => a + l.n, 0) + ")" : ""}</button>`;
+    pg.$("#sq").oninput = (e) => {
+      pg.setQ(e.target.value);
+      grid2();
+    };
+    pg.$("#sqs").onclick = () => pg.scanSheet((code) => {
+      const hit = pg.findByCode(code);
+      if (hit) {
+        pg.setQ(hit.it.code || hit.it.name);
+        const s = pg.$("#sq");
+        if (s) s.value = pg.q();
+        grid2();
+        pg.toast("لقيت: " + hit.it.name + (hit.si >= 0 ? " — " + pg.szT(hit.it.sizes[hit.si]) : ""));
+      } else {
+        pg.setQ(code);
+        const s = pg.$("#sq");
+        if (s) s.value = pg.q();
+        grid2();
+        pg.toast("مفيش قطعة بالكود ده");
+      }
+    }, "مسح للبحث");
+    pg.$("#add").onclick = () => pg.edit(null);
+    pg.$("#ordb").onclick = pg.openOrder;
+    invLive2();
+    pg.bindC();
+    pg.bindF();
+    pg.lowBanBind();
+    grid2();
+  }
+  function grid2() {
+    const g = pg.$("#grid");
+    if (!g) return;
+    const t = pg.norm(pg.q());
+    const l = pg.items().filter((i) => pg.matchesF(i) && (!pg.lowF() || pg.tot(i) <= pg.LOW()) && (!t || pg.norm(searchBlob2(i)).includes(t)));
+    if (pg.lowF()) l.sort((a, b) => pg.tot(a) - pg.tot(b));
+    const tmp = document.createElement("div");
+    tmp.innerHTML = l.length ? l.map((i) => {
+      const t2 = pg.tot(i);
+      return `<div class="card" data-id="${i.id}" style="display:flex;flex-direction:column">
+   ${pg.coverH(pg.photosOf(i))}
+   <span class="tag ${t2 === 0 ? "z" : t2 <= 2 ? "l" : ""}">${t2 === 0 ? "خلصت" : t2 + " متاح"}</span>
+   <div class="b" style="flex:1;display:flex;flex-direction:column"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px"><div class="nm">${pg.esc(i.name)}</div>${i.code ? `<span class="sub" style="font-size:12px;unicode-bidi:isolate;margin:0">${pg.esc(i.code)}</span>` : ""}</div><div class="sub" style="display:grid;grid-template-rows:repeat(3,auto);grid-auto-flow:column;justify-content:start;column-gap:16px;row-gap:1px">${colorsOf2(i).map((c) => `<span>${pg.esc(c)}</span>`).join("")}</div>${i.loc ? `<div class="sub" style="margin-top:4px;font-weight:600">القسم ${pg.esc(i.loc)}</div>` : ""}<div class="pr" style="white-space:nowrap;margin-top:auto;padding-top:8px;text-align:left">${N(i.price)} ج</div></div></div>`;
+    }).join("") : `<div class="empty" style="grid-column:1/-1">${pg.ready() ? pg.items().length ? "مفيش نتائج" : 'لسه مفيش قطع. دوس "قطعة جديدة".' : "جاري التحميل…"}</div>`;
+    pg.morphGrid(g, tmp, "id", (c) => {
+      c.onclick = () => pg.show(c.dataset.id);
+    });
+  }
+  return { invLive: invLive2, renderInv: renderInv2, grid: grid2 };
+}
+
 // <stdin>
 var SHEETS = createSheets({
   $: (s) => $(s),
   esc: (s) => esc2(s),
-  N: (n) => N(n),
+  N: (n) => N2(n),
   ic: (n) => ic(n),
   hap: (n) => hap(n),
   toast: (m, u) => toast(m, u),
@@ -2611,7 +2699,7 @@ var FILTERS = createFilters({
   szT: (x) => szT(x),
   colorsOf: (it) => colorsOf(it),
   grpName: (k) => grpName(k),
-  N: (n) => N(n),
+  N: (n) => N2(n),
   esc: (s) => esc2(s),
   setH: (el, h, after) => setH(el, h, after),
   renderInv: () => renderInv(),
@@ -2746,7 +2834,29 @@ Object.assign(window, {
   ROLELBL,
   openAdvanced: openAdvanced2,
   openRules,
-  RULES_TXT
+  RULES_TXT,
+  invLive,
+  renderInv,
+  grid,
+  /* the pure helpers the parts and the tests read by name */
+  esc: esc2,
+  N: N2,
+  tot,
+  uid,
+  norm,
+  csvEsc,
+  csvDate,
+  csvDay,
+  spOf,
+  cstO,
+  lpOf,
+  cqPrGet,
+  r2,
+  dv,
+  alloc,
+  walOf,
+  payTot,
+  splitC
 });
 var ORDER = createOrder({
   $: (s) => $(s),
@@ -2788,6 +2898,50 @@ var getOrdAuto = ORDER.getOrdAuto;
 var setOrdAuto = ORDER.setOrdAuto;
 var getOrdPay = ORDER.getOrdPay;
 var setOrdPay = ORDER.setOrdPay;
+var GALLERY = createGallery({
+  $: (s) => $(s),
+  items: () => items,
+  ready: () => ready,
+  LOW: () => LOW,
+  q: () => q,
+  setQ: (v) => {
+    q = v;
+  },
+  lowF: () => lowF,
+  lOpen: () => lOpen,
+  getOrd: () => getOrd(),
+  tot: (it) => tot(it),
+  norm: (s) => norm(s),
+  esc: (s) => esc2(s),
+  szT: (x) => szT(x),
+  colorsOf: (it) => colorsOf(it),
+  coverH: (ph) => coverH(ph),
+  photosOf: (x) => photosOf(x),
+  ic: (n) => ic(n),
+  toast: (m, u) => toast(m, u),
+  setH: (el, h, after) => setH(el, h, after),
+  morphGrid: (g, t, k, b) => morphGrid(g, t, k, b),
+  facetDefs: () => facetDefs(),
+  FQV: (k) => FQV(k),
+  matchesF: (it) => matchesF(it),
+  searchBlob: (it) => searchBlob(it),
+  dropF: (k) => dropF(k),
+  toggleF: (k, v) => toggleF(k, v),
+  fBar: () => fBar(),
+  bindC: () => bindC(),
+  fRows: () => fRows(),
+  bindF: () => bindF(),
+  lowBanH: () => lowBanH(),
+  lowBanBind: () => lowBanBind(),
+  show: (id) => show(id),
+  edit: (id) => edit(id),
+  openOrder: () => openOrder(),
+  scanSheet: (cb, t) => scanSheet(cb, t),
+  findByCode: (c) => findByCode(c)
+});
+var invLive = GALLERY.invLive;
+var renderInv = GALLERY.renderInv;
+var grid = GALLERY.grid;
 var LF = createLocalFirst({ toast: (m, u) => toast(m, u) });
 var STOCK = createStockScreen({
   stk: () => stk,
@@ -3341,7 +3495,7 @@ var grpName = (k) => (allGrps().find((g) => g[0] === k) || ["", ""])[1];
 var addRow = () => `<div style="display:flex;gap:8px;margin:6px 0"><input id="eai" placeholder="${getEd().addMode === "l" ? "اسم المكان الجديد" : "اسم القسم الجديد"}" style="flex:1 1 0;min-width:0"><button class="btn g" id="eaa">إضافة</button></div>`;
 var renLRow = () => `<div style="display:flex;gap:8px;margin:6px 0"><input id="elri" value="${esc2(getEd().renL)}" style="flex:1 1 0;min-width:0"><button class="btn g" id="elrb">حفظ</button></div>`;
 var renRow = () => `<div style="display:flex;gap:8px;margin:6px 0"><input id="eri" value="${esc2(grpName(getEd().renK))}" style="flex:1 1 0;min-width:0"><button class="btn g" id="erb">حفظ</button></div>`;
-var szPr = (it, x) => spOf(it, x) !== +it.price ? `<div class="sub" style="font-weight:600">${N(spOf(it, x))} ج</div>` : "";
+var szPr = (it, x) => spOf(it, x) !== +it.price ? `<div class="sub" style="font-weight:600">${N2(spOf(it, x))} ج</div>` : "";
 var hap = (n) => {
   try {
     navigator.vibrate && navigator.vibrate(n);
@@ -3740,7 +3894,7 @@ function stkCover(x) {
 }
 function stkBody(x) {
   const code = x.code || x.item && x.item.code || "", nm = x.item && x.item.name || x.note || "", co = x.code && !x.item && !photosOf(x).length;
-  return `<div class="b">${nm || !code ? `<div class="nm">${esc2(nm || "بدون اسم")}</div>` : ""}${x.item ? `<div class="sub">${N(x.item.price)} ج • ${tot(x.item)} قطعة</div>` : x.code && !co && (+x.qty || 1) > 1 ? `<div class="sub">${+x.qty} قطعة</div>` : ""}${code ? `<div style="direction:ltr;text-align:left;unicode-bidi:isolate;font-weight:700;font-size:${co ? 16 : 14}px;margin-top:${nm ? 4 : 0}px">${esc2(code)}</div>` : ""}</div>`;
+  return `<div class="b">${nm || !code ? `<div class="nm">${esc2(nm || "بدون اسم")}</div>` : ""}${x.item ? `<div class="sub">${N2(x.item.price)} ج • ${tot(x.item)} قطعة</div>` : x.code && !co && (+x.qty || 1) > 1 ? `<div class="sub">${+x.qty} قطعة</div>` : ""}${code ? `<div style="direction:ltr;text-align:left;unicode-bidi:isolate;font-weight:700;font-size:${co ? 16 : 14}px;margin-top:${nm ? 4 : 0}px">${esc2(code)}</div>` : ""}</div>`;
 }
 function kcBind() {
   const inp = $("#kc"), kq = $("#kq"), btn = $("#kca"), st = $("#kcs");
@@ -4127,7 +4281,7 @@ function stkShow(id) {
   if (!x) return close();
   const it = x.item;
   sheet(`${gal(x)}
-  ${it ? `<div class="row"><div class="grow"><div class="nm" style="font-size:18px">${esc2(it.name)}</div><div class="sub">${esc2([it.cat, it.color, it.code && "كود " + it.code].filter(Boolean).join(" • "))}</div></div><div class="pr" style="font-size:18px">${N(it.price)} ج</div></div>
+  ${it ? `<div class="row"><div class="grow"><div class="nm" style="font-size:18px">${esc2(it.name)}</div><div class="sub">${esc2([it.cat, it.color, it.code && "كود " + it.code].filter(Boolean).join(" • "))}</div></div><div class="pr" style="font-size:18px">${N2(it.price)} ج</div></div>
   ${it.loc || it.grp ? `<div class="sub" style="margin:6px 0;font-weight:600">${[it.loc && "القسم " + it.loc, it.grp && grpName(it.grp)].filter(Boolean).join(" • ")}</div>` : ""}
   ${(it.sizes || []).map((s) => `<div class="row"><div class="grow">${szH(s)}${szPr(it, s)}${s.cq ? `<div class="sub">${s.cq.map((e) => esc2(e.c) + " " + e.q).join(" • ")}</div>` : ""}</div><span class="q" style="min-width:64px;white-space:nowrap">${s.q} <small style="font-weight:400">قطعة</small></span></div>`).join("")}` : `${x.code ? kcRow(x) : ""}<div class="sub" style="margin:10px 0">${esc2(x.note || (x.code ? "" : "لسه مفيش تفاصيل للقطعة دي"))}</div>`}
   <div style="display:flex;gap:8px;margin-top:14px"><button class="btn grow" id="sm">نقل للمعرض</button><button class="btn g grow" id="se">${it ? "تعديل التفاصيل" : "إضافة التفاصيل"}</button></div>
@@ -4163,10 +4317,10 @@ function animAll() {
       const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
       let v = from + (to - from) * e;
       v = p >= 1 ? to : whole ? Math.round(v) : Math.round(v * 100) / 100;
-      el.textContent = pre + N(v) + suf;
+      el.textContent = pre + N2(v) + suf;
       if (p < 1) el._r = requestAnimationFrame(step);
     };
-    el.textContent = pre + N(from) + suf;
+    el.textContent = pre + N2(from) + suf;
     el._r = requestAnimationFrame(step);
   });
 }
@@ -4185,9 +4339,9 @@ function renderSales() {
   const sc0 = $("#dayc") ? $("#dayc").scrollLeft : null;
   $("#view").innerHTML = `<div class="chips" style="padding-top:0">${R.map((r) => `<button class="chip ${range === r[0] ? "on" : ""}" data-r="${r[0]}">${r[1]}</button>`).join("")}</div>
   <div id="wk" data-wr="${range}">${range === "week" || range === "month" || range === "year" ? dayChips() : ""}</div><div style="display:flex;gap:8px;margin:0 0 10px">${[["n", "الحسابات"], ["o", "الأوردات (" + new Set(K.map(okey)).size + ")"], ["p", "الربح"]].filter((v) => ROLE !== "staff" || v[0] === "o").map((v) => `<button class="chip ${SV === v[0] ? "on" : ""}" data-sv="${v[0]}" style="flex:1 1 0;justify-content:center;text-align:center;font-size:16px;padding:11px 8px">${v[1]}</button>`).join("")}</div>
-  ${SV === "p" ? profTab(S, inR, PF) + '<div id="slist">' + (PROFIT_ON ? "" : '<div class="empty">الربح لسه متفعلش</div>') + "</div>" : SV === "n" ? `<div class="sum"><div class="sc bl">إجمالي المبيعات<b id="v1">${N(sum)} ج</b><span class="dis" style="display:block;font-size:12px;margin-top:2px">خصم <span id="v5">${N(disc)}</span></span></div><div class="sc ro">إجمالي المرتجعات<b id="v2">${N(rtn)} ج</b></div>
-  <div class="sc ne big"><span class="tt">إجمالي الفلوس بعد المرتجعات</span><b id="v3">${N(sum - rtn)} ج</b><div class="cw"><div class="r"><span>كاش</span><b id="v8" class="k">${N(payTot(S, RT).cash)}</b></div><div class="r"><span>محافظ</span><b id="v9" class="m">${N(payTot(S, RT).wallet)}</b></div></div></div>
-  <div class="sc or pc">عدد القطع<b id="v4">${K.length}</b></div><div class="sc">المصاريف<b id="v6">${N(exSum(inR))}</b></div><div class="sc vi big">الصافي بعد المصاريف<b id="v7">${N(sum - rtn - exSum(inR))} ج</b></div></div>
+  ${SV === "p" ? profTab(S, inR, PF) + '<div id="slist">' + (PROFIT_ON ? "" : '<div class="empty">الربح لسه متفعلش</div>') + "</div>" : SV === "n" ? `<div class="sum"><div class="sc bl">إجمالي المبيعات<b id="v1">${N2(sum)} ج</b><span class="dis" style="display:block;font-size:12px;margin-top:2px">خصم <span id="v5">${N2(disc)}</span></span></div><div class="sc ro">إجمالي المرتجعات<b id="v2">${N2(rtn)} ج</b></div>
+  <div class="sc ne big"><span class="tt">إجمالي الفلوس بعد المرتجعات</span><b id="v3">${N2(sum - rtn)} ج</b><div class="cw"><div class="r"><span>كاش</span><b id="v8" class="k">${N2(payTot(S, RT).cash)}</b></div><div class="r"><span>محافظ</span><b id="v9" class="m">${N2(payTot(S, RT).wallet)}</b></div></div></div>
+  <div class="sc or pc">عدد القطع<b id="v4">${K.length}</b></div><div class="sc">المصاريف<b id="v6">${N2(exSum(inR))}</b></div><div class="sc vi big">الصافي بعد المصاريف<b id="v7">${N2(sum - rtn - exSum(inR))} ج</b></div></div>
   <div style="display:flex;gap:8px;justify-content:flex-end;margin:0 0 8px">${ROLE === "admin" ? '<button class="btn g" id="rpx" style="font-size:13px;padding:7px 14px">📊 التقارير</button>' : ""}<button class="btn g" id="rpc" style="font-size:13px;padding:7px 14px">نسخ التقرير</button></div><div id="rpt"></div>
   <div class="chips st">${["e"].map((k) => STB[k]).join("")}</div>
   <div style="display:flex;justify-content:flex-end;margin:2px 0 8px"><button class="btn g" id="es" style="font-size:13px;padding:7px 14px">${editSales ? "تم" : "تعديل المبيعات"}</button></div>` : `<input id="sq2" placeholder="ابحث بالاسم أو الكود أو السعر…" value="${esc2(sq2)}">
@@ -4259,11 +4413,11 @@ var PROFIT_ON = false;
 var FIXC = ["إيجار", "كهرباء ومياه", "مرتبات", "إنترنت وتليفون"];
 function profTab(S, inR, PF) {
   const ex = expenses.filter((e) => inR(e.ts)), tot2 = ex.reduce((a, e) => a + (+e.amount || 0), 0), fx = ex.filter((e) => FIXC.includes(e.cat)).reduce((a, e) => a + (+e.amount || 0), 0);
-  return `<div class="sum"><div class="sc ne big"><span class="tt">الربح الإجمالي (بيع − شراء)</span><b id="v10">${PROFIT_ON ? N(PF.p) + " ج" : "—"}</b><div class="cw"><div class="r"><span>النسبة</span><b id="v11">${PROFIT_ON && PF.b > 0 ? Math.round(PF.p / PF.b * 100) + "%" : "—"}</b></div></div></div><div class="sc">مصاريف عادية<b id="v13">${PROFIT_ON ? N(tot2 - fx) + " ج" : "—"}</b></div><div class="sc">مصاريف ثابتة<b id="v14">${PROFIT_ON ? N(fx) + " ج" : "—"}</b></div><div class="sc vi big">صافي الربح بعد كل التكاليف<b id="v12">${PROFIT_ON ? N(PF.p - tot2) + " ج" : "—"}</b></div></div><div id="pnote" class="dis" style="margin:-2px 2px 8px;font-size:12px">${PROFIT_ON && PF.m ? PF.m + " قطعة من غير سعر شراء مش داخلة في الربح" : ""}</div>`;
+  return `<div class="sum"><div class="sc ne big"><span class="tt">الربح الإجمالي (بيع − شراء)</span><b id="v10">${PROFIT_ON ? N2(PF.p) + " ج" : "—"}</b><div class="cw"><div class="r"><span>النسبة</span><b id="v11">${PROFIT_ON && PF.b > 0 ? Math.round(PF.p / PF.b * 100) + "%" : "—"}</b></div></div></div><div class="sc">مصاريف عادية<b id="v13">${PROFIT_ON ? N2(tot2 - fx) + " ج" : "—"}</b></div><div class="sc">مصاريف ثابتة<b id="v14">${PROFIT_ON ? N2(fx) + " ج" : "—"}</b></div><div class="sc vi big">صافي الربح بعد كل التكاليف<b id="v12">${PROFIT_ON ? N2(PF.p - tot2) + " ج" : "—"}</b></div></div><div id="pnote" class="dis" style="margin:-2px 2px 8px;font-size:12px">${PROFIT_ON && PF.m ? PF.m + " قطعة من غير سعر شراء مش داخلة في الربح" : ""}</div>`;
 }
 function fixList() {
   const [from, to] = rng(), inR = (ts) => ts >= from && ts < to, l = expenses.filter((e) => inR(e.ts) && FIXC.includes(e.cat));
-  $("#slist").innerHTML = '<div class="sub" style="margin:0 2px 8px">الإيجار والمرتبات والفواتير بتتسجل مرة في الشهر، اختار نوعها من القايمة وبتتخصم من الربح.</div><button class="btn" id="ae" style="width:100%;margin-bottom:10px">+ إضافة مصروف ثابت</button>' + (l.length ? l.map((e) => `<div class="sale" data-ex="${esc2(e.id)}" style="cursor:pointer"><div class="grow"><div class="nm">${esc2(e.title || e.cat)}${e.title ? ` <span class="mut" style="font-weight:400;font-size:12px">• ${esc2(e.cat)}</span>` : ""}</div><div class="sub">${dy(e.ts)}${e.note ? " • " + esc2(e.note) : ""}</div></div><b class="xp">−${N(e.amount)} ج</b></div>`).join("") : '<div class="empty">مفيش مصاريف ثابتة في الفترة دي</div>');
+  $("#slist").innerHTML = '<div class="sub" style="margin:0 2px 8px">الإيجار والمرتبات والفواتير بتتسجل مرة في الشهر، اختار نوعها من القايمة وبتتخصم من الربح.</div><button class="btn" id="ae" style="width:100%;margin-bottom:10px">+ إضافة مصروف ثابت</button>' + (l.length ? l.map((e) => `<div class="sale" data-ex="${esc2(e.id)}" style="cursor:pointer"><div class="grow"><div class="nm">${esc2(e.title || e.cat)}${e.title ? ` <span class="mut" style="font-weight:400;font-size:12px">• ${esc2(e.cat)}</span>` : ""}</div><div class="sub">${dy(e.ts)}${e.note ? " • " + esc2(e.note) : ""}</div></div><b class="xp">−${N2(e.amount)} ج</b></div>`).join("") : '<div class="empty">مفيش مصاريف ثابتة في الفترة دي</div>');
   $("#ae").onclick = () => expSheet();
   document.querySelectorAll("[data-ex]").forEach((r) => r.onclick = () => expSheet(expenses.find((e) => e.id === r.dataset.ex)));
 }
@@ -4298,7 +4452,7 @@ var toLocal = (ts) => {
 function expList() {
   const [from, to] = rng(), inR = (ts) => ts >= from && ts < to, t = norm(sq2);
   const l = expenses.filter((e) => inR(e.ts) && (!t || norm([e.title, e.cat, e.note, e.amount].join(" ")).includes(t)));
-  $("#slist").innerHTML = '<div style="display:flex;justify-content:flex-end;margin:0 0 10px"><button class="btn" id="ae" style="font-size:13px;padding:7px 14px">+ إضافة مصروف</button></div>' + (l.length ? l.map((e) => `<div class="sale" data-ex="${esc2(e.id)}" style="cursor:pointer"><div class="grow"><div class="nm">${esc2(e.title || e.cat || "مصروف")}${e.cat && e.title ? ` <span class="mut" style="font-weight:400;font-size:12px">• ${esc2(e.cat)}</span>` : ""}</div><div class="sub">${dy(e.ts)}${e.note ? " • " + esc2(e.note) : ""}</div></div><b class="xp">−${N(e.amount)} ج</b></div>`).join("") : `<div class="empty">${t ? "مفيش نتائج" : "مفيش مصاريف في الفترة دي"}</div>`);
+  $("#slist").innerHTML = '<div style="display:flex;justify-content:flex-end;margin:0 0 10px"><button class="btn" id="ae" style="font-size:13px;padding:7px 14px">+ إضافة مصروف</button></div>' + (l.length ? l.map((e) => `<div class="sale" data-ex="${esc2(e.id)}" style="cursor:pointer"><div class="grow"><div class="nm">${esc2(e.title || e.cat || "مصروف")}${e.cat && e.title ? ` <span class="mut" style="font-weight:400;font-size:12px">• ${esc2(e.cat)}</span>` : ""}</div><div class="sub">${dy(e.ts)}${e.note ? " • " + esc2(e.note) : ""}</div></div><b class="xp">−${N2(e.amount)} ج</b></div>`).join("") : `<div class="empty">${t ? "مفيش نتائج" : "مفيش مصاريف في الفترة دي"}</div>`);
   $("#ae").onclick = () => expSheet();
   document.querySelectorAll("[data-ex]").forEach((r) => r.onclick = () => expSheet(expenses.find((e) => e.id === r.dataset.ex)));
 }
@@ -4368,22 +4522,22 @@ function upd() {
     } else if ($("#dayc")) wk.innerHTML = "";
   }
   if (hasN) {
-    $("#v1").textContent = N(sum) + " ج";
-    $("#v2").textContent = N(rtn) + " ج";
-    $("#v3").textContent = N(sum - rtn) + " ج";
+    $("#v1").textContent = N2(sum) + " ج";
+    $("#v2").textContent = N2(rtn) + " ج";
+    $("#v3").textContent = N2(sum - rtn) + " ج";
     $("#v4").textContent = K.length;
-    $("#v5").textContent = N(disc);
+    $("#v5").textContent = N2(disc);
     {
       const pt = payTot(S, RT);
-      $("#v8").textContent = N(pt.cash);
-      $("#v9").textContent = N(pt.wallet);
+      $("#v8").textContent = N2(pt.cash);
+      $("#v9").textContent = N2(pt.wallet);
     }
   }
   {
     const ex = exSum(inR);
     if (hasN) {
-      $("#v6").textContent = N(ex);
-      $("#v7").textContent = N(sum - rtn - ex) + " ج";
+      $("#v6").textContent = N2(ex);
+      $("#v7").textContent = N2(sum - rtn - ex) + " ج";
     }
     const be = document.querySelector('[data-st="e"]');
     if (be) be.textContent = "المصاريف (" + expenses.filter((e) => inR(e.ts)).length + ")";
@@ -4510,7 +4664,7 @@ function daySum(from, to) {
 }
 function dayBar() {
   const d = openDay();
-  return d ? `<div class="sc" style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><div class="grow"><b style="font-size:15px">اليوم مفتوح</b><div class="sub">من ${dy(d.open)}${d.openCash ? " • رصيد البداية " + N(d.openCash) + " ج" : ""}</div></div><button class="btn r" id="de" style="font-size:13px;padding:8px 12px">نهاية اليوم</button></div>` : `<div class="sc" style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><div class="grow sub">مفيش يوم مفتوح</div><button class="btn" id="ds" style="font-size:13px;padding:8px 12px">بداية اليوم</button></div>`;
+  return d ? `<div class="sc" style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><div class="grow"><b style="font-size:15px">اليوم مفتوح</b><div class="sub">من ${dy(d.open)}${d.openCash ? " • رصيد البداية " + N2(d.openCash) + " ج" : ""}</div></div><button class="btn r" id="de" style="font-size:13px;padding:8px 12px">نهاية اليوم</button></div>` : `<div class="sc" style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><div class="grow sub">مفيش يوم مفتوح</div><button class="btn" id="ds" style="font-size:13px;padding:8px 12px">بداية اليوم</button></div>`;
 }
 function dayStart() {
   const last = days.find((d) => d.close);
@@ -4539,17 +4693,17 @@ var repLabel = (f, t) => range === "all" ? "كل الفترات" : range === "to
 function repText(from, to, label, dr) {
   const inR = (t) => t >= from && t <= to, S = sales.filter((s) => inR(s.ts)), K = S.filter((s) => !s.ret), RT = sales.filter((s) => s.ret && inR(s.ret));
   const sum = S.reduce((a, s) => a + s.price, 0), rtn = RT.reduce((a, s) => a + (+s.refund || 0), 0), disc = K.reduce((a, s) => a + s.list - s.price, 0), pt = payTot(S, RT), ex = expenses.filter((e) => inR(e.ts)).reduce((a, e) => a + (+e.amount || 0), 0), P = profitOf(S);
-  const L = ["تقرير جرد المحل", label, "", "الأوردرات: " + new Set(K.map(okey)).size, "القطع: " + K.length, "إجمالي المبيعات: " + N(sum) + " ج"];
-  if (rtn) L.push("المرتجعات: " + N(rtn) + " ج");
-  L.push("الصافي بعد المرتجعات: " + N(sum - rtn) + " ج", "كاش: " + N(pt.cash) + " ج");
-  if (pt.wallet) L.push("محافظ إلكترونية: " + N(pt.wallet) + " ج");
-  if (disc > 4e-3) L.push("الخصم: " + N(disc) + " ج");
-  L.push("المصاريف: " + N(ex) + " ج");
+  const L = ["تقرير جرد المحل", label, "", "الأوردرات: " + new Set(K.map(okey)).size, "القطع: " + K.length, "إجمالي المبيعات: " + N2(sum) + " ج"];
+  if (rtn) L.push("المرتجعات: " + N2(rtn) + " ج");
+  L.push("الصافي بعد المرتجعات: " + N2(sum - rtn) + " ج", "كاش: " + N2(pt.cash) + " ج");
+  if (pt.wallet) L.push("محافظ إلكترونية: " + N2(pt.wallet) + " ج");
+  if (disc > 4e-3) L.push("الخصم: " + N2(disc) + " ج");
+  L.push("المصاريف: " + N2(ex) + " ج");
   if (PROFIT_ON && (P.b > 0 || P.p)) {
-    L.push("", "الربح: " + N(P.p) + " ج" + (P.b > 0 ? " (" + Math.round(P.p / P.b * 100) + "%)" : ""), "صافي الربح بعد المصاريف: " + N(P.p - ex) + " ج");
+    L.push("", "الربح: " + N2(P.p) + " ج" + (P.b > 0 ? " (" + Math.round(P.p / P.b * 100) + "%)" : ""), "صافي الربح بعد المصاريف: " + N2(P.p - ex) + " ج");
     if (P.m) L.push("(" + P.m + " قطعة من غير سعر شراء مش داخلة في الربح)");
   }
-  if (dr && dr.act != null) L.push("", "المتوقع في الدرج (كاش): " + N(dr.exp) + " ج", "الفعلي في الدرج: " + N(dr.act) + " ج", "الفرق: " + N(dr.act - dr.exp) + " ج");
+  if (dr && dr.act != null) L.push("", "المتوقع في الدرج (كاش): " + N2(dr.exp) + " ج", "الفعلي في الدرج: " + N2(dr.act) + " ج", "الفرق: " + N2(dr.act - dr.exp) + " ج");
   return L.join("\n");
 }
 async function copyTxt(t, host) {
@@ -4576,14 +4730,14 @@ function dayEnd() {
   if (!d) return;
   const t = daySum(d.open, Date.now()), exp = (d.openCash || 0) + t.cash;
   sheet(`<div class="nm" style="font-size:17px">نهاية اليوم</div><div class="sub">من ${dy(d.open)} لحد دلوقتي</div>
-  <div class="sum" style="margin-top:10px"><div class="sc">عدد الأوردرات<b>${t.orders}</b></div><div class="sc">عدد القطع<b>${t.pieces}</b></div><div class="sc">إجمالي المبيعات<b>${N(t.sum)} ج</b></div><div class="sc">المرتجعات<b style="color:var(--red)">${N(t.rtn)} ج</b></div><div class="sc big">الصافي<b>${N(t.net)} ج</b></div>${PROFIT_ON ? `<div class="sc">ربح البضاعة (بيع − شراء)<b>${N(t.profit || 0)} ج</b></div>` : ""}<div class="sc">كاش<b>${N(t.cash)} ج</b></div><div class="sc">محافظ إلكترونية<b>${N(t.wallet)} ج</b></div><div class="sc">الخصم<b class="dis" style="font-size:20px">${N(t.disc)} ج</b></div><div class="sc">رصيد البداية<b>${N(d.openCash || 0)} ج</b></div></div>
-  <div class="sub" style="margin-top:8px">المتوقع في الدرج (كاش فقط): <b>${N(exp)} ج</b></div>
+  <div class="sum" style="margin-top:10px"><div class="sc">عدد الأوردرات<b>${t.orders}</b></div><div class="sc">عدد القطع<b>${t.pieces}</b></div><div class="sc">إجمالي المبيعات<b>${N2(t.sum)} ج</b></div><div class="sc">المرتجعات<b style="color:var(--red)">${N2(t.rtn)} ج</b></div><div class="sc big">الصافي<b>${N2(t.net)} ج</b></div>${PROFIT_ON ? `<div class="sc">ربح البضاعة (بيع − شراء)<b>${N2(t.profit || 0)} ج</b></div>` : ""}<div class="sc">كاش<b>${N2(t.cash)} ج</b></div><div class="sc">محافظ إلكترونية<b>${N2(t.wallet)} ج</b></div><div class="sc">الخصم<b class="dis" style="font-size:20px">${N2(t.disc)} ج</b></div><div class="sc">رصيد البداية<b>${N2(d.openCash || 0)} ج</b></div></div>
+  <div class="sub" style="margin-top:8px">المتوقع في الدرج (كاش فقط): <b>${N2(exp)} ج</b></div>
   <label>الموجود فعليا في الدرج</label><input id="cc" type="number" inputmode="decimal"><div id="cd" style="margin-top:6px;font-weight:700"></div>
   <button class="btn g" id="cr" style="margin-top:14px;width:100%">نسخ تقرير اليوم</button><div id="crt"></div>
   <button class="btn r" id="ce" style="margin-top:10px;width:100%">إقفال اليوم</button>`);
   $("#cc").oninput = () => {
     const v = $("#cc").value;
-    $("#cd").textContent = v === "" ? "" : "الفرق: " + N(+v - exp) + " ج";
+    $("#cd").textContent = v === "" ? "" : "الفرق: " + N2(+v - exp) + " ج";
   };
   $("#cr").onclick = () => {
     const v = $("#cc").value;
@@ -4608,7 +4762,7 @@ function dRange(d) {
   return r + (g(d.close) === g(d.open) ? "" : g(d.close) + " • ") + f(d.close);
 }
 function dayBody(d) {
-  return `${d.close ? `<div class="sub">${d.orders} أوردر • ${d.pieces} قطعة • مبيعات ${N(d.sum)} • مرتجع ${N(d.rtn)}</div><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div class="pr">الصافي ${N(d.net)} ج</div>${PROFIT_ON && d.profit != null ? `<div class="sub">ربح البضاعة ${N(d.profit)} ج</div>` : ""}${d.auto ? '<span class="mut" style="font-size:12px">قفل تلقائي</span>' : ""}</div>${d.wallet ? `<div class="sub">كاش ${N(d.cash)} ج • محافظ ${N(d.wallet)} ج</div>` : ""}${d.closeCash != null ? `<div class="sub">الفعلي في الدرج ${N(d.closeCash)} • الفرق ${N(d.closeCash - ((d.openCash || 0) + d.net))} ج</div>` : ""}` : '<div class="sub">اليوم لسه مفتوح</div>'}`;
+  return `${d.close ? `<div class="sub">${d.orders} أوردر • ${d.pieces} قطعة • مبيعات ${N2(d.sum)} • مرتجع ${N2(d.rtn)}</div><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div class="pr">الصافي ${N2(d.net)} ج</div>${PROFIT_ON && d.profit != null ? `<div class="sub">ربح البضاعة ${N2(d.profit)} ج</div>` : ""}${d.auto ? '<span class="mut" style="font-size:12px">قفل تلقائي</span>' : ""}</div>${d.wallet ? `<div class="sub">كاش ${N2(d.cash)} ج • محافظ ${N2(d.wallet)} ج</div>` : ""}${d.closeCash != null ? `<div class="sub">الفعلي في الدرج ${N2(d.closeCash)} • الفرق ${N2(d.closeCash - ((d.openCash || 0) + d.net))} ج</div>` : ""}` : '<div class="sub">اليوم لسه مفتوح</div>'}`;
 }
 var DG = [];
 var ordW = (i) => "الوردية " + (["الأولى", "التانية", "التالتة", "الرابعة", "الخامسة", "السادسة"][i] || i + 1);
@@ -4624,7 +4778,7 @@ function dayLog() {
   return DG.map((a, i) => {
     if (a.length === 1) return `<div class="sale" style="display:block"><div class="nm" style="font-size:15px">${dRange(a[0])}</div>${dayBody(a[0])}</div>`;
     const c = a.filter((d) => d.close), T = (k) => c.reduce((s, d) => s + (+d[k] || 0), 0), o = a.some((d) => !d.close), dt = new Date(a[0].open);
-    return `<div class="sale" data-dg="${i}" style="display:block;cursor:pointer"><div class="nm" style="font-size:15px;display:flex;justify-content:space-between;gap:8px"><span>${dt.getDate()}/${dt.getMonth() + 1}</span><span style="color:var(--ac)">${a.length} وردية</span></div><div class="sub">${T("orders")} أوردر • ${T("pieces")} قطعة • مبيعات ${N(T("sum"))} • مرتجع ${N(T("rtn"))}</div><div class="pr">الصافي ${N(T("net"))} ج</div>${o ? '<div class="sub">فيه وردية مفتوحة</div>' : ""}</div>`;
+    return `<div class="sale" data-dg="${i}" style="display:block;cursor:pointer"><div class="nm" style="font-size:15px;display:flex;justify-content:space-between;gap:8px"><span>${dt.getDate()}/${dt.getMonth() + 1}</span><span style="color:var(--ac)">${a.length} وردية</span></div><div class="sub">${T("orders")} أوردر • ${T("pieces")} قطعة • مبيعات ${N2(T("sum"))} • مرتجع ${N2(T("rtn"))}</div><div class="pr">الصافي ${N2(T("net"))} ج</div>${o ? '<div class="sub">فيه وردية مفتوحة</div>' : ""}</div>`;
   }).join("");
 }
 function dayShifts(i) {
@@ -4678,10 +4832,10 @@ function saleDetail(key) {
   ${[...lines.values()].map((x) => {
     const kv = (a, b) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:14px"><span class="mut">${a}</span><b>${esc2(b)}</b></div>`;
     return `<div style="padding:12px 0;border-bottom:1px solid var(--bd)"><div class="nm" style="font-size:17px;margin-bottom:4px">${esc2(x.name)}</div>
-    ${kv("العدد", x.n + " " + (x.n === 1 ? "قطعة" : x.n <= 10 ? "قطع" : "قطعة"))}${szRows(x.st, x.size).map((r) => kv(r[0], r[1])).join("")}${x.color ? kv("اللون", x.color) : ""}${x.code ? kv("الكود", x.code) : ""}${lines.size > 1 ? kv("السعر", x.n > 1 ? N(x.tp / x.n) + " ج × " + x.n + " = " + N(x.tp) + " ج" : N(x.tp) + " ج") + (x.tl > x.tp ? kv("الخصم", N(x.tl - x.tp) + " ج") : "") : ""}
-    ${x.ret ? `<div style="color:var(--red);font-size:13px;font-weight:700;margin-top:4px">مرتجع −${N(x.tr)} ج • ${dy(x.ret)}</div>` : ""}</div>`;
+    ${kv("العدد", x.n + " " + (x.n === 1 ? "قطعة" : x.n <= 10 ? "قطع" : "قطعة"))}${szRows(x.st, x.size).map((r) => kv(r[0], r[1])).join("")}${x.color ? kv("اللون", x.color) : ""}${x.code ? kv("الكود", x.code) : ""}${lines.size > 1 ? kv("السعر", x.n > 1 ? N2(x.tp / x.n) + " ج × " + x.n + " = " + N2(x.tp) + " ج" : N2(x.tp) + " ج") + (x.tl > x.tp ? kv("الخصم", N2(x.tl - x.tp) + " ج") : "") : ""}
+    ${x.ret ? `<div style="color:var(--red);font-size:13px;font-weight:700;margin-top:4px">مرتجع −${N2(x.tr)} ج • ${dy(x.ret)}</div>` : ""}</div>`;
   }).join("")}
-  <div class="sum" style="margin-top:12px;grid-template-columns:1fr"><div class="sc" style="padding:4px 14px"><div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0"><span class="mut">عدد القطع</span><b style="font-size:20px">${mem.length}</b></div><div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid var(--bd)"><span style="font-weight:700">إجمالي الدفع</span><b style="font-size:24px;color:var(--ac)">${N(sum)} ج</b></div>${orig - sum > 0 ? `<div style="display:flex;justify-content:space-between;align-items:center;padding:0 0 9px"><span class="mut" style="font-size:12px">الخصم</span><span class="dis" style="font-size:12px">${N(orig - sum)} ج</span></div>` : ""}</div></div>${rt.length ? `<div class="sum"><div class="sc">المرتجع (${rt.length} قطعة)<b style="color:var(--red)">${N(rv)} ج</b></div><div class="sc big" style="grid-column:auto">الصافي<b>${N(sum - rv)} ج</b></div></div>` : ""}${rt.length ? '<button class="btn g" id="rdb" style="width:100%;margin-top:12px">تفاصيل المرتجع</button>' : ""}`);
+  <div class="sum" style="margin-top:12px;grid-template-columns:1fr"><div class="sc" style="padding:4px 14px"><div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0"><span class="mut">عدد القطع</span><b style="font-size:20px">${mem.length}</b></div><div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid var(--bd)"><span style="font-weight:700">إجمالي الدفع</span><b style="font-size:24px;color:var(--ac)">${N2(sum)} ج</b></div>${orig - sum > 0 ? `<div style="display:flex;justify-content:space-between;align-items:center;padding:0 0 9px"><span class="mut" style="font-size:12px">الخصم</span><span class="dis" style="font-size:12px">${N2(orig - sum)} ج</span></div>` : ""}</div></div>${rt.length ? `<div class="sum"><div class="sc">المرتجع (${rt.length} قطعة)<b style="color:var(--red)">${N2(rv)} ج</b></div><div class="sc big" style="grid-column:auto">الصافي<b>${N2(sum - rv)} ج</b></div></div>` : ""}${rt.length ? '<button class="btn g" id="rdb" style="width:100%;margin-top:12px">تفاصيل المرتجع</button>' : ""}`);
   if ($("#rdb")) $("#rdb").onclick = () => retDetail(key, true);
 }
 function retDetail(key, fromOrder) {
@@ -4700,8 +4854,8 @@ function retDetail(key, fromOrder) {
   });
   const tot2 = mem.length, rv = mem.reduce((a, x) => a + (+x.refund || 0), 0), kv = (a, b) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:14px"><span class="mut">${a}</span><b>${esc2(b)}</b></div>`;
   sheet(`<div class="nm" style="font-size:17px">مرتجع أوردر ${NUMS.get(key) || buildNums().get(key) || ""}</div>
-  ${[...lines.values()].map((x) => `<div style="padding:12px 0;border-bottom:1px solid var(--bd)"><div class="nm" style="font-size:17px;margin-bottom:4px">${esc2(x.name)}</div>${kv("العدد", x.n + " " + (x.n === 1 ? "قطعة" : x.n <= 10 ? "قطع" : "قطعة"))}${szRows(x.st, x.size).map((r) => kv(r[0], r[1])).join("")}${x.color ? kv("اللون", x.color) : ""}${x.code ? kv("الكود", x.code) : ""}${tot2 > 1 ? kv("سعر القطعة", x.n > 1 ? N(x.tr / x.n) + " ج × " + x.n + " = " + N(x.tr) + " ج" : N(x.tr) + " ج") : ""}<div style="color:var(--red);font-size:13px;font-weight:700;margin-top:4px">مرتجع −${N(x.tr)} ج • ${dy(x.ret)}</div></div>`).join("")}
-  ${tot2 > 1 ? `<div class="sum" style="margin-top:12px"><div class="sc big" style="grid-column:auto">إجمالي المرتجع (${tot2} ${tot2 <= 10 ? "قطع" : "قطعة"})<b style="color:var(--red)">${N(rv)} ج</b></div></div>` : ""}`, fromOrder ? () => saleDetail(key) : close);
+  ${[...lines.values()].map((x) => `<div style="padding:12px 0;border-bottom:1px solid var(--bd)"><div class="nm" style="font-size:17px;margin-bottom:4px">${esc2(x.name)}</div>${kv("العدد", x.n + " " + (x.n === 1 ? "قطعة" : x.n <= 10 ? "قطع" : "قطعة"))}${szRows(x.st, x.size).map((r) => kv(r[0], r[1])).join("")}${x.color ? kv("اللون", x.color) : ""}${x.code ? kv("الكود", x.code) : ""}${tot2 > 1 ? kv("سعر القطعة", x.n > 1 ? N2(x.tr / x.n) + " ج × " + x.n + " = " + N2(x.tr) + " ج" : N2(x.tr) + " ج") : ""}<div style="color:var(--red);font-size:13px;font-weight:700;margin-top:4px">مرتجع −${N2(x.tr)} ج • ${dy(x.ret)}</div></div>`).join("")}
+  ${tot2 > 1 ? `<div class="sum" style="margin-top:12px"><div class="sc big" style="grid-column:auto">إجمالي المرتجع (${tot2} ${tot2 <= 10 ? "قطع" : "قطعة"})<b style="color:var(--red)">${N2(rv)} ج</b></div></div>` : ""}`, fromOrder ? () => saleDetail(key) : close);
 }
 function szRows(t, sz) {
   if (t !== "both") return [[t === "age" ? "العمر" : "المقاس", sz]];
@@ -4722,7 +4876,7 @@ function orderRow(g, i) {
   const codes = [...new Set(u.map((x) => x.code).filter(Boolean))];
   const code = codes.map((c) => '<div class="mut" style="unicode-bidi:isolate;font-size:13px;line-height:1.35">كود ' + esc2(c) + "</div>").join("");
   const wal = u[0].pay === "wallet" ? '<span class="mut" style="font-size:12px">محفظة</span>' : u[0].pay === "split" ? '<span class="mut" style="font-size:12px">مقسّم</span>' : "";
-  const price = isR ? `<div style="display:flex;justify-content:space-between;align-items:baseline;width:124px;flex:0 0 124px;white-space:nowrap"><span style="color:var(--red);font-weight:700;font-size:15px">−${N(ref)} ج</span>${wal}</div>` : `<div style="display:flex;flex-direction:column;align-items:flex-start;text-align:right;width:124px;flex:0 0 124px;line-height:1.25;white-space:nowrap">${orig > sum ? `<span class="mut" style="font-size:11px">${N(orig)} ج</span><span class="dis" style="font-size:11px">خصم ${N(orig - sum)}</span>` : ""}<div style="display:flex;justify-content:space-between;align-items:baseline;width:100%"><span class="pr" style="font-size:16px">${N(sum)} ج</span>${wal}</div></div>`;
+  const price = isR ? `<div style="display:flex;justify-content:space-between;align-items:baseline;width:124px;flex:0 0 124px;white-space:nowrap"><span style="color:var(--red);font-weight:700;font-size:15px">−${N2(ref)} ج</span>${wal}</div>` : `<div style="display:flex;flex-direction:column;align-items:flex-start;text-align:right;width:124px;flex:0 0 124px;line-height:1.25;white-space:nowrap">${orig > sum ? `<span class="mut" style="font-size:11px">${N2(orig)} ج</span><span class="dis" style="font-size:11px">خصم ${N2(orig - sum)}</span>` : ""}<div style="display:flex;justify-content:space-between;align-items:baseline;width:100%"><span class="pr" style="font-size:16px">${N2(sum)} ج</span>${wal}</div></div>`;
   return `<div class="sale" data-gi="${i}" style="cursor:pointer${editSales ? ";flex-wrap:wrap;row-gap:8px" : ""}"><div class="grow" style="min-width:0"><div class="nm" style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div style="display:flex;gap:16px;min-width:0"><span style="font-weight:900;font-size:21px;line-height:1.15;color:var(--mut);min-width:26px;text-align:center">${NUMS.get(g.key) || ""}</span><div style="min-width:0;display:grid;grid-template-columns:auto auto;column-gap:8px;justify-content:start">${title}</div></div><b class="pr" style="${editSales ? "flex:0 0 auto;" : "width:124px;flex:0 0 124px;"}text-align:right;white-space:nowrap">${n} قطعة</b></div>
   <div class="sub" style="margin-top:8px;font-size:15px">${tm(g.all[0].ts)}${isR ? " • اترجعت " + tm(Math.max(...u.map((x) => x.ret))) : ""}${hasRet ? ' • <span style="color:var(--red)">' + (g.all.some((x) => x.exch) ? "فيه استبدال" : "فيه قطع اترجعت") + "</span>" : ""}</div>${range === "all" || range === "month" || range === "year" || range === "week" && wday < 0 ? `<div class="sub" style="font-size:14px;margin-top:2px">${new Date(g.all[0].ts).getDate()}/${new Date(g.all[0].ts).getMonth() + 1}</div>` : ""}
   <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:6px;min-height:62px"><div>${code}</div>${price}</div></div>
@@ -4968,7 +5122,7 @@ var payLbl = (a) => {
   if (p === "wallet") return "محفظة إلكترونية";
   if (p === "split") {
     const w = a.reduce((t2, x) => t2 + (+x.wal || 0), 0), t = a.reduce((t2, x) => t2 + (+x.price || 0), 0);
-    return "مقسّم: كاش " + N(t - w) + " + محفظة " + N(w);
+    return "مقسّم: كاش " + N2(t - w) + " + محفظة " + N2(w);
   }
   return "كاش";
 };
@@ -5123,7 +5277,7 @@ function retOrder(key) {
       if (r && document.activeElement !== r) r.value = o.n ? Math.round(o.ref * 100) / 100 : "";
       T += o.n ? +o.ref || 0 : 0;
     });
-    $("#rtt").textContent = "إجمالي المرتجع: " + N(T) + " ج";
+    $("#rtt").textContent = "إجمالي المرتجع: " + N2(T) + " ج";
   };
   document.querySelectorAll(".rn").forEach((i) => {
     i.oninput = () => {
@@ -5160,7 +5314,7 @@ function retOrder(key) {
       await restock(adj);
       editSales = false;
       close();
-      toast("اتسجل المرتجع وخُصم " + N(T) + " ج");
+      toast("اتسجل المرتجع وخُصم " + N2(T) + " ج");
     } catch (e) {
       toast("فشل، جرب تاني");
       $("#rok").disabled = false;
@@ -5219,11 +5373,11 @@ function exCalc() {
 function exSumUi() {
   const c = exCalc(), el = $("#exs");
   if (!el) return;
-  el.innerHTML = `<div class="sum" style="margin-top:12px"><div class="sc ro">مرتجع<b>${N(c.back)} ج</b></div><div class="sc bl">الجديد<b>${N(c.add)} ج</b></div></div><div style="margin-top:10px;font-weight:800;font-size:16px;color:${c.d > 0 ? "var(--amb)" : c.d < 0 ? "var(--ok)" : "var(--tx)"}">${c.d > 0 ? "العميل يدفع " + N(c.d) + " ج" : c.d < 0 ? "ترجّع للعميل " + N(-c.d) + " ج" : "مفيش فرق في السعر"}</div>`;
+  el.innerHTML = `<div class="sum" style="margin-top:12px"><div class="sc ro">مرتجع<b>${N2(c.back)} ج</b></div><div class="sc bl">الجديد<b>${N2(c.add)} ج</b></div></div><div style="margin-top:10px;font-weight:800;font-size:16px;color:${c.d > 0 ? "var(--amb)" : c.d < 0 ? "var(--ok)" : "var(--tx)"}">${c.d > 0 ? "العميل يدفع " + N2(c.d) + " ج" : c.d < 0 ? "ترجّع للعميل " + N2(-c.d) + " ج" : "مفيش فرق في السعر"}</div>`;
 }
 function exLine(o, i) {
   const u = o.units[0], it = items.find((x) => x.id === o.nid), cols = it ? colorsOf(it) : [];
-  let h = `<div style="border:1px solid var(--bd);border-radius:12px;padding:8px;margin-top:8px;background:var(--card)"><div class="nm" style="font-size:14px">${esc2(u.name)}</div><div class="sub">${lineLabel(u)} • متاح ${o.units.length} • ${N(u.price)} ج</div>
+  let h = `<div style="border:1px solid var(--bd);border-radius:12px;padding:8px;margin-top:8px;background:var(--card)"><div class="nm" style="font-size:14px">${esc2(u.name)}</div><div class="sub">${lineLabel(u)} • متاح ${o.units.length} • ${N2(u.price)} ج</div>
   <div style="display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px"><span class="mut">العدد</span><input class="xn" data-i="${i}" type="number" inputmode="numeric" min="0" value="${o.n}" style="width:60px;padding:6px;text-align:center"><button class="btn g" data-xall="${i}" style="font-size:12px;padding:5px 10px">الكل</button></div>`;
   if (o.n > 0) {
     h += `<div class="chips" style="gap:8px;overflow:visible;margin-top:8px"><button class="chip ${o.mode === "same" ? "on" : ""}" data-xm="${i}|same">نفس القطعة</button><button class="chip ${o.mode === "other" ? "on" : ""}" data-xm="${i}|other">قطعة تانية من المحل</button></div>`;
@@ -5231,7 +5385,7 @@ function exLine(o, i) {
     if (exOk(o) && it) {
       if (o.ni < 0) h += '<div class="sub" style="color:var(--red);margin-top:8px">القطعة دي خلصت</div>';
       else h += `<div class="row" style="gap:6px;padding:8px 0 4px;border:0"><select class="xs" data-i="${i}" style="flex:1 1 0;min-width:0;font-size:13px;padding:6px 4px">${it.sizes.map((x, j) => x.q > 0 ? `<option value="${j}" ${j === o.ni ? "selected" : ""}>${esc2(szT(x))} (${x.q})</option>` : "").join("")}</select>${cols.length > 1 ? `<select class="xc" data-i="${i}" style="flex:1 1 0;min-width:0;font-size:13px;padding:6px 4px">${cols.map((c) => `<option value="${esc2(c)}" ${c === o.nc ? "selected" : ""} ${avail(it, o.ni, c) < 1 ? "disabled" : ""}>${esc2(c)}</option>`).join("")}</select>` : ""}</div>
-      <label style="margin:0;font-size:12px">سعر القطعة الجديدة (الأصلي ${N(lpOf(it, { i: o.ni }))} ج)<input class="xpr" data-i="${i}" type="number" inputmode="decimal" placeholder="${lpOf(it, { i: o.ni })}" value="${esc2(o.np)}" style="margin-top:4px"></label>`;
+      <label style="margin:0;font-size:12px">سعر القطعة الجديدة (الأصلي ${N2(lpOf(it, { i: o.ni }))} ج)<input class="xpr" data-i="${i}" type="number" inputmode="decimal" placeholder="${lpOf(it, { i: o.ni })}" value="${esc2(o.np)}" style="margin-top:4px"></label>`;
     }
   }
   return h + "</div>";
@@ -5307,7 +5461,7 @@ function exPick(i) {
   }, "مسح قطعة الاستبدال");
   const fill = () => {
     const t = norm($("#pq").value), l = items.filter((x) => !t || norm([x.name, x.color, x.code, x.cat].join(" ")).includes(t));
-    $("#pl").innerHTML = l.map((x) => `<div class="row" data-pk="${x.id}" style="cursor:pointer;opacity:${tot(x) ? 1 : 0.4}">${photosOf(x)[0] ? `<img src="${esc2(photosOf(x)[0])}" style="width:44px;height:44px;object-fit:cover;border-radius:8px" alt="">` : ""}<div class="grow"><div class="nm" style="font-size:14px">${esc2(x.name)}</div><div class="sub">${esc2([x.color, x.code && "كود " + x.code].filter(Boolean).join(" • "))}</div></div><div class="pr">${N(x.price)}</div><span class="mut">${tot(x)}</span></div>`).join("") || '<div class="empty">مفيش نتائج</div>';
+    $("#pl").innerHTML = l.map((x) => `<div class="row" data-pk="${x.id}" style="cursor:pointer;opacity:${tot(x) ? 1 : 0.4}">${photosOf(x)[0] ? `<img src="${esc2(photosOf(x)[0])}" style="width:44px;height:44px;object-fit:cover;border-radius:8px" alt="">` : ""}<div class="grow"><div class="nm" style="font-size:14px">${esc2(x.name)}</div><div class="sub">${esc2([x.color, x.code && "كود " + x.code].filter(Boolean).join(" • "))}</div></div><div class="pr">${N2(x.price)}</div><span class="mut">${tot(x)}</span></div>`).join("") || '<div class="empty">مفيش نتائج</div>';
     document.querySelectorAll("#pl [data-pk]").forEach((r) => r.onclick = () => {
       const it = items.find((x) => x.id === r.dataset.pk);
       if (!it || !tot(it)) return toast("القطعة دي خلصت");
@@ -5366,7 +5520,7 @@ async function exConfirm() {
     await restock(adj);
     editSales = false;
     close();
-    toast(c.d > 0 ? "اتسجل الاستبدال • العميل يدفع " + N(c.d) + " ج" : c.d < 0 ? "اتسجل الاستبدال • ترجّع للعميل " + N(-c.d) + " ج" : "اتسجل الاستبدال بدون فرق سعر", async () => {
+    toast(c.d > 0 ? "اتسجل الاستبدال • العميل يدفع " + N2(c.d) + " ج" : c.d < 0 ? "اتسجل الاستبدال • ترجّع للعميل " + N2(-c.d) + " ج" : "اتسجل الاستبدال بدون فرق سعر", async () => {
       await restock(adj.map((a) => ({ ...a, d: -a.d })));
       await Promise.all([...news.map((n) => db.collection("sales").doc(n.id).delete()), ...olds.map((y) => db.collection("sales").doc(y.id).update({ ret: 0, refund: 0, exch: 0 }))]);
     });
@@ -5439,86 +5593,6 @@ function downloadCSV(name, rows) {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(u), 5e3);
   toast("اتنزّل الملف: " + name);
-}
-function invLive() {
-  const cats = (facetDefs().find((f) => f.k === "cat") || { vals: [] }).vals;
-  const sel = FQV("cat");
-  const ch = `<button class="chip ${!sel.size ? "on" : ""}" data-fk="cat" data-fv="">الكل (${items.filter(matchesF).reduce((a, i) => a + tot(i), 0)})</button>` + cats.map((c) => `<button class="chip ${sel.has(c.v) ? "on" : ""}" data-fk="cat" data-fv="${esc2(c.v)}">${esc2(c.label)} (${c.n})</button>`).join("");
-  setH($("#chipsw"), ch, (el) => el.querySelectorAll(".chip").forEach((b) => b.onclick = () => {
-    const k = b.dataset.fk;
-    if (b.dataset.fv === "") dropF(k);
-    else toggleF(k, b.dataset.fv);
-    renderInv();
-  }));
-  setH($("#fbar"), fBar(), bindC);
-  {
-    const f = fRows();
-    setH($("#gchips"), f[0], bindF);
-    setH($("#lchips"), f[1], bindF);
-  }
-  setH($("#lowban"), lowBanH(), lowBanBind);
-  setH($("#ordb"), `${ic("rcpt")}أوردر${getOrd().length ? " (" + getOrd().reduce((a, l) => a + l.n, 0) + ")" : ""}`);
-  grid();
-}
-function renderInv() {
-  if ($("#grid") && $("#sq") && $("#chipsw") && $("#gchips") && $("#lchips") && $("#fbar") && $("#ordb")) {
-    invLive();
-    return;
-  }
-  $("#view").innerHTML = `<div style="display:flex;gap:8px;align-items:center"><input id="sq" placeholder="ابحث بالاسم أو الكود أو اللون أو المقاس…" value="${esc2(q)}" style="flex:1 1 0;min-width:0"><button class="btn g" id="sqs" aria-label="مسح باركود" style="padding:10px 12px">📷</button></div>
-  <style>#lchips:empty{display:none}</style>
-  <div class="chips" id="chipsw"></div>
-  <div class="chips" id="gchips"></div><div class="chips" id="lchips"></div>
-  <div id="fbar">${fBar()}</div>
-  <div style="display:flex;gap:8px;margin:0 0 10px"><button class="btn" id="add" style="padding:8px 16px;font-size:14px;border-radius:20px">+ قطعة جديدة</button></div>
-  <div id="lowban">${lowBanH()}</div>
-  <div class="grid" id="grid"></div>
-  <button class="fab sm" id="ordb" style="inset-inline-start:auto;inset-inline-end:18px">${ic("rcpt")}أوردر${getOrd().length ? " (" + getOrd().reduce((a, l) => a + l.n, 0) + ")" : ""}</button>`;
-  $("#sq").oninput = (e) => {
-    q = e.target.value;
-    grid();
-  };
-  $("#sqs").onclick = () => scanSheet((code) => {
-    const hit = findByCode(code);
-    if (hit) {
-      q = hit.it.code || hit.it.name;
-      const s = $("#sq");
-      if (s) s.value = q;
-      grid();
-      toast("لقيت: " + hit.it.name + (hit.si >= 0 ? " — " + szT(hit.it.sizes[hit.si]) : ""));
-    } else {
-      q = code;
-      const s = $("#sq");
-      if (s) s.value = q;
-      grid();
-      toast("مفيش قطعة بالكود ده");
-    }
-  }, "مسح للبحث");
-  $("#add").onclick = () => edit(null);
-  $("#ordb").onclick = openOrder;
-  invLive();
-  bindC();
-  bindF();
-  lowBanBind();
-  grid();
-}
-function grid() {
-  const g = $("#grid");
-  if (!g) return;
-  const t = norm(q);
-  const l = items.filter((i) => matchesF(i) && (!lowF || tot(i) <= LOW) && (!t || norm(searchBlob(i)).includes(t)));
-  if (lowF) l.sort((a, b) => tot(a) - tot(b));
-  const tmp = document.createElement("div");
-  tmp.innerHTML = l.length ? l.map((i) => {
-    const t2 = tot(i);
-    return `<div class="card" data-id="${i.id}" style="display:flex;flex-direction:column">
-   ${coverH(photosOf(i))}
-   <span class="tag ${t2 === 0 ? "z" : t2 <= 2 ? "l" : ""}">${t2 === 0 ? "خلصت" : t2 + " متاح"}</span>
-   <div class="b" style="flex:1;display:flex;flex-direction:column"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px"><div class="nm">${esc2(i.name)}</div>${i.code ? `<span class="sub" style="font-size:12px;unicode-bidi:isolate;margin:0">${esc2(i.code)}</span>` : ""}</div><div class="sub" style="display:grid;grid-template-rows:repeat(3,auto);grid-auto-flow:column;justify-content:start;column-gap:16px;row-gap:1px">${colorsOf(i).map((c) => `<span>${esc2(c)}</span>`).join("")}</div>${i.loc ? `<div class="sub" style="margin-top:4px;font-weight:600">القسم ${esc2(i.loc)}</div>` : ""}<div class="pr" style="white-space:nowrap;margin-top:auto;padding-top:8px;text-align:left">${N(i.price)} ج</div></div></div>`;
-  }).join("") : `<div class="empty" style="grid-column:1/-1">${ready ? items.length ? "مفيش نتائج" : 'لسه مفيش قطع. دوس "قطعة جديدة".' : "جاري التحميل…"}</div>`;
-  morphGrid(g, tmp, "id", (c) => {
-    c.onclick = () => show(c.dataset.id);
-  });
 }
 function toolsSheet() {
   const admin = ROLE === "admin";
@@ -5682,7 +5756,7 @@ function repBar(rows) {
   const mx = Math.max(1, ...rows.map((r) => Math.max(r.sales, r.ex)));
   return `<div style="display:flex;align-items:flex-end;gap:4px;height:96px;margin:10px 0 4px;padding:0 2px">${rows.map((r) => {
     const hs = Math.max(1, Math.round(r.sales / mx * 84)), he = Math.max(1, Math.round(r.ex / mx * 84));
-    return `<div style="flex:1;min-width:0;display:flex;align-items:flex-end;gap:1px;height:100%" title="${esc2(r.label)} — بيع ${N(r.sales)} / مصاريف ${N(r.ex)}">
+    return `<div style="flex:1;min-width:0;display:flex;align-items:flex-end;gap:1px;height:100%" title="${esc2(r.label)} — بيع ${N2(r.sales)} / مصاريف ${N2(r.ex)}">
       <div style="flex:1;height:${hs}px;background:var(--ac);border-radius:2px 2px 0 0"></div>
       <div style="flex:1;height:${he}px;background:var(--amb);border-radius:2px 2px 0 0;opacity:.85"></div></div>`;
   }).join("")}</div>
@@ -5724,10 +5798,10 @@ function openReports() {
   <div class="chips" style="padding:8px 0 4px">${[["today", "النهارده"], ["week", "آخر 7 أيام"], ["month", "بالشهر"], ["year", "السنة"], ["all", "الكل"]].map(([k, l]) => `<button class="chip ${repR === k ? "on" : ""}" data-rr="${k}">${l}</button>`).join("")}</div>
   ${repR === "month" ? `<div style="display:flex;align-items:center;gap:8px;margin:0 0 8px"><button class="chip" id="rmp">›</button><b class="grow" style="text-align:center">${esc2(R.label)}</b><button class="chip" id="rmn">‹</button><button class="chip" id="rmall">الشهر الحالي</button></div>` : `<div class="sub" style="margin-bottom:8px">${esc2(R.label)}</div>`}
   <div class="sum">
-    <div class="sc bl">صافي المبيعات<b>${N(d.net)} ج</b><span class="dis" style="display:block;font-size:12px">خصم ${N(d.disc)} • مرتجع ${N(d.refund)}</span></div>
-    <div class="sc or">المصاريف<b>${N(d.ex)} ج</b></div>
-    ${PROFIT_ON ? `<div class="sc ${d.profit - d.ex >= 0 ? "gr" : "ro"} big">صافي الربح بعد المصاريف<b>${N(d.profit - d.ex)} ج</b>
-      <div class="cw"><div class="r"><span>ربح البضاعة</span><b>${N(d.profit)} ج</b></div><div class="r"><span>النسبة</span><b>${margin}%</b></div></div></div>` : `<div class="sc big">الصافي بعد المصاريف<b>${N(d.net - d.ex)} ج</b></div>`}
+    <div class="sc bl">صافي المبيعات<b>${N2(d.net)} ج</b><span class="dis" style="display:block;font-size:12px">خصم ${N2(d.disc)} • مرتجع ${N2(d.refund)}</span></div>
+    <div class="sc or">المصاريف<b>${N2(d.ex)} ج</b></div>
+    ${PROFIT_ON ? `<div class="sc ${d.profit - d.ex >= 0 ? "gr" : "ro"} big">صافي الربح بعد المصاريف<b>${N2(d.profit - d.ex)} ج</b>
+      <div class="cw"><div class="r"><span>ربح البضاعة</span><b>${N2(d.profit)} ج</b></div><div class="r"><span>النسبة</span><b>${margin}%</b></div></div></div>` : `<div class="sc big">الصافي بعد المصاريف<b>${N2(d.net - d.ex)} ج</b></div>`}
     <div class="sc">عدد الأوردرات<b>${d.orders}</b></div>
     <div class="sc">عدد القطع<b>${d.pieces}</b></div>
   </div>
@@ -5736,20 +5810,20 @@ function openReports() {
   ${repBar(rows)}
   <div style="overflow:auto;margin-top:8px"><table style="width:100%;border-collapse:collapse;font-size:12.5px">
     <tr style="color:var(--mut)"><th style="text-align:start;padding:4px">الفترة</th><th style="padding:4px">قطع</th><th style="padding:4px">مبيعات</th>${PROFIT_ON ? '<th style="padding:4px">ربح البضاعة</th>' : ""}<th style="padding:4px">مصاريف</th>${PROFIT_ON ? '<th style="padding:4px">الصافي</th>' : ""}</tr>
-    ${rows.map((r) => `<tr style="border-top:1px solid var(--bd)"><td style="padding:4px;white-space:nowrap">${esc2(r.label)}</td><td style="padding:4px;text-align:center">${r.pieces}</td><td style="padding:4px;text-align:center">${N(r.sales)}</td>${PROFIT_ON ? `<td style="padding:4px;text-align:center;color:var(--ok)">${N(r.profit)}</td>` : ""}<td style="padding:4px;text-align:center;color:var(--amb)">${N(r.ex)}</td>${PROFIT_ON ? `<td style="padding:4px;text-align:center;color:${r.profit - r.ex >= 0 ? "var(--ok)" : "var(--red)"}">${N(r.profit - r.ex)}</td>` : ""}</tr>`).join("")}
+    ${rows.map((r) => `<tr style="border-top:1px solid var(--bd)"><td style="padding:4px;white-space:nowrap">${esc2(r.label)}</td><td style="padding:4px;text-align:center">${r.pieces}</td><td style="padding:4px;text-align:center">${N2(r.sales)}</td>${PROFIT_ON ? `<td style="padding:4px;text-align:center;color:var(--ok)">${N2(r.profit)}</td>` : ""}<td style="padding:4px;text-align:center;color:var(--amb)">${N2(r.ex)}</td>${PROFIT_ON ? `<td style="padding:4px;text-align:center;color:${r.profit - r.ex >= 0 ? "var(--ok)" : "var(--red)"}">${N2(r.profit - r.ex)}</td>` : ""}</tr>`).join("")}
   </table></div>
   <label>أكتر حاجة بتتباع (بالعدد)</label>
-  ${best.length ? best.map((o) => kv(esc2(o.name) + (o.code ? " • " + esc2(o.code) : ""), o.unitsNet + " قطعة • " + (PROFIT_ON ? "ربح " + N(o.rev - o.cost) : "إيراد " + N(o.rev)) + " ج")).join("") : '<div class="empty">مفيش مبيعات في الفترة</div>'}
+  ${best.length ? best.map((o) => kv(esc2(o.name) + (o.code ? " • " + esc2(o.code) : ""), o.unitsNet + " قطعة • " + (PROFIT_ON ? "ربح " + N2(o.rev - o.cost) : "إيراد " + N2(o.rev)) + " ج")).join("") : '<div class="empty">مفيش مبيعات في الفترة</div>'}
   <label>أبطأ حاجة بتتحرك</label>
   ${slowAll.map((o) => kv(esc2(o.name), o.units + " قطعة" + (o.last ? " • آخر بيع " + csvDay(o.last) : " • مبيعتش خالص"))).join("")}
   <label>المقاسات الأكتر مبيعًا</label>
-  ${sizes.length ? sizes.map(([k, v]) => kv(esc2(k), v.n + " قطعة • " + N(v.rev) + " ج")).join("") : '<div class="empty">—</div>'}
+  ${sizes.length ? sizes.map(([k, v]) => kv(esc2(k), v.n + " قطعة • " + N2(v.rev) + " ج")).join("") : '<div class="empty">—</div>'}
   <label>الألوان الأكتر مبيعًا</label>
-  ${colors.length ? colors.map(([k, v]) => kv(esc2(k), v.n + " قطعة • " + N(v.rev) + " ج")).join("") : '<div class="empty">—</div>'}
+  ${colors.length ? colors.map(([k, v]) => kv(esc2(k), v.n + " قطعة • " + N2(v.rev) + " ج")).join("") : '<div class="empty">—</div>'}
   ${PROFIT_ON ? `<label>الربح لكل قطعة (ربح القطعة = بيع − شراء)</label>
   ${prof.length ? prof.slice(0, 15).map((o) => {
     const u = o.unitsNet ? Math.round((o.rev - o.cost) / o.unitsNet * 100) / 100 : 0;
-    return kv(esc2(o.name), "ربح القطعة " + N(u) + " ج • الإجمالي " + N(o.rev - o.cost) + " ج" + (o.noCost ? " ⚠" : "") + " • " + o.unitsNet + " قطعة");
+    return kv(esc2(o.name), "ربح القطعة " + N2(u) + " ج • الإجمالي " + N2(o.rev - o.cost) + " ج" + (o.noCost ? " ⚠" : "") + " • " + o.unitsNet + " قطعة");
   }).join("") : '<div class="empty">—</div>'}
   ${prof.length > 15 ? `<div class="sub" style="font-size:12px;margin-top:4px">… و${prof.length - 15} قطعة تانية في ملف CSV</div>` : ""}` : ""}
   <div style="display:flex;gap:8px;margin-top:16px"><button class="btn grow" id="rexp">تصدير التقرير CSV</button><button class="btn g" id="rcpy">نسخ الملخص</button></div>`, toolsSheet, 1);
@@ -5770,7 +5844,7 @@ function openReports() {
     repM = null;
     openReports();
   };
-  $("#rcpy").onclick = () => copyTxt(["تقرير " + R.label, "صافي المبيعات: " + N(d.net) + " ج", "المرتجع: " + N(d.refund) + " ج", "المصاريف: " + N(d.ex) + " ج", ...PROFIT_ON ? ["ربح البضاعة: " + N(d.profit) + " ج", "الصافي بعد المصاريف: " + N(d.profit - d.ex) + " ج"] : ["الصافي بعد المصاريف: " + N(d.net - d.ex) + " ج"], "أوردرات: " + d.orders + " • قطع: " + d.pieces, "أكتر مقاس: " + (sizes[0] ? sizes[0][0] + " (" + sizes[0][1].n + ")" : "—"), "أكتر لون: " + (colors[0] ? colors[0][0] + " (" + colors[0][1].n + ")" : "—")].join("\n"));
+  $("#rcpy").onclick = () => copyTxt(["تقرير " + R.label, "صافي المبيعات: " + N2(d.net) + " ج", "المرتجع: " + N2(d.refund) + " ج", "المصاريف: " + N2(d.ex) + " ج", ...PROFIT_ON ? ["ربح البضاعة: " + N2(d.profit) + " ج", "الصافي بعد المصاريف: " + N2(d.profit - d.ex) + " ج"] : ["الصافي بعد المصاريف: " + N2(d.net - d.ex) + " ج"], "أوردرات: " + d.orders + " • قطع: " + d.pieces, "أكتر مقاس: " + (sizes[0] ? sizes[0][0] + " (" + sizes[0][1].n + ")" : "—"), "أكتر لون: " + (colors[0] ? colors[0][0] + " (" + colors[0][1].n + ")" : "—")].join("\n"));
   $("#rexp").onclick = () => {
     const out = [
       ["تقرير " + R.label],
@@ -5954,7 +6028,7 @@ function openLabels() {
         sm.textContent = v.label;
         const pz = document.createElement("div");
         pz.className = "p";
-        pz.textContent = N(it.price) + " ج";
+        pz.textContent = N2(it.price) + " ج";
         const cv = document.createElement("canvas");
         d.appendChild(nm);
         d.appendChild(sm);
@@ -6036,7 +6110,7 @@ function openScanResult(code) {
   }
   const it = hit.it, vs = variantCodes(it), ph = photosOf(it)[0];
   const mv = sales.filter((x) => x.itemId === it.id || it.code && x.code === it.code).sort((a, b) => b.ts - a.ts)[0];
-  const lastMove = mv ? (mv.ret ? "مرتجع" : "بيع") + " • " + dy(mv.ts) + " • " + N(mv.price) + " ج" + (mv.size ? " • " + mv.size : "") + (mv.color ? " • " + mv.color : "") : "مفيش حركة مسجلة";
+  const lastMove = mv ? (mv.ret ? "مرتجع" : "بيع") + " • " + dy(mv.ts) + " • " + N2(mv.price) + " ج" + (mv.size ? " • " + mv.size : "") + (mv.color ? " • " + mv.color : "") : "مفيش حركة مسجلة";
   const marked = (v) => hit.si === v.si && (hit.ci < 0 || hit.ci === v.ci);
   const rows = vs.map((v, i) => `<div class="row" data-svi="${i}" style="cursor:pointer;${marked(v) ? "outline:2px solid var(--ac);border-radius:10px" : ""}">
     <div class="grow"><div class="nm" style="font-size:13.5px">${esc2(v.label)}</div>${v.bc ? `<div class="sub">كود ${esc2(v.bc)}</div>` : ""}</div>
@@ -6046,7 +6120,7 @@ function openScanResult(code) {
     ${ph ? `<img src="${esc2(ph)}" style="width:88px;height:88px;object-fit:cover;border-radius:12px" alt="">` : ""}
     <div class="grow">
       <div class="sub">كود: <b style="color:var(--tx)">${esc2(code)}</b>${it.code && it.code !== code ? " • كود القطعة " + esc2(it.code) : ""}</div>
-      <div style="font-size:19px;font-weight:800;margin-top:4px">${N(it.price)} ج</div>
+      <div style="font-size:19px;font-weight:800;margin-top:4px">${N2(it.price)} ج</div>
       <div class="sub">${esc2([it.cat, it.loc].filter(Boolean).join(" • "))}</div>
       <div class="sub">${vs.reduce((a, v) => a + v.q, 0)} قطعة متاحة</div>
     </div></div>
@@ -6097,7 +6171,7 @@ function printLabelItem(it) {
     sm.textContent = v.label;
     const pz = document.createElement("div");
     pz.className = "p";
-    pz.textContent = N(it.price) + " ج";
+    pz.textContent = N2(it.price) + " ج";
     const cv = document.createElement("canvas");
     d.appendChild(nm);
     d.appendChild(sm);

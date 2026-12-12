@@ -120,6 +120,11 @@ declare var getOrdAuto: any;
 declare var setOrdAuto: any;
 declare var getOrdPay: any;
 declare var setOrdPay: any;
+/* created by the build head from src/screens/gallery.ts */
+declare var GALLERY: any;
+declare var invLive: any;
+declare var renderInv: any;
+declare var grid: any;
 declare var setRole: any;
 declare var showGate: any;
 declare var OWNER_UID: any;
