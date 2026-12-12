@@ -444,6 +444,24 @@ function startLoginWatch() {
   setTimeout(() => clearInterval(iv), 3e4);
 }
 
+// src/screens/service-worker.ts
+function registerServiceWorker() {
+  try {
+    if (!("serviceWorker" in navigator)) return;
+    if (location.protocol.indexOf("http") !== 0) return;
+    const reg = () => {
+      try {
+        navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {
+        });
+      } catch (e) {
+      }
+    };
+    if (document.readyState === "complete") reg();
+    else window.addEventListener("load", reg);
+  } catch (e) {
+  }
+}
+
 // src/screens/tools.ts
 function createTools(pg) {
   const $2 = pg.$;
@@ -4561,6 +4579,7 @@ var bcBlock = BARCODE.bcBlock;
 var bcBind = BARCODE.bcBind;
 var downloadCSV2 = (name, rows) => downloadCSV(name, rows, (m, u) => toast(m, u));
 startLoginWatch();
+registerServiceWorker();
 var LF = createLocalFirst({ toast: (m, u) => toast(m, u) });
 var STOCK = createStockScreen({
   stk: () => stk,
@@ -6907,22 +6926,6 @@ window.addEventListener("popstate", function() {
   navSync();
   if (NAVSTK.length) navGuard();
 });
-(function() {
-  try {
-    if (!("serviceWorker" in navigator)) return;
-    if (location.protocol.indexOf("http") !== 0) return;
-    const reg = () => {
-      try {
-        navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {
-        });
-      } catch (e) {
-      }
-    };
-    if (document.readyState === "complete") reg();
-    else window.addEventListener("load", reg);
-  } catch (e) {
-  }
-})();
 (function() {
   const KEY = "jard-view";
   let done = false;

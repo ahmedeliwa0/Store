@@ -38,6 +38,7 @@ import { spOf, cstO, lpOf, cqPrGet, r2, dv, alloc, walOf, payTot, splitC } from 
 import { esc, N, tot, uid, norm, csvEsc, csvDate, csvDay } from './data/text';
 import { downloadCSV as saveCsv } from './data/download';
 import { startLoginWatch } from './screens/login';
+import { registerServiceWorker } from './screens/service-worker';
 import { createTools } from './screens/tools';
 import { createBackup } from './screens/backup';
 import { createSeed } from './screens/seed';
@@ -297,6 +298,7 @@ var bcBind = BARCODE.bcBind;
 var downloadCSV = (name, rows) => saveCsv(name, rows, (m, u) => toast(m, u));
 /* the sign-in watcher: it polls for Firebase itself, so it can start here */
 startLoginWatch();
+registerServiceWorker();
 var LF = createLocalFirst({ toast: (m, u) => toast(m, u) });
 var STOCK = createStockScreen({
   stk: () => stk, ready: () => ready, draft: () => stkDraft,
