@@ -5,7 +5,9 @@
    `pg.<name>()`. That rewrite is textual, and it has three ways to hit a name it
    must not touch:
      - a property read:        r.sales      becomes r.pg.sales()
+                               d.close      becomes d.pg.close
      - an object key:          sales: x     becomes pg.sales(): x
+                               close: x     becomes pg.close: x
      - a double prefix:        pg.pg.x()    from rewriting twice
    None of them is a syntax error, so nothing fails until a screen happens to run
    that line — which is how the backup restore and the reports table broke while
@@ -25,8 +27,8 @@ const files = [
 ];
 
 const BAD = [
-  { re: /[\w$]\.pg\.[\w$]+\(/g, why: 'a property read rewritten into a call' },
-  { re: /[{,]\s*pg\.[\w$]+\(\)\s*:/g, why: 'an object key rewritten into a call' },
+  { re: /[\w$]\.pg\.[\w$]+/g, why: 'a property read rewritten into a dependency' },
+  { re: /[{,]\s*pg\.[\w$]+(?:\(\))?\s*:/g, why: 'an object key rewritten into a dependency' },
   { re: /\bpg\.pg\./g, why: 'a name rewritten twice' },
 ];
 
