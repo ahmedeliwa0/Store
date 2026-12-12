@@ -34,6 +34,7 @@ for (const [i, f] of parts.entries()) {
    scope, so the entry creates the engine and drops it in that scope before the
    parts run — same as any other name the parts read. */
 const head = `import { createLocalFirst } from './data/lf';
+import { spOf, cstO, lpOf, cqPrGet, r2, dv, alloc, walOf, payTot, splitC } from './data/money';
 var LF = createLocalFirst({ toast: (m, u) => toast(m, u) });
 `;
 

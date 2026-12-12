@@ -1,7 +1,5 @@
 function ask(msg,ok,fn){sheet(`<div class="nm" style="font-size:17px;line-height:1.6">${esc(msg)}</div><div style="display:flex;gap:8px;margin-top:16px"><button class="btn r grow" id="yes">${esc(ok)}</button><button class="btn g grow" id="no">رجوع</button></div>`);
   $('#no').onclick=close;$('#yes').onclick=async()=>{$('#yes').disabled=true;try{await fn();close()}catch(e){toast('فشل، جرب تاني');$('#yes').disabled=false}}}
-const walOf=(x,a)=>x.pay==='wallet'?a:(x.pay==='split'&&+x.price>0?Math.round(a*(+x.wal||0)/x.price*100)/100:0);
-const payTot=(S,RT)=>{const rf=x=>+x.refund||0,w=S.reduce((t,x)=>t+walOf(x,x.price),0)-RT.reduce((t,x)=>t+walOf(x,rf(x)),0),all=S.reduce((t,x)=>t+x.price,0)-RT.reduce((t,x)=>t+rf(x),0);return{wallet:Math.round(w*100)/100,cash:Math.round((all-w)*100)/100}};
 const payLbl=a=>{const p=a[0].pay;if(p==='wallet')return'محفظة إلكترونية';if(p==='split'){const w=a.reduce((t,x)=>t+(+x.wal||0),0),t=a.reduce((t,x)=>t+(+x.price||0),0);return'مقسّم: كاش '+N(t-w)+' + محفظة '+N(w)}return'كاش'};
 const tlab=t=>t==='age'?'عمر':t==='both'?'مقاس وعمر':'مقاس';
 const bothP=(a,b)=>[a&&'مقاس '+a,b&&'عمر '+b].filter(Boolean).join(' • ');
@@ -42,7 +40,6 @@ async function restock(adjs){const ps=[],by=new Map();adjs.forEach(a=>{if(!by.ha
       else if(a.d>0)sz.push({s:a.size,t:a.st||'size',q:a.d})});
     ps.push(db.collection('items').doc(iid).update({sizes:sz}))}
   await Promise.all(ps)}
-const splitC=(total,n)=>{const c=Math.round(total*100),b=Math.floor(c/n),r=c-b*n;return Array.from({length:n},(_,i)=>(b+(i<r?1:0))/100)};
 function lineGroups(units){const L=new Map();units.forEach(x=>{const k=[x.itemId,x.color,x.size].join('|');if(!L.has(k))L.set(k,{units:[]});L.get(k).units.push(x)});return[...L.values()]}
 function lineLabel(x){return esc(szS(x.st,x.size)+(x.color?' • '+x.color:''))}
 function retOrder(key){

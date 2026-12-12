@@ -35,17 +35,6 @@ function calc(){
   const freeOrig=free.reduce((a,o)=>a+lpOf(o.it,o.l)*o.l.n,0),orig=L.reduce((a,o)=>a+lpOf(o.it,o.l)*o.l.n,0);
   const T=!free.length?fixedSum:(ordAuto?fixedSum+freeOrig:(+ordT||0));
   return{L,isF,fixedSum,free,freeOrig,orig,T,pieces:L.reduce((a,o)=>a+o.l.n,0)}}
-function alloc(c){
-  const out=[],freeP=[],Tc=Math.round(c.T*100);
-  c.L.forEach(o=>{for(let k=0;k<o.l.n;k++){const e={l:o.l,it:o.it};if(c.isF(o.l))e.cents=Math.round(+o.l.p*100);else freeP.push(e);out.push(e)}});
-  const Rc=Tc-out.filter(e=>e.cents!=null).reduce((a,e)=>a+e.cents,0),W=freeP.reduce((a,e)=>a+lpOf(e.it,e.l),0);
-  if(freeP.length){
-    if(W>0){const ideal=freeP.map(e=>Rc*lpOf(e.it,e.l)/W),fl=ideal.map(Math.floor);let rem=Rc-fl.reduce((a,b)=>a+b,0);
-      const ord2=ideal.map((v,i)=>[v-Math.floor(v),i]).sort((a,b)=>b[0]-a[0]);for(let k=0;k<rem;k++)fl[ord2[k%ord2.length][1]]++;freeP.forEach((e,i)=>e.cents=fl[i])}
-    else{const base=Math.floor(Rc/freeP.length),rem=Rc-base*freeP.length;freeP.forEach((e,i)=>e.cents=base+(i<rem?1:0))}}
-  return out}
-const r2=n=>Math.round(n*100)/100;
-function dv(it,l){const o=lpOf(it,l),p=l.p===''?null:+l.p;if(p==null||!(o>0)||p>o||isNaN(p))return{pct:'',amt:''};return{pct:r2((o-p)/o*100),amt:r2(o-p)}}
 function lineHtml(l,k){const it=itOf(l),cols=colorsOf(it);
   return `<div style="border:1px solid var(--bd);border-radius:12px;padding:8px;margin-top:8px;background:var(--card)">
   <div style="display:flex;align-items:center;gap:6px"><div class="grow nm" style="font-size:14px">${esc(it.name)}${it.code?` <span class="mut" style="font-weight:400">كود ${esc(it.code)}</span>`:''}</div><button class="btn g" data-plus="${k}" style="padding:3px 11px;font-size:15px;font-weight:700">+</button><button class="btn r" data-x="${k}" style="padding:3px 9px;font-size:12px">×</button></div>

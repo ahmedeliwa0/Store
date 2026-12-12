@@ -5,6 +5,17 @@
 declare var ROLE: any;
 /* created by the build head (src/build.mjs) from src/data/lf.ts */
 declare var LF: any;
+/* created by the build head from src/data/money.ts */
+declare var spOf: any;
+declare var cstO: any;
+declare var lpOf: any;
+declare var cqPrGet: any;
+declare var r2: any;
+declare var dv: any;
+declare var alloc: any;
+declare var walOf: any;
+declare var payTot: any;
+declare var splitC: any;
 declare var setRole: any;
 declare var showGate: any;
 declare var OWNER_UID: any;

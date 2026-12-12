@@ -20,10 +20,6 @@ const allLocs=()=>[...LOCS.filter(l=>!(cfg.hl||[]).includes(l)),...(cfg.locs||[]
 const grpName=k=>(allGrps().find(g=>g[0]===k)||['',''])[1];
 const addRow=()=>`<div style="display:flex;gap:8px;margin:6px 0"><input id="eai" placeholder="${ed.addMode==='l'?'اسم المكان الجديد':'اسم القسم الجديد'}" style="flex:1 1 0;min-width:0"><button class="btn g" id="eaa">إضافة</button></div>`;
 const renLRow=()=>`<div style="display:flex;gap:8px;margin:6px 0"><input id="elri" value="${esc(ed.renL)}" style="flex:1 1 0;min-width:0"><button class="btn g" id="elrb">حفظ</button></div>`; const renRow=()=>`<div style="display:flex;gap:8px;margin:6px 0"><input id="eri" value="${esc(grpName(ed.renK))}" style="flex:1 1 0;min-width:0"><button class="btn g" id="erb">حفظ</button></div>`; 
-const spOf=(it,x)=>x&&x.pr!=null&&x.pr!==''&&+x.pr>=0?+x.pr:+it.price;
-const cstO=e=>e.cost!==''&&e.cost!=null&&!isNaN(+e.cost)&&+e.cost>=0?{cost:+e.cost}:{};
-const lpOf=(it,l)=>{const x=(it.sizes||[])[l.i],ce=x&&x.cq&&x.cq.find(e=>e.c===l.c);return (ce&&ce.pr!=null&&ce.pr!==''&&+ce.pr>=0)?+ce.pr:spOf(it,x)};
-const cqPrGet=(x,c)=>{const e=(x.cq||[]).find(e=>e.c===c);return e&&e.pr!=null?e.pr:''};
 const szPr=(it,x)=>spOf(it,x)!==+it.price?`<div class="sub" style="font-weight:600">${N(spOf(it,x))} ج</div>`:'';
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const hap=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};

@@ -293,6 +293,64 @@ function createLocalFirst(deps) {
   return { init, attach, db: db2, hasCache: () => cache, pending: () => q2.length, _flush: flush };
 }
 
+// src/data/money.ts
+var spOf = (it, x) => x && x.pr != null && x.pr !== "" && +x.pr >= 0 ? +x.pr : +it.price;
+var cstO = (e) => e.cost !== "" && e.cost != null && !isNaN(+e.cost) && +e.cost >= 0 ? { cost: +e.cost } : {};
+var lpOf = (it, l) => {
+  const x = (it.sizes || [])[l.i];
+  const ce = x && x.cq && x.cq.find((e) => e.c === l.c);
+  return ce && ce.pr != null && ce.pr !== "" && +ce.pr >= 0 ? +ce.pr : spOf(it, x);
+};
+var cqPrGet = (x, c) => {
+  const e = (x.cq || []).find((e2) => e2.c === c);
+  return e && e.pr != null ? e.pr : "";
+};
+var r2 = (n) => Math.round(n * 100) / 100;
+var dv = (it, l) => {
+  const o = lpOf(it, l);
+  const p = l.p === "" ? null : +l.p;
+  if (p == null || !(o > 0) || p > o || isNaN(p)) return { pct: "", amt: "" };
+  return { pct: r2((o - p) / o * 100), amt: r2(o - p) };
+};
+function alloc(c) {
+  const out = [], freeP = [], Tc = Math.round(c.T * 100);
+  c.L.forEach((o) => {
+    for (let k = 0; k < o.l.n; k++) {
+      const e = { l: o.l, it: o.it };
+      if (c.isF(o.l)) e.cents = Math.round(+o.l.p * 100);
+      else freeP.push(e);
+      out.push(e);
+    }
+  });
+  const Rc = Tc - out.filter((e) => e.cents != null).reduce((a, e) => a + e.cents, 0);
+  const W = freeP.reduce((a, e) => a + lpOf(e.it, e.l), 0);
+  if (freeP.length) {
+    if (W > 0) {
+      const ideal = freeP.map((e) => Rc * lpOf(e.it, e.l) / W);
+      const fl = ideal.map(Math.floor);
+      let rem = Rc - fl.reduce((a, b) => a + b, 0);
+      const ord2 = ideal.map((v, i) => [v - Math.floor(v), i]).sort((a, b) => b[0] - a[0]);
+      for (let k = 0; k < rem; k++) fl[ord2[k % ord2.length][1]]++;
+      freeP.forEach((e, i) => e.cents = fl[i]);
+    } else {
+      const base = Math.floor(Rc / freeP.length), rem = Rc - base * freeP.length;
+      freeP.forEach((e, i) => e.cents = base + (i < rem ? 1 : 0));
+    }
+  }
+  return out;
+}
+var walOf = (x, a) => x.pay === "wallet" ? a : x.pay === "split" && +x.price > 0 ? Math.round(a * (+x.wal || 0) / x.price * 100) / 100 : 0;
+var payTot = (S, RT) => {
+  const rf = (x) => +x.refund || 0;
+  const w = S.reduce((t, x) => t + walOf(x, x.price), 0) - RT.reduce((t, x) => t + walOf(x, rf(x)), 0);
+  const all = S.reduce((t, x) => t + x.price, 0) - RT.reduce((t, x) => t + rf(x), 0);
+  return { wallet: Math.round(w * 100) / 100, cash: Math.round((all - w) * 100) / 100 };
+};
+var splitC = (total, n) => {
+  const c = Math.round(total * 100), b = Math.floor(c / n), r = c - b * n;
+  return Array.from({ length: n }, (_, i) => (b + (i < r ? 1 : 0)) / 100);
+};
+
 // <stdin>
 var LF = createLocalFirst({ toast: (m, u) => toast(m, u) });
 (function() {
@@ -804,16 +862,6 @@ var grpName = (k) => (allGrps().find((g) => g[0] === k) || ["", ""])[1];
 var addRow = () => `<div style="display:flex;gap:8px;margin:6px 0"><input id="eai" placeholder="${ed.addMode === "l" ? "اسم المكان الجديد" : "اسم القسم الجديد"}" style="flex:1 1 0;min-width:0"><button class="btn g" id="eaa">إضافة</button></div>`;
 var renLRow = () => `<div style="display:flex;gap:8px;margin:6px 0"><input id="elri" value="${esc(ed.renL)}" style="flex:1 1 0;min-width:0"><button class="btn g" id="elrb">حفظ</button></div>`;
 var renRow = () => `<div style="display:flex;gap:8px;margin:6px 0"><input id="eri" value="${esc(grpName(ed.renK))}" style="flex:1 1 0;min-width:0"><button class="btn g" id="erb">حفظ</button></div>`;
-var spOf = (it, x) => x && x.pr != null && x.pr !== "" && +x.pr >= 0 ? +x.pr : +it.price;
-var cstO = (e) => e.cost !== "" && e.cost != null && !isNaN(+e.cost) && +e.cost >= 0 ? { cost: +e.cost } : {};
-var lpOf = (it, l) => {
-  const x = (it.sizes || [])[l.i], ce = x && x.cq && x.cq.find((e) => e.c === l.c);
-  return ce && ce.pr != null && ce.pr !== "" && +ce.pr >= 0 ? +ce.pr : spOf(it, x);
-};
-var cqPrGet = (x, c) => {
-  const e = (x.cq || []).find((e2) => e2.c === c);
-  return e && e.pr != null ? e.pr : "";
-};
 var szPr = (it, x) => spOf(it, x) !== +it.price ? `<div class="sub" style="font-weight:600">${N(spOf(it, x))} ج</div>` : "";
 var uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 var hap = (n) => {
@@ -2943,37 +2991,6 @@ function calc() {
   const T = !free.length ? fixedSum : ordAuto ? fixedSum + freeOrig : +ordT || 0;
   return { L, isF, fixedSum, free, freeOrig, orig, T, pieces: L.reduce((a, o) => a + o.l.n, 0) };
 }
-function alloc(c) {
-  const out = [], freeP = [], Tc = Math.round(c.T * 100);
-  c.L.forEach((o) => {
-    for (let k = 0; k < o.l.n; k++) {
-      const e = { l: o.l, it: o.it };
-      if (c.isF(o.l)) e.cents = Math.round(+o.l.p * 100);
-      else freeP.push(e);
-      out.push(e);
-    }
-  });
-  const Rc = Tc - out.filter((e) => e.cents != null).reduce((a, e) => a + e.cents, 0), W = freeP.reduce((a, e) => a + lpOf(e.it, e.l), 0);
-  if (freeP.length) {
-    if (W > 0) {
-      const ideal = freeP.map((e) => Rc * lpOf(e.it, e.l) / W), fl = ideal.map(Math.floor);
-      let rem = Rc - fl.reduce((a, b) => a + b, 0);
-      const ord2 = ideal.map((v, i) => [v - Math.floor(v), i]).sort((a, b) => b[0] - a[0]);
-      for (let k = 0; k < rem; k++) fl[ord2[k % ord2.length][1]]++;
-      freeP.forEach((e, i) => e.cents = fl[i]);
-    } else {
-      const base = Math.floor(Rc / freeP.length), rem = Rc - base * freeP.length;
-      freeP.forEach((e, i) => e.cents = base + (i < rem ? 1 : 0));
-    }
-  }
-  return out;
-}
-var r2 = (n) => Math.round(n * 100) / 100;
-function dv(it, l) {
-  const o = lpOf(it, l), p = l.p === "" ? null : +l.p;
-  if (p == null || !(o > 0) || p > o || isNaN(p)) return { pct: "", amt: "" };
-  return { pct: r2((o - p) / o * 100), amt: r2(o - p) };
-}
 function lineHtml(l, k) {
   const it = itOf(l), cols = colorsOf(it);
   return `<div style="border:1px solid var(--bd);border-radius:12px;padding:8px;margin-top:8px;background:var(--card)">
@@ -3417,11 +3434,6 @@ function ask(msg, ok, fn) {
     }
   };
 }
-var walOf = (x, a) => x.pay === "wallet" ? a : x.pay === "split" && +x.price > 0 ? Math.round(a * (+x.wal || 0) / x.price * 100) / 100 : 0;
-var payTot = (S, RT) => {
-  const rf = (x) => +x.refund || 0, w = S.reduce((t, x) => t + walOf(x, x.price), 0) - RT.reduce((t, x) => t + walOf(x, rf(x)), 0), all = S.reduce((t, x) => t + x.price, 0) - RT.reduce((t, x) => t + rf(x), 0);
-  return { wallet: Math.round(w * 100) / 100, cash: Math.round((all - w) * 100) / 100 };
-};
 var payLbl = (a) => {
   const p = a[0].pay;
   if (p === "wallet") return "محفظة إلكترونية";
@@ -3548,10 +3560,6 @@ async function restock(adjs) {
   }
   await Promise.all(ps);
 }
-var splitC = (total, n) => {
-  const c = Math.round(total * 100), b = Math.floor(c / n), r = c - b * n;
-  return Array.from({ length: n }, (_, i) => (b + (i < r ? 1 : 0)) / 100);
-};
 function lineGroups(units) {
   const L = /* @__PURE__ */ new Map();
   units.forEach((x) => {
