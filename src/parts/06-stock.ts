@@ -65,7 +65,6 @@ function boxPick(x,sel){const others=stk.filter(o=>o.id!==x.id);
   sheet(`<div class="nm" style="font-size:18px">انقل ${sel.size} ${sel.size===1?'صورة':'صور'} لأنهي مربع؟</div>
   ${others.length?`<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px">${others.map(o=>`<div class="card" data-tg="${o.id}">${coverH(photosOf(o))}</div>`).join('')}</div>`:'<div class="empty">مفيش مربعات تانية. استخدم "مربع جديد بالصور المختارة".</div>'}`,()=>boxOpen(x.id,sel));
   document.querySelectorAll('[data-tg]').forEach(c=>c.onclick=async()=>{const tg=stk.find(o=>o.id===c.dataset.tg);if(!tg)return;const ok=await boxMove(x,[...sel].sort((a,b)=>a-b),'to',tg);if(ok)close()})}
-const normCode=s=>String(s||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\s+/g,' ').trim();
 function stkCover(x){const ph=photosOf(x);
   if(!ph.length&&x.code&&!x.item)return `<div class="ph" style="aspect-ratio:3/2;flex-direction:column;line-height:1.15"><b style="font-size:34px;color:var(--ac);font-variant-numeric:tabular-nums">${+x.qty||1}</b><span>قطعة</span></div>`;
   return coverH(ph)}
@@ -87,9 +86,6 @@ function kcShowBind(id){const up=$('#kup'),dn=$('#kdn');if(!up||!dn)return;
     try{await db.collection('stock').doc(id).update({qty:n});stkShow(id)}catch(e){toast('فشل، جرب تاني')}};
   const qi=$('#kq');if(qi){const go=async()=>{const x=stk.find(i=>i.id===id);if(!x)return;const c=+x.qty||1,n=Math.max(1,Math.floor(+qi.value)||c);if(n===c){qi.value=c;return}hap(8);try{await db.collection('stock').doc(id).update({qty:n});stkShow(id)}catch(e){toast('فشل، جرب تاني')}};qi.onblur=go;qi.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();qi.blur()}};qi.onfocus=()=>{qi.placeholder=qi.value;qi.value=''}}
   up.onclick=()=>set(1);dn.onclick=()=>set(-1)}
-async function toStock(it){const {id,photo,photos,...rest}=it;
-  await db.collection('stock').doc(uid('k')).set({photo:photosOf(it)[0]||'',photos:photosOf(it),note:it.name,ts:Date.now(),itemId:id,item:rest});
-  await db.collection('items').doc(id).delete()}
 let stkDraft=null,stkQ=Promise.resolve();
 const dSrc=e=>e.d||e.u;
 function normG(G,n){const seen=new Set,out=[];(G||[]).forEach(l=>{const m=l.filter(i=>i<n&&!seen.has(i));m.forEach(i=>seen.add(i));if(m.length)out.push(m)});for(let i=0;i<n;i++)if(!seen.has(i))out.push([i]);return out}

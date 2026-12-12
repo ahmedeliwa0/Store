@@ -3293,6 +3293,17 @@ function createCountUp() {
   return { animAll: animAll2 };
 }
 
+// src/data/codes.ts
+var normCode = (s3) => String(s3 || "").replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/\s+/g, " ").trim();
+function createToStock(pg) {
+  async function toStock2(it) {
+    const { id, photo, photos, ...rest } = it;
+    await pg.db().collection("stock").doc(pg.uid("k")).set({ photo: pg.photosOf(it)[0] || "", photos: pg.photosOf(it), note: it.name, ts: Date.now(), itemId: id, item: rest });
+    await pg.db().collection("items").doc(id).delete();
+  }
+  return { toStock: toStock2 };
+}
+
 // src/data/version.ts
 var APP_VER = "3.11";
 
@@ -6196,7 +6207,7 @@ var RETURNS = createReturns({
   okey: (s3) => okey(s3),
   dy: (t3) => dy(t3),
   sales: () => sales,
-  normCode: (s3) => normCode(s3),
+  normCode: (s3) => normCode2(s3),
   setEditSales: (v) => {
     editSales = v;
   },
@@ -6298,7 +6309,7 @@ var BARCODE = createBarcode({
   matchesF: (it) => matchesF(it),
   searchBlob: (it) => searchBlob(it),
   norm: (s3) => norm(s3),
-  normCode: (s3) => normCode(s3),
+  normCode: (s3) => normCode2(s3),
   sheet: (h2, b, lg) => sheet(h2, b, lg),
   toolsSheet: () => toolsSheet2(),
   esc: (s3) => esc2(s3),
@@ -6538,6 +6549,9 @@ var orderRow = SALES.orderRow;
 var profTab = SALES.profTab;
 var fixList = SALES.fixList;
 var dy = SALES.dy;
+var normCode2 = normCode;
+var TOSTOCK = createToStock({ db: () => db, uid: (p) => uid(p), photosOf: (x) => photosOf(x) });
+var toStock = TOSTOCK.toStock;
 var COUNTUP = createCountUp();
 var animAll = COUNTUP.animAll;
 var STATE = createState();
@@ -6680,7 +6694,7 @@ var renderStock = STOCK.render;
 var SCANNER = createScanner({
   $: (s3) => $(s3),
   esc: (s3) => esc2(s3),
-  normCode: (s3) => normCode(s3),
+  normCode: (s3) => normCode2(s3),
   sheet: (h2, b, lg) => sheet(h2, b, lg),
   close: () => close2(),
   hap: (n2) => hap(n2)
@@ -6855,6 +6869,8 @@ Object.assign(window, {
   delDoc,
   STATE,
   animAll,
+  normCode: normCode2,
+  toStock,
   downloadCSV: downloadCSV2,
   toolsSheet: toolsSheet2,
   daysSheet,
@@ -7144,7 +7160,6 @@ function boxPick(x, sel) {
     if (ok) close2();
   });
 }
-var normCode = (s3) => String(s3 || "").replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/\s+/g, " ").trim();
 function stkCover(x) {
   const ph = photosOf(x);
   if (!ph.length && x.code && !x.item) return `<div class="ph" style="aspect-ratio:3/2;flex-direction:column;line-height:1.15"><b style="font-size:34px;color:var(--ac);font-variant-numeric:tabular-nums">${+x.qty || 1}</b><span>قطعة</span></div>`;
@@ -7159,12 +7174,12 @@ function kcBind() {
   if (!inp || !btn || !kq) return;
   let cnt = 0;
   const go = async () => {
-    const code = normCode(inp.value);
+    const code = normCode2(inp.value);
     if (!code) {
       inp.focus();
       return;
     }
-    const add = Math.min(1e5, Math.max(1, Math.floor(+normCode(kq.value)) || 1));
+    const add = Math.min(1e5, Math.max(1, Math.floor(+normCode2(kq.value)) || 1));
     inp.value = "";
     kq.value = "";
     inp.focus();
@@ -7243,11 +7258,6 @@ function kcShowBind(id) {
   }
   up.onclick = () => set(1);
   dn.onclick = () => set(-1);
-}
-async function toStock(it) {
-  const { id, photo, photos, ...rest } = it;
-  await db.collection("stock").doc(uid("k")).set({ photo: photosOf(it)[0] || "", photos: photosOf(it), note: it.name, ts: Date.now(), itemId: id, item: rest });
-  await db.collection("items").doc(id).delete();
 }
 var stkDraft = null;
 var stkQ = Promise.resolve();
