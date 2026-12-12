@@ -8410,3 +8410,74 @@ function stepBack() {
   } catch (e) {
   }
 })();
+(function() {
+  if (document.getElementById("tabcross")) return;
+  const st = document.createElement("style");
+  st.id = "tabcross";
+  st.textContent = `#tabcross{position:fixed;z-index:6;pointer-events:none;overflow:hidden;
+    background:var(--bg,#07070c);will-change:opacity}
+  #view.xfade{animation:none!important}`;
+  document.head.appendChild(st);
+  const RM = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
+  if (RM) return;
+  let ghost = null;
+  function snapshot() {
+    const stale = document.getElementById("tabcross");
+    if (stale && stale.id === "tabcross" && stale.parentNode) stale.remove();
+    const v = document.getElementById("view");
+    if (!v) return;
+    const r3 = v.getBoundingClientRect();
+    if (!r3.width || !r3.height) return;
+    const c = v.cloneNode(true);
+    c.querySelectorAll("[id]").forEach(function(n2) {
+      n2.removeAttribute("id");
+    });
+    c.removeAttribute("id");
+    const g = document.createElement("div");
+    g.id = "tabcross";
+    g.setAttribute("aria-hidden", "true");
+    g.style.left = r3.left + "px";
+    g.style.top = r3.top + "px";
+    g.style.width = r3.width + "px";
+    g.style.height = r3.height + "px";
+    g.appendChild(c);
+    document.body.appendChild(g);
+    ghost = g;
+  }
+  function cross() {
+    const v = document.getElementById("view");
+    if (v) {
+      v.classList.remove("pushin", "popin");
+      v.classList.add("xfade");
+      try {
+        v.animate(
+          [{ opacity: 0, offset: 0 }, { opacity: 0, offset: 0.28 }, { opacity: 1, offset: 1 }],
+          { duration: 270, easing: "cubic-bezier(.2,.7,.3,1)" }
+        );
+      } catch (e) {
+      }
+      setTimeout(function() {
+        v.classList.remove("xfade");
+      }, 320);
+    }
+    if (!ghost) return;
+    const g = ghost;
+    ghost = null;
+    const kill = function() {
+      if (g.parentNode) g.remove();
+    };
+    try {
+      const a = g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 110, easing: "cubic-bezier(.4,0,1,.6)" });
+      a.onfinish = kill;
+    } catch (e) {
+      kill();
+    }
+    setTimeout(kill, 260);
+  }
+  document.addEventListener("click", function(e) {
+    const t3 = e.target && e.target.closest ? e.target.closest(".tabs button") : null;
+    if (!t3) return;
+    snapshot();
+    setTimeout(cross, 0);
+  }, true);
+})();
