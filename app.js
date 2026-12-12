@@ -7529,6 +7529,21 @@ function stepBack() {
     }, 420);
   }
   let dlgOpen = false;
+  function closeDlg() {
+    dlgOpen = false;
+    try {
+      closeNow();
+    } catch (e) {
+    }
+    try {
+      if (typeof navDrop === "function") navDrop();
+    } catch (e) {
+    }
+    try {
+      if (typeof consumeGuard === "function") consumeGuard();
+    } catch (e) {
+    }
+  }
   function exitDialog() {
     dlgOpen = true;
     sheet(`<div class="nm" style="font-size:18px">هل تريد الخروج حقًا؟</div>
@@ -7536,25 +7551,19 @@ function stepBack() {
     <div style="display:flex;gap:8px;margin-top:16px">
       <button class="btn grow" id="exy" style="padding:14px;font-size:15px">نعم</button>
       <button class="btn g grow" id="exn" style="padding:14px;font-size:15px">لا</button>
-    </div>`, close);
+    </div>`, closeDlg);
     const y = document.getElementById("exy"), n2 = document.getElementById("exn");
     if (y) y.onclick = function() {
-      dlgOpen = false;
-      close();
+      closeDlg();
       tryExit();
     };
     if (n2) n2.onclick = function() {
-      dlgOpen = false;
-      close();
+      closeDlg();
     };
   }
   window.exitSwipe = function() {
     if (!dlgOpen) return false;
-    dlgOpen = false;
-    try {
-      close();
-    } catch (e) {
-    }
+    closeDlg();
     tryExit();
     return true;
   };
