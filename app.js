@@ -6885,14 +6885,16 @@ async function seedClear() {
 
   /* ---- القوائم: دخول متتابع من غير ما نلمس الماركب ---- */
   @keyframes rise{from{opacity:0;transform:translate3d(0,10px,0)}to{opacity:1;transform:none}}
-  #grid>*,#sgrid>*,#slist>*{animation:rise .26s cubic-bezier(.22,.72,.3,1) both}
-  #grid>*:nth-child(1),#sgrid>*:nth-child(1),#slist>*:nth-child(1){animation-delay:0ms}
-  #grid>*:nth-child(2),#sgrid>*:nth-child(2),#slist>*:nth-child(2){animation-delay:26ms}
-  #grid>*:nth-child(3),#sgrid>*:nth-child(3),#slist>*:nth-child(3){animation-delay:52ms}
-  #grid>*:nth-child(4),#sgrid>*:nth-child(4),#slist>*:nth-child(4){animation-delay:78ms}
-  #grid>*:nth-child(5),#sgrid>*:nth-child(5),#slist>*:nth-child(5){animation-delay:104ms}
-  #grid>*:nth-child(6),#sgrid>*:nth-child(6),#slist>*:nth-child(6){animation-delay:130ms}
-  #grid>*:nth-child(n+7),#sgrid>*:nth-child(n+7),#slist>*:nth-child(n+7){animation-delay:150ms}
+  /* first paint is never delayed: the class lands one frame after the app
+     has drawn, so what he opens to is readable at once */
+  .motion-live #grid>*,.motion-live #sgrid>*,.motion-live #slist>*{animation:rise .26s cubic-bezier(.22,.72,.3,1) both}
+  .motion-live #grid>*:nth-child(1),.motion-live #sgrid>*:nth-child(1),.motion-live #slist>*:nth-child(1){animation-delay:0ms}
+  .motion-live #grid>*:nth-child(2),.motion-live #sgrid>*:nth-child(2),.motion-live #slist>*:nth-child(2){animation-delay:26ms}
+  .motion-live #grid>*:nth-child(3),.motion-live #sgrid>*:nth-child(3),.motion-live #slist>*:nth-child(3){animation-delay:52ms}
+  .motion-live #grid>*:nth-child(4),.motion-live #sgrid>*:nth-child(4),.motion-live #slist>*:nth-child(4){animation-delay:78ms}
+  .motion-live #grid>*:nth-child(5),.motion-live #sgrid>*:nth-child(5),.motion-live #slist>*:nth-child(5){animation-delay:104ms}
+  .motion-live #grid>*:nth-child(6),.motion-live #sgrid>*:nth-child(6),.motion-live #slist>*:nth-child(6){animation-delay:130ms}
+  .motion-live #grid>*:nth-child(n+7),.motion-live #sgrid>*:nth-child(n+7),.motion-live #slist>*:nth-child(n+7){animation-delay:150ms}
 
   /* ---- هيكل عظمي بدل شاشة فاضية ---- */
   @keyframes sk{to{background-position:-200% 0}}
@@ -6901,7 +6903,7 @@ async function seedClear() {
 
   @media(prefers-reduced-motion:reduce){
     #view.pushin,#view.popin,.sh,.ov.closing,.skel,
-    #grid>*,#sgrid>*,#slist>*{animation:none!important}
+    .motion-live #grid>*,.motion-live #sgrid>*,.motion-live #slist>*{animation:none!important}
     .sh.settle{transition:none!important}
   }`;
   document.head.appendChild(st);
@@ -6912,6 +6914,83 @@ async function seedClear() {
     }
   } catch (e) {
   }
+  let live = false;
+  const arm = function() {
+    live = true;
+  };
+  ["pointerdown", "touchstart", "keydown"].forEach(function(ev) {
+    window.addEventListener(ev, arm, { once: true, capture: true, passive: true });
+  });
+  requestAnimationFrame(function() {
+    requestAnimationFrame(function() {
+      try {
+        document.documentElement.classList.add("motion-live");
+      } catch (e) {
+      }
+    });
+  });
+  const last = /* @__PURE__ */ new WeakMap();
+  function num(el) {
+    const t = String(el.textContent).replace(/[^0-9.\-]/g, "");
+    return t === "" ? null : parseFloat(t);
+  }
+  function tween(el, from, to) {
+    if (el._tw) return;
+    const t0 = performance.now(), d = 260;
+    el._tw = 1;
+    (function step(t) {
+      const k = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - k, 3);
+      const v = Math.round(from + (to - from) * e);
+      el._tw = 2;
+      el.textContent = String(v);
+      el._tw = 1;
+      if (k < 1) requestAnimationFrame(step);
+      else el._tw = 0;
+    })(t0);
+  }
+  function watch(root) {
+    if (!root || root.__mw) return;
+    root.__mw = 1;
+    const els = root.querySelectorAll(".sc b,.lt b,#pcn,.pr");
+    els.forEach(function(el) {
+      const v = num(el);
+      if (v !== null) last.set(el, v);
+    });
+    const mo = new MutationObserver(function(ms) {
+      ms.forEach(function(m) {
+        const el = m.target.nodeType === 1 ? m.target : m.target.parentElement;
+        if (!el || el._tw || !live) return;
+        if (!/^(B|SPAN|DIV)$/.test(el.tagName)) return;
+        const to = num(el), from = last.get(el);
+        if (to === null) return;
+        last.set(el, to);
+        if (from === null || from === to) return;
+        if (el.id === "pcn") {
+          el.classList.remove("pop");
+          void el.offsetWidth;
+          el.classList.add("pop");
+        }
+        if (!/^[0-9][0-9,.\-]*$/.test(String(el.textContent).trim())) return;
+        if (Math.abs(to - from) < 1) return;
+        tween(el, from, to);
+      });
+    });
+    els.forEach(function(el) {
+      mo.observe(el, { childList: true, characterData: true, subtree: true });
+    });
+  }
+  let wraf = 0;
+  new MutationObserver(function() {
+    if (wraf) return;
+    wraf = requestAnimationFrame(function() {
+      wraf = 0;
+      try {
+        watch(document.getElementById("view"));
+        watch(document.querySelector("#modal .sh"));
+      } catch (e) {
+      }
+    });
+  }).observe(document.body, { childList: true, subtree: true });
   const ORD = ["inv", "sales", "stk"];
   function idx(t) {
     try {
@@ -7044,4 +7123,17 @@ async function seedClear() {
   }
   document.addEventListener("touchend", endDrag, { passive: true });
   document.addEventListener("touchcancel", endDrag, { passive: true });
+  try {
+    if (typeof stepBack === "function") {
+      const _step = stepBack;
+      let lastStep = 0;
+      stepBack = function() {
+        const now = Date.now();
+        if (now - lastStep < 260) return false;
+        lastStep = now;
+        return _step.apply(this, arguments);
+      };
+    }
+  } catch (e) {
+  }
 })();
