@@ -482,13 +482,17 @@ startLoginWatch();
 registerServiceWorker();
 var LF = createLocalFirst({ toast: (m, u) => toast(m, u) });
 var STOCK = createStockScreen({
-  stk: () => stk, ready: () => ready, draft: () => stkDraft,
-  photosOf: (x) => photosOf(x), stkCover: (x) => stkCover(x), stkBody: (x) => stkBody(x), szT: (x) => szT(x),
+  stk: () => stk, ready: () => ready, draft: () => stkDraft, draftQ: () => stkQ,
+  setDraft: (v) => { stkDraft = v; }, setDraftQ: (v) => { stkQ = v; },
+  photosOf: (x) => photosOf(x), szT: (x) => szT(x),
   morphGrid: (g, t, k, b) => morphGrid(g, t, k, b), norm: (s) => norm(s), esc: (s) => esc(s), $: (s) => $(s),
-  dragTile: (t, f) => dragTile(t, f), stkMerge: (a, b) => stkMerge(a, b), boxOpen: (id) => boxOpen(id),
-  stkShow: (id) => stkShow(id), stkEditMenu: () => stkEditMenu(), stkAdd: () => stkAdd(),
-  stkDelIds: (ids) => stkDelIds(ids), toast: (m, u) => toast(m, u),
+  toast: (m, u) => toast(m, u), db: () => db, uid: (p) => uid(p), ask: (m, o, f) => ask(m, o, f),
+  sheet: (h, b, lg) => sheet(h, b, lg), close: () => close(), coverH: (p) => coverH(p),
+  delDoc: (c, i) => delDoc(c, i), hap: (n) => hap(n), initGal: () => initGal(), normCode: (s) => normCode(s),
+  photoNew: (f) => photoNew(f), scanSheet: (cb, t) => scanSheet(cb, t), setEd: (v) => setEd(v),
+  tot: (it) => tot(it), ROLE: () => ROLE, grpName: (k) => grpName(k), szPr: (it, x) => szPr(it, x),
 });
+
 var renderStock = STOCK.render;
 var SCANNER = createScanner({
   $: (s) => $(s), esc: (s) => esc(s), normCode: (s) => normCode(s),

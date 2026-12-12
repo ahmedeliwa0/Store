@@ -1804,7 +1804,7 @@ var szS = (t3, s3) => {
 };
 var hasAB = (x) => x.t === "both" && (x.a != null || x.b != null);
 var szT = (x) => hasAB(x) ? bothP(x.a, x.b) : szS(x.t, x.s);
-var szH = (x) => hasAB(x) ? [x.a && `<span class="mut">مقاس</span> <b>${esc2(x.a)}</b>`, x.b && `<span class="mut">عمر</span> <b>${esc2(x.b)}</b>`].filter(Boolean).join(' <span class="mut">•</span> ') : x.t === "both" ? `<span class="mut">${esc2(szS(x.t, x.s))}</span>` : `<span class="mut">${tlab(x.t)}</span> <b>${esc2(x.s)}</b>`;
+var szH2 = (x) => hasAB(x) ? [x.a && `<span class="mut">مقاس</span> <b>${esc2(x.a)}</b>`, x.b && `<span class="mut">عمر</span> <b>${esc2(x.b)}</b>`].filter(Boolean).join(' <span class="mut">•</span> ') : x.t === "both" ? `<span class="mut">${esc2(szS(x.t, x.s))}</span>` : `<span class="mut">${tlab(x.t)}</span> <b>${esc2(x.s)}</b>`;
 var cpS2 = (x) => {
   const o2 = { ...x };
   if (x.cq) o2.cq = x.cq.map((e) => ({ ...e }));
@@ -1869,7 +1869,7 @@ function coverH(l) {
 function photosOf(it) {
   return it.photos && it.photos.length ? it.photos : it.photo ? [it.photo] : [];
 }
-function gal(it) {
+function gal2(it) {
   const p = photosOf(it);
   if (!p.length) return "";
   if (p.length === 1) return `<img class="ph" style="border-radius:12px;max-height:300px" src="${esc2(p[0])}" alt="">`;
@@ -3120,8 +3120,8 @@ var IC = {
   auto: '<circle cx="12" cy="12" r="9"/><path style="fill:currentColor" d="M12 3v18a9 9 0 0 0 0-18Z"/>',
   arrow: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>'
 };
-var ic = (n2) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n2]}</svg>`;
-var ICONS = { IC, ic };
+var ic2 = (n2) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n2]}</svg>`;
+var ICONS = { IC, ic: ic2 };
 
 // src/data/theme.ts
 function createTheme(pg) {
@@ -3353,7 +3353,7 @@ function createStockScreen(d) {
     const base = filtered();
     const cardH = (x) => {
       const on = stockState.sel.has(x.id), np = d.photosOf(x).length;
-      return `<div class="card" data-s="${x.id}" style="${m === "del" && on ? "outline:3px solid var(--red);outline-offset:-3px;" : ""}">${d.stkCover(x)}${m === "del" ? `<span style="position:absolute;top:8px;inset-inline-start:8px;width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:${on ? "var(--red)" : "rgba(0,0,0,.4)"};color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700">${on ? "✓" : ""}</span>` : ""}${m === "org" && np > 1 ? `<span style="position:absolute;top:8px;inset-inline-start:8px;background:var(--ac);color:var(--acx);border-radius:10px;padding:1px 8px;font-size:12px;font-weight:700">${np} صور</span>` : ""}${d.stkBody(x)}</div>`;
+      return `<div class="card" data-s="${x.id}" style="${m === "del" && on ? "outline:3px solid var(--red);outline-offset:-3px;" : ""}">${stkCover(x)}${m === "del" ? `<span style="position:absolute;top:8px;inset-inline-start:8px;width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:${on ? "var(--red)" : "rgba(0,0,0,.4)"};color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700">${on ? "✓" : ""}</span>` : ""}${m === "org" && np > 1 ? `<span style="position:absolute;top:8px;inset-inline-start:8px;background:var(--ac);color:var(--acx);border-radius:10px;padding:1px 8px;font-size:12px;font-weight:700">${np} صور</span>` : ""}${stkBody(x)}</div>`;
     };
     const top = !m ? `<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><input id="stkq" placeholder="ابحث في المخزون بالكود أو الاسم…" value="${d.esc(search)}" style="flex:1 1 0;min-width:0">${n2 ? `<button class="btn g" id="sedit" style="padding:7px 12px;font-size:13px;border-radius:18px;white-space:nowrap">تعديل</button>` : ""}</div>
     <div class="chips" style="padding:0 0 8px">${[["all", "الكل (" + n2 + ")"], ["det", "بتفاصيل"], ["code", "كود بس"], ["noph", "من غير صور"]].map(([k, l]) => `<button class="chip ${filter === k ? "on" : ""}" data-sf="${k}">${l}</button>`).join("")}</div>` : `<div class="sub" style="margin-bottom:10px">${m === "del" ? "اضغط على القطع اللي عايز تحذفها" : "اضغط ضغطة طويلة على مربع واسحبه فوق مربع تاني علشان يتجمعوا. واضغط على أي مربع لفتحه ونقل صوره."}</div>`;
@@ -3365,10 +3365,10 @@ function createStockScreen(d) {
         if (m === "del") {
           stockState.sel.has(id) ? stockState.sel.delete(id) : stockState.sel.add(id);
           render3();
-        } else if (m === "org") d.boxOpen(id);
-        else d.stkShow(id);
+        } else if (m === "org") boxOpen(id);
+        else stkShow2(id);
       };
-      if (m === "org") d.dragTile(c, d.stkMerge);
+      if (m === "org") dragTile(c, d.stkMerge);
     };
     const shell = top + "" + bar, vw = d.$("#view"), g0 = vw.querySelector("#sgrid");
     if (g0 && shellCache === shell) {
@@ -3417,7 +3417,7 @@ function createStockScreen(d) {
       if (!ids.length) return;
       d.$("#sdelsel").disabled = true;
       try {
-        await d.stkDelIds(ids);
+        await stkDelIds(ids);
         stockState.sel.clear();
         stockState.mode = null;
         render3();
@@ -3427,7 +3427,607 @@ function createStockScreen(d) {
       }
     };
   }
-  return { render: render3 };
+  function dragTile(t3, onDrop) {
+    let timer = null, sx = 0, sy = 0, act = false, cl = null, over = null, cw = 0, chh = 0;
+    const clean = () => {
+      clearTimeout(timer);
+      if (cl) {
+        cl.remove();
+        cl = null;
+      }
+      if (over) {
+        over.style.outline = "";
+        over = null;
+      }
+      t3.style.opacity = "";
+      act = false;
+      window.__drag = 0;
+    };
+    t3.addEventListener("touchstart", (e) => {
+      if (e.touches.length !== 1) return;
+      sx = e.touches[0].clientX;
+      sy = e.touches[0].clientY;
+      act = false;
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        act = true;
+        window.__drag = 1;
+        d.hap(15);
+        const r3 = t3.getBoundingClientRect();
+        cw = r3.width;
+        chh = r3.height;
+        cl = t3.cloneNode(true);
+        cl.style.cssText = "position:fixed;z-index:60;pointer-events:none;margin:0;width:" + cw + "px;left:" + r3.left + "px;top:" + r3.top + "px;opacity:.93;transform:scale(1.06);box-shadow:0 14px 32px rgba(0,0,0,.5)";
+        document.body.appendChild(cl);
+        t3.style.opacity = ".3";
+      }, 220);
+    }, { passive: true });
+    t3.addEventListener("touchmove", (e) => {
+      const p = e.touches[0];
+      if (!act) {
+        if (Math.hypot(p.clientX - sx, p.clientY - sy) > 9) clearTimeout(timer);
+        return;
+      }
+      if (e.cancelable) e.preventDefault();
+      cl.style.left = p.clientX - cw / 2 + "px";
+      cl.style.top = p.clientY - chh / 2 + "px";
+      if (p.clientY < 150) window.scrollBy(0, -12);
+      else if (p.clientY > innerHeight - 90) window.scrollBy(0, 12);
+      const el = document.elementFromPoint(p.clientX, p.clientY), tg = el && el.closest ? el.closest("[data-s]") : null, nt = tg && tg !== t3 ? tg : null;
+      if (nt !== over) {
+        if (over) over.style.outline = "";
+        over = nt;
+        if (over) {
+          over.style.outline = "3px solid var(--ac)";
+          over.style.outlineOffset = "-3px";
+          d.hap(6);
+        }
+      }
+    }, { passive: false });
+    t3.addEventListener("touchend", (e) => {
+      if (!act) {
+        clean();
+        return;
+      }
+      if (e.cancelable) e.preventDefault();
+      const tg = over;
+      clean();
+      if (tg) onDrop(t3.dataset.s, tg.dataset.s);
+    }, { passive: false });
+    t3.addEventListener("touchcancel", clean);
+  }
+  async function stkMerge(a, b) {
+    const s3 = d.stk().find((x) => x.id === a), t3 = d.stk().find((x) => x.id === b);
+    if (!s3 || !t3 || a === b) return;
+    if (s3.item) return d.toast("القطعة دي ليها تفاصيل، افتحها وانقلها للمعرض الأول");
+    if (s3.code) return d.toast("القطعة دي ليها كود وعدد، مينفعش تتجمع");
+    const old = d.photosOf(t3), np = [...old, ...d.photosOf(s3)], { id: _, ...sd } = s3;
+    try {
+      await d.db().collection("stock").doc(b).update({ photo: np[0], photos: np });
+      await d.db().collection("stock").doc(a).delete();
+      d.toast("اتجمّعوا (" + np.length + " صور)", async () => {
+        await d.db().collection("stock").doc(a).set(sd);
+        await d.db().collection("stock").doc(b).update({ photo: old[0] || "", photos: old });
+      });
+    } catch (e) {
+      d.toast("فشل، جرب تاني");
+    }
+  }
+  async function stkDelIds(ids) {
+    if (d.ROLE() === "staff") return d.toast("مش مسموح للموظف");
+    const snap = ids.map((id) => d.stk().find((x) => x.id === id)).filter(Boolean).map((x) => {
+      const { id, ...d2 } = x;
+      return [id, d2];
+    });
+    await Promise.all(snap.map(([id]) => d.db().collection("stock").doc(id).delete()));
+    d.toast("اتحذف " + snap.length + (snap.length === 1 ? " مربع" : " مربعات"), () => Promise.all(snap.map(([id, d2]) => d2.db().collection("stock").doc(id).set(d2))));
+  }
+  function stkEditMenu() {
+    d.sheet(`<div class="nm" style="font-size:18px">تعديل المخزن</div>
+  <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
+  <button class="btn g" id="m1" style="padding:14px;font-size:16px;text-align:start">ترتيب الصور وتجميعها<br><small class="mut" style="font-weight:400">اسحب مربع فوق مربع، أو افتح مربع وانقل صوره</small></button>
+  <button class="btn g" id="m2" style="padding:14px;font-size:16px;text-align:start">اختيار وحذف<br><small class="mut" style="font-weight:400">حدد القطع اللي عايز تحذفها</small></button>
+  <button class="btn r" id="m3" style="padding:14px;font-size:16px;text-align:start">حذف كل المخزن<br><small style="font-weight:400">${d.stk().length} مربع</small></button></div>
+  <button class="btn g" id="m0" style="margin-top:12px;width:100%">إغلاق</button>`);
+    d.$("#m0").onclick = d.close;
+    d.$("#m1").onclick = () => {
+      d.close();
+      setStockMode("org");
+      render3();
+    };
+    d.$("#m2").onclick = () => {
+      d.close();
+      setStockMode("del");
+      render3();
+    };
+    d.$("#m3").onclick = () => d.ask("تمسح كل المخزن (" + d.stk().length + " مربع)؟ هيظهر زر تراجع لثواني بعد المسح.", "أيوه، امسح الكل", () => stkDelIds(d.stk().map((x) => x.id)));
+  }
+  async function boxMove(x, idxs, mode, tg) {
+    const ph = d.photosOf(x), picked = idxs.map((i3) => ph[i3]), rest = ph.filter((_, i3) => !idxs.includes(i3));
+    if (!rest.length && x.item) {
+      d.toast("القطعة دي ليها تفاصيل، سيب فيها صورة واحدة على الأقل");
+      return false;
+    }
+    const { id: xid, ...xd } = x, created = [], t3 = Date.now();
+    let tOld = null;
+    try {
+      if (mode === "new") {
+        const k = d.uid("k");
+        created.push(k);
+        await d.db().collection("stock").doc(k).set({ photo: picked[0], photos: picked, note: "", ts: t3 });
+      } else if (mode === "each") await Promise.all(picked.map((p, j) => {
+        const k = d.uid("k");
+        created.push(k);
+        return d.db().collection("stock").doc(k).set({ photo: p, photos: [p], note: "", ts: t3 + j });
+      }));
+      else if (mode === "to") {
+        tOld = d.photosOf(tg);
+        const np = [...tOld, ...picked];
+        await d.db().collection("stock").doc(tg.id).update({ photo: np[0], photos: np });
+      }
+      if (rest.length) await d.db().collection("stock").doc(xid).update({ photo: rest[0], photos: rest });
+      else await d.db().collection("stock").doc(xid).delete();
+      d.toast(mode === "del" ? "اتحذفت " + picked.length + (picked.length === 1 ? " صورة" : " صور") : "اتنقلت " + picked.length + (picked.length === 1 ? " صورة" : " صور"), async () => {
+        await d.db().collection("stock").doc(xid).set(xd);
+        await Promise.all(created.map((k) => d.db().collection("stock").doc(k).delete()));
+        if (tOld) await d.db().collection("stock").doc(tg.id).update({ photo: tOld[0] || "", photos: tOld });
+      });
+      return true;
+    } catch (e) {
+      d.toast("فشل، جرب تاني");
+      return false;
+    }
+  }
+  function boxOpen(id, sel) {
+    const x = d.stk().find((i3) => i3.id === id);
+    if (!x) return d.close();
+    const ph = d.photosOf(x);
+    sel = sel || /* @__PURE__ */ new Set();
+    const ns = sel.size;
+    d.sheet(`<div class="nm" style="font-size:18px">${d.esc(x.item && x.item.name || x.note || "مربع")} (${ph.length} ${ph.length === 1 ? "صورة" : "صور"})</div><div class="sub" style="margin-top:2px">اضغط على الصور اللي عايزها وبعدين اختار</div>
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px">${ph.map((u, i3) => `<div data-bi="${i3}" style="position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;outline:${sel.has(i3) ? "3px solid var(--ac)" : "0"};outline-offset:-3px"><img src="${d.esc(u)}" alt="" draggable="false" style="width:100%;height:100%;object-fit:cover;display:block;${sel.has(i3) ? "opacity:.65" : ""}">${sel.has(i3) ? '<span style="position:absolute;top:6px;inset-inline-start:6px;width:24px;height:24px;border-radius:50%;background:var(--ac);color:var(--acx);display:flex;align-items:center;justify-content:center;font-weight:700">✓</span>' : ""}</div>`).join("")}</div>
+  <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px">
+  ${ph.length > 1 ? `<button class="btn g" id="bnw" ${ns ? "" : "disabled"}>مربع جديد بالصور المختارة${ns ? " (" + ns + ")" : ""}</button>` : ""}
+  ${ns > 1 && ph.length > 1 ? `<button class="btn g" id="beh">كل صورة في مربع لوحدها</button>` : ""}
+  <button class="btn g" id="bmv" ${ns ? "" : "disabled"}>نقل لمربع تاني…</button>
+  <button class="btn r" id="bdl" ${ns ? "" : "disabled"}>حذف الصور المختارة</button></div>`);
+    document.querySelectorAll("[data-bi]").forEach((d2) => d2.onclick = () => {
+      const i3 = +d2.dataset.bi;
+      sel.has(i3) ? sel.delete(i3) : sel.add(i3);
+      boxOpen(id, sel);
+    });
+    const run = async (mode, tg) => {
+      const ok = await boxMove(x, [...sel].sort((a, b) => a - b), mode, tg);
+      if (ok) d.close();
+    };
+    if (d.$("#bnw")) d.$("#bnw").onclick = () => run("new");
+    if (d.$("#beh")) d.$("#beh").onclick = () => run("each");
+    d.$("#bdl").onclick = () => run("del");
+    d.$("#bmv").onclick = () => boxPick(x, sel);
+  }
+  function boxPick(x, sel) {
+    const others = d.stk().filter((o2) => o2.id !== x.id);
+    d.sheet(`<div class="nm" style="font-size:18px">انقل ${sel.size} ${sel.size === 1 ? "صورة" : "صور"} لأنهي مربع؟</div>
+  ${others.length ? `<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px">${others.map((o2) => `<div class="card" data-tg="${o2.id}">${d.coverH(d.photosOf(o2))}</div>`).join("")}</div>` : '<div class="empty">مفيش مربعات تانية. استخدم "مربع جديد بالصور المختارة".</div>'}`, () => boxOpen(x.id, sel));
+    document.querySelectorAll("[data-tg]").forEach((c) => c.onclick = async () => {
+      const tg = d.stk().find((o2) => o2.id === c.dataset.tg);
+      if (!tg) return;
+      const ok = await boxMove(x, [...sel].sort((a, b) => a - b), "to", tg);
+      if (ok) d.close();
+    });
+  }
+  function stkCover(x) {
+    const ph = d.photosOf(x);
+    if (!ph.length && x.code && !x.item) return `<div class="ph" style="aspect-ratio:3/2;flex-direction:column;line-height:1.15"><b style="font-size:34px;color:var(--ac);font-variant-numeric:tabular-nums">${+x.qty || 1}</b><span>قطعة</span></div>`;
+    return d.coverH(ph);
+  }
+  function stkBody(x) {
+    const code = x.code || x.item && x.item.code || "", nm = x.item && x.item.name || x.note || "", co = x.code && !x.item && !d.photosOf(x).length;
+    return `<div class="b">${nm || !code ? `<div class="nm">${d.esc(nm || "بدون اسم")}</div>` : ""}${x.item ? `<div class="sub">${N(x.item.price)} ج • ${d.tot(x.item)} قطعة</div>` : x.code && !co && (+x.qty || 1) > 1 ? `<div class="sub">${+x.qty} قطعة</div>` : ""}${code ? `<div style="direction:ltr;text-align:left;unicode-bidi:isolate;font-weight:700;font-size:${co ? 16 : 14}px;margin-top:${nm ? 4 : 0}px">${d.esc(code)}</div>` : ""}</div>`;
+  }
+  function kcBind() {
+    const inp = d.$("#kc"), kq = d.$("#kq"), btn = d.$("#kca"), st = d.$("#kcs");
+    if (!inp || !btn || !kq) return;
+    let cnt = 0;
+    const go = async () => {
+      const code = d.normCode(inp.value);
+      if (!code) {
+        inp.focus();
+        return;
+      }
+      const add = Math.min(1e5, Math.max(1, Math.floor(+d.normCode(kq.value)) || 1));
+      inp.value = "";
+      kq.value = "";
+      inp.focus();
+      const k = code.toLowerCase(), ex = d.stk().find((s3) => s3.code && String(s3.code).toLowerCase() === k);
+      try {
+        let n2 = add;
+        if (ex) {
+          n2 = (+ex.qty || 1) + add;
+          await d.db().collection("stock").doc(ex.id).update({ qty: n2 });
+        } else await d.db().collection("stock").doc(d.uid("k")).set({ code, qty: add, photo: "", photos: [], note: "", ts: Date.now() });
+        cnt += add;
+        d.hap(10);
+        st.style.color = ex ? "var(--amb)" : "var(--ac)";
+        st.textContent = (ex ? "اتكرر الكود " : "كود جديد ") + (ex ? ex.code : code) + " • العدد " + n2 + " • اتسجل " + cnt + " قطعة";
+      } catch (e) {
+        st.style.color = "var(--red)";
+        st.textContent = "الحفظ فشل، جرب تاني";
+      }
+    };
+    btn.onclick = go;
+    inp.onkeydown = kq.onkeydown = (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        go();
+      }
+    };
+  }
+  function kcRow(x) {
+    return `<div class="row" style="margin-top:6px"><div class="grow"><div class="sub">الكود</div><b style="direction:ltr;unicode-bidi:isolate;display:inline-block">${d.esc(x.code)}</b></div><button class="btn g" id="kdn" style="padding:6px 14px;font-size:18px">−</button><input id="kq" type="number" inputmode="numeric" enterkeyhint="done" min="1" value="${+x.qty || 1}" style="width:76px;flex:0 0 76px;min-width:0;text-align:center;font-size:18px;font-weight:700;padding:6px 4px"><button class="btn g" id="kup" style="padding:6px 14px;font-size:18px">+</button></div>`;
+  }
+  function kcShowBind(id) {
+    const up = d.$("#kup"), dn = d.$("#kdn");
+    if (!up || !dn) return;
+    const set = async (d2) => {
+      const x = d2.stk().find((i3) => i3.id === id);
+      if (!x) return;
+      const c = +x.qty || 1, n2 = Math.max(1, c + d2);
+      if (n2 === c) return;
+      d2.hap(8);
+      try {
+        await d2.db().collection("stock").doc(id).update({ qty: n2 });
+        stkShow2(id);
+      } catch (e) {
+        d2.toast("فشل، جرب تاني");
+      }
+    };
+    const qi = d.$("#kq");
+    if (qi) {
+      const go = async () => {
+        const x = d.stk().find((i3) => i3.id === id);
+        if (!x) return;
+        const c = +x.qty || 1, n2 = Math.max(1, Math.floor(+qi.value) || c);
+        if (n2 === c) {
+          qi.value = c;
+          return;
+        }
+        d.hap(8);
+        try {
+          await d.db().collection("stock").doc(id).update({ qty: n2 });
+          stkShow2(id);
+        } catch (e) {
+          d.toast("فشل، جرب تاني");
+        }
+      };
+      qi.onblur = go;
+      qi.onkeydown = (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          qi.blur();
+        }
+      };
+      qi.onfocus = () => {
+        qi.placeholder = qi.value;
+        qi.value = "";
+      };
+    }
+    up.onclick = () => set(1);
+    dn.onclick = () => set(-1);
+  }
+  const dSrc = (e) => e.d || e.u;
+  function normG(G, n2) {
+    const seen = /* @__PURE__ */ new Set(), out = [];
+    (G || []).forEach((l) => {
+      const m = l.filter((i3) => i3 < n2 && !seen.has(i3));
+      m.forEach((i3) => seen.add(i3));
+      if (m.length) out.push(m);
+    });
+    for (let i3 = 0; i3 < n2; i3++) if (!seen.has(i3)) out.push([i3]);
+    return out;
+  }
+  function dProg() {
+    const D = d.draft();
+    if (!D) return;
+    const n2 = D.items.length, dn = D.items.filter((e) => e.d || e.err).length;
+    document.querySelectorAll(".dprog").forEach((el) => {
+      el.textContent = dn < n2 ? "جاري تجهيز الصور في الخلفية (" + dn + " من " + n2 + ")…" : "الصور جاهزة ✓";
+    });
+  }
+  function draftAdd(files) {
+    if (!d.draft()) d.setDraft({ items: [], G: null, mode: null, cam: false });
+    files.forEach((f) => {
+      const e = { u: URL.createObjectURL(f), d: null, err: false };
+      e.p = d.setDraftQ(d.draftQ().then(() => d.photoNew(f)).then((dd) => {
+        e.d = dd;
+      }).catch(() => {
+        e.err = true;
+      }).then(dProg));
+      d.draft().items.push(e);
+    });
+  }
+  function draftClear() {
+    if (d.draft()) d.draft().items.forEach((e) => {
+      try {
+        URL.revokeObjectURL(e.u);
+      } catch (x) {
+      }
+    });
+    d.setDraft(null);
+  }
+  async function draftSave(groups) {
+    const items2 = d.draft().items;
+    await Promise.all(items2.map((e) => e.p));
+    const docs = groups.map((l) => l.map((i3) => items2[i3]).filter((e) => e && e.d)).filter((l) => l.length), total = groups.reduce((a, l) => a + l.length, 0), ok = docs.reduce((a, l) => a + l.length, 0), t3 = Date.now();
+    await Promise.all(docs.map((l, j) => d.db().collection("stock").doc(d.uid("k")).set({ photo: l[0].d, photos: l.map((e) => e.d), note: "", ts: t3 + j })));
+    return { boxes: docs.length, photos: ok, bad: total - ok };
+  }
+  function draftSingle() {
+    d.close();
+    d.toast("جاري حفظ الصورة…");
+    draftSave([[0]]).then((r3) => {
+      draftClear();
+      d.toast(r3.photos ? "اتضافت صورة" : "الصورة فشلت");
+    }).catch(() => d.toast("الحفظ فشل، افتح إضافة وكمّل"));
+  }
+  function stkAdd() {
+    const D = d.draft(), n2 = D ? D.items.length : 0, ls = "position:relative;margin:0;text-align:center;font-size:16px;color:var(--tx)", is = "position:absolute;inset:0;opacity:0;width:100%;height:100%";
+    d.sheet(`<div class="nm" style="font-size:18px">إضافة للمخزون</div>
+  <label>إضافة بالكود</label><div style="display:flex;gap:8px"><input id="kc" placeholder="اكتب الكود واضغط إضافة" autocomplete="off" autocapitalize="off" style="flex:1 1 0;min-width:0;width:auto"><input id="kq" type="text" inputmode="numeric" placeholder="العدد" aria-label="العدد (اختياري)" autocomplete="off" style="flex:0 0 68px;width:68px;min-width:0;text-align:center;padding:6px 4px"><button class="btn g" id="ksc" aria-label="مسح كود" style="padding:10px 12px">📷</button><button class="btn" id="kca" style="padding:10px 22px;white-space:nowrap">إضافة</button></div><div id="kcs" class="sub" style="margin:6px 0 4px;min-height:20px"></div>
+  ${n2 ? `<div style="display:flex;gap:8px;margin-top:12px"><button class="btn grow" id="sres" style="padding:12px">كمّل الصور اللي اخترتها (${n2})</button><button class="btn r" id="sdis" style="padding:12px">مسح</button></div><div class="sub dprog" style="margin-top:6px"></div>` : ""}
+  <div style="display:flex;gap:8px;margin-top:12px"><label class="btn g grow" style="${ls}">${ic("image")}من المعرض<input id="sf" type="file" accept="image/*" multiple style="${is}"></label><label class="btn g grow" style="${ls}">${ic("cam")}تصوير<input id="sf2" type="file" accept="image/*" capture="environment" style="${is}"></label></div>
+  <button class="btn g" id="sn2" style="margin-top:10px;width:100%">+ قطعة بتفاصيلها (اسم، سعر، ألوان، مقاسات)</button><button class="btn g" id="sc" style="margin-top:14px;width:100%">إغلاق</button>`);
+    dProg();
+    d.$("#sc").onclick = d.close;
+    kcBind();
+    if (d.$("#ksc")) d.$("#ksc").onclick = () => d.scanSheet((c) => {
+      const i3 = d.$("#kc");
+      if (i3) i3.value = c;
+      const b = d.$("#kca");
+      if (b) b.click();
+    }, "مسح كود الإضافة");
+    d.$("#sn2").onclick = () => {
+      d.setEd({ id: null, name: "", code: "", cat: "", color: "", price: "", photos: [], sizes: [{ s: "", q: 1 }], stockId: d.uid("k"), stockNew: true });
+      drawEd();
+    };
+    if (d.$("#sres")) d.$("#sres").onclick = () => {
+      D.cam && D.items.length ? stkCam() : stkGroup();
+    };
+    if (d.$("#sdis")) d.$("#sdis").onclick = () => {
+      draftClear();
+      stkAdd();
+    };
+    const go = (cam) => (e) => {
+      const fs = [...e.target.files];
+      e.target.value = "";
+      if (!fs.length) return;
+      draftAdd(fs);
+      const dr = d.draft();
+      if (cam) {
+        dr.cam = true;
+        stkCam();
+        return;
+      }
+      if (dr.items.length === 1) {
+        draftSingle();
+        return;
+      }
+      dr.cam = false;
+      stkGroup();
+    };
+    d.$("#sf").onchange = go(false);
+    d.$("#sf2").onchange = go(true);
+  }
+  function stkCam() {
+    const D = d.draft();
+    if (!D || !D.items.length) return stkAdd();
+    const ps = D.items;
+    D.cam = true;
+    const ls = "position:relative;margin:12px 0 0;text-align:center;font-size:16px;color:var(--tx);padding:14px", is = "position:absolute;inset:0;opacity:0;width:100%;height:100%";
+    d.sheet(`<div class="nm" style="font-size:18px">صور متصوّرة (${ps.length})</div><div class="sub dprog" style="margin-top:4px"></div>
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px">${ps.map((e, i3) => `<div style="position:relative"><img src="${d.esc(dSrc(e))}" alt="" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px"><b data-cx="${i3}" style="position:absolute;top:4px;inset-inline-end:4px;background:var(--red);color:#fff;border-radius:50%;width:24px;height:24px;text-align:center;line-height:24px;font-size:15px">×</b></div>`).join("")}</div>
+  <label class="btn g" style="${ls}">${ic("cam")}صورة تانية<input id="cf" type="file" accept="image/*" capture="environment" style="${is}"></label>
+  <button class="btn" id="cdn" style="margin-top:10px;width:100%;padding:14px;font-size:16px">${ps.length > 1 ? "تم، كمّل" : "حفظ"}</button>`, () => stkAdd());
+    dProg();
+    d.$("#cf").onchange = (e) => {
+      const f = e.target.files[0];
+      e.target.value = "";
+      if (!f) return;
+      draftAdd([f]);
+      stkCam();
+    };
+    document.querySelectorAll("[data-cx]").forEach((b) => b.onclick = () => {
+      const r3 = ps.splice(+b.dataset.cx, 1)[0];
+      try {
+        URL.revokeObjectURL(r3.u);
+      } catch (x) {
+      }
+      D.G = null;
+      ps.length ? stkCam() : (draftClear(), stkAdd());
+    });
+    d.$("#cdn").onclick = () => {
+      if (ps.length > 1) {
+        D.cam = false;
+        return stkGroup();
+      }
+      draftSingle();
+    };
+  }
+  function stkGroup() {
+    const D = d.draft();
+    if (!D || !D.items.length) return stkAdd();
+    const ps = D.items;
+    let mode = D.mode, G = normG(D.G, ps.length);
+    const setMode = (m) => {
+      mode = m;
+      G = m === "all" ? [ps.map((_, i3) => i3)] : ps.map((_, i3) => [i3]);
+      draw();
+    };
+    const tile = (l, k) => {
+      const n2 = l.length, wide = mode === "all" && n2 > 1, cols = wide ? 3 : n2 <= 1 ? 1 : n2 <= 4 ? 2 : 3, shown = l.slice(0, 9);
+      const imgs = shown.map((i3) => `<img src="${d.esc(dSrc(ps[i3]))}" alt="" draggable="false" style="width:100%;${wide ? "aspect-ratio:1;" : "height:100%;"}object-fit:cover;display:block;min-height:0">`).join("");
+      return `<div class="gt" data-k="${k}" style="position:relative;${wide ? "grid-column:1/-1;" : "aspect-ratio:1;"}border-radius:12px;overflow:hidden;border:2px solid ${n2 > 1 ? "var(--ac)" : "var(--bd)"};background:var(--card)">
+      <div style="${wide ? "" : "position:absolute;inset:0;"}display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));grid-auto-rows:${wide ? "auto" : "1fr"};gap:2px">${imgs}</div>
+      ${n2 > 1 ? `<span style="position:absolute;bottom:5px;inset-inline-start:5px;background:var(--ac);color:var(--acx);border-radius:10px;padding:1px 8px;font-size:12px;font-weight:700">${n2} صور</span>` : ""}
+      ${n2 > 1 && mode === "custom" ? `<button class="btn r" data-sp="${k}" style="position:absolute;top:5px;inset-inline-end:5px;padding:2px 10px;font-size:12px">فك</button>` : ""}</div>`;
+    };
+    const draw = () => {
+      D.mode = mode;
+      D.G = G;
+      D.cam = false;
+      const sc = d.$(".sh") ? d.$(".sh").scrollTop : 0;
+      const cs = "padding:13px 12px;font-size:15px;border-radius:14px;width:100%;text-align:start;white-space:normal;line-height:1.4";
+      d.sheet(`<div class="nm" style="font-size:18px">${ps.length} صور، تحب تضيفهم إزاي؟</div><div class="sub dprog" style="margin-top:4px"></div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
+    <button class="chip ${mode === "sep" ? "on" : ""}" data-m="sep" style="${cs}">كل صورة لوحدها<br><small class="mut">${ps.length} مربعات منفصلة في المخزون</small></button>
+    <button class="chip ${mode === "all" ? "on" : ""}" data-m="all" style="${cs}">كلهم في مربع واحد<br><small class="mut">مربع واحد فيه ${ps.length} صور</small></button>
+    <button class="chip ${mode === "custom" ? "on" : ""}" data-m="custom" style="${cs}">أنا أختار<br><small class="mut">اسحب صورة وسيبها فوق صورة تانية علشان يتجمعوا</small></button></div>
+    ${mode === "custom" ? `<div class="sub" style="margin-top:12px">اضغط على الصورة ثانية واحدة وسيبها تتحرك، واسحبها فوق الصورة اللي عايزها معاها وسيبها. الزر «فك» بيفصل المجموعة.</div>` : ""}
+    <div id="gg" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px">${G.map((l, k) => tile(l, k)).join("")}</div>
+    <button class="btn" id="gok" style="margin-top:16px;width:100%;padding:14px;font-size:16px" ${mode ? "" : "disabled"}>${mode ? "حفظ (" + G.length + (G.length === 1 ? " مربع" : " مربعات") + ")" : "اختار الأول"}</button>`, () => stkAdd());
+      const s22 = d.$(".sh");
+      if (s22) s22.scrollTop = sc;
+      dProg();
+      document.querySelectorAll("[data-m]").forEach((b) => b.onclick = () => setMode(b.dataset.m));
+      document.querySelectorAll("[data-sp]").forEach((b) => b.onclick = () => {
+        const k = +b.dataset.sp;
+        G.splice(k, 1, ...G[k].map((i3) => [i3]));
+        d.hap(10);
+        draw();
+      });
+      if (mode === "custom") document.querySelectorAll(".gt").forEach((t3) => {
+        let timer = null, sx = 0, sy = 0, act = false, cl = null, over = null, cw = 0, chh = 0;
+        const k = +t3.dataset.k;
+        const clean = () => {
+          clearTimeout(timer);
+          if (cl) {
+            cl.remove();
+            cl = null;
+          }
+          if (over) {
+            over.style.outline = "";
+            over = null;
+          }
+          t3.style.opacity = "";
+          act = false;
+        };
+        t3.addEventListener("touchstart", (e) => {
+          if (e.target.closest("[data-sp]")) return;
+          e.stopPropagation();
+          if (e.touches.length !== 1) return;
+          sx = e.touches[0].clientX;
+          sy = e.touches[0].clientY;
+          act = false;
+          clearTimeout(timer);
+          timer = setTimeout(() => {
+            act = true;
+            d.hap(15);
+            const r3 = t3.getBoundingClientRect();
+            cw = r3.width;
+            chh = r3.height;
+            cl = t3.cloneNode(true);
+            cl.style.cssText = "position:fixed;z-index:60;pointer-events:none;margin:0;width:" + cw + "px;height:" + chh + "px;left:" + r3.left + "px;top:" + r3.top + "px;opacity:.93;transform:scale(1.08);box-shadow:0 14px 32px rgba(0,0,0,.5)";
+            document.body.appendChild(cl);
+            t3.style.opacity = ".3";
+          }, 170);
+        }, { passive: true });
+        t3.addEventListener("touchmove", (e) => {
+          const p = e.touches[0];
+          if (!act) {
+            if (Math.hypot(p.clientX - sx, p.clientY - sy) > 9) clearTimeout(timer);
+            return;
+          }
+          if (e.cancelable) e.preventDefault();
+          e.stopPropagation();
+          cl.style.left = p.clientX - cw / 2 + "px";
+          cl.style.top = p.clientY - chh / 2 + "px";
+          const sh = d.$(".sh");
+          if (sh) {
+            const b = sh.getBoundingClientRect();
+            if (p.clientY < b.top + 70) sh.scrollTop -= 10;
+            else if (p.clientY > b.bottom - 70) sh.scrollTop += 10;
+          }
+          const el = document.elementFromPoint(p.clientX, p.clientY), tg = el && el.closest ? el.closest(".gt") : null, nt = tg && tg !== t3 ? tg : null;
+          if (nt !== over) {
+            if (over) over.style.outline = "";
+            over = nt;
+            if (over) {
+              over.style.outline = "3px solid var(--ac)";
+              over.style.outlineOffset = "2px";
+              d.hap(6);
+            }
+          }
+        }, { passive: false });
+        const end = (e) => {
+          if (!act) {
+            clean();
+            return;
+          }
+          e.stopPropagation();
+          const tg = over;
+          clean();
+          if (tg) {
+            const to = +tg.dataset.k;
+            if (to !== k && G[to] && G[k]) {
+              G[to] = [...G[to], ...G[k]];
+              G.splice(k, 1);
+              d.hap([10, 30, 10]);
+              draw();
+            }
+          }
+        };
+        t3.addEventListener("touchend", end);
+        t3.addEventListener("touchcancel", clean);
+      });
+      d.$("#gok").onclick = async () => {
+        if (!mode) return;
+        const b = d.$("#gok");
+        b.disabled = true;
+        if (D.items.some((e) => !e.d && !e.err)) b.textContent = "مستني تجهيز الصور…";
+        try {
+          const r3 = await draftSave(G);
+          draftClear();
+          d.toast(r3.photos ? "اتضافت " + r3.photos + " صور في " + r3.boxes + (r3.boxes === 1 ? " مربع" : " مربعات") + (r3.bad ? " (فشلت " + r3.bad + ")" : "") : "الصور فشلت");
+          d.close();
+        } catch (e) {
+          d.toast("الحفظ فشل، جرب تاني");
+          b.disabled = false;
+          draw();
+        }
+      };
+    };
+    draw();
+  }
+  function stkShow2(id) {
+    const x = d.stk().find((i3) => i3.id === id);
+    if (!x) return d.close();
+    const it = x.item;
+    d.sheet(`${gal(x)}
+  ${it ? `<div class="row"><div class="grow"><div class="nm" style="font-size:18px">${d.esc(it.name)}</div><div class="sub">${d.esc([it.cat, it.color, it.code && "كود " + it.code].filter(Boolean).join(" • "))}</div></div><div class="pr" style="font-size:18px">${N(it.price)} ج</div></div>
+  ${it.loc || it.grp ? `<div class="sub" style="margin:6px 0;font-weight:600">${[it.loc && "القسم " + it.loc, it.grp && d.grpName(it.grp)].filter(Boolean).join(" • ")}</div>` : ""}
+  ${(it.sizes || []).map((s3) => `<div class="row"><div class="grow">${szH(s3)}${d.szPr(it, s3)}${s3.cq ? `<div class="sub">${s3.cq.map((e) => d.esc(e.c) + " " + e.q).join(" • ")}</div>` : ""}</div><span class="q" style="min-width:64px;white-space:nowrap">${s3.q} <small style="font-weight:400">قطعة</small></span></div>`).join("")}` : `${x.code ? kcRow(x) : ""}<div class="sub" style="margin:10px 0">${d.esc(x.note || (x.code ? "" : "لسه مفيش تفاصيل للقطعة دي"))}</div>`}
+  <div style="display:flex;gap:8px;margin-top:14px"><button class="btn grow" id="sm">نقل للمعرض</button><button class="btn g grow" id="se">${it ? "تعديل التفاصيل" : "إضافة التفاصيل"}</button></div>
+  <div style="display:flex;gap:8px;margin-top:10px"><button class="btn g grow" id="sx">إغلاق</button><button class="btn r" id="sd">حذف</button></div>`);
+    d.initGal();
+    d.$("#sx").onclick = d.close;
+    kcShowBind(id);
+    const phs = x.photos && x.photos.length ? x.photos : x.photo ? [x.photo] : [];
+    d.$("#se").onclick = () => {
+      d.setEd({ ...it ? JSON.parse(JSON.stringify(it)) : { name: x.note || "", code: x.code || "", cat: "", color: "", price: "", sizes: [{ s: "", q: +x.qty || 1 }] }, id: null, photos: [...phs], stockId: id });
+      drawEd();
+    };
+    d.$("#sd").onclick = () => d.ask("تحذف القطعة دي من المخزون؟", "أيوه، احذف", () => d.delDoc("stock", id));
+    d.$("#sm").onclick = () => {
+      if (it) {
+        d.setEd({ ...JSON.parse(JSON.stringify(it)), id: null, restoreId: x.itemId, photos: [...phs], fromStock: id });
+      } else d.setEd({ id: null, name: x.note || "", code: x.code || "", cat: "", color: "", price: "", photos: [...phs], sizes: [{ s: "", q: +x.qty || 1 }], fromStock: id });
+      drawEd();
+    };
+  }
+  return {
+    render: render3,
+    page: { stkAdd, stkShow: stkShow2, stkEditMenu, stkDelIds, stkMerge, boxOpen, dragTile, stkCover, stkBody, normG, stkCam, stkGroup, kcBind, kcRow, kcShowBind, draftAdd, draftClear, draftSave, draftSingle, boxMove, boxPick, dProg, dSrc }
+  };
 }
 
 // src/screens/scanner.ts
@@ -3706,7 +4306,7 @@ function createSheets(d) {
   const $2 = d.$;
   const esc3 = d.esc;
   const N3 = d.N;
-  const ic3 = d.ic;
+  const ic4 = d.ic;
   const hap2 = d.hap;
   const toast2 = d.toast;
   const uid2 = d.uid;
@@ -3717,7 +4317,7 @@ function createSheets(d) {
   const colorsOf2 = d.colorsOf;
   const cqGet2 = d.cqGet;
   const cqPrGet2 = d.cqPrGet;
-  const szH2 = d.szH;
+  const szH3 = d.szH;
   const szPr2 = d.szPr;
   const szList2 = d.szList;
   const saveSz2 = d.saveSz;
@@ -3736,7 +4336,7 @@ function createSheets(d) {
   const ensureCodes2 = d.ensureCodes;
   const bcBlock2 = d.bcBlock;
   const bcBind2 = d.bcBind;
-  const gal2 = d.gal;
+  const gal3 = d.gal;
   const scanSheet2 = d.scanSheet;
   const stkShow2 = d.stkShow;
   const addRow2 = d.addRow;
@@ -3752,7 +4352,7 @@ function createSheets(d) {
     lockS2(1);
     const f = b || close3;
     navPush2(b);
-    $2("#modal").innerHTML = `<div class="ov${fresh ? " ovin" : ""}"><div class="sh${lg ? " lg" : ""}${fresh ? " shin" : ""}"><div class="bkbar"><button class="btn g" id="sback">${ic3("arrow")}رجوع</button></div>${h2}</div></div>`;
+    $2("#modal").innerHTML = `<div class="ov${fresh ? " ovin" : ""}"><div class="sh${lg ? " lg" : ""}${fresh ? " shin" : ""}"><div class="bkbar"><button class="btn g" id="sback">${ic4("arrow")}رجوع</button></div>${h2}</div></div>`;
     $2("#sback").onclick = () => {
       if (typeof stepBack2 === "function" && stepBack2()) return;
       try {
@@ -3829,10 +4429,10 @@ function createSheets(d) {
         show2._busy = 0;
       });
     }
-    sheet2(`${gal2(it)}
+    sheet2(`${gal3(it)}
   <div class="row"><div class="grow"><div class="nm" style="font-size:18px">${esc3(it.name)}</div><div class="sub">${esc3([it.cat, it.color, it.code && "كود " + it.code].filter(Boolean).join(" • "))}</div></div><div class="pr" style="font-size:18px">${N3(it.price)} ج</div></div>
   ${it.loc || it.grp ? `<div class="sub" style="margin:6px 0;font-weight:600">${[it.loc && "القسم " + it.loc, it.grp && grpName2(it.grp)].filter(Boolean).join(" • ")}</div>` : ""}
-  ${(it.sizes || []).map((x, i3) => `<div class="row"><div class="grow">${szH2(x)}${szPr2(it, x)}${x.cq ? `<div class="sub">${x.cq.map((e) => esc3(e.c) + " " + e.q).join(" • ")}</div>` : ""}</div><span class="q ${x.q < 1 ? "z" : x.q <= 1 ? "l" : ""}" style="min-width:64px;white-space:nowrap">${x.q} <small style="font-weight:400">قطعة</small></span><button class="btn" data-i="${i3}" ${x.q < 1 ? "disabled" : ""}>بيع</button></div>`).join("") || '<div class="empty">مفيش مقاسات</div>'}
+  ${(it.sizes || []).map((x, i3) => `<div class="row"><div class="grow">${szH3(x)}${szPr2(it, x)}${x.cq ? `<div class="sub">${x.cq.map((e) => esc3(e.c) + " " + e.q).join(" • ")}</div>` : ""}</div><span class="q ${x.q < 1 ? "z" : x.q <= 1 ? "l" : ""}" style="min-width:64px;white-space:nowrap">${x.q} <small style="font-weight:400">قطعة</small></span><button class="btn" data-i="${i3}" ${x.q < 1 ? "disabled" : ""}>بيع</button></div>`).join("") || '<div class="empty">مفيش مقاسات</div>'}
   ${bcBlock2(it)}
   <div style="display:flex;gap:8px;margin-top:14px"><button class="btn g grow" id="ed" style="font-size:13px;padding:7px 10px">تعديل</button><button class="btn g grow" id="cl" style="font-size:13px;padding:7px 10px">إغلاق</button></div>
   <div style="display:flex;gap:8px;margin-top:8px"><button class="btn g grow" id="tk" style="font-size:13px;padding:7px 10px">إرسال للمخزون</button><button class="btn r" id="dl2" style="font-size:13px;padding:7px 10px">حذف</button></div>`);
@@ -3847,7 +4447,7 @@ function createSheets(d) {
   function edit2(id) {
     const it = id ? d.items().find((i3) => i3.id === id) : null;
     ed = it ? JSON.parse(JSON.stringify(it)) : { id: null, name: "", code: "", cat: "", color: "", price: "", photo: "", sizes: [{ s: "", q: 1 }] };
-    drawEd2();
+    drawEd3();
   }
   function sync() {
     if (!ed || !$2("#ec")) return;
@@ -3864,7 +4464,7 @@ function createSheets(d) {
     const w = el.scrollWidth + 8 + (el.list ? 34 : 0);
     el.style.width = Math.max(110, w) + "px";
   }
-  function drawEd2() {
+  function drawEd3() {
     const y0 = ytop2("#as");
     if (!ed.cols) ed.cols = colorsOf2(ed);
     if (!ed.photos) ed.photos = ed.photo ? [ed.photo] : [];
@@ -3874,7 +4474,7 @@ function createSheets(d) {
     const cats = [...new Set(d.items().map((i3) => i3.cat).filter(Boolean))];
     sheet2(`<div class="nm" style="font-size:18px">${ed.stockId ? ed.stockNew ? "قطعة جديدة في المخزون" : "تعديل تفاصيل المخزون" : ed.id ? "تعديل القطعة" : "قطعة جديدة"}</div>
   <div style="display:flex;gap:8px;overflow-x:auto;margin-top:10px">${ed.photos.map((u, i3) => `<div style="position:relative;flex:0 0 84px"><img data-pc="${i3}" src="${esc3(u)}" style="width:84px;height:84px;object-fit:cover;border-radius:10px;border:2px solid ${i3 ? "var(--bd)" : "var(--ac)"}" alt=""><b data-px="${i3}" style="position:absolute;top:2px;right:2px;background:var(--red);color:#fff;border-radius:50%;width:22px;height:22px;text-align:center;line-height:22px;font-size:14px">×</b>${i3 ? "" : '<span class="tag" style="top:auto;bottom:4px;right:4px;left:auto;font-size:11px">الرئيسية</span>'}</div>`).join("")}</div>${ed.photos.length > 1 ? "" : ""}
-  <label>الصورة</label><div style="display:flex;gap:8px"><label class="btn g grow" style="position:relative;margin:0;text-align:center;font-size:16px;color:var(--tx)">${ic3("image")}من المعرض<input id="ef" type="file" accept="image/*" multiple style="position:absolute;inset:0;opacity:0;width:100%;height:100%"></label><label class="btn g grow" style="position:relative;margin:0;text-align:center;font-size:16px;color:var(--tx)">${ic3("cam")}تصوير<input id="ef2" type="file" accept="image/*" capture="environment" style="position:absolute;inset:0;opacity:0;width:100%;height:100%"></label></div>
+  <label>الصورة</label><div style="display:flex;gap:8px"><label class="btn g grow" style="position:relative;margin:0;text-align:center;font-size:16px;color:var(--tx)">${ic4("image")}من المعرض<input id="ef" type="file" accept="image/*" multiple style="position:absolute;inset:0;opacity:0;width:100%;height:100%"></label><label class="btn g grow" style="position:relative;margin:0;text-align:center;font-size:16px;color:var(--tx)">${ic4("cam")}تصوير<input id="ef2" type="file" accept="image/*" capture="environment" style="position:absolute;inset:0;opacity:0;width:100%;height:100%"></label></div>
   <div style="display:flex;gap:8px"><div style="flex:1 1 0;min-width:0"><label>الاسم</label><input id="ec" value="${esc3(ed.cat || ed.name)}" placeholder="بناطيل، تيشيرتات…"></div><div style="flex:1 1 0;min-width:0"><label>الكود</label><div style="display:flex;gap:6px"><input id="ecd" value="${esc3(ed.code || "")}" style="flex:1 1 0;min-width:0"><button type="button" class="btn g" id="escd" aria-label="مسح كود" style="padding:8px 10px">📷</button></div></div></div>
   <label style="display:flex;justify-content:space-between;align-items:center;gap:8px">الألوان <button type="button" class="chip" id="ecqp" style="font-size:12px">${ed.cqP ? "أسعار لكل لون ✓" : "سعر لكل لون"}</button></label><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px">${ed.cols.map((c, i3) => `<span class="chip on">${esc3(c)} <b data-rc="${i3}" style="padding:0 4px">×</b></span>`).join("")}</div>${ed.cols.length === 1 && /\s/.test(ed.cols[0]) ? `<div class="dis" style="margin-bottom:6px">لو "${esc3(ed.cols[0])}" لونين، امسحها (×) وضيف كل لون لوحده.</div>` : ""}<div style="display:flex;gap:8px"><input id="ecl" value="${esc3(ed.cl || "")}" style="flex:0 0 150px;width:150px;min-width:0"><button class="btn g" id="acl" style="white-space:nowrap">+ لون</button></div>
   <div style="display:flex;gap:8px"><div style="flex:1 1 0;min-width:0"><label>سعر البيع (ج)</label><input id="epr" type="number" inputmode="decimal" value="${esc3(ed.price)}"></div><div style="flex:1 1 0;min-width:0"><label>سعر الشراء (ج)</label><input id="ecs" type="number" inputmode="decimal" value="${esc3(ed.cost == null ? "" : ed.cost)}"></div></div><div id="epf" class="sub" style="margin:6px 0 2px;min-height:18px"></div>
@@ -3933,7 +4533,7 @@ function createSheets(d) {
           toast2("الصورة فشلت (" + (x && x.message || "") + ")");
         }
       }
-      drawEd2();
+      drawEd3();
     };
     $2("#ef").onchange = pick;
     $2("#ef2").onchange = pick;
@@ -3944,33 +4544,33 @@ function createSheets(d) {
       if (i3) {
         const [u] = ed.photos.splice(i3, 1);
         ed.photos.unshift(u);
-        drawEd2();
+        drawEd3();
       }
     });
     document.querySelectorAll("[data-px]").forEach((b) => b.onclick = () => {
       sync();
       ed.photos.splice(+b.dataset.px, 1);
-      drawEd2();
+      drawEd3();
     });
     $2("#as").onclick = () => {
       sync();
       ed.sizes.push({ s: "", q: 1, t: (ed.sizes[ed.sizes.length - 1] || {}).t || "size" });
-      drawEd2();
+      drawEd3();
     };
     if ($2("#esz")) $2("#esz").onclick = () => {
       sync();
-      openSizes2(drawEd2);
+      openSizes2(drawEd3);
     };
     if ($2("#ecqp")) $2("#ecqp").onclick = () => {
       sync();
       ed.cqP = !ed.cqP;
-      drawEd2();
+      drawEd3();
     };
     if ($2("#escd")) $2("#escd").onclick = () => {
       sync();
       scanSheet2((c) => {
         ed.code = c;
-        drawEd2();
+        drawEd3();
       }, "مسح كود القطعة");
     };
     document.querySelectorAll("[data-szq]").forEach((b) => b.onclick = () => {
@@ -3978,11 +4578,11 @@ function createSheets(d) {
       const v = b.dataset.szq;
       if ((ed.sizes || []).some((x) => norm2(x.s) === norm2(v))) return toast2("المقاس موجود");
       ed.sizes.push({ s: v, q: 0, t: "size" });
-      drawEd2();
+      drawEd3();
     });
     document.querySelectorAll(".st").forEach((s3) => s3.onchange = () => {
       sync();
-      drawEd2();
+      drawEd3();
     });
     $2("#acl").onclick = () => {
       sync();
@@ -3991,7 +4591,7 @@ function createSheets(d) {
         ed.cols.push(v);
         ed.cl = "";
       }
-      drawEd2();
+      drawEd3();
     };
     $2("#ecl").onkeydown = (e) => {
       if (e.key === "Enter") {
@@ -4004,7 +4604,7 @@ function createSheets(d) {
       ed.renK = null;
       ed.renL = null;
       ed.addMode = ed.addMode === b.dataset.add ? null : b.dataset.add;
-      drawEd2();
+      drawEd3();
       const i3 = $2("#eai");
       if (i3) i3.focus();
     });
@@ -4030,7 +4630,7 @@ function createSheets(d) {
           }
           CFG.v = nc;
           ed.addMode = null;
-          drawEd2();
+          drawEd3();
           try {
             await d.db().collection("cfg").doc("lists").set(nc);
           } catch (e) {
@@ -4054,7 +4654,7 @@ function createSheets(d) {
       sync();
       if (ed.loc === n2) ed.loc = "";
       CFG.v = { ...CFG.v, locs: (CFG.v.locs || []).filter((x) => x !== n2), hl: d.LOCS().includes(n2) ? [...CFG.v.hl || [], n2] : CFG.v.hl || [] };
-      drawEd2();
+      drawEd3();
       try {
         await d.db().collection("cfg").doc("lists").set(CFG.v);
       } catch (x) {
@@ -4068,7 +4668,7 @@ function createSheets(d) {
       ed.renL = ed.loc;
       ed.renK = null;
       ed.addMode = null;
-      drawEd2();
+      drawEd3();
     });
     {
       const eb = $2("#elrb");
@@ -4078,14 +4678,14 @@ function createSheets(d) {
           if (!n2) return;
           if (n2 === o2) {
             ed.renL = null;
-            return drawEd2();
+            return drawEd3();
           }
           if (allLocs2().includes(n2)) return toast2("الاسم ده موجود");
           sync();
           CFG.v = { ...CFG.v, locs: d.LOCS().includes(o2) ? [...CFG.v.locs || [], n2] : (CFG.v.locs || []).map((x) => x === o2 ? n2 : x), hl: d.LOCS().includes(o2) ? [...CFG.v.hl || [], o2] : CFG.v.hl || [] };
           if (ed.loc === o2) ed.loc = n2;
           ed.renL = null;
-          drawEd2();
+          drawEd3();
           try {
             await d.db().collection("cfg").doc("lists").set(CFG.v);
             await Promise.all([...d.items().filter((i3) => i3.loc === o2).map((i3) => d.db().collection("items").doc(i3.id).update({ loc: n2 })), ...d.stk().filter((x) => x.item && x.item.loc === o2).map((x) => d.db().collection("stock").doc(x.id).update({ item: { ...x.item, loc: n2 } }))]);
@@ -4109,7 +4709,7 @@ function createSheets(d) {
       ed.renK = ed.grp;
       ed.renL = null;
       ed.addMode = null;
-      drawEd2();
+      drawEd3();
     });
     {
       const erb = $2("#erb");
@@ -4121,7 +4721,7 @@ function createSheets(d) {
           sync();
           CFG.v = d.GRPS().some((g) => g[0] === k) ? { ...CFG.v, gn: { ...CFG.v.gn || {}, [k]: n2 } } : { ...CFG.v, grps: (CFG.v.grps || []).map((g) => g.k === k ? { ...g, n: n2 } : g) };
           ed.renK = null;
-          drawEd2();
+          drawEd3();
           try {
             await d.db().collection("cfg").doc("lists").set(CFG.v);
           } catch (x) {
@@ -4145,7 +4745,7 @@ function createSheets(d) {
       sync();
       if (ed.grp === k) ed.grp = "";
       CFG.v = { ...CFG.v, grps: (CFG.v.grps || []).filter((g) => g.k !== k), hg: d.GRPS().some((g) => g[0] === k) ? [...CFG.v.hg || [], k] : CFG.v.hg || [] };
-      drawEd2();
+      drawEd3();
       try {
         await d.db().collection("cfg").doc("lists").set(CFG.v);
       } catch (x) {
@@ -4155,22 +4755,22 @@ function createSheets(d) {
     document.querySelectorAll("[data-el]").forEach((b) => b.onclick = () => {
       sync();
       ed.loc = ed.loc === b.dataset.el ? "" : b.dataset.el;
-      drawEd2();
+      drawEd3();
     });
     document.querySelectorAll("[data-eg]").forEach((b) => b.onclick = () => {
       sync();
       ed.grp = ed.grp === b.dataset.eg ? "" : b.dataset.eg;
-      drawEd2();
+      drawEd3();
     });
     document.querySelectorAll("[data-rc]").forEach((b) => b.onclick = () => {
       sync();
       ed.cols.splice(+b.dataset.rc, 1);
-      drawEd2();
+      drawEd3();
     });
     document.querySelectorAll("[data-d]").forEach((b) => b.onclick = () => {
       sync();
       ed.sizes.splice(+b.dataset.d, 1);
-      drawEd2();
+      drawEd3();
     });
     $2("#cn").onclick = () => ed.id ? show2(ed.id) : ed.stockId && !ed.stockNew ? stkShow2(ed.stockId) : close3();
     const svRun = async () => {
@@ -4332,7 +4932,7 @@ function createSheets(d) {
     edit: edit2,
     sync,
     fitIn,
-    drawEd: drawEd2,
+    drawEd: drawEd3,
     photo,
     photoNew: photoNew2,
     ask: ask2,
@@ -5922,7 +6522,7 @@ var SHEETS = createSheets({
   $: (s3) => $(s3),
   esc: (s3) => esc2(s3),
   N: (n2) => N2(n2),
-  ic: (n2) => ic2(n2),
+  ic: (n2) => ic3(n2),
   hap: (n2) => hap(n2),
   toast: (m, u) => toast(m, u),
   uid: (p) => uid(p),
@@ -5944,7 +6544,7 @@ var SHEETS = createSheets({
   colorsOf: (it) => colorsOf(it),
   cqGet: (x, c) => cqGet(x, c),
   cqPrGet: (x, c) => cqPrGet(x, c),
-  szH: (x) => szH(x),
+  szH: (x) => szH2(x),
   szPr: (it, x) => szPr(it, x),
   szList: () => szList(),
   saveSz: (x, sc) => saveSz(x, sc),
@@ -5963,7 +6563,7 @@ var SHEETS = createSheets({
   ensureCodes: (it) => ensureCodes(it),
   bcBlock: (it) => bcBlock(it),
   bcBind: (it) => bcBind(it),
-  gal: (it) => gal(it),
+  gal: (it) => gal2(it),
   scanSheet: (cb, t3) => scanSheet(cb, t3),
   stkShow: (id) => stkShow(id),
   addRow: () => addRow(),
@@ -5975,7 +6575,7 @@ var close2 = SHEETS.close;
 var closeNow = SHEETS.closeNow;
 var show = SHEETS.show;
 var edit = SHEETS.edit;
-var drawEd = SHEETS.drawEd;
+var drawEd2 = SHEETS.drawEd;
 var photoNew = SHEETS.photoNew;
 var ask = SHEETS.ask;
 var initGal = SHEETS.initGal;
@@ -6177,7 +6777,7 @@ var GALLERY = createGallery({
   colorsOf: (it) => colorsOf(it),
   coverH: (ph) => coverH(ph),
   photosOf: (x) => photosOf(x),
-  ic: (n2) => ic2(n2),
+  ic: (n2) => ic3(n2),
   toast: (m, u) => toast(m, u),
   setH: (el, h2, after) => setH(el, h2, after),
   morphGrid: (g, t3, k, b) => morphGrid(g, t3, k, b),
@@ -6237,7 +6837,7 @@ var TOOLS = createTools({
   days: () => days,
   sheet: (h2, b, lg) => sheet(h2, b, lg),
   esc: (s3) => esc2(s3),
-  ic: (n2) => ic2(n2),
+  ic: (n2) => ic3(n2),
   dayBar: () => dayBar(),
   THM: () => THM(),
   setTheme: (t3) => setTheme(t3),
@@ -6349,7 +6949,7 @@ var SHAPE = createShape({
   printCSS: () => printCSS(),
   drawBarcode: (cv, t3, o2) => drawBarcode(cv, t3, o2),
   setEd: (v) => setEd(v),
-  drawEd: () => drawEd(),
+  drawEd: () => drawEd2(),
   scanSheet: (cb, t3) => scanSheet(cb, t3),
   sheet: (h2, b, lg) => sheet(h2, b, lg),
   close: () => close2()
@@ -6590,7 +7190,7 @@ var THM = THEME.THM;
 var applyTheme = THEME.applyTheme;
 var setTheme = THEME.setTheme;
 var IC2 = ICONS.IC;
-var ic2 = ICONS.ic;
+var ic3 = ICONS.ic;
 var FIREBASE = createFirebase({ ready: () => ready });
 var SYNC = createSync({
   state: {
@@ -6677,22 +7277,37 @@ var STOCK = createStockScreen({
   stk: () => stk,
   ready: () => ready,
   draft: () => stkDraft,
+  draftQ: () => stkQ,
+  setDraft: (v) => {
+    stkDraft = v;
+  },
+  setDraftQ: (v) => {
+    stkQ = v;
+  },
   photosOf: (x) => photosOf(x),
-  stkCover: (x) => stkCover(x),
-  stkBody: (x) => stkBody(x),
   szT: (x) => szT(x),
   morphGrid: (g, t3, k, b) => morphGrid(g, t3, k, b),
   norm: (s3) => norm(s3),
   esc: (s3) => esc2(s3),
   $: (s3) => $(s3),
-  dragTile: (t3, f) => dragTile(t3, f),
-  stkMerge: (a, b) => stkMerge(a, b),
-  boxOpen: (id) => boxOpen(id),
-  stkShow: (id) => stkShow(id),
-  stkEditMenu: () => stkEditMenu(),
-  stkAdd: () => stkAdd(),
-  stkDelIds: (ids) => stkDelIds(ids),
-  toast: (m, u) => toast(m, u)
+  toast: (m, u) => toast(m, u),
+  db: () => db,
+  uid: (p) => uid(p),
+  ask: (m, o2, f) => ask(m, o2, f),
+  sheet: (h2, b, lg) => sheet(h2, b, lg),
+  close: () => close2(),
+  coverH: (p) => coverH(p),
+  delDoc: (c, i3) => delDoc(c, i3),
+  hap: (n2) => hap(n2),
+  initGal: () => initGal(),
+  normCode: (s3) => normCode2(s3),
+  photoNew: (f) => photoNew(f),
+  scanSheet: (cb, t3) => scanSheet(cb, t3),
+  setEd: (v) => setEd(v),
+  tot: (it) => tot(it),
+  ROLE: () => ROLE,
+  grpName: (k) => grpName(k),
+  szPr: (it, x) => szPr(it, x)
 });
 var renderStock = STOCK.render;
 var SCANNER = createScanner({
@@ -6727,7 +7342,7 @@ Object.assign(window, {
   closeNow,
   show,
   edit,
-  drawEd,
+  drawEd: drawEd2,
   photoNew,
   getEd,
   setEd,
@@ -6805,7 +7420,7 @@ Object.assign(window, {
   szS,
   hasAB,
   szT,
-  szH,
+  szH: szH2,
   cpS: cpS2,
   cqGet,
   cqAdd,
@@ -6814,7 +7429,7 @@ Object.assign(window, {
   saveSz,
   coverH,
   photosOf,
-  gal,
+  gal: gal2,
   colorsOf,
   lineGroups,
   lineLabel,
@@ -6864,7 +7479,7 @@ Object.assign(window, {
   SYNC,
   FIREBASE,
   IC: IC2,
-  ic: ic2,
+  ic: ic3,
   THEME,
   THM,
   applyTheme,
@@ -6975,603 +7590,7 @@ window.addEventListener("resize", () => {
 });
 var RELV = { inv: ["items", "cfg"], stk: ["stock"], sales: ["sales", "days", "expenses"] };
 SYNC.start();
-function dragTile(t3, onDrop) {
-  let timer = null, sx = 0, sy = 0, act = false, cl = null, over = null, cw = 0, chh = 0;
-  const clean = () => {
-    clearTimeout(timer);
-    if (cl) {
-      cl.remove();
-      cl = null;
-    }
-    if (over) {
-      over.style.outline = "";
-      over = null;
-    }
-    t3.style.opacity = "";
-    act = false;
-    window.__drag = 0;
-  };
-  t3.addEventListener("touchstart", (e) => {
-    if (e.touches.length !== 1) return;
-    sx = e.touches[0].clientX;
-    sy = e.touches[0].clientY;
-    act = false;
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      act = true;
-      window.__drag = 1;
-      hap(15);
-      const r3 = t3.getBoundingClientRect();
-      cw = r3.width;
-      chh = r3.height;
-      cl = t3.cloneNode(true);
-      cl.style.cssText = "position:fixed;z-index:60;pointer-events:none;margin:0;width:" + cw + "px;left:" + r3.left + "px;top:" + r3.top + "px;opacity:.93;transform:scale(1.06);box-shadow:0 14px 32px rgba(0,0,0,.5)";
-      document.body.appendChild(cl);
-      t3.style.opacity = ".3";
-    }, 220);
-  }, { passive: true });
-  t3.addEventListener("touchmove", (e) => {
-    const p = e.touches[0];
-    if (!act) {
-      if (Math.hypot(p.clientX - sx, p.clientY - sy) > 9) clearTimeout(timer);
-      return;
-    }
-    if (e.cancelable) e.preventDefault();
-    cl.style.left = p.clientX - cw / 2 + "px";
-    cl.style.top = p.clientY - chh / 2 + "px";
-    if (p.clientY < 150) window.scrollBy(0, -12);
-    else if (p.clientY > innerHeight - 90) window.scrollBy(0, 12);
-    const el = document.elementFromPoint(p.clientX, p.clientY), tg = el && el.closest ? el.closest("[data-s]") : null, nt = tg && tg !== t3 ? tg : null;
-    if (nt !== over) {
-      if (over) over.style.outline = "";
-      over = nt;
-      if (over) {
-        over.style.outline = "3px solid var(--ac)";
-        over.style.outlineOffset = "-3px";
-        hap(6);
-      }
-    }
-  }, { passive: false });
-  t3.addEventListener("touchend", (e) => {
-    if (!act) {
-      clean();
-      return;
-    }
-    if (e.cancelable) e.preventDefault();
-    const tg = over;
-    clean();
-    if (tg) onDrop(t3.dataset.s, tg.dataset.s);
-  }, { passive: false });
-  t3.addEventListener("touchcancel", clean);
-}
-async function stkMerge(a, b) {
-  const s3 = stk.find((x) => x.id === a), t3 = stk.find((x) => x.id === b);
-  if (!s3 || !t3 || a === b) return;
-  if (s3.item) return toast("القطعة دي ليها تفاصيل، افتحها وانقلها للمعرض الأول");
-  if (s3.code) return toast("القطعة دي ليها كود وعدد، مينفعش تتجمع");
-  const old = photosOf(t3), np = [...old, ...photosOf(s3)], { id: _, ...sd } = s3;
-  try {
-    await db.collection("stock").doc(b).update({ photo: np[0], photos: np });
-    await db.collection("stock").doc(a).delete();
-    toast("اتجمّعوا (" + np.length + " صور)", async () => {
-      await db.collection("stock").doc(a).set(sd);
-      await db.collection("stock").doc(b).update({ photo: old[0] || "", photos: old });
-    });
-  } catch (e) {
-    toast("فشل، جرب تاني");
-  }
-}
-async function stkDelIds(ids) {
-  if (ROLE === "staff") return toast("مش مسموح للموظف");
-  const snap = ids.map((id) => stk.find((x) => x.id === id)).filter(Boolean).map((x) => {
-    const { id, ...d } = x;
-    return [id, d];
-  });
-  await Promise.all(snap.map(([id]) => db.collection("stock").doc(id).delete()));
-  toast("اتحذف " + snap.length + (snap.length === 1 ? " مربع" : " مربعات"), () => Promise.all(snap.map(([id, d]) => db.collection("stock").doc(id).set(d))));
-}
-function stkEditMenu() {
-  sheet(`<div class="nm" style="font-size:18px">تعديل المخزن</div>
-  <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
-  <button class="btn g" id="m1" style="padding:14px;font-size:16px;text-align:start">ترتيب الصور وتجميعها<br><small class="mut" style="font-weight:400">اسحب مربع فوق مربع، أو افتح مربع وانقل صوره</small></button>
-  <button class="btn g" id="m2" style="padding:14px;font-size:16px;text-align:start">اختيار وحذف<br><small class="mut" style="font-weight:400">حدد القطع اللي عايز تحذفها</small></button>
-  <button class="btn r" id="m3" style="padding:14px;font-size:16px;text-align:start">حذف كل المخزن<br><small style="font-weight:400">${stk.length} مربع</small></button></div>
-  <button class="btn g" id="m0" style="margin-top:12px;width:100%">إغلاق</button>`);
-  $("#m0").onclick = close2;
-  $("#m1").onclick = () => {
-    close2();
-    setStockMode("org");
-    renderStock();
-  };
-  $("#m2").onclick = () => {
-    close2();
-    setStockMode("del");
-    renderStock();
-  };
-  $("#m3").onclick = () => ask("تمسح كل المخزن (" + stk.length + " مربع)؟ هيظهر زر تراجع لثواني بعد المسح.", "أيوه، امسح الكل", () => stkDelIds(stk.map((x) => x.id)));
-}
-async function boxMove(x, idxs, mode, tg) {
-  const ph = photosOf(x), picked = idxs.map((i3) => ph[i3]), rest = ph.filter((_, i3) => !idxs.includes(i3));
-  if (!rest.length && x.item) {
-    toast("القطعة دي ليها تفاصيل، سيب فيها صورة واحدة على الأقل");
-    return false;
-  }
-  const { id: xid, ...xd } = x, created = [], t3 = Date.now();
-  let tOld = null;
-  try {
-    if (mode === "new") {
-      const k = uid("k");
-      created.push(k);
-      await db.collection("stock").doc(k).set({ photo: picked[0], photos: picked, note: "", ts: t3 });
-    } else if (mode === "each") await Promise.all(picked.map((p, j) => {
-      const k = uid("k");
-      created.push(k);
-      return db.collection("stock").doc(k).set({ photo: p, photos: [p], note: "", ts: t3 + j });
-    }));
-    else if (mode === "to") {
-      tOld = photosOf(tg);
-      const np = [...tOld, ...picked];
-      await db.collection("stock").doc(tg.id).update({ photo: np[0], photos: np });
-    }
-    if (rest.length) await db.collection("stock").doc(xid).update({ photo: rest[0], photos: rest });
-    else await db.collection("stock").doc(xid).delete();
-    toast(mode === "del" ? "اتحذفت " + picked.length + (picked.length === 1 ? " صورة" : " صور") : "اتنقلت " + picked.length + (picked.length === 1 ? " صورة" : " صور"), async () => {
-      await db.collection("stock").doc(xid).set(xd);
-      await Promise.all(created.map((k) => db.collection("stock").doc(k).delete()));
-      if (tOld) await db.collection("stock").doc(tg.id).update({ photo: tOld[0] || "", photos: tOld });
-    });
-    return true;
-  } catch (e) {
-    toast("فشل، جرب تاني");
-    return false;
-  }
-}
-function boxOpen(id, sel) {
-  const x = stk.find((i3) => i3.id === id);
-  if (!x) return close2();
-  const ph = photosOf(x);
-  sel = sel || /* @__PURE__ */ new Set();
-  const ns = sel.size;
-  sheet(`<div class="nm" style="font-size:18px">${esc2(x.item && x.item.name || x.note || "مربع")} (${ph.length} ${ph.length === 1 ? "صورة" : "صور"})</div><div class="sub" style="margin-top:2px">اضغط على الصور اللي عايزها وبعدين اختار</div>
-  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px">${ph.map((u, i3) => `<div data-bi="${i3}" style="position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;outline:${sel.has(i3) ? "3px solid var(--ac)" : "0"};outline-offset:-3px"><img src="${esc2(u)}" alt="" draggable="false" style="width:100%;height:100%;object-fit:cover;display:block;${sel.has(i3) ? "opacity:.65" : ""}">${sel.has(i3) ? '<span style="position:absolute;top:6px;inset-inline-start:6px;width:24px;height:24px;border-radius:50%;background:var(--ac);color:var(--acx);display:flex;align-items:center;justify-content:center;font-weight:700">✓</span>' : ""}</div>`).join("")}</div>
-  <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px">
-  ${ph.length > 1 ? `<button class="btn g" id="bnw" ${ns ? "" : "disabled"}>مربع جديد بالصور المختارة${ns ? " (" + ns + ")" : ""}</button>` : ""}
-  ${ns > 1 && ph.length > 1 ? `<button class="btn g" id="beh">كل صورة في مربع لوحدها</button>` : ""}
-  <button class="btn g" id="bmv" ${ns ? "" : "disabled"}>نقل لمربع تاني…</button>
-  <button class="btn r" id="bdl" ${ns ? "" : "disabled"}>حذف الصور المختارة</button></div>`);
-  document.querySelectorAll("[data-bi]").forEach((d) => d.onclick = () => {
-    const i3 = +d.dataset.bi;
-    sel.has(i3) ? sel.delete(i3) : sel.add(i3);
-    boxOpen(id, sel);
-  });
-  const run = async (mode, tg) => {
-    const ok = await boxMove(x, [...sel].sort((a, b) => a - b), mode, tg);
-    if (ok) close2();
-  };
-  if ($("#bnw")) $("#bnw").onclick = () => run("new");
-  if ($("#beh")) $("#beh").onclick = () => run("each");
-  $("#bdl").onclick = () => run("del");
-  $("#bmv").onclick = () => boxPick(x, sel);
-}
-function boxPick(x, sel) {
-  const others = stk.filter((o2) => o2.id !== x.id);
-  sheet(`<div class="nm" style="font-size:18px">انقل ${sel.size} ${sel.size === 1 ? "صورة" : "صور"} لأنهي مربع؟</div>
-  ${others.length ? `<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px">${others.map((o2) => `<div class="card" data-tg="${o2.id}">${coverH(photosOf(o2))}</div>`).join("")}</div>` : '<div class="empty">مفيش مربعات تانية. استخدم "مربع جديد بالصور المختارة".</div>'}`, () => boxOpen(x.id, sel));
-  document.querySelectorAll("[data-tg]").forEach((c) => c.onclick = async () => {
-    const tg = stk.find((o2) => o2.id === c.dataset.tg);
-    if (!tg) return;
-    const ok = await boxMove(x, [...sel].sort((a, b) => a - b), "to", tg);
-    if (ok) close2();
-  });
-}
-function stkCover(x) {
-  const ph = photosOf(x);
-  if (!ph.length && x.code && !x.item) return `<div class="ph" style="aspect-ratio:3/2;flex-direction:column;line-height:1.15"><b style="font-size:34px;color:var(--ac);font-variant-numeric:tabular-nums">${+x.qty || 1}</b><span>قطعة</span></div>`;
-  return coverH(ph);
-}
-function stkBody(x) {
-  const code = x.code || x.item && x.item.code || "", nm = x.item && x.item.name || x.note || "", co = x.code && !x.item && !photosOf(x).length;
-  return `<div class="b">${nm || !code ? `<div class="nm">${esc2(nm || "بدون اسم")}</div>` : ""}${x.item ? `<div class="sub">${N2(x.item.price)} ج • ${tot(x.item)} قطعة</div>` : x.code && !co && (+x.qty || 1) > 1 ? `<div class="sub">${+x.qty} قطعة</div>` : ""}${code ? `<div style="direction:ltr;text-align:left;unicode-bidi:isolate;font-weight:700;font-size:${co ? 16 : 14}px;margin-top:${nm ? 4 : 0}px">${esc2(code)}</div>` : ""}</div>`;
-}
-function kcBind() {
-  const inp = $("#kc"), kq = $("#kq"), btn = $("#kca"), st = $("#kcs");
-  if (!inp || !btn || !kq) return;
-  let cnt = 0;
-  const go = async () => {
-    const code = normCode2(inp.value);
-    if (!code) {
-      inp.focus();
-      return;
-    }
-    const add = Math.min(1e5, Math.max(1, Math.floor(+normCode2(kq.value)) || 1));
-    inp.value = "";
-    kq.value = "";
-    inp.focus();
-    const k = code.toLowerCase(), ex = stk.find((s3) => s3.code && String(s3.code).toLowerCase() === k);
-    try {
-      let n2 = add;
-      if (ex) {
-        n2 = (+ex.qty || 1) + add;
-        await db.collection("stock").doc(ex.id).update({ qty: n2 });
-      } else await db.collection("stock").doc(uid("k")).set({ code, qty: add, photo: "", photos: [], note: "", ts: Date.now() });
-      cnt += add;
-      hap(10);
-      st.style.color = ex ? "var(--amb)" : "var(--ac)";
-      st.textContent = (ex ? "اتكرر الكود " : "كود جديد ") + (ex ? ex.code : code) + " • العدد " + n2 + " • اتسجل " + cnt + " قطعة";
-    } catch (e) {
-      st.style.color = "var(--red)";
-      st.textContent = "الحفظ فشل، جرب تاني";
-    }
-  };
-  btn.onclick = go;
-  inp.onkeydown = kq.onkeydown = (e) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      go();
-    }
-  };
-}
-function kcRow(x) {
-  return `<div class="row" style="margin-top:6px"><div class="grow"><div class="sub">الكود</div><b style="direction:ltr;unicode-bidi:isolate;display:inline-block">${esc2(x.code)}</b></div><button class="btn g" id="kdn" style="padding:6px 14px;font-size:18px">−</button><input id="kq" type="number" inputmode="numeric" enterkeyhint="done" min="1" value="${+x.qty || 1}" style="width:76px;flex:0 0 76px;min-width:0;text-align:center;font-size:18px;font-weight:700;padding:6px 4px"><button class="btn g" id="kup" style="padding:6px 14px;font-size:18px">+</button></div>`;
-}
-function kcShowBind(id) {
-  const up = $("#kup"), dn = $("#kdn");
-  if (!up || !dn) return;
-  const set = async (d) => {
-    const x = stk.find((i3) => i3.id === id);
-    if (!x) return;
-    const c = +x.qty || 1, n2 = Math.max(1, c + d);
-    if (n2 === c) return;
-    hap(8);
-    try {
-      await db.collection("stock").doc(id).update({ qty: n2 });
-      stkShow(id);
-    } catch (e) {
-      toast("فشل، جرب تاني");
-    }
-  };
-  const qi = $("#kq");
-  if (qi) {
-    const go = async () => {
-      const x = stk.find((i3) => i3.id === id);
-      if (!x) return;
-      const c = +x.qty || 1, n2 = Math.max(1, Math.floor(+qi.value) || c);
-      if (n2 === c) {
-        qi.value = c;
-        return;
-      }
-      hap(8);
-      try {
-        await db.collection("stock").doc(id).update({ qty: n2 });
-        stkShow(id);
-      } catch (e) {
-        toast("فشل، جرب تاني");
-      }
-    };
-    qi.onblur = go;
-    qi.onkeydown = (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        qi.blur();
-      }
-    };
-    qi.onfocus = () => {
-      qi.placeholder = qi.value;
-      qi.value = "";
-    };
-  }
-  up.onclick = () => set(1);
-  dn.onclick = () => set(-1);
-}
-var dSrc = (e) => e.d || e.u;
-function normG(G, n2) {
-  const seen = /* @__PURE__ */ new Set(), out = [];
-  (G || []).forEach((l) => {
-    const m = l.filter((i3) => i3 < n2 && !seen.has(i3));
-    m.forEach((i3) => seen.add(i3));
-    if (m.length) out.push(m);
-  });
-  for (let i3 = 0; i3 < n2; i3++) if (!seen.has(i3)) out.push([i3]);
-  return out;
-}
-function dProg() {
-  const D = stkDraft;
-  if (!D) return;
-  const n2 = D.items.length, dn = D.items.filter((e) => e.d || e.err).length;
-  document.querySelectorAll(".dprog").forEach((el) => {
-    el.textContent = dn < n2 ? "جاري تجهيز الصور في الخلفية (" + dn + " من " + n2 + ")…" : "الصور جاهزة ✓";
-  });
-}
-function draftAdd(files) {
-  if (!stkDraft) stkDraft = { items: [], G: null, mode: null, cam: false };
-  files.forEach((f) => {
-    const e = { u: URL.createObjectURL(f), d: null, err: false };
-    e.p = stkQ = stkQ.then(() => photoNew(f)).then((d) => {
-      e.d = d;
-    }).catch(() => {
-      e.err = true;
-    }).then(dProg);
-    stkDraft.items.push(e);
-  });
-}
-function draftClear() {
-  if (stkDraft) stkDraft.items.forEach((e) => {
-    try {
-      URL.revokeObjectURL(e.u);
-    } catch (x) {
-    }
-  });
-  stkDraft = null;
-}
-async function draftSave(groups) {
-  const items2 = stkDraft.items;
-  await Promise.all(items2.map((e) => e.p));
-  const docs = groups.map((l) => l.map((i3) => items2[i3]).filter((e) => e && e.d)).filter((l) => l.length), total = groups.reduce((a, l) => a + l.length, 0), ok = docs.reduce((a, l) => a + l.length, 0), t3 = Date.now();
-  await Promise.all(docs.map((l, j) => db.collection("stock").doc(uid("k")).set({ photo: l[0].d, photos: l.map((e) => e.d), note: "", ts: t3 + j })));
-  return { boxes: docs.length, photos: ok, bad: total - ok };
-}
-function draftSingle() {
-  close2();
-  toast("جاري حفظ الصورة…");
-  draftSave([[0]]).then((r3) => {
-    draftClear();
-    toast(r3.photos ? "اتضافت صورة" : "الصورة فشلت");
-  }).catch(() => toast("الحفظ فشل، افتح إضافة وكمّل"));
-}
-function stkAdd() {
-  const D = stkDraft, n2 = D ? D.items.length : 0, ls = "position:relative;margin:0;text-align:center;font-size:16px;color:var(--tx)", is = "position:absolute;inset:0;opacity:0;width:100%;height:100%";
-  sheet(`<div class="nm" style="font-size:18px">إضافة للمخزون</div>
-  <label>إضافة بالكود</label><div style="display:flex;gap:8px"><input id="kc" placeholder="اكتب الكود واضغط إضافة" autocomplete="off" autocapitalize="off" style="flex:1 1 0;min-width:0;width:auto"><input id="kq" type="text" inputmode="numeric" placeholder="العدد" aria-label="العدد (اختياري)" autocomplete="off" style="flex:0 0 68px;width:68px;min-width:0;text-align:center;padding:6px 4px"><button class="btn g" id="ksc" aria-label="مسح كود" style="padding:10px 12px">📷</button><button class="btn" id="kca" style="padding:10px 22px;white-space:nowrap">إضافة</button></div><div id="kcs" class="sub" style="margin:6px 0 4px;min-height:20px"></div>
-  ${n2 ? `<div style="display:flex;gap:8px;margin-top:12px"><button class="btn grow" id="sres" style="padding:12px">كمّل الصور اللي اخترتها (${n2})</button><button class="btn r" id="sdis" style="padding:12px">مسح</button></div><div class="sub dprog" style="margin-top:6px"></div>` : ""}
-  <div style="display:flex;gap:8px;margin-top:12px"><label class="btn g grow" style="${ls}">${ic2("image")}من المعرض<input id="sf" type="file" accept="image/*" multiple style="${is}"></label><label class="btn g grow" style="${ls}">${ic2("cam")}تصوير<input id="sf2" type="file" accept="image/*" capture="environment" style="${is}"></label></div>
-  <button class="btn g" id="sn2" style="margin-top:10px;width:100%">+ قطعة بتفاصيلها (اسم، سعر، ألوان، مقاسات)</button><button class="btn g" id="sc" style="margin-top:14px;width:100%">إغلاق</button>`);
-  dProg();
-  $("#sc").onclick = close2;
-  kcBind();
-  if ($("#ksc")) $("#ksc").onclick = () => scanSheet((c) => {
-    const i3 = $("#kc");
-    if (i3) i3.value = c;
-    const b = $("#kca");
-    if (b) b.click();
-  }, "مسح كود الإضافة");
-  $("#sn2").onclick = () => {
-    setEd({ id: null, name: "", code: "", cat: "", color: "", price: "", photos: [], sizes: [{ s: "", q: 1 }], stockId: uid("k"), stockNew: true });
-    drawEd();
-  };
-  if ($("#sres")) $("#sres").onclick = () => {
-    D.cam && D.items.length ? stkCam() : stkGroup();
-  };
-  if ($("#sdis")) $("#sdis").onclick = () => {
-    draftClear();
-    stkAdd();
-  };
-  const go = (cam) => (e) => {
-    const fs = [...e.target.files];
-    e.target.value = "";
-    if (!fs.length) return;
-    draftAdd(fs);
-    const d = stkDraft;
-    if (cam) {
-      d.cam = true;
-      stkCam();
-      return;
-    }
-    if (d.items.length === 1) {
-      draftSingle();
-      return;
-    }
-    d.cam = false;
-    stkGroup();
-  };
-  $("#sf").onchange = go(false);
-  $("#sf2").onchange = go(true);
-}
-function stkCam() {
-  const D = stkDraft;
-  if (!D || !D.items.length) return stkAdd();
-  const ps = D.items;
-  D.cam = true;
-  const ls = "position:relative;margin:12px 0 0;text-align:center;font-size:16px;color:var(--tx);padding:14px", is = "position:absolute;inset:0;opacity:0;width:100%;height:100%";
-  sheet(`<div class="nm" style="font-size:18px">صور متصوّرة (${ps.length})</div><div class="sub dprog" style="margin-top:4px"></div>
-  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px">${ps.map((e, i3) => `<div style="position:relative"><img src="${esc2(dSrc(e))}" alt="" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px"><b data-cx="${i3}" style="position:absolute;top:4px;inset-inline-end:4px;background:var(--red);color:#fff;border-radius:50%;width:24px;height:24px;text-align:center;line-height:24px;font-size:15px">×</b></div>`).join("")}</div>
-  <label class="btn g" style="${ls}">${ic2("cam")}صورة تانية<input id="cf" type="file" accept="image/*" capture="environment" style="${is}"></label>
-  <button class="btn" id="cdn" style="margin-top:10px;width:100%;padding:14px;font-size:16px">${ps.length > 1 ? "تم، كمّل" : "حفظ"}</button>`, () => stkAdd());
-  dProg();
-  $("#cf").onchange = (e) => {
-    const f = e.target.files[0];
-    e.target.value = "";
-    if (!f) return;
-    draftAdd([f]);
-    stkCam();
-  };
-  document.querySelectorAll("[data-cx]").forEach((b) => b.onclick = () => {
-    const r3 = ps.splice(+b.dataset.cx, 1)[0];
-    try {
-      URL.revokeObjectURL(r3.u);
-    } catch (x) {
-    }
-    D.G = null;
-    ps.length ? stkCam() : (draftClear(), stkAdd());
-  });
-  $("#cdn").onclick = () => {
-    if (ps.length > 1) {
-      D.cam = false;
-      return stkGroup();
-    }
-    draftSingle();
-  };
-}
-function stkGroup() {
-  const D = stkDraft;
-  if (!D || !D.items.length) return stkAdd();
-  const ps = D.items;
-  let mode = D.mode, G = normG(D.G, ps.length);
-  const setMode = (m) => {
-    mode = m;
-    G = m === "all" ? [ps.map((_, i3) => i3)] : ps.map((_, i3) => [i3]);
-    draw();
-  };
-  const tile = (l, k) => {
-    const n2 = l.length, wide = mode === "all" && n2 > 1, cols = wide ? 3 : n2 <= 1 ? 1 : n2 <= 4 ? 2 : 3, shown = l.slice(0, 9);
-    const imgs = shown.map((i3) => `<img src="${esc2(dSrc(ps[i3]))}" alt="" draggable="false" style="width:100%;${wide ? "aspect-ratio:1;" : "height:100%;"}object-fit:cover;display:block;min-height:0">`).join("");
-    return `<div class="gt" data-k="${k}" style="position:relative;${wide ? "grid-column:1/-1;" : "aspect-ratio:1;"}border-radius:12px;overflow:hidden;border:2px solid ${n2 > 1 ? "var(--ac)" : "var(--bd)"};background:var(--card)">
-      <div style="${wide ? "" : "position:absolute;inset:0;"}display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));grid-auto-rows:${wide ? "auto" : "1fr"};gap:2px">${imgs}</div>
-      ${n2 > 1 ? `<span style="position:absolute;bottom:5px;inset-inline-start:5px;background:var(--ac);color:var(--acx);border-radius:10px;padding:1px 8px;font-size:12px;font-weight:700">${n2} صور</span>` : ""}
-      ${n2 > 1 && mode === "custom" ? `<button class="btn r" data-sp="${k}" style="position:absolute;top:5px;inset-inline-end:5px;padding:2px 10px;font-size:12px">فك</button>` : ""}</div>`;
-  };
-  const draw = () => {
-    D.mode = mode;
-    D.G = G;
-    D.cam = false;
-    const sc = $(".sh") ? $(".sh").scrollTop : 0;
-    const cs = "padding:13px 12px;font-size:15px;border-radius:14px;width:100%;text-align:start;white-space:normal;line-height:1.4";
-    sheet(`<div class="nm" style="font-size:18px">${ps.length} صور، تحب تضيفهم إزاي؟</div><div class="sub dprog" style="margin-top:4px"></div>
-    <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
-    <button class="chip ${mode === "sep" ? "on" : ""}" data-m="sep" style="${cs}">كل صورة لوحدها<br><small class="mut">${ps.length} مربعات منفصلة في المخزون</small></button>
-    <button class="chip ${mode === "all" ? "on" : ""}" data-m="all" style="${cs}">كلهم في مربع واحد<br><small class="mut">مربع واحد فيه ${ps.length} صور</small></button>
-    <button class="chip ${mode === "custom" ? "on" : ""}" data-m="custom" style="${cs}">أنا أختار<br><small class="mut">اسحب صورة وسيبها فوق صورة تانية علشان يتجمعوا</small></button></div>
-    ${mode === "custom" ? `<div class="sub" style="margin-top:12px">اضغط على الصورة ثانية واحدة وسيبها تتحرك، واسحبها فوق الصورة اللي عايزها معاها وسيبها. الزر «فك» بيفصل المجموعة.</div>` : ""}
-    <div id="gg" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px">${G.map((l, k) => tile(l, k)).join("")}</div>
-    <button class="btn" id="gok" style="margin-top:16px;width:100%;padding:14px;font-size:16px" ${mode ? "" : "disabled"}>${mode ? "حفظ (" + G.length + (G.length === 1 ? " مربع" : " مربعات") + ")" : "اختار الأول"}</button>`, () => stkAdd());
-    const s22 = $(".sh");
-    if (s22) s22.scrollTop = sc;
-    dProg();
-    document.querySelectorAll("[data-m]").forEach((b) => b.onclick = () => setMode(b.dataset.m));
-    document.querySelectorAll("[data-sp]").forEach((b) => b.onclick = () => {
-      const k = +b.dataset.sp;
-      G.splice(k, 1, ...G[k].map((i3) => [i3]));
-      hap(10);
-      draw();
-    });
-    if (mode === "custom") document.querySelectorAll(".gt").forEach((t3) => {
-      let timer = null, sx = 0, sy = 0, act = false, cl = null, over = null, cw = 0, chh = 0;
-      const k = +t3.dataset.k;
-      const clean = () => {
-        clearTimeout(timer);
-        if (cl) {
-          cl.remove();
-          cl = null;
-        }
-        if (over) {
-          over.style.outline = "";
-          over = null;
-        }
-        t3.style.opacity = "";
-        act = false;
-      };
-      t3.addEventListener("touchstart", (e) => {
-        if (e.target.closest("[data-sp]")) return;
-        e.stopPropagation();
-        if (e.touches.length !== 1) return;
-        sx = e.touches[0].clientX;
-        sy = e.touches[0].clientY;
-        act = false;
-        clearTimeout(timer);
-        timer = setTimeout(() => {
-          act = true;
-          hap(15);
-          const r3 = t3.getBoundingClientRect();
-          cw = r3.width;
-          chh = r3.height;
-          cl = t3.cloneNode(true);
-          cl.style.cssText = "position:fixed;z-index:60;pointer-events:none;margin:0;width:" + cw + "px;height:" + chh + "px;left:" + r3.left + "px;top:" + r3.top + "px;opacity:.93;transform:scale(1.08);box-shadow:0 14px 32px rgba(0,0,0,.5)";
-          document.body.appendChild(cl);
-          t3.style.opacity = ".3";
-        }, 170);
-      }, { passive: true });
-      t3.addEventListener("touchmove", (e) => {
-        const p = e.touches[0];
-        if (!act) {
-          if (Math.hypot(p.clientX - sx, p.clientY - sy) > 9) clearTimeout(timer);
-          return;
-        }
-        if (e.cancelable) e.preventDefault();
-        e.stopPropagation();
-        cl.style.left = p.clientX - cw / 2 + "px";
-        cl.style.top = p.clientY - chh / 2 + "px";
-        const sh = $(".sh");
-        if (sh) {
-          const b = sh.getBoundingClientRect();
-          if (p.clientY < b.top + 70) sh.scrollTop -= 10;
-          else if (p.clientY > b.bottom - 70) sh.scrollTop += 10;
-        }
-        const el = document.elementFromPoint(p.clientX, p.clientY), tg = el && el.closest ? el.closest(".gt") : null, nt = tg && tg !== t3 ? tg : null;
-        if (nt !== over) {
-          if (over) over.style.outline = "";
-          over = nt;
-          if (over) {
-            over.style.outline = "3px solid var(--ac)";
-            over.style.outlineOffset = "2px";
-            hap(6);
-          }
-        }
-      }, { passive: false });
-      const end = (e) => {
-        if (!act) {
-          clean();
-          return;
-        }
-        e.stopPropagation();
-        const tg = over;
-        clean();
-        if (tg) {
-          const to = +tg.dataset.k;
-          if (to !== k && G[to] && G[k]) {
-            G[to] = [...G[to], ...G[k]];
-            G.splice(k, 1);
-            hap([10, 30, 10]);
-            draw();
-          }
-        }
-      };
-      t3.addEventListener("touchend", end);
-      t3.addEventListener("touchcancel", clean);
-    });
-    $("#gok").onclick = async () => {
-      if (!mode) return;
-      const b = $("#gok");
-      b.disabled = true;
-      if (D.items.some((e) => !e.d && !e.err)) b.textContent = "مستني تجهيز الصور…";
-      try {
-        const r3 = await draftSave(G);
-        draftClear();
-        toast(r3.photos ? "اتضافت " + r3.photos + " صور في " + r3.boxes + (r3.boxes === 1 ? " مربع" : " مربعات") + (r3.bad ? " (فشلت " + r3.bad + ")" : "") : "الصور فشلت");
-        close2();
-      } catch (e) {
-        toast("الحفظ فشل، جرب تاني");
-        b.disabled = false;
-        draw();
-      }
-    };
-  };
-  draw();
-}
-function stkShow(id) {
-  const x = stk.find((i3) => i3.id === id);
-  if (!x) return close2();
-  const it = x.item;
-  sheet(`${gal(x)}
-  ${it ? `<div class="row"><div class="grow"><div class="nm" style="font-size:18px">${esc2(it.name)}</div><div class="sub">${esc2([it.cat, it.color, it.code && "كود " + it.code].filter(Boolean).join(" • "))}</div></div><div class="pr" style="font-size:18px">${N2(it.price)} ج</div></div>
-  ${it.loc || it.grp ? `<div class="sub" style="margin:6px 0;font-weight:600">${[it.loc && "القسم " + it.loc, it.grp && grpName(it.grp)].filter(Boolean).join(" • ")}</div>` : ""}
-  ${(it.sizes || []).map((s3) => `<div class="row"><div class="grow">${szH(s3)}${szPr(it, s3)}${s3.cq ? `<div class="sub">${s3.cq.map((e) => esc2(e.c) + " " + e.q).join(" • ")}</div>` : ""}</div><span class="q" style="min-width:64px;white-space:nowrap">${s3.q} <small style="font-weight:400">قطعة</small></span></div>`).join("")}` : `${x.code ? kcRow(x) : ""}<div class="sub" style="margin:10px 0">${esc2(x.note || (x.code ? "" : "لسه مفيش تفاصيل للقطعة دي"))}</div>`}
-  <div style="display:flex;gap:8px;margin-top:14px"><button class="btn grow" id="sm">نقل للمعرض</button><button class="btn g grow" id="se">${it ? "تعديل التفاصيل" : "إضافة التفاصيل"}</button></div>
-  <div style="display:flex;gap:8px;margin-top:10px"><button class="btn g grow" id="sx">إغلاق</button><button class="btn r" id="sd">حذف</button></div>`);
-  initGal();
-  $("#sx").onclick = close2;
-  kcShowBind(id);
-  const phs = x.photos && x.photos.length ? x.photos : x.photo ? [x.photo] : [];
-  $("#se").onclick = () => {
-    setEd({ ...it ? JSON.parse(JSON.stringify(it)) : { name: x.note || "", code: x.code || "", cat: "", color: "", price: "", sizes: [{ s: "", q: +x.qty || 1 }] }, id: null, photos: [...phs], stockId: id });
-    drawEd();
-  };
-  $("#sd").onclick = () => ask("تحذف القطعة دي من المخزون؟", "أيوه، احذف", () => delDoc("stock", id));
-  $("#sm").onclick = () => {
-    if (it) {
-      setEd({ ...JSON.parse(JSON.stringify(it)), id: null, restoreId: x.itemId, photos: [...phs], fromStock: id });
-    } else setEd({ id: null, name: x.note || "", code: x.code || "", cat: "", color: "", price: "", photos: [...phs], sizes: [{ s: "", q: +x.qty || 1 }], fromStock: id });
-    drawEd();
-  };
-}
+Object.assign(window, STOCK.page);
 var PROFIT_ON = false;
 var NAVSTK = [];
 var NAVSKIP = 0;
