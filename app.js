@@ -205,7 +205,7 @@ function createLocalFirst(deps) {
   const COLS = ["items", "sales", "stock", "days", "expenses", "cfg"];
   const mir = {}, loaded = {}, subs = [], dirty = /* @__PURE__ */ new Set();
   COLS.forEach((c) => mir[c] = /* @__PURE__ */ new Map());
-  let real = null, idb = null, q3 = [], recent = [], seq = 0, cache = false, netOk = true, fl = false, fails = 0, ft = null, mt = null, wasOff = false, hadPend = false, bar = null;
+  let real = null, idb = null, q2 = [], recent = [], seq = 0, cache = false, netOk = true, fl = false, fails = 0, ft = null, mt = null, wasOff = false, hadPend = false, bar = null;
   const clone = (v) => v === void 0 ? void 0 : JSON.parse(JSON.stringify(v));
   const sleepErr = (ms) => new Promise((_, j) => setTimeout(() => j(new Error("timeout")), ms));
   const idbOpen = () => Promise.race([new Promise((r3) => {
@@ -241,7 +241,7 @@ function createLocalFirst(deps) {
       r3();
     }
   });
-  const persistQ = () => kvSet("q", q3);
+  const persistQ = () => kvSet("q", q2);
   const saveMir = () => {
     clearTimeout(mt);
     mt = null;
@@ -266,7 +266,7 @@ function createLocalFirst(deps) {
     const m = new Map(mir[c]), now = Date.now();
     recent = recent.filter((x) => x.t > now - 6e3);
     for (const o2 of recent) if (o2.c === c) apply(m, o2);
-    for (const o2 of q3) if (o2.c === c) apply(m, o2);
+    for (const o2 of q2) if (o2.c === c) apply(m, o2);
     return m;
   }
   let es = false;
@@ -302,7 +302,7 @@ function createLocalFirst(deps) {
     });
   }
   function write(c, id, op, data) {
-    q3.push({ n: ++seq, c, id, op, data: clone(data), t: Date.now(), tries: 0 });
+    q2.push({ n: ++seq, c, id, op, data: clone(data), t: Date.now(), tries: 0 });
     emit(c);
     setTimeout(flush, 0);
     return persistQ();
@@ -312,12 +312,12 @@ function createLocalFirst(deps) {
     return o2.op === "delete" ? d.delete() : d[o2.op](clone(o2.data));
   };
   async function flush() {
-    if (fl || !real || !q3.length) return;
+    if (fl || !real || !q2.length) return;
     fl = true;
     let bad = false;
     try {
       const g = /* @__PURE__ */ new Map();
-      q3.slice().forEach((o2) => {
+      q2.slice().forEach((o2) => {
         const k = o2.c + "/" + o2.id;
         if (!g.has(k)) g.set(k, []);
         g.get(k).push(o2);
@@ -326,14 +326,14 @@ function createLocalFirst(deps) {
         for (const o2 of arr) {
           try {
             await Promise.race([send(o2), sleepErr(1e4)]);
-            q3 = q3.filter((x) => x !== o2);
+            q2 = q2.filter((x) => x !== o2);
             recent.push({ ...o2, t: Date.now() });
             if (loaded[o2.c]) apply(mir[o2.c], o2);
           } catch (e) {
             bad = true;
             o2.tries = (o2.tries || 0) + 1;
             if (navigator.onLine && e && e.message !== "timeout" && o2.tries >= 6) {
-              q3 = q3.filter((x) => x !== o2);
+              q2 = q2.filter((x) => x !== o2);
               try {
                 deps.toast("عملية واحدة ماتزامنتش");
               } catch (_) {
@@ -356,7 +356,7 @@ function createLocalFirst(deps) {
     } else {
       fails = 0;
       netOk = true;
-      if (q3.length) setTimeout(flush, 0);
+      if (q2.length) setTimeout(flush, 0);
     }
     paintBar();
   }
@@ -414,14 +414,14 @@ function createLocalFirst(deps) {
   }
   function paintBar() {
     if (!bar) return;
-    const off = !navigator.onLine || !netOk, n2 = q3.length;
+    const off = !navigator.onLine || !netOk, n2 = q2.length;
     let txt = "", bg = "";
     if (off) {
       wasOff = true;
       if (n2) hadPend = true;
       txt = "النت قاطع — كمّل شغل عادي، كله بيتحفظ على الجهاز" + (n2 ? " (" + n2 + " في الانتظار)" : "");
       bg = "#ff6b7d";
-    } else if (n2 && Date.now() - q3[0].t > 3e3) {
+    } else if (n2 && Date.now() - q2[0].t > 3e3) {
       txt = "جاري مزامنة " + n2 + " عملية…";
       bg = "#f4b740";
     } else if (wasOff && !n2) {
@@ -446,8 +446,8 @@ function createLocalFirst(deps) {
     });
     const sq = await kvGet("q");
     if (Array.isArray(sq) && sq.length) {
-      q3 = sq;
-      seq = Math.max(...q3.map((o2) => o2.n || 0));
+      q2 = sq;
+      seq = Math.max(...q2.map((o2) => o2.n || 0));
       cache = true;
     }
     const h2 = document.querySelector("header");
@@ -474,7 +474,7 @@ function createLocalFirst(deps) {
       }
     });
     setInterval(() => {
-      if (q3.length) flush();
+      if (q2.length) flush();
       paintBar();
     }, 3e3);
     paintBar();
@@ -491,8 +491,8 @@ function createLocalFirst(deps) {
       };
     }
   }) };
-  return { init, attach, db: db2, hasCache: () => cache, pending: () => q3.length, _flush: flush };
-  return { init, attach, db: db2, hasCache: () => cache, pending: () => q3.length, _flush: flush };
+  return { init, attach, db: db2, hasCache: () => cache, pending: () => q2.length, _flush: flush };
+  return { init, attach, db: db2, hasCache: () => cache, pending: () => q2.length, _flush: flush };
 }
 
 // src/data/money.ts
@@ -1945,8 +1945,8 @@ function createSalesMath(pg) {
   };
   function szRows2(t3, sz) {
     if (t3 !== "both") return [[t3 === "age" ? "العمر" : "المقاس", sz]];
-    const q3 = String(sz), k = q3.lastIndexOf(" / ");
-    return k < 0 ? [["المقاس والعمر", q3]] : [["المقاس", q3.slice(0, k)], ["العمر", q3.slice(k + 3)]];
+    const q2 = String(sz), k = q2.lastIndexOf(" / ");
+    return k < 0 ? [["المقاس والعمر", q2]] : [["المقاس", q2.slice(0, k)], ["العمر", q2.slice(k + 3)]];
   }
   function lineSum2(u) {
     const m = /* @__PURE__ */ new Map(), names = new Set(u.map((x) => x.name));
@@ -3207,6 +3207,66 @@ function createToast(pg) {
   return { toast: toast2, delDoc: delDoc2 };
 }
 
+// src/data/state.ts
+function createState() {
+  return {
+    db: null,
+    items: [],
+    stk: [],
+    sales: [],
+    days: [],
+    expenses: [],
+    salesLoaded: false,
+    tab: "inv",
+    q: "",
+    cat: "",
+    gF: "",
+    lF: "",
+    lOpen: false,
+    cfg: { locs: [], grps: [], hg: [], hl: [], gn: {}, sz: [] },
+    range: "today",
+    ready: false,
+    editSales: false,
+    sq2: "",
+    stab: "s",
+    wday: -1,
+    sview: "n",
+    lowF: false,
+    lastBk: null,
+    payF: "all",
+    thmMem: null,
+    tabAnim: false
+  };
+}
+var STATE_KEYS = [
+  "db",
+  "items",
+  "stk",
+  "sales",
+  "days",
+  "expenses",
+  "salesLoaded",
+  "tab",
+  "q",
+  "cat",
+  "gF",
+  "lF",
+  "lOpen",
+  "cfg",
+  "range",
+  "ready",
+  "editSales",
+  "sq2",
+  "stab",
+  "wday",
+  "sview",
+  "lowF",
+  "lastBk",
+  "payF",
+  "thmMem",
+  "tabAnim"
+];
+
 // src/data/version.ts
 var APP_VER = "3.11";
 
@@ -3812,8 +3872,8 @@ function createSheets(d) {
         const pr = a - c;
         o2.innerHTML = 'الربح: <b style="color:' + (pr >= 0 ? "var(--ok)" : "var(--red)") + '">' + N3(pr) + " ج</b> • نسبة الربح: <b>" + (a > 0 ? Math.round(pr / a * 100) + "%" : "—") + "</b> من البيع";
       };
-      ["#epr", "#ecs"].forEach((q3) => {
-        const e = $2(q3);
+      ["#epr", "#ecs"].forEach((q2) => {
+        const e = $2(q2);
         if (e) e.addEventListener("input", pf);
       });
       pf();
@@ -4738,8 +4798,8 @@ function createShortages(pg) {
     pg.items().forEach((it) => (it.sizes || []).forEach((x, i3) => {
       const cols = x.cq && x.cq.length ? x.cq.map((e) => e.c) : [""];
       cols.forEach((c) => {
-        const q3 = c ? pg.cqGet(x, c) : +x.q || 0;
-        if (q3 <= 1) out.push({ it, i: i3, x, c, q: q3, label: pg.szT(x) + (c ? " • " + c : "") });
+        const q2 = c ? pg.cqGet(x, c) : +x.q || 0;
+        if (q2 <= 1) out.push({ it, i: i3, x, c, q: q2, label: pg.szT(x) + (c ? " • " + c : "") });
       });
     }));
     return out.sort((a, b) => a.q - b.q || pg.norm(a.it.name).localeCompare(pg.norm(b.it.name)));
@@ -6062,9 +6122,9 @@ var GALLERY = createGallery({
   items: () => items,
   ready: () => ready,
   LOW: () => LOW,
-  q: () => q2,
+  q: () => q,
   setQ: (v) => {
-    q2 = v;
+    q = v;
   },
   lowF: () => lowF,
   lOpen: () => lOpen,
@@ -6452,6 +6512,14 @@ var orderRow = SALES.orderRow;
 var profTab = SALES.profTab;
 var fixList = SALES.fixList;
 var dy = SALES.dy;
+var STATE = createState();
+STATE_KEYS.forEach((k) => Object.defineProperty(window, k, {
+  get: () => STATE[k],
+  set: (v) => {
+    STATE[k] = v;
+  },
+  configurable: true
+}));
 var FEEDBACK = createToast({
   $: (s3) => $(s3),
   hap: (n2) => hap(n2),
@@ -6662,9 +6730,9 @@ Object.assign(window, {
   grid,
   /* the page's search text: outside the bundle (the tests) reaches it by name,
      and esbuild renames the binding when it collides with one in a module */
-  getQ: () => q2,
+  getQ: () => q,
   setQ: (v) => {
-    q2 = v;
+    q = v;
   },
   /* the pure helpers the parts and the tests read by name */
   esc: esc2,
@@ -6757,6 +6825,7 @@ Object.assign(window, {
   setTheme,
   toast,
   delDoc,
+  STATE,
   downloadCSV: downloadCSV2,
   toolsSheet: toolsSheet2,
   daysSheet,
@@ -6787,28 +6856,6 @@ Object.assign(window, {
   colSel
 });
 FIREBASE.start();
-var db = null;
-var items = [];
-var stk = [];
-var sales = [];
-var days = [];
-var expenses = [];
-var salesLoaded = false;
-var tab = "inv";
-var q2 = "";
-var lOpen = false;
-var cfg = { locs: [], grps: [], hg: [], hl: [], gn: {}, sz: [] };
-var range = "today";
-var ready = false;
-var editSales = false;
-var sq2 = "";
-var stab = "s";
-var wday = -1;
-var sview = "n";
-var lowF = false;
-var lastBk = null;
-var payF = "all";
-var thmMem = null;
 var LOW = 2;
 var $ = (s3) => document.querySelector(s3);
 var LOCS = ["أ", "ب", "ت", "ث", "ج"];
@@ -6836,7 +6883,6 @@ document.addEventListener("pointerdown", (e) => {
     if (!inField(e)) e.preventDefault();
   }));
 }
-var tabAnim = false;
 function goTab(t3) {
   if (t3 === tab) {
     render2();

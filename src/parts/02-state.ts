@@ -1,6 +1,4 @@
 
-let db=null,items=[],stk=[],sales=[],days=[],expenses=[],salesLoaded=false,tab='inv',q='',cat='',gF='',lF='',lOpen=false,cfg={locs:[],grps:[],hg:[],hl:[],gn:{},sz:[]},range='today',ready=false,editSales=false,sq2='',stab='s',wday=-1,sview='n',lowF=false,lastBk=null,payF='all';
-let thmMem=null;
 const LOW=2;
 const $=s=>document.querySelector(s);
 const LOCS=['أ','ب','ت','ث','ج'],GRPS=[['kg','أطفال بناتي'],['kb','أطفال أولادي'],['ab','كبار أولادي'],['ag','كبار بناتي']];
@@ -15,7 +13,6 @@ const hap=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
 document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.btn,.chip,.card,.tabs button'))hap(6)},{passive:true});
 {const inField=e=>e.target&&e.target.closest&&e.target.closest('input,textarea,select');
 ['contextmenu','selectstart','dragstart'].forEach(t=>document.addEventListener(t,e=>{if(!inField(e))e.preventDefault()}))}
-let tabAnim=false;
 function goTab(t){if(t===tab){render();return}const pv=viewState();tabAnim=true;tab=t;editSales=false;render();if(viewState().tab!==pv.tab)viewPush(pv)}
 $('#t1').onclick=()=>goTab('inv');$('#t2').onclick=()=>goTab('sales');$('#t3').onclick=()=>goTab('stk');$('#tools').onclick=()=>toolsSheet();
 function movePill(){const b=document.querySelector('.tabs button.on'),p=$('#pill');if(!b||!p)return;
