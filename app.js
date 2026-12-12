@@ -8347,3 +8347,57 @@ function stepBack() {
     onEnd: finish
   }).enable(true);
 })();
+(function() {
+  if (document.getElementById("expand")) return;
+  const st = document.createElement("style");
+  st.id = "expand";
+  st.textContent = `#modal .sh.xp{animation:none!important}
+  @media(prefers-reduced-motion:reduce){#modal .sh.xp{animation:none!important}}`;
+  document.head.appendChild(st);
+  const RM = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
+  let from = null;
+  document.addEventListener("click", function(e) {
+    if (RM) return;
+    const t3 = e.target;
+    const card = t3 && t3.closest ? t3.closest("#view [data-id]") : null;
+    if (!card) return;
+    const r3 = card.getBoundingClientRect();
+    if (!r3.width || !r3.height) return;
+    from = { x: r3.left, y: r3.top, w: r3.width, h: r3.height };
+  }, true);
+  function grow() {
+    const f = from;
+    const sh = document.querySelector("#modal .sh");
+    if (!f || !sh) return;
+    const r3 = sh.getBoundingClientRect();
+    if (!r3.width || !r3.height) return;
+    from = null;
+    sh.classList.add("xp");
+    const dx = f.x - r3.left, dy2 = f.y - r3.top, sx = Math.max(0.12, f.w / r3.width), sy = Math.max(0.06, f.h / r3.height);
+    const radius = getComputedStyle(sh).borderRadius;
+    try {
+      sh.animate([
+        { transform: "translate3d(" + dx + "px," + dy2 + "px,0) scale(" + sx + "," + sy + ")", opacity: 0.6, borderRadius: "14px" },
+        { transform: "translate3d(0,0,0) scale(1,1)", opacity: 1, borderRadius: radius }
+      ], { duration: 300, easing: "cubic-bezier(.2,.9,.25,1)", fill: "both" });
+    } catch (e) {
+    }
+    const ov = document.querySelector("#modal .ov");
+    if (ov && ov.animate) {
+      try {
+        ov.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: "linear" });
+      } catch (e) {
+      }
+    }
+  }
+  const mo = new MutationObserver(function() {
+    if (!from) return;
+    requestAnimationFrame(function() {
+      requestAnimationFrame(grow);
+    });
+  });
+  try {
+    mo.observe(document.getElementById("modal") || document.body, { childList: true });
+  } catch (e) {
+  }
+})();
