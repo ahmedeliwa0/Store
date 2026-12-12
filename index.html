@@ -2167,6 +2167,38 @@ service cloud.firestore {
     function isAdmin() { return signedIn() && myRole() == 'admin'; }
     function isTeam() { return signedIn() && (myRole() == 'admin' || myRole() == 'staff'); }
 
+    /* سعر القطعة المسجّل في المخزون: أي سعر بيع بيتقاس عليه */
+    function itemPrice(itemId) {
+      return get(/databases/$(database)/documents/items/$(itemId)).data.price;
+    }
+
+    /* ===== البيعة: الشكل + السعر مربوط بالقطعة ===== */
+    function saleShape(d) {
+      return d.itemId is string && d.price is number && d.list is number
+        && d.price > 0 && d.list > 0 && d.price <= 100000 && d.list <= 100000
+        && d.get('pay', 'cash') in ['cash', 'wallet', 'split'];
+    }
+    /* مفيش سعر عشوائي: من −٧٥٪ لحد +٥٠٪ من سعر القطعة، وسعر القائمة نفسه مش مضخّم */
+    function salePriceOk(d) {
+      return d.price <= d.list * 1.5
+        && d.price >= d.list * 0.25
+        && d.list <= itemPrice(d.itemId) * 3;
+    }
+    /* المحفظة جزء من السعر، ومش موجودة غير في الدفع المقسّم */
+    function saleWalletOk(d) {
+      return d.get('wal', 0) >= 0
+        && d.get('wal', 0) <= d.price
+        && (d.get('wal', 0) == 0 || d.get('pay', 'cash') == 'split');
+    }
+    /* المرتجع مبيزيدش عن اللي اتدفع (هامش قرش واحد للتقريب) */
+    function refundOk(d) {
+      return !('refund' in d) || (d.refund is number && d.refund >= 0 && d.refund <= d.price + 0.01);
+    }
+    function retOk(d) {
+      return (!('ret' in d) || (d.ret is number && d.ret >= 0))
+        && (!('exch' in d) || (d.exch is number && d.exch >= 0));
+    }
+
     match /users/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
       allow create: if signedIn() && request.auth.uid == uid
@@ -2197,9 +2229,21 @@ service cloud.firestore {
 
     match /sales/{id} {
       allow read: if isTeam();
-      allow create: if isTeam();
+      /* بيعة جديدة: من غير مرتجع جاهز، وبسعر مربوط بالقطعة.
+         المسؤول مستثنى من شرط المرتجع بس (استرجاع النسخة الاحتياطية وإلغاء أوردر). */
+      allow create: if isTeam()
+        && saleShape(request.resource.data)
+        && salePriceOk(request.resource.data)
+        && saleWalletOk(request.resource.data)
+        && refundOk(request.resource.data)
+        && (isAdmin() || ((!('ret' in request.resource.data) || request.resource.data.ret == 0)
+          && (!('refund' in request.resource.data) || request.resource.data.refund == 0)));
+      /* تعديل بيعة: المرتجع والمحفظة بس، وبأرقام مستحيلة ممنوعة */
       allow update: if isAdmin() || (isTeam()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ret','refund','exch','wal']));
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ret','refund','exch','wal'])
+        && refundOk(request.resource.data)
+        && retOk(request.resource.data)
+        && saleWalletOk(request.resource.data));
       allow delete: if isAdmin();
     }
 
@@ -2212,8 +2256,13 @@ service cloud.firestore {
 
     match /days/{id} {
       allow read: if isTeam();
-      allow create: if isTeam();
-      allow update: if isTeam();
+      /* اليوم بيتولد مفتوح بس */
+      allow create: if isAdmin() || (isTeam()
+        && request.resource.data.keys().hasOnly(['open','openCash','close']));
+      /* اليوم المقفول أرقامه اتقفلت: المسؤول بس يقدر يعدّلها */
+      allow update: if isAdmin() || (isTeam()
+        && (resource.data.get('close', 0) == 0
+          || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['closeCash'])));
       allow delete: if isAdmin();
     }
 
