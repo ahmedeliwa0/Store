@@ -35,10 +35,6 @@
         "headers": [{ "key": "Cache-Control", "value": "no-cache, must-revalidate" }]
       },
       {
-        "source": "/ionic-shell.js",
-        "headers": [{ "key": "Cache-Control", "value": "no-cache, must-revalidate" }]
-      },
-      {
         "source": "/scan.js",
         "headers": [{ "key": "Cache-Control", "value": "no-cache, must-revalidate" }]
       },
