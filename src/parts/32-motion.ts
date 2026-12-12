@@ -85,6 +85,36 @@
   },true);
   window.addEventListener('popstate',function(){mark(true)});
 
+  /* ---- خروج الشيت: نفس إحساس السحب، من زرار الرجوع والخلفية ----
+     The app closes a sheet by wiping #modal, and the nav stack reads #modal
+     right after, so the real node has to go at once. We animate a clone on
+     top of it instead: the app sees a closed sheet, the eye sees it leave. */
+  if(!RM){
+    const ghostOut=function(){
+      const ov=document.querySelector('#modal .ov');
+      if(!ov)return;
+      const g=ov.cloneNode(true);
+      g.style.cssText='position:fixed;inset:0;z-index:60;pointer-events:none;margin:0';
+      const gs=g.querySelector('.sh');
+      if(gs){gs.classList.add('settle');gs.style.transform='none'}
+      document.body.appendChild(g);
+      requestAnimationFrame(function(){
+        if(gs)gs.style.transform='translate3d(0,100%,0)';
+        g.classList.add('closing');
+      });
+      setTimeout(function(){try{g.remove()}catch(e){}},240);
+    };
+    const wrap=function(fn){
+      return function(){
+        try{ghostOut()}catch(e){}
+        return fn.apply(this,arguments);
+      };
+    };
+    try{ if(typeof closeNow==='function')closeNow=wrap(closeNow) }catch(e){}
+    try{ if(typeof SHEETS==='object'&&SHEETS&&typeof SHEETS.close==='function')SHEETS.close=wrap(SHEETS.close) }catch(e){}
+    try{ if(typeof SHEETS==='object'&&SHEETS&&typeof SHEETS.closeNow==='function')SHEETS.closeNow=wrap(SHEETS.closeNow) }catch(e){}
+  }
+
   /* ---- سحب الشيت لتحت: يتبع الصبع، ويهبط لو عدّ النص ---- */
   let drag=null;
   const nearEdge=x=>x<=26||x>=window.innerWidth-26;
