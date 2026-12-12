@@ -898,7 +898,6 @@ function createSheets(d) {
   const navDrop2 = d.navDrop;
   const stepBack2 = d.stepBack;
   const consumeGuard2 = d.consumeGuard;
-  const ask2 = d.ask;
   const delDoc2 = d.delDoc;
   const toStock2 = d.toStock;
   const sellForm22 = d.sellForm2;
@@ -906,7 +905,6 @@ function createSheets(d) {
   const bcBlock2 = d.bcBlock;
   const bcBind2 = d.bcBind;
   const gal2 = d.gal;
-  const initGal2 = d.initGal;
   const scanSheet2 = d.scanSheet;
   const stkShow2 = d.stkShow;
   const addRow2 = d.addRow;
@@ -1468,6 +1466,32 @@ function createSheets(d) {
       fr.readAsDataURL(file);
     });
   }
+  function ask2(msg, ok, fn) {
+    sheet2(`<div class="nm" style="font-size:17px;line-height:1.6">${esc3(msg)}</div><div style="display:flex;gap:8px;margin-top:16px"><button class="btn r grow" id="yes">${esc3(ok)}</button><button class="btn g grow" id="no">رجوع</button></div>`);
+    $2("#no").onclick = close2;
+    $2("#yes").onclick = async () => {
+      $2("#yes").disabled = true;
+      try {
+        await fn();
+        close2();
+      } catch (e) {
+        toast2("فشل، جرب تاني");
+        $2("#yes").disabled = false;
+      }
+    };
+  }
+  function initGal2() {
+    const g = $2("#gal");
+    if (!g) return;
+    const n = g.children.length, dir = getComputedStyle(g).direction === "rtl" ? -1 : 1;
+    const cur = () => Math.round(Math.abs(g.scrollLeft) / (g.clientWidth + 8));
+    const go = (i) => g.scrollTo({ left: dir * Math.max(0, Math.min(n - 1, i)) * (g.clientWidth + 8), behavior: "smooth" });
+    g.onscroll = () => {
+      $2("#gcn").textContent = Math.min(n - 1, cur()) + 1 + " / " + n;
+    };
+    $2("#gnx").onclick = () => go(cur() + 1);
+    $2("#gpv").onclick = () => go(cur() - 1);
+  }
   return {
     sheet: sheet2,
     closeNow: closeNow2,
@@ -1479,6 +1503,8 @@ function createSheets(d) {
     drawEd: drawEd2,
     photo,
     photoNew: photoNew2,
+    ask: ask2,
+    initGal: initGal2,
     getEd: () => ed,
     setEd: (v) => {
       ed = v;
@@ -2733,7 +2759,6 @@ var SHEETS = createSheets({
   navDrop: () => navDrop(),
   stepBack: () => stepBack(),
   consumeGuard: () => consumeGuard(),
-  ask: (m, o, f) => ask(m, o, f),
   delDoc: (c, id) => delDoc(c, id),
   toStock: (it) => toStock(it),
   sellForm2: (id, i) => sellForm2(id, i),
@@ -2741,7 +2766,6 @@ var SHEETS = createSheets({
   bcBlock: (it) => bcBlock(it),
   bcBind: (it) => bcBind(it),
   gal: (it) => gal(it),
-  initGal: () => initGal(),
   scanSheet: (cb, t) => scanSheet(cb, t),
   stkShow: (id) => stkShow(id),
   addRow: () => addRow(),
@@ -2755,6 +2779,8 @@ var show = SHEETS.show;
 var edit = SHEETS.edit;
 var drawEd = SHEETS.drawEd;
 var photoNew = SHEETS.photoNew;
+var ask = SHEETS.ask;
+var initGal = SHEETS.initGal;
 var getEd = SHEETS.getEd;
 var setEd = SHEETS.setEd;
 var SIZES = createSizesSheet({
@@ -2904,6 +2930,8 @@ Object.assign(window, {
   photoNew,
   getEd,
   setEd,
+  ask,
+  initGal,
   szList,
   saveSzList,
   openSizes,
@@ -5228,32 +5256,6 @@ function doRestore(f) {
     });
   };
   fr.readAsText(f);
-}
-function ask(msg, ok, fn) {
-  sheet(`<div class="nm" style="font-size:17px;line-height:1.6">${esc2(msg)}</div><div style="display:flex;gap:8px;margin-top:16px"><button class="btn r grow" id="yes">${esc2(ok)}</button><button class="btn g grow" id="no">رجوع</button></div>`);
-  $("#no").onclick = close;
-  $("#yes").onclick = async () => {
-    $("#yes").disabled = true;
-    try {
-      await fn();
-      close();
-    } catch (e) {
-      toast("فشل، جرب تاني");
-      $("#yes").disabled = false;
-    }
-  };
-}
-function initGal() {
-  const g = $("#gal");
-  if (!g) return;
-  const n = g.children.length, dir = getComputedStyle(g).direction === "rtl" ? -1 : 1;
-  const cur = () => Math.round(Math.abs(g.scrollLeft) / (g.clientWidth + 8));
-  const go = (i) => g.scrollTo({ left: dir * Math.max(0, Math.min(n - 1, i)) * (g.clientWidth + 8), behavior: "smooth" });
-  g.onscroll = () => {
-    $("#gcn").textContent = Math.min(n - 1, cur()) + 1 + " / " + n;
-  };
-  $("#gnx").onclick = () => go(cur() + 1);
-  $("#gpv").onclick = () => go(cur() - 1);
 }
 async function restock(adjs) {
   const ps = [], by = /* @__PURE__ */ new Map();

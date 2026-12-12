@@ -65,10 +65,10 @@ var SHEETS = createSheets({
   szH: (x) => szH(x), szPr: (it, x) => szPr(it, x), szList: () => szList(), saveSz: (x, sc) => saveSz(x, sc),
   openSizes: (b) => openSizes(b), rowData: (r) => rowData(r), anch: (y0, id) => anch(y0, id),
   ytop: (id) => ytop(id), lockS: (on) => lockS(on), navPush: (b, k) => navPush(b, k), navDrop: () => navDrop(),
-  stepBack: () => stepBack(), consumeGuard: () => consumeGuard(), ask: (m, o, f) => ask(m, o, f),
+  stepBack: () => stepBack(), consumeGuard: () => consumeGuard(),
   delDoc: (c, id) => delDoc(c, id), toStock: (it) => toStock(it), sellForm2: (id, i) => sellForm2(id, i),
   ensureCodes: (it) => ensureCodes(it), bcBlock: (it) => bcBlock(it), bcBind: (it) => bcBind(it),
-  gal: (it) => gal(it), initGal: () => initGal(), scanSheet: (cb, t) => scanSheet(cb, t),
+  gal: (it) => gal(it), scanSheet: (cb, t) => scanSheet(cb, t),
   stkShow: (id) => stkShow(id), addRow: () => addRow(), renLRow: () => renLRow(), renRow: () => renRow(),
 });
 var sheet = SHEETS.sheet;
@@ -78,6 +78,8 @@ var show = SHEETS.show;
 var edit = SHEETS.edit;
 var drawEd = SHEETS.drawEd;
 var photoNew = SHEETS.photoNew;
+var ask = SHEETS.ask;
+var initGal = SHEETS.initGal;
 var getEd = SHEETS.getEd;
 var setEd = SHEETS.setEd;
 /* The size list and its screen. The list is part of the config, so it goes
@@ -172,7 +174,7 @@ var RULES_TXT = RULES.RULES_TXT;
    binding when it collides with one inside a module, which would quietly hide
    it, so the page API is put back on window under its own name. */
 Object.assign(window, {
-  sheet, close, closeNow, show, edit, drawEd, photoNew, getEd, setEd,
+  sheet, close, closeNow, show, edit, drawEd, photoNew, getEd, setEd, ask, initGal,
   szList, saveSzList, openSizes, render, ytop, anch, lockS, rnc, morphGrid, setH,
   facetDefs, matchesF, fm, searchBlob, chipRow, fBar, fRows, bindC, bindF,
   openFilters, toggleF, clearF, FQV, dropF, setFQ,

@@ -1,10 +1,3 @@
-function ask(msg,ok,fn){sheet(`<div class="nm" style="font-size:17px;line-height:1.6">${esc(msg)}</div><div style="display:flex;gap:8px;margin-top:16px"><button class="btn r grow" id="yes">${esc(ok)}</button><button class="btn g grow" id="no">رجوع</button></div>`);
-  $('#no').onclick=close;$('#yes').onclick=async()=>{$('#yes').disabled=true;try{await fn();close()}catch(e){toast('فشل، جرب تاني');$('#yes').disabled=false}}}
-function initGal(){const g=$('#gal');if(!g)return;const n=g.children.length,dir=getComputedStyle(g).direction==='rtl'?-1:1;
-  const cur=()=>Math.round(Math.abs(g.scrollLeft)/(g.clientWidth+8));
-  const go=i=>g.scrollTo({left:dir*Math.max(0,Math.min(n-1,i))*(g.clientWidth+8),behavior:'smooth'});
-  g.onscroll=()=>{$('#gcn').textContent=(Math.min(n-1,cur())+1)+' / '+n};
-  $('#gnx').onclick=()=>go(cur()+1);$('#gpv').onclick=()=>go(cur()-1)}
 function colSel(s){const it=items.find(x=>x.id===s.itemId);let cols=colorsOf(it);const own=colorsOf(s);if(own.length===1&&!cols.includes(own[0]))cols.push(own[0]);if(!cols.length)cols=own;if(cols.length<2&&cols[0]===s.color)return '';
   return `<label>لون القطعة اللي اترجعت</label><select id="rc">${cols.includes(s.color)?'':'<option value="">اختار اللون</option>'}${cols.map(c=>`<option ${c===s.color?'selected':''}>${esc(c)}</option>`).join('')}</select>`}
 async function restock(adjs){const ps=[],by=new Map();adjs.forEach(a=>{if(!by.has(a.itemId))by.set(a.itemId,[]);by.get(a.itemId).push(a)});

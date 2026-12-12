@@ -53,7 +53,6 @@ navPush: (b?: any, kind?: any) => void;
 navDrop: () => void;
 stepBack: () => any;
 consumeGuard: () => void;
-ask: (msg: string, ok: string, fn: () => any) => void;
 delDoc: (c: string, id: string) => Promise<any>;
 toStock: (it: any) => Promise<any>;
 sellForm2: (id: string, i: number) => void;
@@ -61,7 +60,6 @@ ensureCodes: (it: any) => Promise<any>;
 bcBlock: (it: any) => string;
 bcBind: (it: any) => void;
 gal: (it: any) => string;
-initGal: () => void;
 scanSheet: (onCode: (code: string) => void, title: string) => void;
 stkShow: (id: string) => void;
 addRow: () => string;
@@ -102,7 +100,6 @@ const navPush = d.navPush;
 const navDrop = d.navDrop;
 const stepBack = d.stepBack;
 const consumeGuard = d.consumeGuard;
-const ask = d.ask;
 const delDoc = d.delDoc;
 const toStock = d.toStock;
 const sellForm2 = d.sellForm2;
@@ -110,7 +107,6 @@ const ensureCodes = d.ensureCodes;
 const bcBlock = d.bcBlock;
 const bcBind = d.bcBind;
 const gal = d.gal;
-const initGal = d.initGal;
 const scanSheet = d.scanSheet;
 const stkShow = d.stkShow;
 const addRow = d.addRow;
@@ -249,8 +245,17 @@ function photoNew(file){return new Promise((res,rej)=>{
     im.src=fr.result};
   fr.readAsDataURL(file)})}
 
+/* the confirm dialog every screen uses: a question, one button that runs it */
+function ask(msg,ok,fn){sheet(`<div class="nm" style="font-size:17px;line-height:1.6">${esc(msg)}</div><div style="display:flex;gap:8px;margin-top:16px"><button class="btn r grow" id="yes">${esc(ok)}</button><button class="btn g grow" id="no">رجوع</button></div>`);
+  $('#no').onclick=close;$('#yes').onclick=async()=>{$('#yes').disabled=true;try{await fn();close()}catch(e){toast('فشل، جرب تاني');$('#yes').disabled=false}}}
+function initGal(){const g=$('#gal');if(!g)return;const n=g.children.length,dir=getComputedStyle(g).direction==='rtl'?-1:1;
+  const cur=()=>Math.round(Math.abs(g.scrollLeft)/(g.clientWidth+8));
+  const go=i=>g.scrollTo({left:dir*Math.max(0,Math.min(n-1,i))*(g.clientWidth+8),behavior:'smooth'});
+  g.onscroll=()=>{$('#gcn').textContent=(Math.min(n-1,cur())+1)+' / '+n};
+  $('#gnx').onclick=()=>go(cur()+1);$('#gpv').onclick=()=>go(cur()-1)}
+
 return {
-  sheet, closeNow, close, show, edit, sync, fitIn, drawEd, photo, photoNew,
+  sheet, closeNow, close, show, edit, sync, fitIn, drawEd, photo, photoNew, ask, initGal,
   getEd: () => ed,
   setEd: (v: any) => { ed = v; },
 };

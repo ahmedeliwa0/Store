@@ -66,6 +66,8 @@ declare var drawEd: any;
 declare var photoNew: any;
 declare var getEd: any;
 declare var setEd: any;
+declare var ask: any;
+declare var initGal: any;
 /* created by the build head from src/screens/sizes.ts */
 declare var SIZES: any;
 declare var szList: any;
