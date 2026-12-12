@@ -8481,3 +8481,33 @@ function stepBack() {
     setTimeout(cross, 0);
   }, true);
 })();
+(function() {
+  if (window.__salesIn) return;
+  window.__salesIn = 1;
+  let skip = 0;
+  const real = animAll;
+  animAll = function() {
+    if (skip <= 0) return real.apply(this, arguments);
+    skip--;
+    const els = [...document.querySelectorAll(".sum b[id^=v]")];
+    const finals = els.map(function(e) {
+      return e.textContent;
+    });
+    const r3 = real.apply(this, arguments);
+    els.forEach(function(e, i3) {
+      try {
+        cancelAnimationFrame(e._r);
+      } catch (x) {
+      }
+      e.textContent = finals[i3];
+    });
+    return r3;
+  };
+  document.addEventListener("click", function(e) {
+    const t3 = e.target && e.target.closest ? e.target.closest(".tabs button") : null;
+    if (!t3) return;
+    if (t3.textContent.indexOf("المعاملات") < 0) return;
+    if (tab === "sales") return;
+    skip = 1;
+  }, true);
+})();
