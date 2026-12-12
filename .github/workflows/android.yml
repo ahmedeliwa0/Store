@@ -199,10 +199,10 @@ jobs:
             adb shell am start -W -n com.ahmedeliwa.store/.MainActivity
             sleep 20
             adb exec-out screencap -p > shot-1-start.png
-            adb shell input keyevent 4
-            sleep 3
-            adb exec-out screencap -p > shot-2-after-back.png
             adb shell dumpsys package com.ahmedeliwa.store | grep -m2 -E 'versionName|versionCode'
+            # الرجوع والسحب والخروج: زرار رجوع ولمس حقيقي على الشاشة، والتطبيق لازم
+            # يسأل قبل ما يخرج ويقفل نفسه فعلاً لما يوافق (مش رسالة المتصفح)
+            node scripts/e2e-exit.mjs
             # مسح الباركود من صورة: الباركود التجريبي بيتحط في معرض الجهاز، والتطبيق لازم
             # يقراه من نفس input الصور، يلاقي القطعة، ويفتح كارت التفاصيل
             adb push ean13.png /sdcard/Pictures/ean13.png
@@ -214,7 +214,7 @@ jobs:
             adb logcat -d -s Capacitor/Console:* Capacitor:* chromium:* > logcat.txt || true
             # the APK-only shim (back hook, printing, saving) must really be running
             # (one line: the emulator action runs this script line by line)
-            grep -q 'store-shell] ready back=function print=function save=function' logcat.txt || exit 1
+            grep -q 'store-shell] ready back=function print=function save=function exit=function' logcat.txt || exit 1
 
       - uses: actions/upload-artifact@v4
         if: always()

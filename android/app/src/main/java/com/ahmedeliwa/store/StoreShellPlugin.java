@@ -1,5 +1,6 @@
 package com.ahmedeliwa.store;
 
+import android.app.Activity;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
@@ -121,6 +122,27 @@ public class StoreShellPlugin extends Plugin {
         } catch (Exception e) {
             call.reject("save failed: " + e.getMessage());
         }
+    }
+
+    /**
+     * Closes the app for real. A page cannot close itself (window.close is ignored for a page
+     * the user opened), so the exit flow calls this and the activity finishes, taking the task
+     * out of recents: opening the app again starts it fresh instead of resuming the old screen.
+     */
+    @PluginMethod
+    public void exit(PluginCall call) {
+        final Activity activity = getActivity();
+        JSObject result = new JSObject();
+        result.put("closed", true);
+        call.resolve(result);
+        if (activity == null) return;
+        activity.runOnUiThread(() -> {
+            try {
+                activity.finishAndRemoveTask();
+            } catch (Exception e) {
+                activity.finish();
+            }
+        });
     }
 
     /** The installed build, read from the package itself so the number shown is the real APK. */

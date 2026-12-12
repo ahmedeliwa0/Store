@@ -1,2 +1,2 @@
 /* نسخة التطبيق — غيّر الرقم هنا وبس عند كل إصدار */
-const APP_VER='3.10';const BUILD_STAMP='2026-12-10 01:05';
+const APP_VER='3.11';const BUILD_STAMP='2026-12-10 01:05';

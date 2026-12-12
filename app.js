@@ -4216,7 +4216,7 @@ Object.assign(window, {
   restock,
   colSel
 });
-var APP_VER = "3.10";
+var APP_VER = "3.11";
 (function() {
   const show2 = (m) => {
     try {

@@ -42,8 +42,9 @@ public class MainActivity extends BridgeActivity {
 
     /**
      * Back belongs to the app's own history first: it closes the open sheet or returns to the
-     * previous tab (the same stack the in-app back button and the edge swipe use). Only when the
-     * web layer says there is nothing left does Android get the press and the app closes.
+     * previous tab (the same stack the in-app back button and the edge swipe use). At the root
+     * the app's own exit flow takes over, so back asks the question instead of closing the app
+     * behind his back; Android only gets the press when the web layer is not there at all.
      */
     private void handleBack() {
         if (getBridge() == null || getBridge().getWebView() == null) {
@@ -52,7 +53,11 @@ public class MainActivity extends BridgeActivity {
         }
         try {
             getBridge().getWebView().evaluateJavascript(
-                    "(function(){try{return (window.__storeBack&&window.__storeBack())?'1':'0'}catch(e){return '0'}})()",
+                    "(function(){try{"
+                            + "if(window.__storeBack&&window.__storeBack())return '1';"
+                            + "if(typeof window.rootSwipe==='function'){window.rootSwipe();return '1';}"
+                            + "return '0'"
+                            + "}catch(e){return '0'}})()",
                     new ValueCallback<String>() {
                         @Override
                         public void onReceiveValue(String value) {

@@ -55,11 +55,26 @@
       .catch(function () {});
   }, true);
 
+  /* 4) الخروج: جوه الـ APK التطبيق يقفل نفسه بجد.
+     الويب لما يتأكد إن المستخدم عايز يخرج بينادي window.close()، والمتصفح بيرفض
+     يقفل صفحة هو اللي فاتحها لوحده — فالنداء ده هنا بيقفل الـ Activity نفسها
+     (finishAndRemoveTask) بدل ما نقول له اقفل التطبيق من زرار الهوم. */
+  window.__storeExitApp = function () {
+    try { shell.exit(); return true; }
+    catch (e) { return false; }
+  };
+  var webClose = window.close;
+  window.close = function () {
+    if (window.__storeExitApp()) return;
+    try { webClose.call(window); } catch (e) {}
+  };
+
   window.__storeShell = true;
   // Printed to the WebView console so the CI smoke test can see that this file really ran
   // inside the APK (and not only in the browser, where it is not loaded at all).
   try {
     console.log('[store-shell] ready back=' + (typeof window.__storeBack) +
-      ' print=' + (typeof shell.print) + ' save=' + (typeof shell.saveFile));
+      ' print=' + (typeof shell.print) + ' save=' + (typeof shell.saveFile) +
+      ' exit=' + (typeof window.__storeExitApp));
   } catch (e) {}
 })();
