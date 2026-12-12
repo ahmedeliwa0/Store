@@ -89,6 +89,10 @@ declare var lowRows: any;
 declare var lowBanH: any;
 declare var lowBanBind: any;
 declare var openReorder: any;
+/* created by the build head from src/screens/users.ts */
+declare var USERS: any;
+declare var openUsers: any;
+declare var ROLELBL: any;
 declare var setRole: any;
 declare var showGate: any;
 declare var OWNER_UID: any;

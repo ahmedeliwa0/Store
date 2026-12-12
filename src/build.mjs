@@ -45,6 +45,7 @@ import { createRender } from './screens/render';
 import { createFilters } from './screens/filters';
 import { createCsv } from './screens/csv';
 import { createShortages } from './screens/shortages';
+import { createUsers } from './screens/users';
 /* The sheets and the piece form. It owns the draft, so the page reads it with
    getEd() and writes it with setEd(); the rest of the page's names come in as
    thunks because most of them are declared after this point. */
@@ -144,6 +145,13 @@ var lowRows = SHORT.lowRows;
 var lowBanH = SHORT.lowBanH;
 var lowBanBind = SHORT.lowBanBind;
 var openReorder = SHORT.openReorder;
+/* The users screen (admin only). */
+var USERS = createUsers({
+  $: (s) => $(s), toast: (m, u) => toast(m, u), esc: (s) => esc(s), copyTxt: (t) => copyTxt(t),
+  sheet: (h, b, lg) => sheet(h, b, lg), openAdvanced: () => openAdvanced(),
+});
+var openUsers = USERS.openUsers;
+var ROLELBL = USERS.ROLELBL;
 var LF = createLocalFirst({ toast: (m, u) => toast(m, u) });
 var STOCK = createStockScreen({
   stk: () => stk, ready: () => ready, draft: () => stkDraft,
