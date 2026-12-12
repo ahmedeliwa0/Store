@@ -372,6 +372,113 @@ var csvDay = (ts) => {
   return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
 };
 
+// src/data/variants.ts
+var payLbl = (a) => {
+  const p = a[0].pay;
+  if (p === "wallet") return "محفظة إلكترونية";
+  if (p === "split") {
+    const w = a.reduce((t2, x) => t2 + (+x.wal || 0), 0), t = a.reduce((t2, x) => t2 + (+x.price || 0), 0);
+    return "مقسّم: كاش " + N(t - w) + " + محفظة " + N(w);
+  }
+  return "كاش";
+};
+var tlab = (t) => t === "age" ? "عمر" : t === "both" ? "مقاس وعمر" : "مقاس";
+var bothP = (a, b) => [a && "مقاس " + a, b && "عمر " + b].filter(Boolean).join(" • ");
+var szS = (t, s) => {
+  if (t !== "both") return tlab(t) + " " + s;
+  s = String(s);
+  const k = s.lastIndexOf(" / ");
+  return k < 0 ? "مقاس وعمر " + s : bothP(s.slice(0, k), s.slice(k + 3));
+};
+var hasAB = (x) => x.t === "both" && (x.a != null || x.b != null);
+var szT = (x) => hasAB(x) ? bothP(x.a, x.b) : szS(x.t, x.s);
+var szH = (x) => hasAB(x) ? [x.a && `<span class="mut">مقاس</span> <b>${esc2(x.a)}</b>`, x.b && `<span class="mut">عمر</span> <b>${esc2(x.b)}</b>`].filter(Boolean).join(' <span class="mut">•</span> ') : x.t === "both" ? `<span class="mut">${esc2(szS(x.t, x.s))}</span>` : `<span class="mut">${tlab(x.t)}</span> <b>${esc2(x.s)}</b>`;
+var cpS2 = (x) => {
+  const o = { ...x };
+  if (x.cq) o.cq = x.cq.map((e) => ({ ...e }));
+  return o;
+};
+var cqGet = (x, c) => {
+  const e = (x.cq || []).find((e2) => e2.c === c);
+  return e ? e.q : 0;
+};
+var cqAdd = (x, c, d) => {
+  x.cq = x.cq || [];
+  const e = x.cq.find((e2) => e2.c === c);
+  if (e) e.q = Math.max(0, e.q + d);
+  else x.cq.push({ c, q: Math.max(0, d) });
+};
+function avail(it, i, c) {
+  const x = it.sizes[i];
+  if (!x) return 0;
+  return x.cq && x.cq.some((e) => e.c === c) ? cqGet(x, c) : x.q;
+}
+function rowData(r) {
+  const cq = [...r.querySelectorAll(".cqi")].map((i) => {
+    const pv = r.querySelector('.cqp[data-c="' + i.dataset.c + '"]'), o2 = { c: i.dataset.c, q: Math.max(0, +i.value || 0) };
+    if (pv && pv.value !== "" && +pv.value >= 0) o2.pr = +pv.value;
+    return o2;
+  }), sq = r.querySelector(".sq");
+  const t = r.querySelector(".st").value, ss = r.querySelector(".ss"), sa = r.querySelector(".sa"), sb = r.querySelector(".sb");
+  const a = sa ? sa.value : ss ? ss.value : "", b = sb ? sb.value : "";
+  const o = { s: t === "both" ? [a.trim(), b.trim()].filter(Boolean).join(" / ") : sa ? a || b : a, t, q: cq.length ? cq.reduce((x, e) => x + e.q, 0) : +(sq && sq.value) || 0 };
+  if (t === "both") {
+    o.a = a;
+    o.b = b;
+  }
+  if (cq.length) o.cq = cq;
+  const sp = r.querySelector(".spr");
+  if (sp && sp.value !== "" && +sp.value >= 0) o.pr = +sp.value;
+  return o;
+}
+function saveSz(x, SC) {
+  const o = { s: x.s.trim(), t: x.t || "size" };
+  if (x.t === "both") {
+    o.a = (x.a || "").trim();
+    o.b = (x.b || "").trim();
+  }
+  if (SC.length) {
+    o.cq = SC.map((c, i) => {
+      const cur = x.cq ? x.cq.find((e) => e.c === c) : null, e2 = { c, q: Math.max(0, cur ? cur.q : i ? 0 : +x.q || 0) };
+      if (cur && cur.pr != null && cur.pr !== "") e2.pr = +cur.pr;
+      return e2;
+    });
+    o.q = o.cq.reduce((a, e) => a + e.q, 0);
+  } else o.q = Math.max(0, +x.q || 0);
+  if (x.pr != null && x.pr !== "" && !isNaN(+x.pr) && +x.pr >= 0) o.pr = +x.pr;
+  return o;
+}
+function coverH(l) {
+  if (!l.length) return '<div class="ph">بدون صورة</div>';
+  if (l.length === 1) return `<img class="ph" src="${esc2(l[0])}" alt="">`;
+  const sh = l.slice(0, 4), c = sh.length === 2 ? 2 : 2, more = l.length - 4;
+  return `<div class="ph" style="position:relative;display:grid;grid-template-columns:repeat(${c},minmax(0,1fr));grid-auto-rows:1fr;gap:2px;overflow:hidden;background:var(--bd)">${sh.map((u, i) => `<img src="${esc2(u)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;min-height:0;${sh.length === 3 && i === 0 ? "grid-row:span 2;" : ""}">`).join("")}${more > 0 ? `<span style="position:absolute;bottom:4px;inset-inline-start:4px;background:rgba(0,0,0,.65);color:#fff;border-radius:9px;padding:1px 7px;font-size:12px;font-weight:700">+${more}</span>` : ""}</div>`;
+}
+function photosOf(it) {
+  return it.photos && it.photos.length ? it.photos : it.photo ? [it.photo] : [];
+}
+function gal(it) {
+  const p = photosOf(it);
+  if (!p.length) return "";
+  if (p.length === 1) return `<img class="ph" style="border-radius:12px;max-height:300px" src="${esc2(p[0])}" alt="">`;
+  return `<div style="position:relative"><div class="gal" id="gal">${p.map((u) => `<img src="${esc2(u)}" alt="">`).join("")}</div><div id="gcn" style="direction:ltr;unicode-bidi:isolate;position:absolute;bottom:8px;left:8px;background:#000a;color:#fff;border-radius:10px;padding:2px 10px;font-size:13px">1 / ${p.length}</div><button class="btn g" id="gnx" style="position:absolute;top:45%;left:6px;padding:6px 14px;opacity:.85">‹</button><button class="btn g" id="gpv" style="position:absolute;top:45%;right:6px;padding:6px 14px;opacity:.85">›</button></div>`;
+}
+function colorsOf(it) {
+  return (it && it.color || "").split(/[,،\/]|\sو\s/).map((x) => x.trim()).filter(Boolean);
+}
+function lineGroups(units) {
+  const L = /* @__PURE__ */ new Map();
+  units.forEach((x) => {
+    const k = [x.itemId, x.color, x.size].join("|");
+    if (!L.has(k)) L.set(k, { units: [] });
+    L.get(k).units.push(x);
+  });
+  return [...L.values()];
+}
+function lineLabel(x) {
+  return esc2(szS(x.st, x.size) + (x.color ? " • " + x.color : ""));
+}
+
 // src/screens/stock.ts
 var stockState = { mode: null, sel: /* @__PURE__ */ new Set() };
 var resetStockMode = () => {
@@ -2856,7 +2963,26 @@ Object.assign(window, {
   alloc,
   walOf,
   payTot,
-  splitC
+  splitC,
+  payLbl,
+  tlab,
+  bothP,
+  szS,
+  hasAB,
+  szT,
+  szH,
+  cpS: cpS2,
+  cqGet,
+  cqAdd,
+  avail,
+  rowData,
+  saveSz,
+  coverH,
+  photosOf,
+  gal,
+  colorsOf,
+  lineGroups,
+  lineLabel
 });
 var ORDER = createOrder({
   $: (s) => $(s),
@@ -5117,96 +5243,6 @@ function ask(msg, ok, fn) {
     }
   };
 }
-var payLbl = (a) => {
-  const p = a[0].pay;
-  if (p === "wallet") return "محفظة إلكترونية";
-  if (p === "split") {
-    const w = a.reduce((t2, x) => t2 + (+x.wal || 0), 0), t = a.reduce((t2, x) => t2 + (+x.price || 0), 0);
-    return "مقسّم: كاش " + N2(t - w) + " + محفظة " + N2(w);
-  }
-  return "كاش";
-};
-var tlab = (t) => t === "age" ? "عمر" : t === "both" ? "مقاس وعمر" : "مقاس";
-var bothP = (a, b) => [a && "مقاس " + a, b && "عمر " + b].filter(Boolean).join(" • ");
-var szS = (t, s) => {
-  if (t !== "both") return tlab(t) + " " + s;
-  s = String(s);
-  const k = s.lastIndexOf(" / ");
-  return k < 0 ? "مقاس وعمر " + s : bothP(s.slice(0, k), s.slice(k + 3));
-};
-var hasAB = (x) => x.t === "both" && (x.a != null || x.b != null);
-var szT = (x) => hasAB(x) ? bothP(x.a, x.b) : szS(x.t, x.s);
-var szH = (x) => hasAB(x) ? [x.a && `<span class="mut">مقاس</span> <b>${esc2(x.a)}</b>`, x.b && `<span class="mut">عمر</span> <b>${esc2(x.b)}</b>`].filter(Boolean).join(' <span class="mut">•</span> ') : x.t === "both" ? `<span class="mut">${esc2(szS(x.t, x.s))}</span>` : `<span class="mut">${tlab(x.t)}</span> <b>${esc2(x.s)}</b>`;
-var cpS2 = (x) => {
-  const o = { ...x };
-  if (x.cq) o.cq = x.cq.map((e) => ({ ...e }));
-  return o;
-};
-var cqGet = (x, c) => {
-  const e = (x.cq || []).find((e2) => e2.c === c);
-  return e ? e.q : 0;
-};
-var cqAdd = (x, c, d) => {
-  x.cq = x.cq || [];
-  const e = x.cq.find((e2) => e2.c === c);
-  if (e) e.q = Math.max(0, e.q + d);
-  else x.cq.push({ c, q: Math.max(0, d) });
-};
-function avail(it, i, c) {
-  const x = it.sizes[i];
-  if (!x) return 0;
-  return x.cq && x.cq.some((e) => e.c === c) ? cqGet(x, c) : x.q;
-}
-function rowData(r) {
-  const cq = [...r.querySelectorAll(".cqi")].map((i) => {
-    const pv = r.querySelector('.cqp[data-c="' + i.dataset.c + '"]'), o2 = { c: i.dataset.c, q: Math.max(0, +i.value || 0) };
-    if (pv && pv.value !== "" && +pv.value >= 0) o2.pr = +pv.value;
-    return o2;
-  }), sq = r.querySelector(".sq");
-  const t = r.querySelector(".st").value, ss = r.querySelector(".ss"), sa = r.querySelector(".sa"), sb = r.querySelector(".sb");
-  const a = sa ? sa.value : ss ? ss.value : "", b = sb ? sb.value : "";
-  const o = { s: t === "both" ? [a.trim(), b.trim()].filter(Boolean).join(" / ") : sa ? a || b : a, t, q: cq.length ? cq.reduce((x, e) => x + e.q, 0) : +(sq && sq.value) || 0 };
-  if (t === "both") {
-    o.a = a;
-    o.b = b;
-  }
-  if (cq.length) o.cq = cq;
-  const sp = r.querySelector(".spr");
-  if (sp && sp.value !== "" && +sp.value >= 0) o.pr = +sp.value;
-  return o;
-}
-function saveSz(x, SC) {
-  const o = { s: x.s.trim(), t: x.t || "size" };
-  if (x.t === "both") {
-    o.a = (x.a || "").trim();
-    o.b = (x.b || "").trim();
-  }
-  if (SC.length) {
-    o.cq = SC.map((c, i) => {
-      const cur = x.cq ? x.cq.find((e) => e.c === c) : null, e2 = { c, q: Math.max(0, cur ? cur.q : i ? 0 : +x.q || 0) };
-      if (cur && cur.pr != null && cur.pr !== "") e2.pr = +cur.pr;
-      return e2;
-    });
-    o.q = o.cq.reduce((a, e) => a + e.q, 0);
-  } else o.q = Math.max(0, +x.q || 0);
-  if (x.pr != null && x.pr !== "" && !isNaN(+x.pr) && +x.pr >= 0) o.pr = +x.pr;
-  return o;
-}
-function coverH(l) {
-  if (!l.length) return '<div class="ph">بدون صورة</div>';
-  if (l.length === 1) return `<img class="ph" src="${esc2(l[0])}" alt="">`;
-  const sh = l.slice(0, 4), c = sh.length === 2 ? 2 : 2, more = l.length - 4;
-  return `<div class="ph" style="position:relative;display:grid;grid-template-columns:repeat(${c},minmax(0,1fr));grid-auto-rows:1fr;gap:2px;overflow:hidden;background:var(--bd)">${sh.map((u, i) => `<img src="${esc2(u)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;min-height:0;${sh.length === 3 && i === 0 ? "grid-row:span 2;" : ""}">`).join("")}${more > 0 ? `<span style="position:absolute;bottom:4px;inset-inline-start:4px;background:rgba(0,0,0,.65);color:#fff;border-radius:9px;padding:1px 7px;font-size:12px;font-weight:700">+${more}</span>` : ""}</div>`;
-}
-function photosOf(it) {
-  return it.photos && it.photos.length ? it.photos : it.photo ? [it.photo] : [];
-}
-function gal(it) {
-  const p = photosOf(it);
-  if (!p.length) return "";
-  if (p.length === 1) return `<img class="ph" style="border-radius:12px;max-height:300px" src="${esc2(p[0])}" alt="">`;
-  return `<div style="position:relative"><div class="gal" id="gal">${p.map((u) => `<img src="${esc2(u)}" alt="">`).join("")}</div><div id="gcn" style="direction:ltr;unicode-bidi:isolate;position:absolute;bottom:8px;left:8px;background:#000a;color:#fff;border-radius:10px;padding:2px 10px;font-size:13px">1 / ${p.length}</div><button class="btn g" id="gnx" style="position:absolute;top:45%;left:6px;padding:6px 14px;opacity:.85">‹</button><button class="btn g" id="gpv" style="position:absolute;top:45%;right:6px;padding:6px 14px;opacity:.85">›</button></div>`;
-}
 function initGal() {
   const g = $("#gal");
   if (!g) return;
@@ -5218,9 +5254,6 @@ function initGal() {
   };
   $("#gnx").onclick = () => go(cur() + 1);
   $("#gpv").onclick = () => go(cur() - 1);
-}
-function colorsOf(it) {
-  return (it && it.color || "").split(/[,،\/]|\sو\s/).map((x) => x.trim()).filter(Boolean);
 }
 async function restock(adjs) {
   const ps = [], by = /* @__PURE__ */ new Map();
@@ -5242,18 +5275,6 @@ async function restock(adjs) {
     ps.push(db.collection("items").doc(iid).update({ sizes: sz }));
   }
   await Promise.all(ps);
-}
-function lineGroups(units) {
-  const L = /* @__PURE__ */ new Map();
-  units.forEach((x) => {
-    const k = [x.itemId, x.color, x.size].join("|");
-    if (!L.has(k)) L.set(k, { units: [] });
-    L.get(k).units.push(x);
-  });
-  return [...L.values()];
-}
-function lineLabel(x) {
-  return esc2(szS(x.st, x.size) + (x.color ? " • " + x.color : ""));
 }
 function retOrder(key) {
   const units = sales.filter((x) => okey(x) === key && !x.ret).sort((a, b) => a.ts - b.ts);

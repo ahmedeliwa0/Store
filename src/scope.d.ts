@@ -16,6 +16,26 @@ declare var alloc: any;
 declare var walOf: any;
 declare var payTot: any;
 declare var splitC: any;
+/* created by the build head from src/data/variants.ts */
+declare var payLbl: any;
+declare var tlab: any;
+declare var bothP: any;
+declare var szS: any;
+declare var hasAB: any;
+declare var szT: any;
+declare var szH: any;
+declare var cpS: any;
+declare var cqGet: any;
+declare var cqAdd: any;
+declare var avail: any;
+declare var rowData: any;
+declare var saveSz: any;
+declare var coverH: any;
+declare var photosOf: any;
+declare var gal: any;
+declare var colorsOf: any;
+declare var lineGroups: any;
+declare var lineLabel: any;
 /* created by the build head from src/data/text.ts */
 declare var esc: any;
 declare var N: any;

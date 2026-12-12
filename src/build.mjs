@@ -36,6 +36,7 @@ for (const [i, f] of parts.entries()) {
 const head = `import { createLocalFirst } from './data/lf';
 import { spOf, cstO, lpOf, cqPrGet, r2, dv, alloc, walOf, payTot, splitC } from './data/money';
 import { esc, N, tot, uid, norm, csvEsc, csvDate, csvDay } from './data/text';
+import { payLbl, tlab, bothP, szS, hasAB, szT, szH, cpS, cqGet, cqAdd, avail, rowData, saveSz, coverH, photosOf, gal, colorsOf, lineGroups, lineLabel } from './data/variants';
 import { createStockScreen, mbarReserve, resetStockMode, setStockMode, stockState } from './screens/stock';
 import { createScanner } from './screens/scanner';
 import { createCountScreen } from './screens/count';
@@ -180,6 +181,7 @@ Object.assign(window, {
   /* the pure helpers the parts and the tests read by name */
   esc, N, tot, uid, norm, csvEsc, csvDate, csvDay,
   spOf, cstO, lpOf, cqPrGet, r2, dv, alloc, walOf, payTot, splitC,
+  payLbl, tlab, bothP, szS, hasAB, szT, szH, cpS, cqGet, cqAdd, avail, rowData, saveSz, coverH, photosOf, gal, colorsOf, lineGroups, lineLabel,
 });
 /* The order draft. It owns the draft; the page reads it with getOrd and friends. */
 var ORDER = createOrder({
