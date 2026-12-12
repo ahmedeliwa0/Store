@@ -563,6 +563,7 @@ Object.assign(window, {
   downloadCSV, toolsSheet, daysSheet, bkBan, doBackup, doRestore, fixPhotos, seedCreate, seedClear, openReports, openLabels, bcBlock, bcBind, ensureCodes, findByCode, variantCodes, printCSS, drawBarcode,
   scanForOrder, openScanResult, newItemWithCode, printLabelItem,
   retOrder, retEdit, exOrder, cancelOrder, restock, colSel,
+  ...STOCK.page,
 });
 
 `;

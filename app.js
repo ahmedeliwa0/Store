@@ -7664,14 +7664,14 @@ Object.assign(window, {
   exOrder,
   cancelOrder,
   restock,
-  colSel
+  colSel,
+  ...STOCK.page
 });
 FIREBASE.start();
 THEME.start();
 TABS.start();
 var RELV = { inv: ["items", "cfg"], stk: ["stock"], sales: ["sales", "days", "expenses"] };
 SYNC.start();
-Object.assign(window, STOCK.page);
 var PROFIT_ON = false;
 var NAVSTK = [];
 var NAVSKIP = 0;
