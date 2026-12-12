@@ -46,6 +46,7 @@ import { createFilters } from './screens/filters';
 import { createCsv } from './screens/csv';
 import { createShortages } from './screens/shortages';
 import { createUsers } from './screens/users';
+import { createAdvanced } from './screens/advanced';
 /* The sheets and the piece form. It owns the draft, so the page reads it with
    getEd() and writes it with setEd(); the rest of the page's names come in as
    thunks because most of them are declared after this point. */
@@ -152,6 +153,12 @@ var USERS = createUsers({
 });
 var openUsers = USERS.openUsers;
 var ROLELBL = USERS.ROLELBL;
+/* The advanced settings screen (owner tools). */
+var ADV = createAdvanced({
+  $: (s) => $(s), ROLE: () => ROLE, sheet: (h, b, lg) => sheet(h, b, lg), toolsSheet: () => toolsSheet(),
+  openUsers: () => openUsers(), openRules: () => openRules(), seedCreate: () => seedCreate(), seedClear: () => seedClear(),
+});
+var openAdvanced = ADV.openAdvanced;
 var LF = createLocalFirst({ toast: (m, u) => toast(m, u) });
 var STOCK = createStockScreen({
   stk: () => stk, ready: () => ready, draft: () => stkDraft,

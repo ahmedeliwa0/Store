@@ -93,6 +93,9 @@ declare var openReorder: any;
 declare var USERS: any;
 declare var openUsers: any;
 declare var ROLELBL: any;
+/* created by the build head from src/screens/advanced.ts */
+declare var ADV: any;
+declare var openAdvanced: any;
 declare var setRole: any;
 declare var showGate: any;
 declare var OWNER_UID: any;

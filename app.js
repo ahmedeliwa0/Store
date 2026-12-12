@@ -1984,6 +1984,28 @@ function createUsers(pg) {
   return { openUsers: openUsers2, ROLELBL: ROLELBL2 };
 }
 
+// src/screens/advanced.ts
+function createAdvanced(pg) {
+  const $2 = pg.$;
+  const sheet2 = pg.sheet;
+  const toolsSheet2 = pg.toolsSheet;
+  function openAdvanced2() {
+    if (pg.ROLE() !== "admin") return;
+    pg.sheet(`<div class="nm" style="font-size:18px">إعدادات متقدمة</div>
+  <div class="sub">أدوات صاحب المحل. مش محتاجها في الشغل اليومي.</div>
+  <button class="btn g" id="advu" style="width:100%;margin-top:14px;padding:15px;font-size:15px;text-align:start">👥 المستخدمين والصلاحيات<div class="sub" style="font-weight:400;font-size:12px;margin-top:3px">مين يقدر يفتح التطبيق، ودور كل واحد</div></button>
+  <button class="btn g" id="advr" style="width:100%;margin-top:10px;padding:15px;font-size:15px;text-align:start">🔐 قواعد Firestore<div class="sub" style="font-weight:400;font-size:12px;margin-top:3px">خطوة مرة واحدة عند التجهيز — عادةً مش هتحتاجها تاني</div></button>
+  <button class="btn g" id="advs" style="width:100%;margin-top:10px;padding:15px;font-size:15px;text-align:start">🧪 بيانات تجريبية<div class="sub" style="font-weight:400;font-size:12px;margin-top:3px">٨ قطع بصور وأسعار وكميات — للتجربة بس</div></button>
+  <button class="btn g" id="advc" style="width:100%;margin-top:10px;padding:15px;font-size:15px;text-align:start">🧹 امسح البيانات التجريبية<div class="sub" style="font-weight:400;font-size:12px;margin-top:3px">بيمسح القطع اللي عملها الزرار اللي فوق وبس</div></button>
+  <div class="sub" style="margin-top:12px;font-size:12px">الصلاحية بتتقرأ من مستند users/{uid} في القاعدة.</div>`, pg.toolsSheet, 1);
+    pg.$("#advu").onclick = pg.openUsers;
+    pg.$("#advr").onclick = pg.openRules;
+    if (pg.$("#advs")) pg.$("#advs").onclick = () => pg.seedCreate();
+    if (pg.$("#advc")) pg.$("#advc").onclick = () => pg.seedClear();
+  }
+  return { openAdvanced: openAdvanced2 };
+}
+
 // <stdin>
 var SHEETS = createSheets({
   $: (s) => $(s),
@@ -2171,6 +2193,17 @@ var USERS = createUsers({
 });
 var openUsers = USERS.openUsers;
 var ROLELBL = USERS.ROLELBL;
+var ADV = createAdvanced({
+  $: (s) => $(s),
+  ROLE: () => ROLE,
+  sheet: (h, b, lg) => sheet(h, b, lg),
+  toolsSheet: () => toolsSheet(),
+  openUsers: () => openUsers(),
+  openRules: () => openRules(),
+  seedCreate: () => seedCreate(),
+  seedClear: () => seedClear()
+});
+var openAdvanced = ADV.openAdvanced;
 var LF = createLocalFirst({ toast: (m, u) => toast(m, u) });
 var STOCK = createStockScreen({
   stk: () => stk,
@@ -5519,20 +5552,6 @@ function openReports() {
     );
     downloadCSV("jard-report-" + csvDay(Date.now()) + ".csv", out);
   };
-}
-function openAdvanced() {
-  if (ROLE !== "admin") return;
-  sheet(`<div class="nm" style="font-size:18px">إعدادات متقدمة</div>
-  <div class="sub">أدوات صاحب المحل. مش محتاجها في الشغل اليومي.</div>
-  <button class="btn g" id="advu" style="width:100%;margin-top:14px;padding:15px;font-size:15px;text-align:start">👥 المستخدمين والصلاحيات<div class="sub" style="font-weight:400;font-size:12px;margin-top:3px">مين يقدر يفتح التطبيق، ودور كل واحد</div></button>
-  <button class="btn g" id="advr" style="width:100%;margin-top:10px;padding:15px;font-size:15px;text-align:start">🔐 قواعد Firestore<div class="sub" style="font-weight:400;font-size:12px;margin-top:3px">خطوة مرة واحدة عند التجهيز — عادةً مش هتحتاجها تاني</div></button>
-  <button class="btn g" id="advs" style="width:100%;margin-top:10px;padding:15px;font-size:15px;text-align:start">🧪 بيانات تجريبية<div class="sub" style="font-weight:400;font-size:12px;margin-top:3px">٨ قطع بصور وأسعار وكميات — للتجربة بس</div></button>
-  <button class="btn g" id="advc" style="width:100%;margin-top:10px;padding:15px;font-size:15px;text-align:start">🧹 امسح البيانات التجريبية<div class="sub" style="font-weight:400;font-size:12px;margin-top:3px">بيمسح القطع اللي عملها الزرار اللي فوق وبس</div></button>
-  <div class="sub" style="margin-top:12px;font-size:12px">الصلاحية بتتقرأ من مستند users/{uid} في القاعدة.</div>`, toolsSheet, 1);
-  $("#advu").onclick = openUsers;
-  $("#advr").onclick = openRules;
-  if ($("#advs")) $("#advs").onclick = () => seedCreate();
-  if ($("#advc")) $("#advc").onclick = () => seedClear();
 }
 var RULES_TXT = `rules_version = '2';
 service cloud.firestore {
