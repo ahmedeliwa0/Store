@@ -31,7 +31,7 @@ function renderSales(){
   if($('#es'))$('#es').onclick=()=>{editSales=!editSales;renderSales()};
   if(SV==='p'){if(PROFIT_ON)fixList()}else salesList();animAll();
 }
-const PROFIT_ON=false; /* غيّرها لـ true عشان تفعّل تاب الربح وسطر الربح في التقرير */
+let PROFIT_ON=false; /* غيّرها لـ true عشان تفعّل تاب الربح وسطر الربح في التقرير */
 const FIXC=['إيجار','كهرباء ومياه','مرتبات','إنترنت وتليفون'];
 function profTab(S,inR,PF){
   const ex=expenses.filter(e=>inR(e.ts)),tot=ex.reduce((a,e)=>a+(+e.amount||0),0),fx=ex.filter(e=>FIXC.includes(e.cat)).reduce((a,e)=>a+(+e.amount||0),0);
