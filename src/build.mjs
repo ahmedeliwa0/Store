@@ -36,6 +36,7 @@ for (const [i, f] of parts.entries()) {
 const head = `import { createLocalFirst } from './data/lf';
 import { spOf, cstO, lpOf, cqPrGet, r2, dv, alloc, walOf, payTot, splitC } from './data/money';
 import { esc, N, tot, uid, norm, csvEsc, csvDate, csvDay } from './data/text';
+import { downloadCSV as saveCsv } from './data/download';
 import { payLbl, tlab, bothP, szS, hasAB, szT, szH, cpS, cqGet, cqAdd, avail, rowData, saveSz, coverH, photosOf, gal, colorsOf, lineGroups, lineLabel } from './data/variants';
 import { createStockScreen, mbarReserve, resetStockMode, setStockMode, stockState } from './screens/stock';
 import { createScanner } from './screens/scanner';
@@ -185,6 +186,7 @@ Object.assign(window, {
   esc, N, tot, uid, norm, csvEsc, csvDate, csvDay,
   spOf, cstO, lpOf, cqPrGet, r2, dv, alloc, walOf, payTot, splitC,
   payLbl, tlab, bothP, szS, hasAB, szT, szH, cpS, cqGet, cqAdd, avail, rowData, saveSz, coverH, photosOf, gal, colorsOf, lineGroups, lineLabel,
+  downloadCSV,
   retOrder, retEdit, exOrder, cancelOrder, restock, colSel,
 });
 /* The order draft. It owns the draft; the page reads it with getOrd and friends. */
@@ -246,6 +248,7 @@ var exOrder = RETURNS.exOrder;
 var cancelOrder = RETURNS.cancelOrder;
 var restock = RETURNS.restock;
 var colSel = RETURNS.colSel;
+var downloadCSV = (name, rows) => saveCsv(name, rows, (m, u) => toast(m, u));
 var LF = createLocalFirst({ toast: (m, u) => toast(m, u) });
 var STOCK = createStockScreen({
   stk: () => stk, ready: () => ready, draft: () => stkDraft,
