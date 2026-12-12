@@ -8416,7 +8416,10 @@ function stepBack() {
   st.id = "tabcross";
   st.textContent = `#tabcross{position:fixed;z-index:6;pointer-events:none;overflow:hidden;
     background:var(--bg,#07070c);will-change:opacity}
-  #view.xfade{animation:none!important}`;
+  #view.xfade{animation:none!important}
+  /* المؤشر كان بيوصل بعد المحتوى بـ150ms، فيبقى التاب بار والشاشة مختلفين
+     للحظة. بقى بيمشي أسرع شوية وبيوصل مع الشاشة الجديدة. */
+  .tabs .pill{transition:left .17s cubic-bezier(.2,.85,.3,1),width .17s cubic-bezier(.2,.85,.3,1)!important}`;
   document.head.appendChild(st);
   const RM = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
   if (RM) return;
@@ -8478,6 +8481,11 @@ function stepBack() {
     const t3 = e.target && e.target.closest ? e.target.closest(".tabs button") : null;
     if (!t3) return;
     snapshot();
+    const pill = document.getElementById("pill");
+    if (pill && t3.offsetWidth) {
+      pill.style.left = t3.offsetLeft + "px";
+      pill.style.width = t3.offsetWidth + "px";
+    }
     setTimeout(cross, 0);
   }, true);
 })();

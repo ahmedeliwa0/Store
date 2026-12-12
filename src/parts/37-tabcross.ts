@@ -11,7 +11,10 @@
   const st=document.createElement('style');st.id='tabcross';
   st.textContent=`#tabcross{position:fixed;z-index:6;pointer-events:none;overflow:hidden;
     background:var(--bg,#07070c);will-change:opacity}
-  #view.xfade{animation:none!important}`;
+  #view.xfade{animation:none!important}
+  /* المؤشر كان بيوصل بعد المحتوى بـ150ms، فيبقى التاب بار والشاشة مختلفين
+     للحظة. بقى بيمشي أسرع شوية وبيوصل مع الشاشة الجديدة. */
+  .tabs .pill{transition:left .17s cubic-bezier(.2,.85,.3,1),width .17s cubic-bezier(.2,.85,.3,1)!important}`;
   document.head.appendChild(st);
 
   const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -67,6 +70,13 @@
     const t=e.target&&e.target.closest?e.target.closest('.tabs button'):null;
     if(!t)return;
     snapshot();
+    /* المؤشر بيمشي من أول الضغطة، مش بعد ما الشاشة تترسم: كان بيبدأ متأخر
+       بـ60ms فيوصل بعد المحتوى، والتاب بار والشاشة يبقوا مختلفين للحظة */
+    const pill=document.getElementById('pill');
+    if(pill&&t.offsetWidth){
+      pill.style.left=t.offsetLeft+'px';
+      pill.style.width=t.offsetWidth+'px';
+    }
     /* 32-motion بتحط حركة السلايد في setTimeout(0)؛ إحنا بعدها فورًا بنحوّلها لتلاشي */
     setTimeout(cross,0);
   },true);
