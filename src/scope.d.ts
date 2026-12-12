@@ -87,6 +87,11 @@ declare var repText: any;
 declare var repLabel: any;
 declare var copyTxt: any;
 declare var ordW: any;
+/* created by the build head from src/screens/expenses.ts */
+declare var EXPS: any;
+declare var expList: any;
+declare var expSheet: any;
+declare var ECATS: any;
 /* created by the build head from src/data/variants.ts */
 declare var payLbl: any;
 declare var tlab: any;

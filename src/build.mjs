@@ -48,6 +48,7 @@ import { createBarcode } from './screens/barcode';
 import { createShape } from './screens/shape';
 import { createSalesMath } from './data/sales-math';
 import { createDays } from './screens/days';
+import { createExpenses } from './screens/expenses';
 import { payLbl, tlab, bothP, szS, hasAB, szT, szH, cpS, cqGet, cqAdd, avail, rowData, saveSz, coverH, photosOf, gal, colorsOf, lineGroups, lineLabel } from './data/variants';
 import { createStockScreen, mbarReserve, resetStockMode, setStockMode, stockState } from './screens/stock';
 import { createScanner } from './screens/scanner';
@@ -348,6 +349,16 @@ var repText = DAYS.repText;
 var repLabel = DAYS.repLabel;
 var copyTxt = DAYS.copyTxt;
 var ordW = DAYS.ordW;
+/* The expenses: the list under the sales screen and the sheet that edits one. */
+var EXPS = createExpenses({
+  $: (s) => $(s), sheet: (h, b, lg) => sheet(h, b, lg), toast: (m, u) => toast(m, u),
+  ask: (m, o, f) => ask(m, o, f), db: () => db, uid: (p) => uid(p), delDoc: (c, i) => delDoc(c, i),
+  esc: (s) => esc(s), toLocal: (t) => toLocal(t), norm: (s) => norm(s), dy: (t) => dy(t),
+  rng: () => rng(), sq2: () => sq2, expenses: () => expenses, close: () => close(),
+});
+var expList = EXPS.expList;
+var expSheet = EXPS.expSheet;
+var ECATS = EXPS.ECATS;
 var downloadCSV = (name, rows) => saveCsv(name, rows, (m, u) => toast(m, u));
 /* the sign-in watcher: it polls for Firebase itself, so it can start here */
 startLoginWatch();
@@ -393,6 +404,7 @@ Object.assign(window, {
   payLbl, tlab, bothP, szS, hasAB, szT, szH, cpS, cqGet, cqAdd, avail, rowData, saveSz, coverH, photosOf, gal, colorsOf, lineGroups, lineLabel,
   costOf, profitOf, exSum, toLocal, monthWeeks, eod, dayKey, fd, szRows, lineSum,
   openDay, autoClose, noDay, daySum, dayBar, dayStart, dayEnd, dRange, dayBody, dayLog, dayShifts, repText, repLabel, copyTxt, ordW,
+  expList, expSheet, ECATS,
   downloadCSV, toolsSheet, daysSheet, bkBan, doBackup, doRestore, fixPhotos, seedCreate, seedClear, openReports, openLabels, bcBlock, bcBind, ensureCodes, findByCode, variantCodes, printCSS, drawBarcode,
   scanForOrder, openScanResult, newItemWithCode, printLabelItem,
   retOrder, retEdit, exOrder, cancelOrder, restock, colSel,

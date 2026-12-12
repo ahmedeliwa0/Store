@@ -2124,6 +2124,52 @@ function createDays(pg) {
   return { openDay: openDay2, autoClose: autoClose2, noDay: noDay2, daySum: daySum2, dayBar: dayBar2, dayStart: dayStart2, dayEnd: dayEnd2, dRange: dRange2, dayBody: dayBody2, dayLog: dayLog2, dayShifts: dayShifts2, repText: repText2, repLabel: repLabel2, copyTxt: copyTxt2, ordW: ordW2 };
 }
 
+// src/screens/expenses.ts
+function createExpenses(pg) {
+  const $2 = pg.$;
+  const sheet2 = pg.sheet;
+  const ECATS2 = ["مواصلات", "نظافة", "تغليف", "أخرى"];
+  function expList2() {
+    const [from, to] = pg.rng(), inR = (ts) => ts >= from && ts < to, t3 = pg.norm(pg.sq2());
+    const l = pg.expenses().filter((e) => inR(e.ts) && (!t3 || pg.norm([e.title, e.cat, e.note, e.amount].join(" ")).includes(t3)));
+    pg.$("#slist").innerHTML = '<div style="display:flex;justify-content:flex-end;margin:0 0 10px"><button class="btn" id="ae" style="font-size:13px;padding:7px 14px">+ إضافة مصروف</button></div>' + (l.length ? l.map((e) => `<div class="sale" data-ex="${pg.esc(e.id)}" style="cursor:pointer"><div class="grow"><div class="nm">${pg.esc(e.title || e.cat || "مصروف")}${e.cat && e.title ? ` <span class="mut" style="font-weight:400;font-size:12px">• ${pg.esc(e.cat)}</span>` : ""}</div><div class="sub">${pg.dy(e.ts)}${e.note ? " • " + pg.esc(e.note) : ""}</div></div><b class="xp">−${N2(e.amount)} ج</b></div>`).join("") : `<div class="empty">${t3 ? "مفيش نتائج" : "مفيش مصاريف في الفترة دي"}</div>`);
+    pg.$("#ae").onclick = () => expSheet2();
+    document.querySelectorAll("[data-ex]").forEach((r3) => r3.onclick = () => expSheet2(pg.expenses().find((e) => e.id === r3.dataset.ex)));
+  }
+  function expSheet2(e) {
+    const isE = !!e;
+    let cat = isE ? e.cat || "" : "";
+    pg.sheet(`<div class="nm" style="font-size:17px">${isE ? "تعديل مصروف" : "مصروف جديد"}</div>
+  <label>المبلغ (ج)</label><input id="xa" type="number" inputmode="decimal" placeholder="0" value="${isE ? pg.esc(e.amount) : ""}">
+  <label>النوع</label><div class="chips" style="flex-wrap:wrap;padding-top:0">${ECATS2.map((c) => `<button type="button" class="chip xc ${c === cat ? "on" : ""}" data-c="${pg.esc(c)}">${pg.esc(c)}</button>`).join("")}</div>
+  <label>بيان</label><input id="xt" value="${isE ? pg.esc(e.title || "") : ""}">
+  <label>التاريخ والوقت</label><input id="xd" type="datetime-local" value="${pg.toLocal(isE ? e.ts : Date.now())}">
+  <button class="btn" id="xs" style="margin-top:14px;width:100%">${isE ? "حفظ التعديل" : "حفظ المصروف"}</button>
+  ${isE ? '<button class="btn r" id="xdl" style="margin-top:8px;width:100%">حذف المصروف</button>' : ""}`);
+    document.querySelectorAll(".xc").forEach((b) => b.onclick = () => {
+      cat = cat === b.dataset.c ? "" : b.dataset.c;
+      document.querySelectorAll(".xc").forEach((x) => x.classList.toggle("on", x.dataset.c === cat));
+    });
+    pg.$("#xs").onclick = async () => {
+      const a = +pg.$("#xa").value;
+      if (!(a > 0)) return pg.toast("اكتب المبلغ");
+      const tv = pg.$("#xd").value ? new Date(pg.$("#xd").value).getTime() : NaN, ts = isFinite(tv) ? tv : Date.now();
+      pg.$("#xs").disabled = true;
+      try {
+        await pg.db().collection("expenses").doc(isE ? e.id : pg.uid("x")).set({ amount: a, cat, title: pg.$("#xt").value.trim(), note: isE ? e.note || "" : "", ts });
+        pg.toast(isE ? "اتعدل المصروف" : "اتسجل المصروف");
+        pg.close();
+      } catch (x) {
+        pg.toast("فشل، جرب تاني");
+        pg.$("#xs").disabled = false;
+      }
+    };
+    if (isE) pg.$("#xdl").onclick = () => pg.ask("تحذف المصروف ده؟", "أيوه، احذف", () => pg.delDoc("expenses", e.id));
+    if (!isE) pg.$("#xa").focus();
+  }
+  return { expList: expList2, expSheet: expSheet2, ECATS: ECATS2 };
+}
+
 // src/screens/stock.ts
 var stockState = { mode: null, sel: /* @__PURE__ */ new Set() };
 var resetStockMode = () => {
@@ -4592,7 +4638,7 @@ function createReturns(pg) {
     const o2 = EX.lines[i3];
     pg.sheet(`<div class="nm" style="font-size:16px">اختار القطعة الجديدة</div><div style="display:flex;gap:8px;margin-top:8px"><input id="pq" placeholder="ابحث بالاسم أو الكود أو اللون…" style="flex:1 1 0;min-width:0"><button class="btn g" id="psc2" aria-label="مسح باركود" style="padding:10px 12px">📷</button></div><div id="pl"></div>`, () => drawEx(), 1);
     $2("#psc2").onclick = () => pg.scanSheet((code) => {
-      const it = pg.items().find((x) => normCode(x.code).toLowerCase() === normCode(code).toLowerCase());
+      const it = pg.items().find((x) => pg.normCode(x.code).toLowerCase() === pg.normCode(code).toLowerCase());
       if (!it) return pg.toast("مفيش قطعة بالكود ده");
       if (!tot(it)) return pg.toast("القطعة دي خلصت");
       o2.nid = it.id;
@@ -5024,7 +5070,7 @@ var RETURNS = createReturns({
   okey: (s3) => okey(s3),
   dy: (t3) => dy(t3),
   sales: () => sales,
-  normCode: (s3) => normCode2(s3),
+  normCode: (s3) => normCode(s3),
   setEditSales: (v) => {
     editSales = v;
   },
@@ -5126,7 +5172,7 @@ var BARCODE = createBarcode({
   matchesF: (it) => matchesF(it),
   searchBlob: (it) => searchBlob(it),
   norm: (s3) => norm(s3),
-  normCode: (s3) => normCode2(s3),
+  normCode: (s3) => normCode(s3),
   sheet: (h2, b, lg) => sheet(h2, b, lg),
   toolsSheet: () => toolsSheet2(),
   esc: (s3) => esc2(s3),
@@ -5218,6 +5264,26 @@ var repText = DAYS.repText;
 var repLabel = DAYS.repLabel;
 var copyTxt = DAYS.copyTxt;
 var ordW = DAYS.ordW;
+var EXPS = createExpenses({
+  $: (s3) => $(s3),
+  sheet: (h2, b, lg) => sheet(h2, b, lg),
+  toast: (m, u) => toast(m, u),
+  ask: (m, o2, f) => ask(m, o2, f),
+  db: () => db,
+  uid: (p) => uid(p),
+  delDoc: (c, i3) => delDoc(c, i3),
+  esc: (s3) => esc2(s3),
+  toLocal: (t3) => toLocal(t3),
+  norm: (s3) => norm(s3),
+  dy: (t3) => dy(t3),
+  rng: () => rng(),
+  sq2: () => sq2,
+  expenses: () => expenses,
+  close: () => close()
+});
+var expList = EXPS.expList;
+var expSheet = EXPS.expSheet;
+var ECATS = EXPS.ECATS;
 var downloadCSV2 = (name, rows) => downloadCSV(name, rows, (m, u) => toast(m, u));
 startLoginWatch();
 registerServiceWorker();
@@ -5247,7 +5313,7 @@ var renderStock = STOCK.render;
 var SCANNER = createScanner({
   $: (s3) => $(s3),
   esc: (s3) => esc2(s3),
-  normCode: (s3) => normCode2(s3),
+  normCode: (s3) => normCode(s3),
   sheet: (h2, b, lg) => sheet(h2, b, lg),
   close: () => close(),
   hap: (n2) => hap(n2)
@@ -5392,6 +5458,9 @@ Object.assign(window, {
   repLabel,
   copyTxt,
   ordW,
+  expList,
+  expSheet,
+  ECATS,
   downloadCSV: downloadCSV2,
   toolsSheet: toolsSheet2,
   daysSheet,
@@ -6316,7 +6385,7 @@ function boxPick(x, sel) {
     if (ok) close();
   });
 }
-var normCode2 = (s3) => String(s3 || "").replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/\s+/g, " ").trim();
+var normCode = (s3) => String(s3 || "").replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/\s+/g, " ").trim();
 function stkCover(x) {
   const ph = photosOf(x);
   if (!ph.length && x.code && !x.item) return `<div class="ph" style="aspect-ratio:3/2;flex-direction:column;line-height:1.15"><b style="font-size:34px;color:var(--ac);font-variant-numeric:tabular-nums">${+x.qty || 1}</b><span>قطعة</span></div>`;
@@ -6331,12 +6400,12 @@ function kcBind() {
   if (!inp || !btn || !kq) return;
   let cnt = 0;
   const go = async () => {
-    const code = normCode2(inp.value);
+    const code = normCode(inp.value);
     if (!code) {
       inp.focus();
       return;
     }
-    const add = Math.min(1e5, Math.max(1, Math.floor(+normCode2(kq.value)) || 1));
+    const add = Math.min(1e5, Math.max(1, Math.floor(+normCode(kq.value)) || 1));
     inp.value = "";
     kq.value = "";
     inp.focus();
@@ -6838,7 +6907,6 @@ function renderSales() {
   } else salesList();
   animAll();
 }
-var ECATS = ["مواصلات", "نظافة", "تغليف", "أخرى"];
 var PROFIT_ON = false;
 var FIXC = ["إيجار", "كهرباء ومياه", "مرتبات", "إنترنت وتليفون"];
 function profTab(S, inR, PF) {
@@ -6850,44 +6918,6 @@ function fixList() {
   $("#slist").innerHTML = '<div class="sub" style="margin:0 2px 8px">الإيجار والمرتبات والفواتير بتتسجل مرة في الشهر، اختار نوعها من القايمة وبتتخصم من الربح.</div><button class="btn" id="ae" style="width:100%;margin-bottom:10px">+ إضافة مصروف ثابت</button>' + (l.length ? l.map((e) => `<div class="sale" data-ex="${esc2(e.id)}" style="cursor:pointer"><div class="grow"><div class="nm">${esc2(e.title || e.cat)}${e.title ? ` <span class="mut" style="font-weight:400;font-size:12px">• ${esc2(e.cat)}</span>` : ""}</div><div class="sub">${dy(e.ts)}${e.note ? " • " + esc2(e.note) : ""}</div></div><b class="xp">−${N2(e.amount)} ج</b></div>`).join("") : '<div class="empty">مفيش مصاريف ثابتة في الفترة دي</div>');
   $("#ae").onclick = () => expSheet();
   document.querySelectorAll("[data-ex]").forEach((r3) => r3.onclick = () => expSheet(expenses.find((e) => e.id === r3.dataset.ex)));
-}
-function expList() {
-  const [from, to] = rng(), inR = (ts) => ts >= from && ts < to, t3 = norm(sq2);
-  const l = expenses.filter((e) => inR(e.ts) && (!t3 || norm([e.title, e.cat, e.note, e.amount].join(" ")).includes(t3)));
-  $("#slist").innerHTML = '<div style="display:flex;justify-content:flex-end;margin:0 0 10px"><button class="btn" id="ae" style="font-size:13px;padding:7px 14px">+ إضافة مصروف</button></div>' + (l.length ? l.map((e) => `<div class="sale" data-ex="${esc2(e.id)}" style="cursor:pointer"><div class="grow"><div class="nm">${esc2(e.title || e.cat || "مصروف")}${e.cat && e.title ? ` <span class="mut" style="font-weight:400;font-size:12px">• ${esc2(e.cat)}</span>` : ""}</div><div class="sub">${dy(e.ts)}${e.note ? " • " + esc2(e.note) : ""}</div></div><b class="xp">−${N2(e.amount)} ج</b></div>`).join("") : `<div class="empty">${t3 ? "مفيش نتائج" : "مفيش مصاريف في الفترة دي"}</div>`);
-  $("#ae").onclick = () => expSheet();
-  document.querySelectorAll("[data-ex]").forEach((r3) => r3.onclick = () => expSheet(expenses.find((e) => e.id === r3.dataset.ex)));
-}
-function expSheet(e) {
-  const isE = !!e;
-  let cat = isE ? e.cat || "" : "";
-  sheet(`<div class="nm" style="font-size:17px">${isE ? "تعديل مصروف" : "مصروف جديد"}</div>
-  <label>المبلغ (ج)</label><input id="xa" type="number" inputmode="decimal" placeholder="0" value="${isE ? esc2(e.amount) : ""}">
-  <label>النوع</label><div class="chips" style="flex-wrap:wrap;padding-top:0">${ECATS.map((c) => `<button type="button" class="chip xc ${c === cat ? "on" : ""}" data-c="${esc2(c)}">${esc2(c)}</button>`).join("")}</div>
-  <label>بيان</label><input id="xt" value="${isE ? esc2(e.title || "") : ""}">
-  <label>التاريخ والوقت</label><input id="xd" type="datetime-local" value="${toLocal(isE ? e.ts : Date.now())}">
-  <button class="btn" id="xs" style="margin-top:14px;width:100%">${isE ? "حفظ التعديل" : "حفظ المصروف"}</button>
-  ${isE ? '<button class="btn r" id="xdl" style="margin-top:8px;width:100%">حذف المصروف</button>' : ""}`);
-  document.querySelectorAll(".xc").forEach((b) => b.onclick = () => {
-    cat = cat === b.dataset.c ? "" : b.dataset.c;
-    document.querySelectorAll(".xc").forEach((x) => x.classList.toggle("on", x.dataset.c === cat));
-  });
-  $("#xs").onclick = async () => {
-    const a = +$("#xa").value;
-    if (!(a > 0)) return toast("اكتب المبلغ");
-    const tv = $("#xd").value ? new Date($("#xd").value).getTime() : NaN, ts = isFinite(tv) ? tv : Date.now();
-    $("#xs").disabled = true;
-    try {
-      await db.collection("expenses").doc(isE ? e.id : uid("x")).set({ amount: a, cat, title: $("#xt").value.trim(), note: isE ? e.note || "" : "", ts });
-      toast(isE ? "اتعدل المصروف" : "اتسجل المصروف");
-      close();
-    } catch (x) {
-      toast("فشل، جرب تاني");
-      $("#xs").disabled = false;
-    }
-  };
-  if (isE) $("#xdl").onclick = () => ask("تحذف المصروف ده؟", "أيوه، احذف", () => delDoc("expenses", e.id));
-  if (!isE) $("#xa").focus();
 }
 function bindWk() {
   document.querySelectorAll("[data-wd]").forEach((b) => b.onclick = () => {

@@ -31,7 +31,6 @@ function renderSales(){
   if($('#es'))$('#es').onclick=()=>{editSales=!editSales;renderSales()};
   if(SV==='p'){if(PROFIT_ON)fixList()}else salesList();animAll();
 }
-const ECATS=['مواصلات','نظافة','تغليف','أخرى'];
 const PROFIT_ON=false; /* غيّرها لـ true عشان تفعّل تاب الربح وسطر الربح في التقرير */
 const FIXC=['إيجار','كهرباء ومياه','مرتبات','إنترنت وتليفون'];
 function profTab(S,inR,PF){
@@ -42,33 +41,6 @@ function fixList(){
   $('#slist').innerHTML='<div class="sub" style="margin:0 2px 8px">الإيجار والمرتبات والفواتير بتتسجل مرة في الشهر، اختار نوعها من القايمة وبتتخصم من الربح.</div><button class="btn" id="ae" style="width:100%;margin-bottom:10px">+ إضافة مصروف ثابت</button>'+(l.length?l.map(e=>`<div class="sale" data-ex="${esc(e.id)}" style="cursor:pointer"><div class="grow"><div class="nm">${esc(e.title||e.cat)}${e.title?` <span class="mut" style="font-weight:400;font-size:12px">• ${esc(e.cat)}</span>`:''}</div><div class="sub">${dy(e.ts)}${e.note?' • '+esc(e.note):''}</div></div><b class="xp">−${N(e.amount)} ج</b></div>`).join(''):'<div class="empty">مفيش مصاريف ثابتة في الفترة دي</div>');
   $('#ae').onclick=()=>expSheet();
   document.querySelectorAll('[data-ex]').forEach(r=>r.onclick=()=>expSheet(expenses.find(e=>e.id===r.dataset.ex)));
-}
-function expList(){
-  const [from,to]=rng(),inR=ts=>ts>=from&&ts<to,t=norm(sq2);
-  const l=expenses.filter(e=>inR(e.ts)&&(!t||norm([e.title,e.cat,e.note,e.amount].join(' ')).includes(t)));
-  $('#slist').innerHTML='<div style="display:flex;justify-content:flex-end;margin:0 0 10px"><button class="btn" id="ae" style="font-size:13px;padding:7px 14px">+ إضافة مصروف</button></div>'+(l.length?l.map(e=>`<div class="sale" data-ex="${esc(e.id)}" style="cursor:pointer"><div class="grow"><div class="nm">${esc(e.title||e.cat||'مصروف')}${e.cat&&e.title?` <span class="mut" style="font-weight:400;font-size:12px">• ${esc(e.cat)}</span>`:''}</div><div class="sub">${dy(e.ts)}${e.note?' • '+esc(e.note):''}</div></div><b class="xp">−${N(e.amount)} ج</b></div>`).join(''):`<div class="empty">${t?'مفيش نتائج':'مفيش مصاريف في الفترة دي'}</div>`);
-  $('#ae').onclick=()=>expSheet();
-  document.querySelectorAll('[data-ex]').forEach(r=>r.onclick=()=>expSheet(expenses.find(e=>e.id===r.dataset.ex)));
-}
-function expSheet(e){
-  const isE=!!e;let cat=isE?(e.cat||''):'';
-  sheet(`<div class="nm" style="font-size:17px">${isE?'تعديل مصروف':'مصروف جديد'}</div>
-  <label>المبلغ (ج)</label><input id="xa" type="number" inputmode="decimal" placeholder="0" value="${isE?esc(e.amount):''}">
-  <label>النوع</label><div class="chips" style="flex-wrap:wrap;padding-top:0">${ECATS.map(c=>`<button type="button" class="chip xc ${c===cat?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>
-  <label>بيان</label><input id="xt" value="${isE?esc(e.title||''):''}">
-  <label>التاريخ والوقت</label><input id="xd" type="datetime-local" value="${toLocal(isE?e.ts:Date.now())}">
-  <button class="btn" id="xs" style="margin-top:14px;width:100%">${isE?'حفظ التعديل':'حفظ المصروف'}</button>
-  ${isE?'<button class="btn r" id="xdl" style="margin-top:8px;width:100%">حذف المصروف</button>':''}`);
-  document.querySelectorAll('.xc').forEach(b=>b.onclick=()=>{cat=cat===b.dataset.c?'':b.dataset.c;document.querySelectorAll('.xc').forEach(x=>x.classList.toggle('on',x.dataset.c===cat))});
-  $('#xs').onclick=async()=>{
-    const a=+$('#xa').value;if(!(a>0))return toast('اكتب المبلغ');
-    const tv=$('#xd').value?new Date($('#xd').value).getTime():NaN,ts=isFinite(tv)?tv:Date.now();
-    $('#xs').disabled=true;
-    try{await db.collection('expenses').doc(isE?e.id:uid('x')).set({amount:a,cat,title:$('#xt').value.trim(),note:isE?(e.note||''):'',ts});toast(isE?'اتعدل المصروف':'اتسجل المصروف');close()}
-    catch(x){toast('فشل، جرب تاني');$('#xs').disabled=false}
-  };
-  if(isE)$('#xdl').onclick=()=>ask('تحذف المصروف ده؟','أيوه، احذف',()=>delDoc('expenses',e.id));
-  if(!isE)$('#xa').focus();
 }
 function bindWk(){document.querySelectorAll('[data-wd]').forEach(b=>b.onclick=()=>{if(range==='year'&&wday!==+b.dataset.wd)ywk=-1;wday=+b.dataset.wd;upd()});document.querySelectorAll('[data-yw]').forEach(b=>b.onclick=()=>{ywk=+b.dataset.yw;upd()})}
 function upd(){
