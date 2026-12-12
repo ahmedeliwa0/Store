@@ -61,6 +61,8 @@ import { createState, STATE_KEYS } from './data/state';
 import { createCountUp } from './screens/count-up';
 import { createTabs } from './screens/tabs';
 import { createLists } from './data/lists';
+import { $ as domQuery } from './data/dom';
+import { hap as hapNow } from './data/haptics';
 import { normCode as codesNormCode, createToStock } from './data/codes';
 import * as APP_VERSION from './data/version';
 import { payLbl, tlab, bothP, szS, hasAB, szT, szH, cpS, cqGet, cqAdd, avail, rowData, saveSz, coverH, photosOf, gal, colorsOf, lineGroups, lineLabel } from './data/variants';
@@ -430,6 +432,9 @@ var dy = SALES.dy;
 var normCode = codesNormCode;
 var TOSTOCK = createToStock({ db: () => db, uid: (p) => uid(p), photosOf: (x) => photosOf(x) });
 var toStock = TOSTOCK.toStock;
+/* The two page helpers: the DOM lookup and the vibration. */
+var $ = domQuery;
+var hap = hapNow;
 /* The shop's lists: locations, groups, the add rows and the price line. */
 var LISTS = createLists({
   cfg: () => cfg, getEd: () => getEd(), esc: (s) => esc(s), spOf: (it, x) => spOf(it, x),
@@ -554,7 +559,7 @@ Object.assign(window, {
   costOf, profitOf, exSum, toLocal, monthWeeks, eod, dayKey, fd, szRows, lineSum,
   openDay, autoClose, noDay, daySum, dayBar, dayStart, dayEnd, dRange, dayBody, dayLog, dayShifts, repText, repLabel, copyTxt, ordW,
   expList, expSheet, ECATS, saleDetail, retDetail, okey, buildNums, rng, ywRow, dayChips,
-  renderSales, upd, bindWk, salesList, orderRow, profTab, fixList, dy, SYNC, FIREBASE, IC, ic, THEME, THM, applyTheme, setTheme, toast, delDoc, STATE, animAll, normCode, toStock, TABS, goTab, movePill, LISTS, LOW, LOCS, GRPS, allLocs, allGrps, grpName, addRow, renLRow, renRow, szPr,
+  renderSales, upd, bindWk, salesList, orderRow, profTab, fixList, dy, SYNC, FIREBASE, IC, ic, THEME, THM, applyTheme, setTheme, toast, delDoc, STATE, animAll, normCode, toStock, TABS, goTab, movePill, LISTS, LOW, LOCS, GRPS, allLocs, allGrps, grpName, addRow, renLRow, renRow, szPr, $, hap,
   downloadCSV, toolsSheet, daysSheet, bkBan, doBackup, doRestore, fixPhotos, seedCreate, seedClear, openReports, openLabels, bcBlock, bcBind, ensureCodes, findByCode, variantCodes, printCSS, drawBarcode,
   scanForOrder, openScanResult, newItemWithCode, printLabelItem,
   retOrder, retEdit, exOrder, cancelOrder, restock, colSel,

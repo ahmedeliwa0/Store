@@ -1,8 +1,5 @@
-
-const $=s=>document.querySelector(s);
-/* the theme paints at the same point it always did: before the tabs are wired */
+/* The page's own start-up order: the theme paints first, then the tabs and the
+   touch guards are wired. Everything else this file used to hold now lives in
+   its own module. */
 THEME.start();
-const hap=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
-/* the tabs, their pill and the touch guards */
 TABS.start();
-
