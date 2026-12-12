@@ -18,6 +18,9 @@ declare var payTot: any;
 declare var splitC: any;
 /* created by the build head from src/data/download.ts */
 declare var downloadCSV: any;
+/* created by the build head from src/screens/tools.ts */
+declare var TOOLS: any;
+declare var toolsSheet: any;
 /* created by the build head from src/data/variants.ts */
 declare var payLbl: any;
 declare var tlab: any;

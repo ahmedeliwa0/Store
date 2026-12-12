@@ -38,6 +38,7 @@ import { spOf, cstO, lpOf, cqPrGet, r2, dv, alloc, walOf, payTot, splitC } from 
 import { esc, N, tot, uid, norm, csvEsc, csvDate, csvDay } from './data/text';
 import { downloadCSV as saveCsv } from './data/download';
 import { startLoginWatch } from './screens/login';
+import { createTools } from './screens/tools';
 import { payLbl, tlab, bothP, szS, hasAB, szT, szH, cpS, cqGet, cqAdd, avail, rowData, saveSz, coverH, photosOf, gal, colorsOf, lineGroups, lineLabel } from './data/variants';
 import { createStockScreen, mbarReserve, resetStockMode, setStockMode, stockState } from './screens/stock';
 import { createScanner } from './screens/scanner';
@@ -187,7 +188,7 @@ Object.assign(window, {
   esc, N, tot, uid, norm, csvEsc, csvDate, csvDay,
   spOf, cstO, lpOf, cqPrGet, r2, dv, alloc, walOf, payTot, splitC,
   payLbl, tlab, bothP, szS, hasAB, szT, szH, cpS, cqGet, cqAdd, avail, rowData, saveSz, coverH, photosOf, gal, colorsOf, lineGroups, lineLabel,
-  downloadCSV,
+  downloadCSV, toolsSheet,
   retOrder, retEdit, exOrder, cancelOrder, restock, colSel,
 });
 /* The order draft. It owns the draft; the page reads it with getOrd and friends. */
@@ -249,6 +250,18 @@ var exOrder = RETURNS.exOrder;
 var cancelOrder = RETURNS.cancelOrder;
 var restock = RETURNS.restock;
 var colSel = RETURNS.colSel;
+/* The tools sheet. Every action it offers belongs to another screen, so it is
+   all passed in. */
+var TOOLS = createTools({
+  $: (s) => $(s), ROLE: () => ROLE, APP_VER: () => APP_VER, days: () => days,
+  sheet: (h, b, lg) => sheet(h, b, lg), esc: (s) => esc(s), ic: (n) => ic(n),
+  dayBar: () => dayBar(), THM: () => THM(), setTheme: (t) => setTheme(t),
+  dayEnd: () => dayEnd(), dayStart: () => dayStart(), countSheet: () => countSheet(),
+  daysSheet: () => daysSheet(), openReorder: () => openReorder(), openCsv: () => openCsv(),
+  openLabels: () => openLabels(), openReports: () => openReports(), openAdvanced: () => openAdvanced(),
+  doBackup: () => doBackup(), doRestore: (f) => doRestore(f),
+});
+var toolsSheet = TOOLS.toolsSheet;
 var downloadCSV = (name, rows) => saveCsv(name, rows, (m, u) => toast(m, u));
 /* the sign-in watcher: it polls for Firebase itself, so it can start here */
 startLoginWatch();
