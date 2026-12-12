@@ -1,5 +1,6 @@
 
 let db=null,items=[],stk=[],sales=[],days=[],expenses=[],salesLoaded=false,tab='inv',q='',cat='',gF='',lF='',lOpen=false,cfg={locs:[],grps:[],hg:[],hl:[],gn:{},sz:[]},range='today',ready=false,editSales=false,sq2='',stab='s',wday=-1,sview='n',lowF=false,lastBk=null,payF='all';
+let thmMem=null;
 const LOW=2;
 const $=s=>document.querySelector(s);
 const LOCS=['أ','ب','ت','ث','ج'],GRPS=[['kg','أطفال بناتي'],['kb','أطفال أولادي'],['ab','كبار أولادي'],['ag','كبار بناتي']];
@@ -15,12 +16,9 @@ function toast(m,undo){const t=$('#toast');t.textContent=m;t.classList.remove('i
   clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',undo?2500:2600)}
 async function delDoc(c,id){if(ROLE==='staff'&&(c==='items'||c==='expenses'||c==='stock'))return toast('مش مسموح للموظف');const arr={items:items,stock:stk,expenses:expenses}[c],o=arr.find(x=>x.id===id);if(!o)return;const {id:_,...data}=o;
   await db.collection(c).doc(id).delete();toast('اتحذفت',()=>db.collection(c).doc(id).set(data))}
+/* the theme paints at the same point it always did: before the tabs are wired */
+THEME.start();
 document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.btn,.chip,.card,.tabs button'))hap(6)},{passive:true});
-let thmMem=null;const MM=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
-const THM=()=>{if(thmMem)return thmMem;try{return localStorage.getItem('jard-theme')||'dark'}catch(e){return'dark'}};
-function applyTheme(){const m=THM();document.documentElement.dataset.jt=m==='auto'?(MM&&!MM.matches?'light':'dark'):m;try{const c=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();const t=document.querySelector('meta[name=theme-color]');if(t&&c)t.setAttribute('content',c)}catch(e){}}
-function setTheme(t){thmMem=t;try{localStorage.setItem('jard-theme',t)}catch(e){}applyTheme();try{if(db&&ROLE==='admin')db.collection('cfg').doc('theme').set({m:t})}catch(e){}}
-applyTheme();if(MM&&MM.addEventListener)MM.addEventListener('change',applyTheme);
 {const inField=e=>e.target&&e.target.closest&&e.target.closest('input,textarea,select');
 ['contextmenu','selectstart','dragstart'].forEach(t=>document.addEventListener(t,e=>{if(!inField(e))e.preventDefault()}))}
 let tabAnim=false;

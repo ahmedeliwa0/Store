@@ -3123,6 +3123,47 @@ var IC = {
 var ic = (n2) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n2]}</svg>`;
 var ICONS = { IC, ic };
 
+// src/data/theme.ts
+function createTheme(pg) {
+  const st = pg.state;
+  const MM = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
+  const THM2 = () => {
+    if (st.thmMem) return st.thmMem;
+    try {
+      return localStorage.getItem("jard-theme") || "dark";
+    } catch (e) {
+      return "dark";
+    }
+  };
+  function applyTheme2() {
+    const m = THM2();
+    document.documentElement.dataset.jt = m === "auto" ? MM && !MM.matches ? "light" : "dark" : m;
+    try {
+      const c = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+      const t3 = document.querySelector("meta[name=theme-color]");
+      if (t3 && c) t3.setAttribute("content", c);
+    } catch (e) {
+    }
+  }
+  function setTheme2(t3) {
+    st.thmMem = t3;
+    try {
+      localStorage.setItem("jard-theme", t3);
+    } catch (e) {
+    }
+    applyTheme2();
+    try {
+      if (pg.db() && pg.ROLE() === "admin") pg.db().collection("cfg").doc("theme").set({ m: t3 });
+    } catch (e) {
+    }
+  }
+  function start() {
+    applyTheme2();
+    if (MM && MM.addEventListener) MM.addEventListener("change", applyTheme2);
+  }
+  return { THM: THM2, applyTheme: applyTheme2, setTheme: setTheme2, start };
+}
+
 // src/data/version.ts
 var APP_VER = "3.11";
 
@@ -6368,6 +6409,18 @@ var orderRow = SALES.orderRow;
 var profTab = SALES.profTab;
 var fixList = SALES.fixList;
 var dy = SALES.dy;
+var THEME = createTheme({
+  state: { get thmMem() {
+    return thmMem;
+  }, set thmMem(v) {
+    thmMem = v;
+  } },
+  db: () => db,
+  ROLE: () => ROLE
+});
+var THM = THEME.THM;
+var applyTheme = THEME.applyTheme;
+var setTheme = THEME.setTheme;
 var IC2 = ICONS.IC;
 var ic2 = ICONS.ic;
 var FIREBASE = createFirebase({ ready: () => ready });
@@ -6644,6 +6697,10 @@ Object.assign(window, {
   FIREBASE,
   IC: IC2,
   ic: ic2,
+  THEME,
+  THM,
+  applyTheme,
+  setTheme,
   downloadCSV: downloadCSV2,
   toolsSheet: toolsSheet2,
   daysSheet,
@@ -6695,6 +6752,7 @@ var sview = "n";
 var lowF = false;
 var lastBk = null;
 var payF = "all";
+var thmMem = null;
 var LOW = 2;
 var $ = (s3) => document.querySelector(s3);
 var LOCS = ["أ", "ب", "ت", "ث", "ج"];
@@ -6749,43 +6807,10 @@ async function delDoc(c, id) {
   await db.collection(c).doc(id).delete();
   toast("اتحذفت", () => db.collection(c).doc(id).set(data));
 }
+THEME.start();
 document.addEventListener("pointerdown", (e) => {
   if (e.target.closest && e.target.closest(".btn,.chip,.card,.tabs button")) hap(6);
 }, { passive: true });
-var thmMem = null;
-var MM = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
-var THM = () => {
-  if (thmMem) return thmMem;
-  try {
-    return localStorage.getItem("jard-theme") || "dark";
-  } catch (e) {
-    return "dark";
-  }
-};
-function applyTheme() {
-  const m = THM();
-  document.documentElement.dataset.jt = m === "auto" ? MM && !MM.matches ? "light" : "dark" : m;
-  try {
-    const c = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
-    const t3 = document.querySelector("meta[name=theme-color]");
-    if (t3 && c) t3.setAttribute("content", c);
-  } catch (e) {
-  }
-}
-function setTheme(t3) {
-  thmMem = t3;
-  try {
-    localStorage.setItem("jard-theme", t3);
-  } catch (e) {
-  }
-  applyTheme();
-  try {
-    if (db && ROLE === "admin") db.collection("cfg").doc("theme").set({ m: t3 });
-  } catch (e) {
-  }
-}
-applyTheme();
-if (MM && MM.addEventListener) MM.addEventListener("change", applyTheme);
 {
   const inField = (e) => e.target && e.target.closest && e.target.closest("input,textarea,select");
   ["contextmenu", "selectstart", "dragstart"].forEach((t3) => document.addEventListener(t3, (e) => {

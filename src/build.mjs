@@ -55,6 +55,7 @@ import { createSales } from './screens/sales';
 import { createSync } from './data/sync';
 import { createFirebase } from './data/firebase';
 import { ICONS } from './data/icons';
+import { createTheme } from './data/theme';
 import * as APP_VERSION from './data/version';
 import { payLbl, tlab, bothP, szS, hasAB, szT, szH, cpS, cqGet, cqAdd, avail, rowData, saveSz, coverH, photosOf, gal, colorsOf, lineGroups, lineLabel } from './data/variants';
 import { createStockScreen, mbarReserve, resetStockMode, setStockMode, stockState } from './screens/stock';
@@ -419,6 +420,14 @@ var orderRow = SALES.orderRow;
 var profTab = SALES.profTab;
 var fixList = SALES.fixList;
 var dy = SALES.dy;
+/* The theme. */
+var THEME = createTheme({
+  state: { get thmMem() { return thmMem; }, set thmMem(v) { thmMem = v; } },
+  db: () => db, ROLE: () => ROLE,
+});
+var THM = THEME.THM;
+var applyTheme = THEME.applyTheme;
+var setTheme = THEME.setTheme;
 /* The icons. */
 var IC = ICONS.IC;
 var ic = ICONS.ic;
@@ -488,7 +497,7 @@ Object.assign(window, {
   costOf, profitOf, exSum, toLocal, monthWeeks, eod, dayKey, fd, szRows, lineSum,
   openDay, autoClose, noDay, daySum, dayBar, dayStart, dayEnd, dRange, dayBody, dayLog, dayShifts, repText, repLabel, copyTxt, ordW,
   expList, expSheet, ECATS, saleDetail, retDetail, okey, buildNums, rng, ywRow, dayChips,
-  renderSales, upd, bindWk, salesList, orderRow, profTab, fixList, dy, SYNC, FIREBASE, IC, ic,
+  renderSales, upd, bindWk, salesList, orderRow, profTab, fixList, dy, SYNC, FIREBASE, IC, ic, THEME, THM, applyTheme, setTheme,
   downloadCSV, toolsSheet, daysSheet, bkBan, doBackup, doRestore, fixPhotos, seedCreate, seedClear, openReports, openLabels, bcBlock, bcBind, ensureCodes, findByCode, variantCodes, printCSS, drawBarcode,
   scanForOrder, openScanResult, newItemWithCode, printLabelItem,
   retOrder, retEdit, exOrder, cancelOrder, restock, colSel,
