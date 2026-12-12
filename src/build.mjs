@@ -36,7 +36,17 @@ for (const [i, f] of parts.entries()) {
 const head = `import { createLocalFirst } from './data/lf';
 import { spOf, cstO, lpOf, cqPrGet, r2, dv, alloc, walOf, payTot, splitC } from './data/money';
 import { esc, N, tot, uid, norm, csvEsc, csvDate, csvDay } from './data/text';
+import { createStockScreen, mbarReserve, resetStockMode, setStockMode, stockState } from './screens/stock';
 var LF = createLocalFirst({ toast: (m, u) => toast(m, u) });
+var STOCK = createStockScreen({
+  stk: () => stk, ready: () => ready, draft: () => stkDraft,
+  photosOf: (x) => photosOf(x), stkCover: (x) => stkCover(x), stkBody: (x) => stkBody(x), szT: (x) => szT(x),
+  morphGrid: (g, t, k, b) => morphGrid(g, t, k, b), norm: (s) => norm(s), esc: (s) => esc(s), $: (s) => $(s),
+  dragTile: (t, f) => dragTile(t, f), stkMerge: (a, b) => stkMerge(a, b), boxOpen: (id) => boxOpen(id),
+  stkShow: (id) => stkShow(id), stkEditMenu: () => stkEditMenu(), stkAdd: () => stkAdd(),
+  stkDelIds: (ids) => stkDelIds(ids), toast: (m, u) => toast(m, u),
+});
+var renderStock = STOCK.render;
 `;
 
 const out = buildSync({

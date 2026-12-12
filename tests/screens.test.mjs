@@ -21,8 +21,10 @@ const SCREENS = [
   { name: 'sales-week', open: ev => ev("tab='sales';stab='e';sview='n';range='week';render()") },
   { name: 'sales-all', open: ev => ev("tab='sales';stab='e';sview='n';range='all';render()") },
   { name: 'stock', open: ev => ev("tab='stk';render()") },
-  { name: 'stock-filter-code', open: ev => ev("tab='stk';stkF='code';render()") },
-  { name: 'stock-edit-mode', open: ev => ev("tab='stk';stkMode='del';stkSel.add('stk-1');render()") },
+  /* the filter and the mode belong to the stock screen now, so the screens are
+     opened the way the shop opens them: by pressing the chip and the menu */
+  { name: 'stock-filter-code', open: ev => ev("tab='stk';render();document.querySelector('[data-sf=\"code\"]').click()") },
+  { name: 'stock-edit-mode', open: ev => ev("tab='stk';setStockMode('del');stockState.sel.add('stk-1');render()") },
   { name: 'stock-add', open: ev => ev("tab='stk';render();stkAdd()") },
   { name: 'stock-item-sheet', open: ev => ev("tab='stk';render();stkShow('stk-1')") },
   { name: 'item-sheet', open: ev => ev("show('it-tee')") },

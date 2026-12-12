@@ -25,11 +25,11 @@ test('the reserve is the bar height that the page does not already hold', () => 
 });
 
 test('the stock grid reserves the bar while the bar is there, and not otherwise', () => {
-  ev("tab='stk';stkMode='del';stkSel.add('stk-1');render()");
+  ev("tab='stk';setStockMode('del');stockState.sel.add('stk-1');render()");
   const on = ev("document.getElementById('sgrid').style.paddingBottom");
   assert.match(String(on), /calc\(/, 'the grid must reserve room for the bar');
   assert.match(String(on), /safe-area-inset-bottom/, 'and for the phone bottom safe area');
 
-  ev("stkMode=null;stkSel.clear();stkShell=null;render()");
+  ev('resetStockMode();render()');
   assert.equal(ev("document.getElementById('sgrid').style.paddingBottom"), '', 'no bar, no reserve');
 });

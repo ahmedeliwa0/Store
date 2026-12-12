@@ -1,4 +1,4 @@
-let rAF=0,stkShell=null;
+let rAF=0;
 function rnc(c){if(ready&&RELV[tab]&&!RELV[tab].includes(c))return;if(rAF)return;rAF=requestAnimationFrame(()=>{rAF=0;render()})}
 function morphGrid(g,tmp,dk,bind){
   const nk=[...tmp.children];
@@ -12,7 +12,7 @@ function morphGrid(g,tmp,dk,bind){
     const nx=prev?prev.nextSibling:g.firstChild;if(el!==nx)g.insertBefore(el,nx);prev=el})}
 function setH(el,h,after){const t=document.createElement('div');t.innerHTML=h;if(t.innerHTML===el.innerHTML)return;el.innerHTML=h;if(after)after(el)}
 function render(){
-  if(window.__drag)return;if(tab!=='stk'&&(stkMode||stkSel.size)){stkMode=null;stkSel.clear()}
+  if(window.__drag)return;if(tab!=='stk'&&(stockState.mode||stockState.sel.size))resetStockMode()
   $('#t1').className=tab==='inv'?'on':'';$('#t2').className=tab==='sales'?'on':'';$('#t3').className=tab==='stk'?'on':'';movePill();
   if(!db)return;bkBan();
   if(document.activeElement&&document.activeElement.id==='sq'){grid();return}

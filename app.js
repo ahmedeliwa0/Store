@@ -372,8 +372,149 @@ var csvDay = (ts) => {
   return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
 };
 
+// src/screens/stock.ts
+var stockState = { mode: null, sel: /* @__PURE__ */ new Set() };
+var resetStockMode = () => {
+  stockState.mode = null;
+  stockState.sel.clear();
+};
+var setStockMode = (m) => {
+  stockState.mode = m;
+  stockState.sel.clear();
+};
+var MBAR_GAP = 14;
+var BODY_RESERVE = 80;
+var mbarReserve = (h) => Math.max(0, Math.ceil(+h || 0) + MBAR_GAP - BODY_RESERVE);
+function reserveBar(vw) {
+  const g = vw.querySelector("#sgrid");
+  if (!g) return;
+  const b = vw.querySelector(".mbar");
+  if (!b) {
+    g.style.paddingBottom = "";
+    return;
+  }
+  const h = b.getBoundingClientRect().height || 48;
+  g.style.paddingBottom = "calc(" + mbarReserve(h) + "px + env(safe-area-inset-bottom,0px))";
+}
+function createStockScreen(d) {
+  let search = "", filter = "all", shellCache = null;
+  function render2() {
+    const m = stockState.mode, n = d.stk().length, t = d.norm(search);
+    const filtered = () => {
+      const qq = d.norm(search);
+      return d.stk().filter((x) => {
+        if (filter === "det" && !x.item) return false;
+        if (filter === "code" && !(x.code && !x.item)) return false;
+        if (filter === "noph" && d.photosOf(x).length) return false;
+        if (!qq) return true;
+        const blob = [x.note, x.code, x.item && x.item.name, x.item && x.item.code, x.item && x.item.color, x.item && x.item.cat, (x.item && x.item.sizes || []).map(d.szT).join(" ")].filter(Boolean).join(" ");
+        return d.norm(blob).includes(qq);
+      });
+    };
+    const base = filtered();
+    const cardH = (x) => {
+      const on = stockState.sel.has(x.id), np = d.photosOf(x).length;
+      return `<div class="card" data-s="${x.id}" style="${m === "del" && on ? "outline:3px solid var(--red);outline-offset:-3px;" : ""}">${d.stkCover(x)}${m === "del" ? `<span style="position:absolute;top:8px;inset-inline-start:8px;width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:${on ? "var(--red)" : "rgba(0,0,0,.4)"};color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700">${on ? "✓" : ""}</span>` : ""}${m === "org" && np > 1 ? `<span style="position:absolute;top:8px;inset-inline-start:8px;background:var(--ac);color:var(--acx);border-radius:10px;padding:1px 8px;font-size:12px;font-weight:700">${np} صور</span>` : ""}${d.stkBody(x)}</div>`;
+    };
+    const top = !m ? `<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><input id="stkq" placeholder="ابحث في المخزون بالكود أو الاسم…" value="${d.esc(search)}" style="flex:1 1 0;min-width:0">${n ? `<button class="btn g" id="sedit" style="padding:7px 12px;font-size:13px;border-radius:18px;white-space:nowrap">تعديل</button>` : ""}</div>
+    <div class="chips" style="padding:0 0 8px">${[["all", "الكل (" + n + ")"], ["det", "بتفاصيل"], ["code", "كود بس"], ["noph", "من غير صور"]].map(([k, l]) => `<button class="chip ${filter === k ? "on" : ""}" data-sf="${k}">${l}</button>`).join("")}</div>` : `<div class="sub" style="margin-bottom:10px">${m === "del" ? "اضغط على القطع اللي عايز تحذفها" : "اضغط ضغطة طويلة على مربع واسحبه فوق مربع تاني علشان يتجمعوا. واضغط على أي مربع لفتحه ونقل صوره."}</div>`;
+    const bar = m === "del" ? `<div class="mbar"><span class="grow" style="font-size:14px">${stockState.sel.size} مختار</span><button class="btn g" id="sall" style="padding:7px 12px;font-size:13px">${stockState.sel.size === n ? "إلغاء التحديد" : "تحديد الكل"}</button><button class="btn r" id="sdelsel" style="padding:7px 14px;font-size:13px" ${stockState.sel.size ? "" : "disabled"}>حذف</button><button class="btn" id="sdone" style="padding:7px 14px;font-size:13px">تم</button></div>` : m === "org" ? `<div class="mbar"><span class="grow" style="font-size:14px">وضع الترتيب</span><button class="btn" id="sdone" style="padding:7px 18px;font-size:13px">تم</button></div>` : `<button class="fab" id="addS">+ إضافة${d.draft() && d.draft().items.length ? " (" + d.draft().items.length + ")" : ""}</button>`;
+    const gh = base.length ? base.map(cardH).join("") : `<div class="empty" style="grid-column:1/-1">${d.ready() ? n ? "مفيش نتائج" : 'المخزون فاضي. دوس "+ إضافة".' : "جاري التحميل…"}</div>`;
+    const bindCard = (c) => {
+      const id = c.dataset.s;
+      c.onclick = () => {
+        if (m === "del") {
+          stockState.sel.has(id) ? stockState.sel.delete(id) : stockState.sel.add(id);
+          render2();
+        } else if (m === "org") d.boxOpen(id);
+        else d.stkShow(id);
+      };
+      if (m === "org") d.dragTile(c, d.stkMerge);
+    };
+    const shell = top + "" + bar, vw = d.$("#view"), g0 = vw.querySelector("#sgrid");
+    if (g0 && shellCache === shell) {
+      const tmp = document.createElement("div");
+      tmp.innerHTML = gh;
+      d.morphGrid(g0, tmp, "s", bindCard);
+    } else {
+      vw.innerHTML = `${top}<div class="grid" id="sgrid">${gh}</div>${bar}`;
+      shellCache = shell;
+      vw.querySelectorAll("#sgrid>[data-s]").forEach((e) => {
+        e._h = e.outerHTML;
+        bindCard(e);
+      });
+    }
+    reserveBar(vw);
+    const done = () => {
+      stockState.mode = null;
+      stockState.sel.clear();
+      render2();
+    };
+    if (d.$("#stkq")) {
+      d.$("#stkq").oninput = (e) => {
+        search = e.target.value;
+        const g1 = d.$("#sgrid");
+        if (!g1) return;
+        const l2 = filtered(), tmp = document.createElement("div");
+        tmp.innerHTML = l2.length ? l2.map(cardH).join("") : `<div class="empty" style="grid-column:1/-1">مفيش نتائج</div>`;
+        d.morphGrid(g1, tmp, "s", bindCard);
+      };
+    }
+    document.querySelectorAll("[data-sf]").forEach((b) => b.onclick = () => {
+      filter = b.dataset.sf;
+      shellCache = null;
+      render2();
+    });
+    if (d.$("#sedit")) d.$("#sedit").onclick = d.stkEditMenu;
+    if (d.$("#sdone")) d.$("#sdone").onclick = done;
+    if (d.$("#addS")) d.$("#addS").onclick = d.stkAdd;
+    if (d.$("#sall")) d.$("#sall").onclick = () => {
+      if (stockState.sel.size === d.stk().length) stockState.sel.clear();
+      else d.stk().forEach((x) => stockState.sel.add(x.id));
+      render2();
+    };
+    if (d.$("#sdelsel")) d.$("#sdelsel").onclick = async () => {
+      const ids = [...stockState.sel];
+      if (!ids.length) return;
+      d.$("#sdelsel").disabled = true;
+      try {
+        await d.stkDelIds(ids);
+        stockState.sel.clear();
+        stockState.mode = null;
+        render2();
+      } catch (e) {
+        d.toast("الحذف فشل، جرب تاني");
+        render2();
+      }
+    };
+  }
+  return { render: render2 };
+}
+
 // <stdin>
 var LF = createLocalFirst({ toast: (m, u) => toast(m, u) });
+var STOCK = createStockScreen({
+  stk: () => stk,
+  ready: () => ready,
+  draft: () => stkDraft,
+  photosOf: (x) => photosOf(x),
+  stkCover: (x) => stkCover(x),
+  stkBody: (x) => stkBody(x),
+  szT: (x) => szT(x),
+  morphGrid: (g, t, k, b) => morphGrid(g, t, k, b),
+  norm: (s) => norm(s),
+  esc: (s) => esc(s),
+  $: (s) => $(s),
+  dragTile: (t, f) => dragTile(t, f),
+  stkMerge: (a, b) => stkMerge(a, b),
+  boxOpen: (id) => boxOpen(id),
+  stkShow: (id) => stkShow(id),
+  stkEditMenu: () => stkEditMenu(),
+  stkAdd: () => stkAdd(),
+  stkDelIds: (ids) => stkDelIds(ids),
+  toast: (m, u) => toast(m, u)
+});
+var renderStock = STOCK.render;
 (function() {
   const show2 = (m) => {
     try {
@@ -835,8 +976,6 @@ window.setRole = (r) => {
     setTimeout(() => URL.revokeObjectURL(u), 4e3);
   } } : null };
 })();
-var stkMode = null;
-var stkSel = /* @__PURE__ */ new Set();
 var db = null;
 var items = [];
 var stk = [];
@@ -1083,7 +1222,6 @@ window.addEventListener("resize", () => {
 })();
 var RELV = { inv: ["items", "cfg"], stk: ["stock"], sales: ["sales", "days", "expenses"] };
 var rAF = 0;
-var stkShell = null;
 function rnc(c) {
   if (ready && RELV[tab] && !RELV[tab].includes(c)) return;
   if (rAF) return;
@@ -1134,10 +1272,7 @@ function setH(el, h, after) {
 }
 function render() {
   if (window.__drag) return;
-  if (tab !== "stk" && (stkMode || stkSel.size)) {
-    stkMode = null;
-    stkSel.clear();
-  }
+  if (tab !== "stk" && (stockState.mode || stockState.sel.size)) resetStockMode();
   $("#t1").className = tab === "inv" ? "on" : "";
   $("#t2").className = tab === "sales" ? "on" : "";
   $("#t3").className = tab === "stk" ? "on" : "";
@@ -1798,14 +1933,12 @@ function stkEditMenu() {
   $("#m0").onclick = close;
   $("#m1").onclick = () => {
     close();
-    stkMode = "org";
-    stkSel.clear();
+    setStockMode("org");
     renderStock();
   };
   $("#m2").onclick = () => {
     close();
-    stkMode = "del";
-    stkSel.clear();
+    setStockMode("del");
     renderStock();
   };
   $("#m3").onclick = () => ask("تمسح كل المخزن (" + stk.length + " مربع)؟ هيظهر زر تراجع لثواني بعد المسح.", "أيوه، امسح الكل", () => stkDelIds(stk.map((x) => x.id)));
@@ -4222,112 +4355,6 @@ function grid() {
   morphGrid(g, tmp, "id", (c) => {
     c.onclick = () => show(c.dataset.id);
   });
-}
-var MBAR_GAP = 14;
-var BODY_RESERVE = 80;
-var mbarReserve = (h) => Math.max(0, Math.ceil(+h || 0) + MBAR_GAP - BODY_RESERVE);
-function reserveBar(vw) {
-  const g = vw.querySelector("#sgrid");
-  if (!g) return;
-  const b = vw.querySelector(".mbar");
-  if (!b) {
-    g.style.paddingBottom = "";
-    return;
-  }
-  const h = b.getBoundingClientRect().height || 48;
-  g.style.paddingBottom = "calc(" + mbarReserve(h) + "px + env(safe-area-inset-bottom,0px))";
-}
-var stkSrch = "";
-var stkF = "all";
-function renderStock() {
-  const m = stkMode, n = stk.length, t = norm(stkSrch);
-  const filtered = () => {
-    const qq = norm(stkSrch);
-    return stk.filter((x) => {
-      if (stkF === "det" && !x.item) return false;
-      if (stkF === "code" && !(x.code && !x.item)) return false;
-      if (stkF === "noph" && photosOf(x).length) return false;
-      if (!qq) return true;
-      const blob = [x.note, x.code, x.item && x.item.name, x.item && x.item.code, x.item && x.item.color, x.item && x.item.cat, (x.item && x.item.sizes || []).map(szT).join(" ")].filter(Boolean).join(" ");
-      return norm(blob).includes(qq);
-    });
-  };
-  const base = filtered();
-  const cardH = (x) => {
-    const on = stkSel.has(x.id), np = photosOf(x).length;
-    return `<div class="card" data-s="${x.id}" style="${m === "del" && on ? "outline:3px solid var(--red);outline-offset:-3px;" : ""}">${stkCover(x)}${m === "del" ? `<span style="position:absolute;top:8px;inset-inline-start:8px;width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:${on ? "var(--red)" : "rgba(0,0,0,.4)"};color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700">${on ? "✓" : ""}</span>` : ""}${m === "org" && np > 1 ? `<span style="position:absolute;top:8px;inset-inline-start:8px;background:var(--ac);color:var(--acx);border-radius:10px;padding:1px 8px;font-size:12px;font-weight:700">${np} صور</span>` : ""}${stkBody(x)}</div>`;
-  };
-  const top = !m ? `<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><input id="stkq" placeholder="ابحث في المخزون بالكود أو الاسم…" value="${esc(stkSrch)}" style="flex:1 1 0;min-width:0">${n ? `<button class="btn g" id="sedit" style="padding:7px 12px;font-size:13px;border-radius:18px;white-space:nowrap">تعديل</button>` : ""}</div>
-    <div class="chips" style="padding:0 0 8px">${[["all", "الكل (" + n + ")"], ["det", "بتفاصيل"], ["code", "كود بس"], ["noph", "من غير صور"]].map(([k, l]) => `<button class="chip ${stkF === k ? "on" : ""}" data-sf="${k}">${l}</button>`).join("")}</div>` : `<div class="sub" style="margin-bottom:10px">${m === "del" ? "اضغط على القطع اللي عايز تحذفها" : "اضغط ضغطة طويلة على مربع واسحبه فوق مربع تاني علشان يتجمعوا. واضغط على أي مربع لفتحه ونقل صوره."}</div>`;
-  const bar = m === "del" ? `<div class="mbar"><span class="grow" style="font-size:14px">${stkSel.size} مختار</span><button class="btn g" id="sall" style="padding:7px 12px;font-size:13px">${stkSel.size === n ? "إلغاء التحديد" : "تحديد الكل"}</button><button class="btn r" id="sdelsel" style="padding:7px 14px;font-size:13px" ${stkSel.size ? "" : "disabled"}>حذف</button><button class="btn" id="sdone" style="padding:7px 14px;font-size:13px">تم</button></div>` : m === "org" ? `<div class="mbar"><span class="grow" style="font-size:14px">وضع الترتيب</span><button class="btn" id="sdone" style="padding:7px 18px;font-size:13px">تم</button></div>` : `<button class="fab" id="addS">+ إضافة${stkDraft && stkDraft.items.length ? " (" + stkDraft.items.length + ")" : ""}</button>`;
-  const gh = base.length ? base.map(cardH).join("") : `<div class="empty" style="grid-column:1/-1">${ready ? n ? "مفيش نتائج" : 'المخزون فاضي. دوس "+ إضافة".' : "جاري التحميل…"}</div>`;
-  const bindCard = (c) => {
-    const id = c.dataset.s;
-    c.onclick = () => {
-      if (m === "del") {
-        stkSel.has(id) ? stkSel.delete(id) : stkSel.add(id);
-        renderStock();
-      } else if (m === "org") boxOpen(id);
-      else stkShow(id);
-    };
-    if (m === "org") dragTile(c, stkMerge);
-  };
-  const shell = top + "" + bar, vw = $("#view"), g0 = vw.querySelector("#sgrid");
-  if (g0 && stkShell === shell) {
-    const tmp = document.createElement("div");
-    tmp.innerHTML = gh;
-    morphGrid(g0, tmp, "s", bindCard);
-  } else {
-    vw.innerHTML = `${top}<div class="grid" id="sgrid">${gh}</div>${bar}`;
-    stkShell = shell;
-    vw.querySelectorAll("#sgrid>[data-s]").forEach((e) => {
-      e._h = e.outerHTML;
-      bindCard(e);
-    });
-  }
-  reserveBar(vw);
-  const done = () => {
-    stkMode = null;
-    stkSel.clear();
-    renderStock();
-  };
-  if ($("#stkq")) {
-    $("#stkq").oninput = (e) => {
-      stkSrch = e.target.value;
-      const g1 = $("#sgrid");
-      if (!g1) return;
-      const l2 = filtered(), tmp = document.createElement("div");
-      tmp.innerHTML = l2.length ? l2.map(cardH).join("") : `<div class="empty" style="grid-column:1/-1">مفيش نتائج</div>`;
-      morphGrid(g1, tmp, "s", bindCard);
-    };
-  }
-  document.querySelectorAll("[data-sf]").forEach((b) => b.onclick = () => {
-    stkF = b.dataset.sf;
-    stkShell = null;
-    renderStock();
-  });
-  if ($("#sedit")) $("#sedit").onclick = stkEditMenu;
-  if ($("#sdone")) $("#sdone").onclick = done;
-  if ($("#addS")) $("#addS").onclick = stkAdd;
-  if ($("#sall")) $("#sall").onclick = () => {
-    if (stkSel.size === stk.length) stkSel.clear();
-    else stk.forEach((x) => stkSel.add(x.id));
-    renderStock();
-  };
-  if ($("#sdelsel")) $("#sdelsel").onclick = async () => {
-    const ids = [...stkSel];
-    if (!ids.length) return;
-    $("#sdelsel").disabled = true;
-    try {
-      await stkDelIds(ids);
-      stkSel.clear();
-      stkMode = null;
-      renderStock();
-    } catch (e) {
-      toast("الحذف فشل، جرب تاني");
-      renderStock();
-    }
-  };
 }
 function toolsSheet() {
   const admin = ROLE === "admin";

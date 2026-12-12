@@ -25,6 +25,12 @@ declare var norm: any;
 declare var csvEsc: any;
 declare var csvDate: any;
 declare var csvDay: any;
+/* created by the build head from src/screens/stock.ts */
+declare var renderStock: any;
+declare var mbarReserve: any;
+declare var resetStockMode: any;
+declare var setStockMode: any;
+declare var stockState: any;
 declare var setRole: any;
 declare var showGate: any;
 declare var OWNER_UID: any;

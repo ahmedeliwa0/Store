@@ -1,5 +1,4 @@
 
-let stkMode=null;const stkSel=new Set();
 let db=null,items=[],stk=[],sales=[],days=[],expenses=[],salesLoaded=false,tab='inv',q='',cat='',gF='',lF='',lOpen=false,cfg={locs:[],grps:[],hg:[],hl:[],gn:{},sz:[]},range='today',ed=null,ready=false,editSales=false,sq2='',stab='s',wday=-1,sview='n',lowF=false,lastBk=null,payF='all';
 const LOW=2;
 const $=s=>document.querySelector(s);

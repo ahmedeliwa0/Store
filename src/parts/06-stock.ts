@@ -33,8 +33,8 @@ function stkEditMenu(){
   <button class="btn r" id="m3" style="padding:14px;font-size:16px;text-align:start">حذف كل المخزن<br><small style="font-weight:400">${stk.length} مربع</small></button></div>
   <button class="btn g" id="m0" style="margin-top:12px;width:100%">إغلاق</button>`);
   $('#m0').onclick=close;
-  $('#m1').onclick=()=>{close();stkMode='org';stkSel.clear();renderStock()};
-  $('#m2').onclick=()=>{close();stkMode='del';stkSel.clear();renderStock()};
+  $('#m1').onclick=()=>{close();setStockMode('org');renderStock()};
+  $('#m2').onclick=()=>{close();setStockMode('del');renderStock()};
   $('#m3').onclick=()=>ask('تمسح كل المخزن ('+stk.length+' مربع)؟ هيظهر زر تراجع لثواني بعد المسح.','أيوه، امسح الكل',()=>stkDelIds(stk.map(x=>x.id)))}
 async function boxMove(x,idxs,mode,tg){
   const ph=photosOf(x),picked=idxs.map(i=>ph[i]),rest=ph.filter((_,i)=>!idxs.includes(i));
