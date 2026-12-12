@@ -7688,3 +7688,70 @@ function stepBack() {
     onEnd: finish
   }).enable(true);
 })();
+(function() {
+  if (location.search.indexOf("shell=ionic") < 0) return;
+  if (window.__ionicShellOn) return;
+  window.__ionicShellOn = true;
+  const GROUP = ["أدوات", "إعدادات متقدمة", "المستخدمين والصلاحيات", "قواعد Firestore"];
+  function titleOf(html) {
+    const m = /class="nm"[^>]*>([^<]+)</.exec(html);
+    return m ? m[1].trim() : "";
+  }
+  let loading = null;
+  function load() {
+    if (window.__ionicReady) return Promise.resolve(true);
+    if (loading) return loading;
+    loading = new Promise(function(res) {
+      const s3 = document.createElement("script");
+      s3.src = "ionic-shell.js";
+      s3.onload = function() {
+        res(!!window.__ionicReady);
+      };
+      s3.onerror = function() {
+        res(false);
+      };
+      document.head.appendChild(s3);
+    });
+    return loading;
+  }
+  const sheet0 = sheet;
+  let routing = false;
+  sheet = function(h2, b, lg) {
+    if (!routing) {
+      const t3 = titleOf(String(h2));
+      if (GROUP.indexOf(t3) >= 0) {
+        load().then(function(ok) {
+          if (!ok) {
+            sheet0.call(null, h2, b, lg);
+            return;
+          }
+          routing = true;
+          try {
+            window.__ionicPush(String(h2), t3);
+          } finally {
+            routing = false;
+          }
+        });
+        return;
+      }
+    }
+    return sheet0.apply(this, arguments);
+  };
+  const step0 = stepBack;
+  stepBack = function() {
+    if (window.__ionicDepth && window.__ionicDepth()) {
+      window.__ionicPop();
+      return true;
+    }
+    return step0.apply(this, arguments);
+  };
+  const root0 = window.rootSwipe;
+  window.rootSwipe = function() {
+    if (window.__ionicDepth && window.__ionicDepth()) {
+      window.__ionicPop();
+      return;
+    }
+    if (root0) return root0.apply(this, arguments);
+  };
+  setTimeout(load, 1200);
+})();

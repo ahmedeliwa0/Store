@@ -366,6 +366,21 @@ if (check) {
   writeFileSync(appPath, out);
 }
 
+/* The Ionic shell is its own file on purpose: the app only fetches it when it
+   is opened with ?shell=ionic, so the default build carries none of it. */
+if (!check) {
+  buildSync({
+    entryPoints: [new URL('./ionic-shell.ts', import.meta.url).pathname],
+    bundle: true,
+    format: 'iife',
+    outfile: new URL('../ionic-shell.js', import.meta.url).pathname,
+    loader: { '.css': 'text' },
+    target: ['chrome100'],
+    legalComments: 'none',
+  });
+  console.log('ionic-shell.js built');
+}
+
 /* The page asks for app.js?v=<version> so a new build is never served from a
    stale cache. Keep that number equal to the version the app reports, so the
    two can never drift apart. */
