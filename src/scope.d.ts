@@ -306,3 +306,5 @@ declare var lastBk: any;
 declare var payF: any;
 declare var thmMem: any;
 declare var tabAnim: any;
+declare var stkDraft: any;
+declare var stkQ: any;

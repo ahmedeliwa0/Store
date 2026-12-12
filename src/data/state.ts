@@ -32,6 +32,8 @@ export interface PageState {
   payF: any;
   thmMem: any;
   tabAnim: any;
+  stkDraft: any;
+  stkQ: any;
 }
 
 export function createState(): PageState {
@@ -62,6 +64,8 @@ export function createState(): PageState {
     payF: 'all',
     thmMem: null,
     tabAnim: false,
+    stkDraft: null,
+    stkQ: Promise.resolve(),
   };
 }
 
@@ -92,4 +96,6 @@ export const STATE_KEYS = [
   'payF',
   'thmMem',
   'tabAnim',
+  'stkDraft',
+  'stkQ',
 ];

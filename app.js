@@ -3235,7 +3235,9 @@ function createState() {
     lastBk: null,
     payF: "all",
     thmMem: null,
-    tabAnim: false
+    tabAnim: false,
+    stkDraft: null,
+    stkQ: Promise.resolve()
   };
 }
 var STATE_KEYS = [
@@ -3264,7 +3266,9 @@ var STATE_KEYS = [
   "lastBk",
   "payF",
   "thmMem",
-  "tabAnim"
+  "tabAnim",
+  "stkDraft",
+  "stkQ"
 ];
 
 // src/screens/count-up.ts
@@ -7259,8 +7263,6 @@ function kcShowBind(id) {
   up.onclick = () => set(1);
   dn.onclick = () => set(-1);
 }
-var stkDraft = null;
-var stkQ = Promise.resolve();
 var dSrc = (e) => e.d || e.u;
 function normG(G, n2) {
   const seen = /* @__PURE__ */ new Set(), out = [];

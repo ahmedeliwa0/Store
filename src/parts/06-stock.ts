@@ -86,7 +86,6 @@ function kcShowBind(id){const up=$('#kup'),dn=$('#kdn');if(!up||!dn)return;
     try{await db.collection('stock').doc(id).update({qty:n});stkShow(id)}catch(e){toast('فشل، جرب تاني')}};
   const qi=$('#kq');if(qi){const go=async()=>{const x=stk.find(i=>i.id===id);if(!x)return;const c=+x.qty||1,n=Math.max(1,Math.floor(+qi.value)||c);if(n===c){qi.value=c;return}hap(8);try{await db.collection('stock').doc(id).update({qty:n});stkShow(id)}catch(e){toast('فشل، جرب تاني')}};qi.onblur=go;qi.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();qi.blur()}};qi.onfocus=()=>{qi.placeholder=qi.value;qi.value=''}}
   up.onclick=()=>set(1);dn.onclick=()=>set(-1)}
-let stkDraft=null,stkQ=Promise.resolve();
 const dSrc=e=>e.d||e.u;
 function normG(G,n){const seen=new Set,out=[];(G||[]).forEach(l=>{const m=l.filter(i=>i<n&&!seen.has(i));m.forEach(i=>seen.add(i));if(m.length)out.push(m)});for(let i=0;i<n;i++)if(!seen.has(i))out.push([i]);return out}
 function dProg(){const D=stkDraft;if(!D)return;const n=D.items.length,dn=D.items.filter(e=>e.d||e.err).length;
