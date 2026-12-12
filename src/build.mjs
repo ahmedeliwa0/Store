@@ -41,6 +41,7 @@ import { createScanner } from './screens/scanner';
 import { createCountScreen } from './screens/count';
 import { createSheets } from './screens/sheets';
 import { createSizesSheet } from './screens/sizes';
+import { createRender } from './screens/render';
 /* The sheets and the piece form. It owns the draft, so the page reads it with
    getEd() and writes it with setEd(); the rest of the page's names come in as
    thunks because most of them are declared after this point. */
@@ -80,6 +81,21 @@ var SIZES = createSizesSheet({
 var szList = SIZES.szList;
 var saveSzList = SIZES.saveSzList;
 var openSizes = SIZES.openSizes;
+/* The render frame: the tab dispatch and the small redraw helpers. The tab, the
+   loading flag and the screens themselves stay on the page and come in as thunks. */
+var RENDER = createRender({
+  $: (s) => $(s), ready: () => ready, RELV: () => RELV, tab: () => tab, db: () => db,
+  tabAnim: () => tabAnim, setTabAnim: (v) => { tabAnim = v; },
+  movePill: () => movePill(), bkBan: () => bkBan(), grid: () => grid(), salesList: () => salesList(),
+  renderInv: () => renderInv(), renderSales: () => renderSales(), renderStock: () => renderStock(),
+});
+var rnc = RENDER.rnc;
+var morphGrid = RENDER.morphGrid;
+var setH = RENDER.setH;
+var render = RENDER.render;
+var ytop = RENDER.ytop;
+var anch = RENDER.anch;
+var lockS = RENDER.lockS;
 var LF = createLocalFirst({ toast: (m, u) => toast(m, u) });
 var STOCK = createStockScreen({
   stk: () => stk, ready: () => ready, draft: () => stkDraft,

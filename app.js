@@ -1441,6 +1441,100 @@ function createSizesSheet(d) {
   return { szList: szList2, saveSzList: saveSzList2, openSizes: openSizes2 };
 }
 
+// src/screens/render.ts
+function createRender(d) {
+  let rAF = 0;
+  function rnc2(c) {
+    if (d.ready() && d.RELV()[d.tab()] && !d.RELV()[d.tab()].includes(c)) return;
+    if (rAF) return;
+    rAF = requestAnimationFrame(() => {
+      rAF = 0;
+      render2();
+    });
+  }
+  function morphGrid2(g, tmp, dk, bind) {
+    const nk = [...tmp.children];
+    if (!nk.length || !nk[0].dataset || !nk[0].dataset[dk]) {
+      g.replaceChildren(...nk);
+      return;
+    }
+    const cur = /* @__PURE__ */ new Map();
+    [...g.children].forEach((el) => {
+      if (el.dataset && el.dataset[dk]) cur.set(el.dataset[dk], el);
+      else el.remove();
+    });
+    const want = new Set(nk.map((e) => e.dataset[dk]));
+    cur.forEach((el, id) => {
+      if (!want.has(id)) {
+        el.remove();
+        cur.delete(id);
+      }
+    });
+    let prev = null;
+    nk.forEach((n) => {
+      const id = n.dataset[dk], h = n.outerHTML;
+      let el = cur.get(id);
+      if (!el || el._h !== h) {
+        n._h = h;
+        bind(n);
+        if (el) el.replaceWith(n);
+        el = n;
+      }
+      const nx = prev ? prev.nextSibling : g.firstChild;
+      if (el !== nx) g.insertBefore(el, nx);
+      prev = el;
+    });
+  }
+  function setH2(el, h, after) {
+    const t = document.createElement("div");
+    t.innerHTML = h;
+    if (t.innerHTML === el.innerHTML) return;
+    el.innerHTML = h;
+    if (after) after(el);
+  }
+  function render2() {
+    if (window.__drag) return;
+    if (d.tab() !== "stk" && (stockState.mode || stockState.sel.size)) resetStockMode();
+    d.$("#t1").className = d.tab() === "inv" ? "on" : "";
+    d.$("#t2").className = d.tab() === "sales" ? "on" : "";
+    d.$("#t3").className = d.tab() === "stk" ? "on" : "";
+    d.movePill();
+    if (!d.db()) return;
+    d.bkBan();
+    if (document.activeElement && document.activeElement.id === "sq") {
+      d.grid();
+      return;
+    }
+    if (document.activeElement && document.activeElement.id === "sq2") {
+      d.salesList();
+      return;
+    }
+    d.tab() === "inv" ? d.renderInv() : d.tab() === "sales" ? d.renderSales() : d.renderStock();
+    if (d.tabAnim()) {
+      const v = d.$("#view");
+      v.classList.remove("fadein");
+      void v.offsetWidth;
+      v.classList.add("fadein");
+      d.setTabAnim(false);
+    }
+  }
+  const ytop2 = (id) => {
+    const a = d.$(id);
+    return a ? a.getBoundingClientRect().top : null;
+  };
+  const anch2 = (y0, id) => {
+    const sh = d.$(".sh"), a = d.$(id);
+    if (y0 == null || !sh || !a) return;
+    sh.scrollTop += a.getBoundingClientRect().top - y0;
+  };
+  const lockS2 = (on) => {
+    const v = on ? "hidden" : "";
+    document.documentElement.style.overflow = v;
+    document.body.style.overflow = v;
+  };
+  return { rnc: rnc2, morphGrid: morphGrid2, setH: setH2, render: render2, ytop: ytop2, anch: anch2, lockS: lockS2 };
+}
+
 // <stdin>
 var SHEETS = createSheets({
   $: (s) => $(s),
@@ -1521,6 +1615,31 @@ var SIZES = createSizesSheet({
 var szList = SIZES.szList;
 var saveSzList = SIZES.saveSzList;
 var openSizes = SIZES.openSizes;
+var RENDER = createRender({
+  $: (s) => $(s),
+  ready: () => ready,
+  RELV: () => RELV,
+  tab: () => tab,
+  db: () => db,
+  tabAnim: () => tabAnim,
+  setTabAnim: (v) => {
+    tabAnim = v;
+  },
+  movePill: () => movePill(),
+  bkBan: () => bkBan(),
+  grid: () => grid(),
+  salesList: () => salesList(),
+  renderInv: () => renderInv(),
+  renderSales: () => renderSales(),
+  renderStock: () => renderStock()
+});
+var rnc = RENDER.rnc;
+var morphGrid = RENDER.morphGrid;
+var setH = RENDER.setH;
+var render = RENDER.render;
+var ytop = RENDER.ytop;
+var anch = RENDER.anch;
+var lockS = RENDER.lockS;
 var LF = createLocalFirst({ toast: (m, u) => toast(m, u) });
 var STOCK = createStockScreen({
   stk: () => stk,
@@ -2275,95 +2394,6 @@ window.addEventListener("resize", () => {
   setInterval(autoClose, 3e4);
 })();
 var RELV = { inv: ["items", "cfg"], stk: ["stock"], sales: ["sales", "days", "expenses"] };
-var rAF = 0;
-function rnc(c) {
-  if (ready && RELV[tab] && !RELV[tab].includes(c)) return;
-  if (rAF) return;
-  rAF = requestAnimationFrame(() => {
-    rAF = 0;
-    render();
-  });
-}
-function morphGrid(g, tmp, dk, bind) {
-  const nk = [...tmp.children];
-  if (!nk.length || !nk[0].dataset || !nk[0].dataset[dk]) {
-    g.replaceChildren(...nk);
-    return;
-  }
-  const cur = /* @__PURE__ */ new Map();
-  [...g.children].forEach((el) => {
-    if (el.dataset && el.dataset[dk]) cur.set(el.dataset[dk], el);
-    else el.remove();
-  });
-  const want = new Set(nk.map((e) => e.dataset[dk]));
-  cur.forEach((el, id) => {
-    if (!want.has(id)) {
-      el.remove();
-      cur.delete(id);
-    }
-  });
-  let prev = null;
-  nk.forEach((n) => {
-    const id = n.dataset[dk], h = n.outerHTML;
-    let el = cur.get(id);
-    if (!el || el._h !== h) {
-      n._h = h;
-      bind(n);
-      if (el) el.replaceWith(n);
-      el = n;
-    }
-    const nx = prev ? prev.nextSibling : g.firstChild;
-    if (el !== nx) g.insertBefore(el, nx);
-    prev = el;
-  });
-}
-function setH(el, h, after) {
-  const t = document.createElement("div");
-  t.innerHTML = h;
-  if (t.innerHTML === el.innerHTML) return;
-  el.innerHTML = h;
-  if (after) after(el);
-}
-function render() {
-  if (window.__drag) return;
-  if (tab !== "stk" && (stockState.mode || stockState.sel.size)) resetStockMode();
-  $("#t1").className = tab === "inv" ? "on" : "";
-  $("#t2").className = tab === "sales" ? "on" : "";
-  $("#t3").className = tab === "stk" ? "on" : "";
-  movePill();
-  if (!db) return;
-  bkBan();
-  if (document.activeElement && document.activeElement.id === "sq") {
-    grid();
-    return;
-  }
-  if (document.activeElement && document.activeElement.id === "sq2") {
-    salesList();
-    return;
-  }
-  tab === "inv" ? renderInv() : tab === "sales" ? renderSales() : renderStock();
-  if (tabAnim) {
-    const v = $("#view");
-    v.classList.remove("fadein");
-    void v.offsetWidth;
-    v.classList.add("fadein");
-    tabAnim = false;
-  }
-}
-var ytop = (id) => {
-  const a = $(id);
-  return a ? a.getBoundingClientRect().top : null;
-};
-var anch = (y0, id) => {
-  const sh = $(".sh"), a = $(id);
-  if (y0 == null || !sh || !a) return;
-  sh.scrollTop += a.getBoundingClientRect().top - y0;
-};
-var lockS = (on) => {
-  const v = on ? "hidden" : "";
-  document.documentElement.style.overflow = v;
-  document.body.style.overflow = v;
-};
 function dragTile(t, onDrop) {
   let timer = null, sx = 0, sy = 0, act = false, cl = null, over = null, cw = 0, chh = 0;
   const clean = () => {

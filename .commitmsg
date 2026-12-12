@@ -1,0 +1,13 @@
+the render frame is a module (src/screens/render.ts), same behaviour, verified
+
+rAF, rnc, morphGrid, setH, render, ytop, anch and lockS move out of
+04-render.ts. The frame owns the animation-frame handle and nothing else: the
+current tab, the loading flag, the store, the tab-animation flag and the three
+screen renderers still belong to the page and come in through a small surface
+of thunks, so the module never reads a page variable directly.
+
+The stock mode reset that render does now calls the stock module directly,
+which is where that state has lived since fe6802d.
+
+No line of logic changed. Gates: 37/37 screens, 7/7 operations, 25/25 tests,
+typecheck zero signal errors, app.js rebuilt.

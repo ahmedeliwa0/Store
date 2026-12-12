@@ -51,6 +51,15 @@ declare var SIZES: any;
 declare var szList: any;
 declare var saveSzList: any;
 declare var openSizes: any;
+/* created by the build head from src/screens/render.ts */
+declare var RENDER: any;
+declare var rnc: any;
+declare var morphGrid: any;
+declare var setH: any;
+declare var render: any;
+declare var ytop: any;
+declare var anch: any;
+declare var lockS: any;
 declare var setRole: any;
 declare var showGate: any;
 declare var OWNER_UID: any;
