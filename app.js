@@ -385,6 +385,65 @@ function downloadCSV(name, rows, toast2) {
   toast2("اتنزّل الملف: " + name);
 }
 
+// src/screens/login.ts
+function startLoginWatch() {
+  const g = (k) => {
+    try {
+      return localStorage.getItem(k);
+    } catch (e) {
+      return null;
+    }
+  };
+  const d = (k) => {
+    try {
+      localStorage.removeItem(k);
+    } catch (e) {
+    }
+  };
+  let started = false;
+  function start() {
+    if (started) return;
+    if (!window.firebase || !firebase.auth) return;
+    started = true;
+    let auth;
+    try {
+      auth = firebase.auth();
+    } catch (e) {
+      started = false;
+      return;
+    }
+    auth.onAuthStateChanged((u) => {
+      if (!u) {
+        d("jard-out");
+        return;
+      }
+      if (g("jard-out") === "1") {
+        const go = () => {
+          d("jard-out");
+          try {
+            location.replace(location.pathname + location.search);
+          } catch (e) {
+            location.reload();
+          }
+        };
+        try {
+          auth.signOut().then(go).catch(go);
+        } catch (e) {
+          go();
+        }
+      }
+    });
+  }
+  const iv = setInterval(() => {
+    try {
+      start();
+    } catch (e) {
+    }
+    if (started) clearInterval(iv);
+  }, 300);
+  setTimeout(() => clearInterval(iv), 3e4);
+}
+
 // src/data/variants.ts
 var payLbl = (a) => {
   const p = a[0].pay;
@@ -3511,6 +3570,7 @@ var cancelOrder = RETURNS.cancelOrder;
 var restock = RETURNS.restock;
 var colSel = RETURNS.colSel;
 var downloadCSV2 = (name, rows) => downloadCSV(name, rows, (m, u) => toast(m, u));
+startLoginWatch();
 var LF = createLocalFirst({ toast: (m, u) => toast(m, u) });
 var STOCK = createStockScreen({
   stk: () => stk,
@@ -6385,63 +6445,6 @@ window.addEventListener("popstate", function() {
     else window.addEventListener("load", reg);
   } catch (e) {
   }
-})();
-(function() {
-  const g = (k) => {
-    try {
-      return localStorage.getItem(k);
-    } catch (e) {
-      return null;
-    }
-  };
-  const d = (k) => {
-    try {
-      localStorage.removeItem(k);
-    } catch (e) {
-    }
-  };
-  let started = false;
-  function start() {
-    if (started) return;
-    if (!window.firebase || !firebase.auth) return;
-    started = true;
-    let auth;
-    try {
-      auth = firebase.auth();
-    } catch (e) {
-      started = false;
-      return;
-    }
-    auth.onAuthStateChanged((u) => {
-      if (!u) {
-        d("jard-out");
-        return;
-      }
-      if (g("jard-out") === "1") {
-        const go = () => {
-          d("jard-out");
-          try {
-            location.replace(location.pathname + location.search);
-          } catch (e) {
-            location.reload();
-          }
-        };
-        try {
-          auth.signOut().then(go).catch(go);
-        } catch (e) {
-          go();
-        }
-      }
-    });
-  }
-  const iv = setInterval(() => {
-    try {
-      start();
-    } catch (e) {
-    }
-    if (started) clearInterval(iv);
-  }, 300);
-  setTimeout(() => clearInterval(iv), 3e4);
 })();
 (function() {
   const KEY = "jard-view";

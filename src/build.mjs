@@ -37,6 +37,7 @@ const head = `import { createLocalFirst } from './data/lf';
 import { spOf, cstO, lpOf, cqPrGet, r2, dv, alloc, walOf, payTot, splitC } from './data/money';
 import { esc, N, tot, uid, norm, csvEsc, csvDate, csvDay } from './data/text';
 import { downloadCSV as saveCsv } from './data/download';
+import { startLoginWatch } from './screens/login';
 import { payLbl, tlab, bothP, szS, hasAB, szT, szH, cpS, cqGet, cqAdd, avail, rowData, saveSz, coverH, photosOf, gal, colorsOf, lineGroups, lineLabel } from './data/variants';
 import { createStockScreen, mbarReserve, resetStockMode, setStockMode, stockState } from './screens/stock';
 import { createScanner } from './screens/scanner';
@@ -249,6 +250,8 @@ var cancelOrder = RETURNS.cancelOrder;
 var restock = RETURNS.restock;
 var colSel = RETURNS.colSel;
 var downloadCSV = (name, rows) => saveCsv(name, rows, (m, u) => toast(m, u));
+/* the sign-in watcher: it polls for Firebase itself, so it can start here */
+startLoginWatch();
 var LF = createLocalFirst({ toast: (m, u) => toast(m, u) });
 var STOCK = createStockScreen({
   stk: () => stk, ready: () => ready, draft: () => stkDraft,
