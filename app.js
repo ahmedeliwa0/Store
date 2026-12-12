@@ -448,7 +448,7 @@ function startLoginWatch() {
 function createTools(pg) {
   const $2 = pg.$;
   const sheet2 = pg.sheet;
-  function toolsSheet2() {
+  function toolsSheet3() {
     const admin = pg.ROLE() === "admin";
     pg.sheet(`<div class="nm" style="font-size:18px">أدوات</div>
   <label>اليوم</label>${pg.dayBar().replace("margin-bottom:10px", "margin-bottom:0")}
@@ -472,7 +472,7 @@ function createTools(pg) {
   `);
     document.querySelectorAll("[data-th]").forEach((b) => b.onclick = () => {
       pg.setTheme(b.dataset.th);
-      toolsSheet2();
+      toolsSheet3();
     });
     if (pg.$("#de")) pg.$("#de").onclick = pg.dayEnd;
     if (pg.$("#ds")) pg.$("#ds").onclick = pg.dayStart;
@@ -490,7 +490,181 @@ function createTools(pg) {
       if (f) pg.doRestore(f);
     };
   }
-  return { toolsSheet: toolsSheet2 };
+  return { toolsSheet: toolsSheet3 };
+}
+
+// src/screens/backup.ts
+function createBackup(pg) {
+  const $2 = pg.$;
+  const sheet2 = pg.sheet;
+  function daysSheet2() {
+    pg.sheet(`<div class="nm" style="font-size:18px">سجل الأيام</div><div style="margin-top:10px">${pg.dayLog()}</div>${pg.days().some((d) => d.close) ? '<button class="btn r" id="clrd" style="margin-top:14px;width:100%">مسح سجل الأيام</button>' : ""}`, toolsSheet);
+    document.querySelectorAll("[data-dg]").forEach((r) => r.onclick = () => pg.dayShifts(+r.dataset.dg));
+    if (pg.$("#clrd")) pg.$("#clrd").onclick = () => pg.ask("تمسح سجل الأيام المقفولة كله؟ مش هينفع ترجعه. (اليوم المفتوح لو فيه مش هيتمسح)", "أيوه، امسح", async () => {
+      await Promise.all(pg.days().filter((d) => d.close).map((d) => pg.db().collection("days").doc(d.id).delete()));
+      pg.toast("اتمسح سجل الأيام");
+    });
+  }
+  const BK_DAYS = 7;
+  let bkHid = 0;
+  function bkBan2() {
+    const el = pg.$("#bkbn");
+    if (!el) return;
+    let hid = bkHid;
+    try {
+      hid = Math.max(hid, +localStorage.getItem("jard-bk-hide") || 0);
+    } catch (e) {
+    }
+    const has = pg.items().length || pg.sales().length || pg.stk().length, age = pg.lastBk() ? Date.now() - pg.lastBk() : Infinity;
+    if (!(pg.ready() && pg.lastBk() !== null && has && age > BK_DAYS * 864e5 && Date.now() > hid)) {
+      if (el.innerHTML) el.innerHTML = "";
+      return;
+    }
+    const dd = Math.floor(age / 864e5);
+    pg.setH(el, `<div style="display:flex;align-items:center;gap:10px;margin:8px 14px 0;padding:10px 12px;border:1px solid var(--amb);border-radius:14px;background:var(--card)"><div class="grow" style="min-width:0"><b style="color:var(--amb);font-size:14px">${pg.lastBk() ? "آخر نسخة احتياطية من " + dd + " يوم" : "لسه ما عملتش نسخة احتياطية"}</b><div class="sub">احفظ نسخة علشان بياناتك تفضل في أمان</div></div><button class="btn" id="bkgo" style="font-size:13px;padding:8px 12px;white-space:nowrap">احفظ نسخة</button><button class="chip" id="bkx" aria-label="إخفاء" style="padding:6px 11px">×</button></div>`, (e) => {
+      e.querySelector("#bkgo").onclick = doBackup2;
+      e.querySelector("#bkx").onclick = () => {
+        bkHid = Date.now() + 864e5;
+        try {
+          localStorage.setItem("jard-bk-hide", String(bkHid));
+        } catch (x) {
+        }
+        bkBan2();
+      };
+    });
+  }
+  async function doBackup2() {
+    let dl = null;
+    try {
+      dl = await window.claude.use("downloads");
+    } catch (e) {
+    }
+    if (!dl) return pg.toast("الحفظ مش متاح هنا");
+    const d = /* @__PURE__ */ new Date(), nm = "jard-almahal-backup-" + d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") + ".json";
+    pg.toast("جاري تجهيز النسخة مع الصور…");
+    const urls = /* @__PURE__ */ new Set();
+    [...pg.items(), ...pg.stk()].forEach((o) => [o.photo, ...o.photos || []].forEach((u) => {
+      if (u && !/^data:/.test(u)) urls.add(u);
+    }));
+    const photos = {};
+    let bad = 0;
+    const ul = [...urls];
+    for (let i = 0; i < ul.length; i += 6) await Promise.all(ul.slice(i, i + 6).map(async (u) => {
+      try {
+        const r = await Promise.race([fetch(u), new Promise((_, j) => setTimeout(() => j(0), 15e3))]);
+        if (!r.ok) throw 0;
+        const b = await r.blob();
+        photos[u] = await new Promise((res, rej) => {
+          const f = new FileReader();
+          f.onload = () => res(f.result);
+          f.onerror = rej;
+          f.readAsDataURL(b);
+        });
+      } catch (e) {
+        bad++;
+      }
+    }));
+    if (bad) pg.toast(bad + " صورة ماقدرتش أحفظها (الرابط مش شغال)");
+    const data = JSON.stringify({ app: "jard-almahal", v: 2, ts: Date.now(), items: pg.items(), sales: pg.sales(), stock: pg.stk(), days: pg.days(), expenses: pg.expenses(), cfg: pg.cfg().locs && pg.cfg().locs.length || pg.cfg().grps && pg.cfg().grps.length || pg.cfg().sz && pg.cfg().sz.length ? [{ id: "lists", locs: pg.cfg().locs || [], grps: pg.cfg().grps || [], hg: pg.cfg().hg || [], hl: pg.cfg().hl || [], gn: pg.cfg().gn || {}, sz: pg.cfg().sz || [] }] : [], photos });
+    try {
+      await dl.save({ filename: nm, data });
+      pg.toast("اتحفظت النسخة");
+      pg.setLastBk(Date.now());
+      bkBan2();
+      try {
+        await pg.db().collection("cfg").doc("backup").set({ ts: pg.lastBk() });
+      } catch (e2) {
+      }
+    } catch (e) {
+      pg.toast(e && e.code === "declined" ? "اتلغى الحفظ" : "الحفظ فشل، جرب تاني");
+    }
+  }
+  async function fixPhotos2(P, L) {
+    const ks = Object.keys(P || {});
+    if (!ks.length) return;
+    pg.toast("جاري استرجاع الصور…");
+    const map = {}, blobOf = (du) => {
+      const [h, b] = du.split(","), m = (h.match(/:(.*?);/) || [])[1] || "image/jpeg", s = atob(b), a = new Uint8Array(s.length);
+      for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i);
+      return new Blob([a], { type: m });
+    };
+    const small = (du) => new Promise((r) => {
+      const im = new Image();
+      im.onerror = () => r(du);
+      im.onload = () => {
+        const k = Math.min(1, 360 / Math.max(im.width, im.height)), c = document.createElement("canvas");
+        c.width = Math.round(im.width * k);
+        c.height = Math.round(im.height * k);
+        c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+        r(c.toDataURL("image/jpeg", 0.7));
+      };
+      im.src = du;
+    });
+    let as = null;
+    if (navigator.onLine) {
+      try {
+        as = await Promise.race([window.claude.use("assets"), new Promise((r) => setTimeout(() => r(null), 6e3))]);
+      } catch (e) {
+      }
+    }
+    for (let i = 0; i < ks.length; i += 4) await Promise.all(ks.slice(i, i + 4).map(async (u) => {
+      try {
+        if (navigator.onLine) {
+          const r = await Promise.race([fetch(u), new Promise((_, j) => setTimeout(() => j(0), 8e3))]);
+          if (r.ok) {
+            map[u] = u;
+            return;
+          }
+        }
+      } catch (e) {
+      }
+      try {
+        if (as) {
+          const r = await Promise.race([as.upload(blobOf(P[u])), new Promise((_, j) => setTimeout(() => j(0), 12e3))]);
+          if (r && r.url) {
+            map[u] = r.url;
+            return;
+          }
+        }
+      } catch (e) {
+      }
+      map[u] = await small(P[u]);
+    }));
+    L.forEach(([c, o]) => {
+      if (c !== "items" && c !== "stock") return;
+      if (o.photo && map[o.photo]) o.photo = map[o.photo];
+      if (Array.isArray(o.photos)) o.photos = o.photos.map((u) => map[u] || u);
+    });
+  }
+  function doRestore2(f) {
+    const fr = new FileReader();
+    fr.onerror = () => pg.toast("الملف مش بيتقري");
+    fr.onload = () => {
+      let d;
+      try {
+        d = JSON.parse(fr.result);
+      } catch (e) {
+        return pg.toast("الملف مش نسخة صحيحة");
+      }
+      if (!d || d.app !== "jard-almahal" || d.v !== 1 && d.v !== 2) return pg.toast("الملف مش نسخة من إدارة المتجر");
+      const L = [["items", d.items], ["sales", d.sales], ["stock", d.stock], ["days", d.days], ["expenses", d.expenses], ["cfg", d.cfg]].flatMap(([c, a]) => Array.isArray(a) ? a.filter((o) => o && o.id).map((o) => [c, o]) : []);
+      if (!L.length) return pg.toast("النسخة فاضية");
+      pg.ask("هترجع " + L.length + " سجل من نسخة " + pg.dy(d.ts) + ". اللي بنفس الرقم هيتبدل بالقديم، واللي مش في النسخة هيفضل زي ما هو.", "أيوه، استرجع", async () => {
+        await fixPhotos2(d.photos, L);
+        for (let i = 0; i < L.length; i += 25) await Promise.all(L.slice(i, i + 25).map(([c, o]) => {
+          const { id, ...r } = o;
+          if (c === "cfg") {
+            const cur = pg.cfg().grps || [], m = { locs: [.../* @__PURE__ */ new Set([...pg.cfg().locs || [], ...r.locs || []])], grps: [...cur, ...(r.grps || []).filter((g) => !cur.some((x) => x.k === g.k))] };
+            return pg.db().collection("cfg").doc(id).set(m);
+          }
+          return pg.db().collection(c).doc(id).set(r);
+        }));
+        pg.toast("اترجعت النسخة");
+      });
+    };
+    fr.readAsText(f);
+  }
+  return { daysSheet: daysSheet2, bkBan: bkBan2, doBackup: doBackup2, doRestore: doRestore2, fixPhotos: fixPhotos2 };
 }
 
 // src/data/variants.ts
@@ -2036,7 +2210,7 @@ function createFilters(pg) {
 function createCsv(pg) {
   const $2 = pg.$;
   const sheet2 = pg.sheet;
-  const toolsSheet2 = pg.toolsSheet;
+  const toolsSheet3 = pg.toolsSheet;
   let csvR = "all";
   function csvRange() {
     const now = /* @__PURE__ */ new Date(), d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -2242,7 +2416,7 @@ function createUsers(pg) {
 function createAdvanced(pg) {
   const $2 = pg.$;
   const sheet2 = pg.sheet;
-  const toolsSheet2 = pg.toolsSheet;
+  const toolsSheet3 = pg.toolsSheet;
   function openAdvanced3() {
     if (pg.ROLE() !== "admin") return;
     pg.sheet(`<div class="nm" style="font-size:18px">إعدادات متقدمة</div>
@@ -3360,7 +3534,7 @@ var CSV = createCsv({
   lowRows: () => lowRows(),
   downloadCSV: (n, r) => downloadCSV2(n, r),
   sheet: (h, b, lg) => sheet(h, b, lg),
-  toolsSheet: () => toolsSheet()
+  toolsSheet: () => toolsSheet2()
 });
 var csvItems = CSV.csvItems;
 var csvSales = CSV.csvSales;
@@ -3397,7 +3571,7 @@ var ADV = createAdvanced({
   $: (s) => $(s),
   ROLE: () => ROLE,
   sheet: (h, b, lg) => sheet(h, b, lg),
-  toolsSheet: () => toolsSheet(),
+  toolsSheet: () => toolsSheet2(),
   openUsers: () => openUsers(),
   openRules: () => openRules(),
   seedCreate: () => seedCreate(),
@@ -3407,106 +3581,6 @@ var openAdvanced2 = ADV.openAdvanced;
 var RULES = createRules({ $: (s) => $(s), sheet: (h, b, lg) => sheet(h, b, lg), copyTxt: (t) => copyTxt(t) });
 var openRules = RULES.openRules;
 var RULES_TXT = RULES.RULES_TXT;
-Object.assign(window, {
-  sheet,
-  close,
-  closeNow,
-  show,
-  edit,
-  drawEd,
-  photoNew,
-  getEd,
-  setEd,
-  ask,
-  initGal,
-  szList,
-  saveSzList,
-  openSizes,
-  render,
-  ytop,
-  anch,
-  lockS,
-  rnc,
-  morphGrid,
-  setH,
-  facetDefs,
-  matchesF,
-  fm,
-  searchBlob,
-  chipRow,
-  fBar,
-  fRows,
-  bindC,
-  bindF,
-  openFilters,
-  toggleF,
-  clearF,
-  FQV,
-  dropF,
-  setFQ,
-  csvItems,
-  csvSales,
-  csvExpenses,
-  openCsv,
-  lowRows,
-  lowBanH,
-  lowBanBind,
-  openReorder,
-  openUsers,
-  ROLELBL,
-  openAdvanced: openAdvanced2,
-  openRules,
-  RULES_TXT,
-  invLive,
-  renderInv,
-  grid,
-  /* the pure helpers the parts and the tests read by name */
-  esc: esc2,
-  N: N2,
-  tot,
-  uid,
-  norm,
-  csvEsc,
-  csvDate,
-  csvDay,
-  spOf,
-  cstO,
-  lpOf,
-  cqPrGet,
-  r2,
-  dv,
-  alloc,
-  walOf,
-  payTot,
-  splitC,
-  payLbl,
-  tlab,
-  bothP,
-  szS,
-  hasAB,
-  szT,
-  szH,
-  cpS: cpS2,
-  cqGet,
-  cqAdd,
-  avail,
-  rowData,
-  saveSz,
-  coverH,
-  photosOf,
-  gal,
-  colorsOf,
-  lineGroups,
-  lineLabel,
-  downloadCSV: downloadCSV2,
-  toolsSheet,
-  retOrder,
-  retEdit,
-  exOrder,
-  cancelOrder,
-  restock,
-  colSel
-});
 var ORDER = createOrder({
   $: (s) => $(s),
   items: () => items,
@@ -3642,7 +3716,34 @@ var TOOLS = createTools({
   doBackup: () => doBackup(),
   doRestore: (f) => doRestore(f)
 });
-var toolsSheet = TOOLS.toolsSheet;
+var toolsSheet2 = TOOLS.toolsSheet;
+var BACKUP = createBackup({
+  $: (s) => $(s),
+  items: () => items,
+  sales: () => sales,
+  stk: () => stk,
+  days: () => days,
+  expenses: () => expenses,
+  ready: () => ready,
+  lastBk: () => lastBk,
+  setLastBk: (v) => {
+    lastBk = v;
+  },
+  cfg: () => cfg,
+  db: () => db,
+  sheet: (h, b, lg) => sheet(h, b, lg),
+  setH: (el, h, after) => setH(el, h, after),
+  toast: (m, u) => toast(m, u),
+  ask: (m, o, f) => ask(m, o, f),
+  dayLog: () => dayLog(),
+  dayShifts: (n) => dayShifts(n),
+  dy: (t) => dy(t)
+});
+var daysSheet = BACKUP.daysSheet;
+var bkBan = BACKUP.bkBan;
+var doBackup = BACKUP.doBackup;
+var doRestore = BACKUP.doRestore;
+var fixPhotos = BACKUP.fixPhotos;
 var downloadCSV2 = (name, rows) => downloadCSV(name, rows, (m, u) => toast(m, u));
 startLoginWatch();
 var LF = createLocalFirst({ toast: (m, u) => toast(m, u) });
@@ -3691,9 +3792,114 @@ var COUNT = createCountScreen({
   cpS: (x) => cpS2(x),
   toast: (m, u) => toast(m, u),
   ask: (m, o, f) => ask(m, o, f),
-  toolsSheet: () => toolsSheet()
+  toolsSheet: () => toolsSheet2()
 });
 var countSheet = COUNT.countSheet;
+Object.assign(window, {
+  sheet,
+  close,
+  closeNow,
+  show,
+  edit,
+  drawEd,
+  photoNew,
+  getEd,
+  setEd,
+  ask,
+  initGal,
+  szList,
+  saveSzList,
+  openSizes,
+  render,
+  ytop,
+  anch,
+  lockS,
+  rnc,
+  morphGrid,
+  setH,
+  facetDefs,
+  matchesF,
+  fm,
+  searchBlob,
+  chipRow,
+  fBar,
+  fRows,
+  bindC,
+  bindF,
+  openFilters,
+  toggleF,
+  clearF,
+  FQV,
+  dropF,
+  setFQ,
+  csvItems,
+  csvSales,
+  csvExpenses,
+  openCsv,
+  lowRows,
+  lowBanH,
+  lowBanBind,
+  openReorder,
+  openUsers,
+  ROLELBL,
+  openAdvanced: openAdvanced2,
+  openRules,
+  RULES_TXT,
+  invLive,
+  renderInv,
+  grid,
+  /* the pure helpers the parts and the tests read by name */
+  esc: esc2,
+  N: N2,
+  tot,
+  uid,
+  norm,
+  csvEsc,
+  csvDate,
+  csvDay,
+  spOf,
+  cstO,
+  lpOf,
+  cqPrGet,
+  r2,
+  dv,
+  alloc,
+  walOf,
+  payTot,
+  splitC,
+  payLbl,
+  tlab,
+  bothP,
+  szS,
+  hasAB,
+  szT,
+  szH,
+  cpS: cpS2,
+  cqGet,
+  cqAdd,
+  avail,
+  rowData,
+  saveSz,
+  coverH,
+  photosOf,
+  gal,
+  colorsOf,
+  lineGroups,
+  lineLabel,
+  downloadCSV: downloadCSV2,
+  toolsSheet: toolsSheet2,
+  daysSheet,
+  bkBan,
+  doBackup,
+  doRestore,
+  fixPhotos,
+  retOrder,
+  retEdit,
+  exOrder,
+  cancelOrder,
+  restock,
+  colSel
+});
 var APP_VER = "3.10";
 (function() {
   const show2 = (m) => {
@@ -3790,7 +3996,7 @@ window.setRole = (r) => {
   } catch (e) {
   }
   try {
-    if (document.getElementById("drw") && typeof toolsSheet === "function") toolsSheet();
+    if (document.getElementById("drw") && typeof toolsSheet2 === "function") toolsSheet2();
   } catch (e) {
   }
 };
@@ -4301,7 +4507,7 @@ function goTab(t) {
 $("#t1").onclick = () => goTab("inv");
 $("#t2").onclick = () => goTab("sales");
 $("#t3").onclick = () => goTab("stk");
-$("#tools").onclick = () => toolsSheet();
+$("#tools").onclick = () => toolsSheet2();
 function movePill() {
   const b = document.querySelector(".tabs button.on"), p = $("#pill");
   if (!b || !p) return;
@@ -5639,173 +5845,6 @@ function salesList() {
     (stab === "r" ? retDetail : saleDetail)(GRP[+r.dataset.gi].key);
   });
 }
-function daysSheet() {
-  sheet(`<div class="nm" style="font-size:18px">سجل الأيام</div><div style="margin-top:10px">${dayLog()}</div>${days.some((d) => d.close) ? '<button class="btn r" id="clrd" style="margin-top:14px;width:100%">مسح سجل الأيام</button>' : ""}`, toolsSheet);
-  document.querySelectorAll("[data-dg]").forEach((r) => r.onclick = () => dayShifts(+r.dataset.dg));
-  if ($("#clrd")) $("#clrd").onclick = () => ask("تمسح سجل الأيام المقفولة كله؟ مش هينفع ترجعه. (اليوم المفتوح لو فيه مش هيتمسح)", "أيوه، امسح", async () => {
-    await Promise.all(days.filter((d) => d.close).map((d) => db.collection("days").doc(d.id).delete()));
-    toast("اتمسح سجل الأيام");
-  });
-}
-var BK_DAYS = 7;
-var bkHid = 0;
-function bkBan() {
-  const el = $("#bkbn");
-  if (!el) return;
-  let hid = bkHid;
-  try {
-    hid = Math.max(hid, +localStorage.getItem("jard-bk-hide") || 0);
-  } catch (e) {
-  }
-  const has = items.length || sales.length || stk.length, age = lastBk ? Date.now() - lastBk : Infinity;
-  if (!(ready && lastBk !== null && has && age > BK_DAYS * 864e5 && Date.now() > hid)) {
-    if (el.innerHTML) el.innerHTML = "";
-    return;
-  }
-  const dd = Math.floor(age / 864e5);
-  setH(el, `<div style="display:flex;align-items:center;gap:10px;margin:8px 14px 0;padding:10px 12px;border:1px solid var(--amb);border-radius:14px;background:var(--card)"><div class="grow" style="min-width:0"><b style="color:var(--amb);font-size:14px">${lastBk ? "آخر نسخة احتياطية من " + dd + " يوم" : "لسه ما عملتش نسخة احتياطية"}</b><div class="sub">احفظ نسخة علشان بياناتك تفضل في أمان</div></div><button class="btn" id="bkgo" style="font-size:13px;padding:8px 12px;white-space:nowrap">احفظ نسخة</button><button class="chip" id="bkx" aria-label="إخفاء" style="padding:6px 11px">×</button></div>`, (e) => {
-    e.querySelector("#bkgo").onclick = doBackup;
-    e.querySelector("#bkx").onclick = () => {
-      bkHid = Date.now() + 864e5;
-      try {
-        localStorage.setItem("jard-bk-hide", String(bkHid));
-      } catch (x) {
-      }
-      bkBan();
-    };
-  });
-}
-async function doBackup() {
-  let dl = null;
-  try {
-    dl = await window.claude.use("downloads");
-  } catch (e) {
-  }
-  if (!dl) return toast("الحفظ مش متاح هنا");
-  const d = /* @__PURE__ */ new Date(), nm = "jard-almahal-backup-" + d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") + ".json";
-  toast("جاري تجهيز النسخة مع الصور…");
-  const urls = /* @__PURE__ */ new Set();
-  [...items, ...stk].forEach((o) => [o.photo, ...o.photos || []].forEach((u) => {
-    if (u && !/^data:/.test(u)) urls.add(u);
-  }));
-  const photos = {};
-  let bad = 0;
-  const ul = [...urls];
-  for (let i = 0; i < ul.length; i += 6) await Promise.all(ul.slice(i, i + 6).map(async (u) => {
-    try {
-      const r = await Promise.race([fetch(u), new Promise((_, j) => setTimeout(() => j(0), 15e3))]);
-      if (!r.ok) throw 0;
-      const b = await r.blob();
-      photos[u] = await new Promise((res, rej) => {
-        const f = new FileReader();
-        f.onload = () => res(f.result);
-        f.onerror = rej;
-        f.readAsDataURL(b);
-      });
-    } catch (e) {
-      bad++;
-    }
-  }));
-  if (bad) toast(bad + " صورة ماقدرتش أحفظها (الرابط مش شغال)");
-  const data = JSON.stringify({ app: "jard-almahal", v: 2, ts: Date.now(), items, sales, stock: stk, days, expenses, cfg: cfg.locs && cfg.locs.length || cfg.grps && cfg.grps.length || cfg.sz && cfg.sz.length ? [{ id: "lists", locs: cfg.locs || [], grps: cfg.grps || [], hg: cfg.hg || [], hl: cfg.hl || [], gn: cfg.gn || {}, sz: cfg.sz || [] }] : [], photos });
-  try {
-    await dl.save({ filename: nm, data });
-    toast("اتحفظت النسخة");
-    lastBk = Date.now();
-    bkBan();
-    try {
-      await db.collection("cfg").doc("backup").set({ ts: lastBk });
-    } catch (e2) {
-    }
-  } catch (e) {
-    toast(e && e.code === "declined" ? "اتلغى الحفظ" : "الحفظ فشل، جرب تاني");
-  }
-}
-async function fixPhotos(P, L) {
-  const ks = Object.keys(P || {});
-  if (!ks.length) return;
-  toast("جاري استرجاع الصور…");
-  const map = {}, blobOf = (du) => {
-    const [h, b] = du.split(","), m = (h.match(/:(.*?);/) || [])[1] || "image/jpeg", s = atob(b), a = new Uint8Array(s.length);
-    for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i);
-    return new Blob([a], { type: m });
-  };
-  const small = (du) => new Promise((r) => {
-    const im = new Image();
-    im.onerror = () => r(du);
-    im.onload = () => {
-      const k = Math.min(1, 360 / Math.max(im.width, im.height)), c = document.createElement("canvas");
-      c.width = Math.round(im.width * k);
-      c.height = Math.round(im.height * k);
-      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
-      r(c.toDataURL("image/jpeg", 0.7));
-    };
-    im.src = du;
-  });
-  let as = null;
-  if (navigator.onLine) {
-    try {
-      as = await Promise.race([window.claude.use("assets"), new Promise((r) => setTimeout(() => r(null), 6e3))]);
-    } catch (e) {
-    }
-  }
-  for (let i = 0; i < ks.length; i += 4) await Promise.all(ks.slice(i, i + 4).map(async (u) => {
-    try {
-      if (navigator.onLine) {
-        const r = await Promise.race([fetch(u), new Promise((_, j) => setTimeout(() => j(0), 8e3))]);
-        if (r.ok) {
-          map[u] = u;
-          return;
-        }
-      }
-    } catch (e) {
-    }
-    try {
-      if (as) {
-        const r = await Promise.race([as.upload(blobOf(P[u])), new Promise((_, j) => setTimeout(() => j(0), 12e3))]);
-        if (r && r.url) {
-          map[u] = r.url;
-          return;
-        }
-      }
-    } catch (e) {
-    }
-    map[u] = await small(P[u]);
-  }));
-  L.forEach(([c, o]) => {
-    if (c !== "items" && c !== "stock") return;
-    if (o.photo && map[o.photo]) o.photo = map[o.photo];
-    if (Array.isArray(o.photos)) o.photos = o.photos.map((u) => map[u] || u);
-  });
-}
-function doRestore(f) {
-  const fr = new FileReader();
-  fr.onerror = () => toast("الملف مش بيتقري");
-  fr.onload = () => {
-    let d;
-    try {
-      d = JSON.parse(fr.result);
-    } catch (e) {
-      return toast("الملف مش نسخة صحيحة");
-    }
-    if (!d || d.app !== "jard-almahal" || d.v !== 1 && d.v !== 2) return toast("الملف مش نسخة من إدارة المتجر");
-    const L = [["items", d.items], ["sales", d.sales], ["stock", d.stock], ["days", d.days], ["expenses", d.expenses], ["cfg", d.cfg]].flatMap(([c, a]) => Array.isArray(a) ? a.filter((o) => o && o.id).map((o) => [c, o]) : []);
-    if (!L.length) return toast("النسخة فاضية");
-    ask("هترجع " + L.length + " سجل من نسخة " + dy(d.ts) + ". اللي بنفس الرقم هيتبدل بالقديم، واللي مش في النسخة هيفضل زي ما هو.", "أيوه، استرجع", async () => {
-      await fixPhotos(d.photos, L);
-      for (let i = 0; i < L.length; i += 25) await Promise.all(L.slice(i, i + 25).map(([c, o]) => {
-        const { id, ...r } = o;
-        if (c === "cfg") {
-          const cur = cfg.grps || [], m = { locs: [.../* @__PURE__ */ new Set([...cfg.locs || [], ...r.locs || []])], grps: [...cur, ...(r.grps || []).filter((g) => !cur.some((x) => x.k === g.k))] };
-          return db.collection("cfg").doc(id).set(m);
-        }
-        return db.collection(c).doc(id).set(r);
-      }));
-      toast("اترجعت النسخة");
-    });
-  };
-  fr.readAsText(f);
-}
 var MON = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
 var repR = "month";
 var repM = null;
@@ -5996,7 +6035,7 @@ function openReports() {
     return kv(esc2(o.name), "ربح القطعة " + N2(u) + " ج • الإجمالي " + N2(o.rev - o.cost) + " ج" + (o.noCost ? " ⚠" : "") + " • " + o.unitsNet + " قطعة");
   }).join("") : '<div class="empty">—</div>'}
   ${prof.length > 15 ? `<div class="sub" style="font-size:12px;margin-top:4px">… و${prof.length - 15} قطعة تانية في ملف CSV</div>` : ""}` : ""}
-  <div style="display:flex;gap:8px;margin-top:16px"><button class="btn grow" id="rexp">تصدير التقرير CSV</button><button class="btn g" id="rcpy">نسخ الملخص</button></div>`, toolsSheet, 1);
+  <div style="display:flex;gap:8px;margin-top:16px"><button class="btn grow" id="rexp">تصدير التقرير CSV</button><button class="btn g" id="rcpy">نسخ الملخص</button></div>`, toolsSheet2, 1);
   document.querySelectorAll("[data-rr]").forEach((b) => b.onclick = () => {
     repR = b.dataset.rr;
     repM = null;
@@ -6170,7 +6209,7 @@ function openLabels() {
   <div class="sub" style="margin-top:10px;font-weight:700">${total} ملصق • ${Math.ceil(total / 24) || 1} صفحة</div>
   <button class="btn" id="lgen" style="width:100%;margin-top:10px;padding:14px">تجهيز الملصقات</button>
   <div id="lprev"></div>
-  <div id="lblprint"></div>`, toolsSheet, 1);
+  <div id="lblprint"></div>`, toolsSheet2, 1);
   document.querySelectorAll("[data-ls]").forEach((b) => b.onclick = () => {
     LBL_SCOPE = b.dataset.ls;
     openLabels();

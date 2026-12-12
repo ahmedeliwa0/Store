@@ -39,6 +39,7 @@ import { esc, N, tot, uid, norm, csvEsc, csvDate, csvDay } from './data/text';
 import { downloadCSV as saveCsv } from './data/download';
 import { startLoginWatch } from './screens/login';
 import { createTools } from './screens/tools';
+import { createBackup } from './screens/backup';
 import { payLbl, tlab, bothP, szS, hasAB, szT, szH, cpS, cqGet, cqAdd, avail, rowData, saveSz, coverH, photosOf, gal, colorsOf, lineGroups, lineLabel } from './data/variants';
 import { createStockScreen, mbarReserve, resetStockMode, setStockMode, stockState } from './screens/stock';
 import { createScanner } from './screens/scanner';
@@ -173,24 +174,6 @@ var openAdvanced = ADV.openAdvanced;
 var RULES = createRules({ $: (s) => $(s), sheet: (h, b, lg) => sheet(h, b, lg), copyTxt: (t) => copyTxt(t) });
 var openRules = RULES.openRules;
 var RULES_TXT = RULES.RULES_TXT;
-/* The bundle is one classic script, so these names are globals the page can
-   reach by name — inline handlers do, and the tests do. esbuild renames a
-   binding when it collides with one inside a module, which would quietly hide
-   it, so the page API is put back on window under its own name. */
-Object.assign(window, {
-  sheet, close, closeNow, show, edit, drawEd, photoNew, getEd, setEd, ask, initGal,
-  szList, saveSzList, openSizes, render, ytop, anch, lockS, rnc, morphGrid, setH,
-  facetDefs, matchesF, fm, searchBlob, chipRow, fBar, fRows, bindC, bindF,
-  openFilters, toggleF, clearF, FQV, dropF, setFQ,
-  csvItems, csvSales, csvExpenses, openCsv, lowRows, lowBanH, lowBanBind, openReorder,
-  openUsers, ROLELBL, openAdvanced, openRules, RULES_TXT, invLive, renderInv, grid,
-  /* the pure helpers the parts and the tests read by name */
-  esc, N, tot, uid, norm, csvEsc, csvDate, csvDay,
-  spOf, cstO, lpOf, cqPrGet, r2, dv, alloc, walOf, payTot, splitC,
-  payLbl, tlab, bothP, szS, hasAB, szT, szH, cpS, cqGet, cqAdd, avail, rowData, saveSz, coverH, photosOf, gal, colorsOf, lineGroups, lineLabel,
-  downloadCSV, toolsSheet,
-  retOrder, retEdit, exOrder, cancelOrder, restock, colSel,
-});
 /* The order draft. It owns the draft; the page reads it with getOrd and friends. */
 var ORDER = createOrder({
   $: (s) => $(s), items: () => items, db: () => db, toast: (m, u) => toast(m, u),
@@ -262,6 +245,19 @@ var TOOLS = createTools({
   doBackup: () => doBackup(), doRestore: (f) => doRestore(f),
 });
 var toolsSheet = TOOLS.toolsSheet;
+/* The days log, the backup and the restore. */
+var BACKUP = createBackup({
+  $: (s) => $(s), items: () => items, sales: () => sales, stk: () => stk, days: () => days, expenses: () => expenses,
+  ready: () => ready, lastBk: () => lastBk, setLastBk: (v) => { lastBk = v; }, cfg: () => cfg, db: () => db,
+  sheet: (h, b, lg) => sheet(h, b, lg), setH: (el, h, after) => setH(el, h, after),
+  toast: (m, u) => toast(m, u), ask: (m, o, f) => ask(m, o, f),
+  dayLog: () => dayLog(), dayShifts: (n) => dayShifts(n), dy: (t) => dy(t),
+});
+var daysSheet = BACKUP.daysSheet;
+var bkBan = BACKUP.bkBan;
+var doBackup = BACKUP.doBackup;
+var doRestore = BACKUP.doRestore;
+var fixPhotos = BACKUP.fixPhotos;
 var downloadCSV = (name, rows) => saveCsv(name, rows, (m, u) => toast(m, u));
 /* the sign-in watcher: it polls for Firebase itself, so it can start here */
 startLoginWatch();
@@ -286,6 +282,25 @@ var COUNT = createCountScreen({
   toast: (m, u) => toast(m, u), ask: (m, o, f) => ask(m, o, f), toolsSheet: () => toolsSheet(),
 });
 var countSheet = COUNT.countSheet;
+/* The bundle is one classic script, so these names are globals the page can
+   reach by name — inline handlers do, and the tests do. esbuild renames a
+   binding when it collides with one inside a module, which would quietly hide
+   it, so the page API is put back on window under its own name. */
+Object.assign(window, {
+  sheet, close, closeNow, show, edit, drawEd, photoNew, getEd, setEd, ask, initGal,
+  szList, saveSzList, openSizes, render, ytop, anch, lockS, rnc, morphGrid, setH,
+  facetDefs, matchesF, fm, searchBlob, chipRow, fBar, fRows, bindC, bindF,
+  openFilters, toggleF, clearF, FQV, dropF, setFQ,
+  csvItems, csvSales, csvExpenses, openCsv, lowRows, lowBanH, lowBanBind, openReorder,
+  openUsers, ROLELBL, openAdvanced, openRules, RULES_TXT, invLive, renderInv, grid,
+  /* the pure helpers the parts and the tests read by name */
+  esc, N, tot, uid, norm, csvEsc, csvDate, csvDay,
+  spOf, cstO, lpOf, cqPrGet, r2, dv, alloc, walOf, payTot, splitC,
+  payLbl, tlab, bothP, szS, hasAB, szT, szH, cpS, cqGet, cqAdd, avail, rowData, saveSz, coverH, photosOf, gal, colorsOf, lineGroups, lineLabel,
+  downloadCSV, toolsSheet, daysSheet, bkBan, doBackup, doRestore, fixPhotos,
+  retOrder, retEdit, exOrder, cancelOrder, restock, colSel,
+});
+
 `;
 
 const out = buildSync({

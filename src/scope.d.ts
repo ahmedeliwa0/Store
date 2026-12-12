@@ -21,6 +21,13 @@ declare var downloadCSV: any;
 /* created by the build head from src/screens/tools.ts */
 declare var TOOLS: any;
 declare var toolsSheet: any;
+/* created by the build head from src/screens/backup.ts */
+declare var BACKUP: any;
+declare var daysSheet: any;
+declare var bkBan: any;
+declare var doBackup: any;
+declare var doRestore: any;
+declare var fixPhotos: any;
 /* created by the build head from src/data/variants.ts */
 declare var payLbl: any;
 declare var tlab: any;
