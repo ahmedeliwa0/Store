@@ -25,31 +25,6 @@ function stepBack(){
   consumeGuard();
   return true;
 }
-(function(){
-  const EDGE=40,MIN=60;
-  let sx=0,sy=0,st=0;
-  const edge=x=>x<=EDGE||x>=window.innerWidth-EDGE;
-  document.addEventListener('touchstart',e=>{
-    sx=0;
-    if(!e.touches||e.touches.length!==1)return;
-    const t=e.touches[0];
-    if(!edge(t.clientX))return;
-    sx=t.clientX;sy=t.clientY;st=Date.now();
-  },{passive:true});
-  document.addEventListener('touchend',e=>{
-    if(!sx)return;
-    if(document.hidden||(window.__leaving&&Date.now()-window.__leaving<800)){sx=0;return}
-    const t=(e.changedTouches&&e.changedTouches[0])||null;
-    const x0=sx,y0=sy,t0=st;sx=0;
-    if(!t)return;
-    const dx=t.clientX-x0,dy=Math.abs(t.clientY-y0),dt=Date.now()-t0;
-    if(Math.abs(dx)<MIN||Math.abs(dx)<=dy*1.2||dt>1200)return;
-    SWIPEBACK=Date.now();
-    /* نفس اللي بيحصل مع زرار الرجوع بالظبط: خطوة لورا في السكات.
-       لو مفيش حاجة تتقفل، إحنا في أول شاشة — والخروج ليه ترتيبه */
-    if(typeof exitSwipe==='function'&&exitSwipe())return;   /* التأكيد ظاهر؟ سحبة = خروج */
-    if(stepBack())return;
-    if(typeof rootSwipe==='function')rootSwipe();
-  },{passive:true});
-})();
+/* السحب من الحرف بقى في 34-swipeback.ts: بيبدأ بعد مسافة النظام وبيحرّك
+   الشاشة مع الصبع، وبيوصل لنفس stepBack ده — نفس اللي بيعمله زرار الرجوع. */
 
