@@ -61,6 +61,19 @@
     if(root0)return root0.apply(this,arguments);
   };
 
+  /* شاشة رفضت تفتح (مفيش اتصال بقاعدة البيانات مثلاً) كانت بتسيب الشل فاضي
+     من غير أي كلام. بقى الشل بيقولها بصراحة بدل ما يبان مكسور. */
+  document.addEventListener('click',function(e){
+    const t=e.target as any;
+    if(!t||!t.closest||!t.closest('#tadv,#advu,#advr'))return;
+    const before=window.__ionicDepth?window.__ionicDepth():0;
+    setTimeout(function(){
+      const now=window.__ionicDepth?window.__ionicDepth():0;
+      if(now>before)return;
+      if(window.__ionicWarn)window.__ionicWarn('الشاشة دي مافتحتش. لو مفيش رسالة تحتها، يبقى فيها خطأ في الشاشة نفسها — مش في التنقل.');
+    },700);
+  },true);
+
   /* نجهّز الملف قبل ما يحتاجه، عشان أول ضغطة ماتستناش تحميل */
   setTimeout(load,300);
 })();

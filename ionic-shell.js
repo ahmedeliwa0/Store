@@ -2588,6 +2588,10 @@
   #ionic-shell .iback{flex:none;background:none;border:0;color:var(--tx,#efeef8);font:inherit;
     font-size:15px;display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:10px}
   #ionic-shell .iback:active{background:rgba(255,255,255,.07)}
+  #ionic-shell .iwarn{position:absolute;inset-inline:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));
+    padding:12px 14px;border-radius:12px;background:#3a1220;border:1px solid #7d2b3f;color:#ffd9e2;
+    font-size:13px;line-height:1.7;opacity:0;transform:translateY(8px);transition:opacity .18s,transform .18s;pointer-events:none;z-index:5}
+  #ionic-shell .iwarn.on{opacity:1;transform:none}
   #ionic-shell .app-page{padding:4px 16px calc(28px + env(safe-area-inset-bottom,0px))}
   /* \u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0645\u0643\u062A\u0648\u0628 \u0641\u064A \u0627\u0644\u0647\u064A\u062F\u0631\u060C \u0641\u0627\u0644\u0633\u0637\u0631 \u0627\u0644\u0644\u064A \u062C\u0648\u0647 \u0627\u0644\u0634\u0627\u0634\u0629 \u0628\u064A\u062A\u0634\u0627\u0644 \u0628\u062F\u0644 \u0645\u0627 \u064A\u062A\u0643\u0631\u0631 */
   #ionic-shell .app-page>.nm:first-child{display:none}
@@ -2646,20 +2650,63 @@
     show(true);
     stage.appendChild(el);
     depth++;
-    const moved = depth === 1 ? nav.setRoot(el) : nav.push(el);
+    const moved = depth === 1 ? nav.setRoot(el, void 0, { animated: false }) : nav.push(el, void 0, { animated: false });
     if (moved && moved.catch) moved.catch(() => {
     });
+    rise(el, false);
     return true;
   };
+  var popping = false;
   window.__ionicPop = function() {
     if (depth <= 0) return false;
+    if (popping) return true;
+    const page = nav.getActiveSync ? nav.getActiveSync() : null;
+    const el = page && page.element;
     depth--;
     titles.length = depth;
-    if (depth === 0) {
-      show(false);
+    popping = true;
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      popping = false;
+      if (depth === 0) show(false);
+      else nav.pop({ animated: false });
+    };
+    if (!rise(el, true)) finish();
+    else setTimeout(finish, 340);
+    return true;
+  };
+  function rise(el, down) {
+    if (!el || typeof el.animate !== "function") return false;
+    const from = down ? "translate3d(0,0,0)" : "translate3d(0,100%,0)";
+    const to = down ? "translate3d(0,100%,0)" : "translate3d(0,0,0)";
+    try {
+      const a5 = el.animate([{ transform: from }, { transform: to }], {
+        duration: down ? 240 : 260,
+        easing: down ? "cubic-bezier(.4,0,.7,.2)" : "cubic-bezier(.2,.9,.25,1)",
+        fill: "both"
+      });
+      if (down && a5 && a5.finished && a5.finished.catch) a5.finished.catch(() => {
+      });
       return true;
+    } catch {
+      return false;
     }
-    nav.pop();
+  }
+  var warnTimer = 0;
+  window.__ionicWarn = function(msg) {
+    let bar = document.getElementById("ionic-warn");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "ionic-warn";
+      bar.className = "iwarn";
+      shell.appendChild(bar);
+    }
+    bar.textContent = msg;
+    bar.classList.add("on");
+    clearTimeout(warnTimer);
+    warnTimer = setTimeout(() => bar && bar.classList.remove("on"), 5e3);
     return true;
   };
   window.__ionicDepth = function() {

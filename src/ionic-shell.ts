@@ -32,6 +32,10 @@ style.textContent = coreCss + mdCss + utilsCss + `
   #ionic-shell .iback{flex:none;background:none;border:0;color:var(--tx,#efeef8);font:inherit;
     font-size:15px;display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:10px}
   #ionic-shell .iback:active{background:rgba(255,255,255,.07)}
+  #ionic-shell .iwarn{position:absolute;inset-inline:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));
+    padding:12px 14px;border-radius:12px;background:#3a1220;border:1px solid #7d2b3f;color:#ffd9e2;
+    font-size:13px;line-height:1.7;opacity:0;transform:translateY(8px);transition:opacity .18s,transform .18s;pointer-events:none;z-index:5}
+  #ionic-shell .iwarn.on{opacity:1;transform:none}
   #ionic-shell .app-page{padding:4px 16px calc(28px + env(safe-area-inset-bottom,0px))}
   /* العنوان مكتوب في الهيدر، فالسطر اللي جوه الشاشة بيتشال بدل ما يتكرر */
   #ionic-shell .app-page>.nm:first-child{display:none}
@@ -95,17 +99,64 @@ window.__ionicPush = function (html, title) {
   show(true);
   stage.appendChild(el);
   depth++;
-  const moved = depth === 1 ? nav.setRoot(el) : nav.push(el);
+  const moved = depth === 1 ? nav.setRoot(el, undefined, { animated: false }) : nav.push(el, undefined, { animated: false });
   if (moved && moved.catch) moved.catch(() => {});
+  rise(el, false);
   return true;
 };
 
+let popping = false;
 window.__ionicPop = function () {
   if (depth <= 0) return false;
+  if (popping) return true;
+  const page = nav.getActiveSync ? nav.getActiveSync() : null;
+  const el = page && page.element;
   depth--;
   titles.length = depth;
-  if (depth === 0) { show(false); return true; }
-  nav.pop();
+  popping = true;
+  let done = false;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    popping = false;
+    if (depth === 0) show(false); else nav.pop({ animated: false });
+  };
+  if (!rise(el, true)) finish();
+  else setTimeout(finish, 340);
+  return true;
+};
+
+/* نفس إحساس الشيت اللي في التطبيق: الشاشة تطلع من تحت بـ 260ms. Ionic بيعمل
+   fade صغير بدل ده، فبنشيل انتقاله إحنا بنحرّك الصفحة بنفس منحنى الشيت. */
+function rise(el: HTMLElement | null, down: boolean): boolean {
+  if (!el || typeof (el as any).animate !== 'function') return false;
+  const from = down ? 'translate3d(0,0,0)' : 'translate3d(0,100%,0)';
+  const to = down ? 'translate3d(0,100%,0)' : 'translate3d(0,0,0)';
+  try {
+    const a = (el as any).animate([{ transform: from }, { transform: to }], {
+      duration: down ? 240 : 260,
+      easing: down ? 'cubic-bezier(.4,0,.7,.2)' : 'cubic-bezier(.2,.9,.25,1)',
+      fill: 'both',
+    });
+    if (down && a && a.finished && a.finished.catch) a.finished.catch(() => {});
+    return true;
+  } catch { return false; }
+}
+
+/* شريط تحذير جوه الشل: شاشة رفضت تفتح ماتسيبش الشل فاضي من غير كلام */
+let warnTimer = 0;
+window.__ionicWarn = function (msg: string) {
+  let bar = document.getElementById('ionic-warn');
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = 'ionic-warn';
+    bar.className = 'iwarn';
+    shell.appendChild(bar);
+  }
+  bar.textContent = msg;
+  bar.classList.add('on');
+  clearTimeout(warnTimer);
+  warnTimer = setTimeout(() => bar && bar.classList.remove('on'), 5000) as any;
   return true;
 };
 

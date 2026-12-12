@@ -7756,5 +7756,15 @@ function stepBack() {
     }
     if (root0) return root0.apply(this, arguments);
   };
+  document.addEventListener("click", function(e) {
+    const t3 = e.target;
+    if (!t3 || !t3.closest || !t3.closest("#tadv,#advu,#advr")) return;
+    const before = window.__ionicDepth ? window.__ionicDepth() : 0;
+    setTimeout(function() {
+      const now = window.__ionicDepth ? window.__ionicDepth() : 0;
+      if (now > before) return;
+      if (window.__ionicWarn) window.__ionicWarn("الشاشة دي مافتحتش. لو مفيش رسالة تحتها، يبقى فيها خطأ في الشاشة نفسها — مش في التنقل.");
+    }, 700);
+  }, true);
   setTimeout(load, 300);
 })();
