@@ -2246,6 +2246,72 @@ function createSaleDetail(pg) {
   return { saleDetail: saleDetail2, retDetail: retDetail2, okey: okey2, buildNums: buildNums2 };
 }
 
+// src/screens/period.ts
+function createPeriod(pg) {
+  function rng2() {
+    const d = /* @__PURE__ */ new Date();
+    d.setHours(0, 0, 0, 0);
+    if (pg.range() === "all") return [0, Infinity];
+    if (pg.range() === "month") {
+      d.setDate(1);
+      if (pg.wday() >= 0) {
+        const W = pg.monthWeeks(), w = W[pg.wday()] || W[W.length - 1], a = new Date(d.getFullYear(), d.getMonth(), w[0]), e = new Date(d.getFullYear(), d.getMonth(), w[1] + 1);
+        return [a.getTime(), pg.wday() < W.length - 1 ? e.getTime() : Infinity];
+      }
+      return [d.getTime(), Infinity];
+    }
+    if (pg.range() === "year") {
+      const y = d.getFullYear();
+      if (pg.wday() >= 0) {
+        const cm = pg.wday() === (/* @__PURE__ */ new Date()).getMonth();
+        if (pg.ywk() >= 0) {
+          const W = pg.monthWeeks(y, pg.wday()), k = Math.min(pg.ywk(), W.length - 1), w = W[k];
+          return [new Date(y, pg.wday(), w[0]).getTime(), k === W.length - 1 && cm ? Infinity : new Date(y, pg.wday(), w[1] + 1).getTime()];
+        }
+        const a = new Date(y, pg.wday(), 1), e = new Date(y, pg.wday() + 1, 1);
+        return [a.getTime(), cm ? Infinity : e.getTime()];
+      }
+      return [new Date(y, 0, 1).getTime(), Infinity];
+    }
+    if (pg.range() === "week") {
+      d.setDate(d.getDate() - (d.getDay() + 1) % 7);
+      if (pg.wday() >= 0) {
+        d.setDate(d.getDate() + pg.wday());
+        const e = new Date(d);
+        e.setDate(e.getDate() + 1);
+        return [d.getTime(), e.getTime()];
+      }
+      return [d.getTime(), Infinity];
+    }
+    const cd = pg.openDay();
+    return [cd ? cd.open : d.getTime(), Infinity];
+  }
+  function ywRow2() {
+    const W = pg.monthWeeks((/* @__PURE__ */ new Date()).getFullYear(), pg.wday());
+    return `<div class="chips" id="ywk" style="padding-top:0"><button class="chip ${pg.ywk() < 0 ? "on" : ""}" data-yw="-1">الشهر كله</button>${W.map((w, i3) => `<button class="chip ${pg.ywk() === i3 ? "on" : ""}" data-yw="${i3}">${i3 < 4 ? "أسبوع " + (i3 + 1) + " • " + w[0] + "-" + w[1] : Array.from({ length: w[1] - w[0] + 1 }, (_, k) => w[0] + k).join(" . ")}</button>`).join("")}</div>`;
+  }
+  function dayChips2() {
+    if (pg.range() === "year") {
+      const MN = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"], cm = (/* @__PURE__ */ new Date()).getMonth();
+      return `<div class="chips" id="dayc" style="padding-top:0"><button class="chip ${pg.wday() < 0 ? "on" : ""}" data-wd="-1">السنة كلها</button>${MN.slice(0, cm + 1).map((n2, i3) => `<button class="chip ${pg.wday() === i3 ? "on" : ""}" data-wd="${i3}">${n2}</button>`).join("")}</div>${pg.wday() >= 0 ? ywRow2() : ""}`;
+    }
+    if (pg.range() === "month") {
+      const W = pg.monthWeeks();
+      return `<div class="chips" id="dayc" style="padding-top:0"><button class="chip ${pg.wday() < 0 ? "on" : ""}" data-wd="-1">الشهر كله</button>${W.map((w, i3) => `<button class="chip ${pg.wday() === i3 ? "on" : ""}" data-wd="${i3}">${i3 < 4 ? "أسبوع " + (i3 + 1) + " • " + w[0] + "-" + w[1] : Array.from({ length: w[1] - w[0] + 1 }, (_, k) => w[0] + k).join(" . ")}</button>`).join("")}</div>`;
+    }
+    const d = /* @__PURE__ */ new Date();
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() - (d.getDay() + 1) % 7);
+    const nm = ["السبت", "الأحد", "الإثنين", "التلات", "الأربع", "الخميس", "الجمعة"];
+    return `<div class="chips" id="dayc" style="padding-top:0"><button class="chip ${pg.wday() < 0 ? "on" : ""}" data-wd="-1">الأسبوع كله</button>${nm.map((n2, i3) => {
+      const x = new Date(d);
+      x.setDate(x.getDate() + i3);
+      return `<button class="chip ${pg.wday() === i3 ? "on" : ""}" data-wd="${i3}">${n2} ${x.getDate()}/${x.getMonth() + 1}</button>`;
+    }).join("")}</div>`;
+  }
+  return { rng: rng2, ywRow: ywRow2, dayChips: dayChips2 };
+}
+
 // src/screens/stock.ts
 var stockState = { mode: null, sel: /* @__PURE__ */ new Set() };
 var resetStockMode = () => {
@@ -5375,6 +5441,16 @@ var saleDetail = SD.saleDetail;
 var retDetail = SD.retDetail;
 var okey = SD.okey;
 var buildNums = SD.buildNums;
+var PERIOD = createPeriod({
+  range: () => range,
+  wday: () => wday,
+  ywk: () => ywk,
+  openDay: () => openDay(),
+  monthWeeks: (y, wd) => monthWeeks(y, wd)
+});
+var rng = PERIOD.rng;
+var ywRow = PERIOD.ywRow;
+var dayChips = PERIOD.dayChips;
 var downloadCSV2 = (name, rows) => downloadCSV(name, rows, (m, u) => toast(m, u));
 startLoginWatch();
 registerServiceWorker();
@@ -5556,6 +5632,9 @@ Object.assign(window, {
   retDetail,
   okey,
   buildNums,
+  rng,
+  ywRow,
+  dayChips,
   downloadCSV: downloadCSV2,
   toolsSheet: toolsSheet2,
   daysSheet,
@@ -7085,68 +7164,7 @@ function upd() {
   void sl.offsetWidth;
   sl.classList.add("sw");
 }
-function rng() {
-  const d = /* @__PURE__ */ new Date();
-  d.setHours(0, 0, 0, 0);
-  if (range === "all") return [0, Infinity];
-  if (range === "month") {
-    d.setDate(1);
-    if (wday >= 0) {
-      const W = monthWeeks(), w = W[wday] || W[W.length - 1], a = new Date(d.getFullYear(), d.getMonth(), w[0]), e = new Date(d.getFullYear(), d.getMonth(), w[1] + 1);
-      return [a.getTime(), wday < W.length - 1 ? e.getTime() : Infinity];
-    }
-    return [d.getTime(), Infinity];
-  }
-  if (range === "year") {
-    const y = d.getFullYear();
-    if (wday >= 0) {
-      const cm = wday === (/* @__PURE__ */ new Date()).getMonth();
-      if (ywk >= 0) {
-        const W = monthWeeks(y, wday), k = Math.min(ywk, W.length - 1), w = W[k];
-        return [new Date(y, wday, w[0]).getTime(), k === W.length - 1 && cm ? Infinity : new Date(y, wday, w[1] + 1).getTime()];
-      }
-      const a = new Date(y, wday, 1), e = new Date(y, wday + 1, 1);
-      return [a.getTime(), cm ? Infinity : e.getTime()];
-    }
-    return [new Date(y, 0, 1).getTime(), Infinity];
-  }
-  if (range === "week") {
-    d.setDate(d.getDate() - (d.getDay() + 1) % 7);
-    if (wday >= 0) {
-      d.setDate(d.getDate() + wday);
-      const e = new Date(d);
-      e.setDate(e.getDate() + 1);
-      return [d.getTime(), e.getTime()];
-    }
-    return [d.getTime(), Infinity];
-  }
-  const cd = openDay();
-  return [cd ? cd.open : d.getTime(), Infinity];
-}
 var ywk = -1;
-function ywRow() {
-  const W = monthWeeks((/* @__PURE__ */ new Date()).getFullYear(), wday);
-  return `<div class="chips" id="ywk" style="padding-top:0"><button class="chip ${ywk < 0 ? "on" : ""}" data-yw="-1">الشهر كله</button>${W.map((w, i3) => `<button class="chip ${ywk === i3 ? "on" : ""}" data-yw="${i3}">${i3 < 4 ? "أسبوع " + (i3 + 1) + " • " + w[0] + "-" + w[1] : Array.from({ length: w[1] - w[0] + 1 }, (_, k) => w[0] + k).join(" . ")}</button>`).join("")}</div>`;
-}
-function dayChips() {
-  if (range === "year") {
-    const MN = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"], cm = (/* @__PURE__ */ new Date()).getMonth();
-    return `<div class="chips" id="dayc" style="padding-top:0"><button class="chip ${wday < 0 ? "on" : ""}" data-wd="-1">السنة كلها</button>${MN.slice(0, cm + 1).map((n2, i3) => `<button class="chip ${wday === i3 ? "on" : ""}" data-wd="${i3}">${n2}</button>`).join("")}</div>${wday >= 0 ? ywRow() : ""}`;
-  }
-  if (range === "month") {
-    const W = monthWeeks();
-    return `<div class="chips" id="dayc" style="padding-top:0"><button class="chip ${wday < 0 ? "on" : ""}" data-wd="-1">الشهر كله</button>${W.map((w, i3) => `<button class="chip ${wday === i3 ? "on" : ""}" data-wd="${i3}">${i3 < 4 ? "أسبوع " + (i3 + 1) + " • " + w[0] + "-" + w[1] : Array.from({ length: w[1] - w[0] + 1 }, (_, k) => w[0] + k).join(" . ")}</button>`).join("")}</div>`;
-  }
-  const d = /* @__PURE__ */ new Date();
-  d.setHours(0, 0, 0, 0);
-  d.setDate(d.getDate() - (d.getDay() + 1) % 7);
-  const nm = ["السبت", "الأحد", "الإثنين", "التلات", "الأربع", "الخميس", "الجمعة"];
-  return `<div class="chips" id="dayc" style="padding-top:0"><button class="chip ${wday < 0 ? "on" : ""}" data-wd="-1">الأسبوع كله</button>${nm.map((n2, i3) => {
-    const x = new Date(d);
-    x.setDate(x.getDate() + i3);
-    return `<button class="chip ${wday === i3 ? "on" : ""}" data-wd="${i3}">${n2} ${x.getDate()}/${x.getMonth() + 1}</button>`;
-  }).join("")}</div>`;
-}
 var NUMS = /* @__PURE__ */ new Map();
 function dy(t3) {
   const d = new Date(t3);

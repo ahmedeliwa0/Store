@@ -98,6 +98,11 @@ declare var saleDetail: any;
 declare var retDetail: any;
 declare var okey: any;
 declare var buildNums: any;
+/* created by the build head from src/screens/period.ts */
+declare var PERIOD: any;
+declare var rng: any;
+declare var ywRow: any;
+declare var dayChips: any;
 /* created by the build head from src/data/variants.ts */
 declare var payLbl: any;
 declare var tlab: any;

@@ -66,19 +66,7 @@ function upd(){
   salesList();
   const sl=$('#slist');sl.classList.remove('sw');void sl.offsetWidth;sl.classList.add('sw')
 }
-function rng(){const d=new Date();d.setHours(0,0,0,0);
-  if(range==='all')return[0,Infinity];
-  if(range==='month'){d.setDate(1);if(wday>=0){const W=monthWeeks(),w=W[wday]||W[W.length-1],a=new Date(d.getFullYear(),d.getMonth(),w[0]),e=new Date(d.getFullYear(),d.getMonth(),w[1]+1);return[a.getTime(),wday<W.length-1?e.getTime():Infinity]}return[d.getTime(),Infinity]}
-  if(range==='year'){const y=d.getFullYear();if(wday>=0){const cm=wday===new Date().getMonth();if(ywk>=0){const W=monthWeeks(y,wday),k=Math.min(ywk,W.length-1),w=W[k];return[new Date(y,wday,w[0]).getTime(),k===W.length-1&&cm?Infinity:new Date(y,wday,w[1]+1).getTime()]}const a=new Date(y,wday,1),e=new Date(y,wday+1,1);return[a.getTime(),cm?Infinity:e.getTime()]}return[new Date(y,0,1).getTime(),Infinity]}
-  if(range==='week'){d.setDate(d.getDate()-(d.getDay()+1)%7);
-    if(wday>=0){d.setDate(d.getDate()+wday);const e=new Date(d);e.setDate(e.getDate()+1);return[d.getTime(),e.getTime()]}
-    return[d.getTime(),Infinity]}
-  const cd=openDay();return[cd?cd.open:d.getTime(),Infinity]}
 let ywk=-1;
-function ywRow(){const W=monthWeeks(new Date().getFullYear(),wday);return `<div class="chips" id="ywk" style="padding-top:0"><button class="chip ${ywk<0?'on':''}" data-yw="-1">الشهر كله</button>${W.map((w,i)=>`<button class="chip ${ywk===i?'on':''}" data-yw="${i}">${i<4?'أسبوع '+(i+1)+' • '+w[0]+'-'+w[1]:Array.from({length:w[1]-w[0]+1},(_,k)=>w[0]+k).join(' . ')}</button>`).join('')}</div>`}
-function dayChips(){if(range==='year'){const MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],cm=new Date().getMonth();return `<div class="chips" id="dayc" style="padding-top:0"><button class="chip ${wday<0?'on':''}" data-wd="-1">السنة كلها</button>${MN.slice(0,cm+1).map((n,i)=>`<button class="chip ${wday===i?'on':''}" data-wd="${i}">${n}</button>`).join('')}</div>${wday>=0?ywRow():''}`}if(range==='month'){const W=monthWeeks();return `<div class="chips" id="dayc" style="padding-top:0"><button class="chip ${wday<0?'on':''}" data-wd="-1">الشهر كله</button>${W.map((w,i)=>`<button class="chip ${wday===i?'on':''}" data-wd="${i}">${i<4?'أسبوع '+(i+1)+' • '+w[0]+'-'+w[1]:Array.from({length:w[1]-w[0]+1},(_,k)=>w[0]+k).join(' . ')}</button>`).join('')}</div>`}const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+1)%7);
-  const nm=['السبت','الأحد','الإثنين','التلات','الأربع','الخميس','الجمعة'];
-  return `<div class="chips" id="dayc" style="padding-top:0"><button class="chip ${wday<0?'on':''}" data-wd="-1">الأسبوع كله</button>${nm.map((n,i)=>{const x=new Date(d);x.setDate(x.getDate()+i);return `<button class="chip ${wday===i?'on':''}" data-wd="${i}">${n} ${x.getDate()}/${x.getMonth()+1}</button>`}).join('')}</div>`}
 let NUMS=new Map();
 function dy(t){const d=new Date(t);return ['الأحد','الإثنين','التلات','الأربع','الخميس','الجمعة','السبت'][d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1)+' • '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}
 let GRP=[];

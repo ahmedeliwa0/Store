@@ -50,6 +50,7 @@ import { createSalesMath } from './data/sales-math';
 import { createDays } from './screens/days';
 import { createExpenses } from './screens/expenses';
 import { createSaleDetail } from './screens/sale-detail';
+import { createPeriod } from './screens/period';
 import { payLbl, tlab, bothP, szS, hasAB, szT, szH, cpS, cqGet, cqAdd, avail, rowData, saveSz, coverH, photosOf, gal, colorsOf, lineGroups, lineLabel } from './data/variants';
 import { createStockScreen, mbarReserve, resetStockMode, setStockMode, stockState } from './screens/stock';
 import { createScanner } from './screens/scanner';
@@ -369,6 +370,14 @@ var saleDetail = SD.saleDetail;
 var retDetail = SD.retDetail;
 var okey = SD.okey;
 var buildNums = SD.buildNums;
+/* The chosen period: the ends of the range, the week row and the day chips. */
+var PERIOD = createPeriod({
+  range: () => range, wday: () => wday, ywk: () => ywk, openDay: () => openDay(),
+  monthWeeks: (y, wd) => monthWeeks(y, wd),
+});
+var rng = PERIOD.rng;
+var ywRow = PERIOD.ywRow;
+var dayChips = PERIOD.dayChips;
 var downloadCSV = (name, rows) => saveCsv(name, rows, (m, u) => toast(m, u));
 /* the sign-in watcher: it polls for Firebase itself, so it can start here */
 startLoginWatch();
@@ -414,7 +423,7 @@ Object.assign(window, {
   payLbl, tlab, bothP, szS, hasAB, szT, szH, cpS, cqGet, cqAdd, avail, rowData, saveSz, coverH, photosOf, gal, colorsOf, lineGroups, lineLabel,
   costOf, profitOf, exSum, toLocal, monthWeeks, eod, dayKey, fd, szRows, lineSum,
   openDay, autoClose, noDay, daySum, dayBar, dayStart, dayEnd, dRange, dayBody, dayLog, dayShifts, repText, repLabel, copyTxt, ordW,
-  expList, expSheet, ECATS, saleDetail, retDetail, okey, buildNums,
+  expList, expSheet, ECATS, saleDetail, retDetail, okey, buildNums, rng, ywRow, dayChips,
   downloadCSV, toolsSheet, daysSheet, bkBan, doBackup, doRestore, fixPhotos, seedCreate, seedClear, openReports, openLabels, bcBlock, bcBind, ensureCodes, findByCode, variantCodes, printCSS, drawBarcode,
   scanForOrder, openScanResult, newItemWithCode, printLabelItem,
   retOrder, retEdit, exOrder, cancelOrder, restock, colSel,
