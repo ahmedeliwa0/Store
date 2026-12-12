@@ -3356,6 +3356,19 @@ function createTabs(pg) {
   return { goTab: goTab2, movePill: movePill2, start };
 }
 
+// src/data/lists.ts
+function createLists(pg) {
+  const LOW2 = 2;
+  const LOCS2 = ["أ", "ب", "ت", "ث", "ج"], GRPS2 = [["kg", "أطفال بناتي"], ["kb", "أطفال أولادي"], ["ab", "كبار أولادي"], ["ag", "كبار بناتي"]];
+  const allLocs2 = () => [...LOCS2.filter((l) => !(pg.cfg().hl || []).includes(l)), ...pg.cfg().locs || []], allGrps2 = () => [...GRPS2.filter((g) => !(pg.cfg().hg || []).includes(g[0])).map((g) => [g[0], (pg.cfg().gn || {})[g[0]] || g[1]]), ...(pg.cfg().grps || []).map((g) => [g.k, g.n])];
+  const grpName2 = (k) => (allGrps2().find((g) => g[0] === k) || ["", ""])[1];
+  const addRow2 = () => `<div style="display:flex;gap:8px;margin:6px 0"><input id="eai" placeholder="${pg.getEd().addMode === "l" ? "اسم المكان الجديد" : "اسم القسم الجديد"}" style="flex:1 1 0;min-width:0"><button class="btn g" id="eaa">إضافة</button></div>`;
+  const renLRow2 = () => `<div style="display:flex;gap:8px;margin:6px 0"><input id="elri" value="${pg.esc(pg.getEd().renL)}" style="flex:1 1 0;min-width:0"><button class="btn g" id="elrb">حفظ</button></div>`;
+  const renRow2 = () => `<div style="display:flex;gap:8px;margin:6px 0"><input id="eri" value="${pg.esc(grpName2(pg.getEd().renK))}" style="flex:1 1 0;min-width:0"><button class="btn g" id="erb">حفظ</button></div>`;
+  const szPr2 = (it, x) => pg.spOf(it, x) !== +it.price ? `<div class="sub" style="font-weight:600">${N2(pg.spOf(it, x))} ج</div>` : "";
+  return { LOW: LOW2, LOCS: LOCS2, GRPS: GRPS2, allLocs: allLocs2, allGrps: allGrps2, grpName: grpName2, addRow: addRow2, renLRow: renLRow2, renRow: renRow2, szPr: szPr2 };
+}
+
 // src/data/codes.ts
 var normCode = (s3) => String(s3 || "").replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/\s+/g, " ").trim();
 function createToStock(pg) {
@@ -7215,6 +7228,22 @@ var dy = SALES.dy;
 var normCode2 = normCode;
 var TOSTOCK = createToStock({ db: () => db, uid: (p) => uid(p), photosOf: (x) => photosOf(x) });
 var toStock = TOSTOCK.toStock;
+var LISTS = createLists({
+  cfg: () => cfg,
+  getEd: () => getEd(),
+  esc: (s3) => esc2(s3),
+  spOf: (it, x) => spOf(it, x)
+});
+var LOW = LISTS.LOW;
+var LOCS = LISTS.LOCS;
+var GRPS = LISTS.GRPS;
+var allLocs = LISTS.allLocs;
+var allGrps = LISTS.allGrps;
+var grpName = LISTS.grpName;
+var addRow = LISTS.addRow;
+var renLRow = LISTS.renLRow;
+var renRow = LISTS.renRow;
+var szPr = LISTS.szPr;
 var TABS = createTabs({
   $: (s3) => $(s3),
   hap: (n2) => hap(n2),
@@ -7582,6 +7611,17 @@ Object.assign(window, {
   TABS,
   goTab,
   movePill,
+  LISTS,
+  LOW,
+  LOCS,
+  GRPS,
+  allLocs,
+  allGrps,
+  grpName,
+  addRow,
+  renLRow,
+  renRow,
+  szPr,
   downloadCSV: downloadCSV2,
   toolsSheet: toolsSheet2,
   daysSheet,
@@ -7612,17 +7652,7 @@ Object.assign(window, {
   colSel
 });
 FIREBASE.start();
-var LOW = 2;
 var $ = (s3) => document.querySelector(s3);
-var LOCS = ["أ", "ب", "ت", "ث", "ج"];
-var GRPS = [["kg", "أطفال بناتي"], ["kb", "أطفال أولادي"], ["ab", "كبار أولادي"], ["ag", "كبار بناتي"]];
-var allLocs = () => [...LOCS.filter((l) => !(cfg.hl || []).includes(l)), ...cfg.locs || []];
-var allGrps = () => [...GRPS.filter((g) => !(cfg.hg || []).includes(g[0])).map((g) => [g[0], (cfg.gn || {})[g[0]] || g[1]]), ...(cfg.grps || []).map((g) => [g.k, g.n])];
-var grpName = (k) => (allGrps().find((g) => g[0] === k) || ["", ""])[1];
-var addRow = () => `<div style="display:flex;gap:8px;margin:6px 0"><input id="eai" placeholder="${getEd().addMode === "l" ? "اسم المكان الجديد" : "اسم القسم الجديد"}" style="flex:1 1 0;min-width:0"><button class="btn g" id="eaa">إضافة</button></div>`;
-var renLRow = () => `<div style="display:flex;gap:8px;margin:6px 0"><input id="elri" value="${esc2(getEd().renL)}" style="flex:1 1 0;min-width:0"><button class="btn g" id="elrb">حفظ</button></div>`;
-var renRow = () => `<div style="display:flex;gap:8px;margin:6px 0"><input id="eri" value="${esc2(grpName(getEd().renK))}" style="flex:1 1 0;min-width:0"><button class="btn g" id="erb">حفظ</button></div>`;
-var szPr = (it, x) => spOf(it, x) !== +it.price ? `<div class="sub" style="font-weight:600">${N2(spOf(it, x))} ج</div>` : "";
 THEME.start();
 var hap = (n2) => {
   try {
