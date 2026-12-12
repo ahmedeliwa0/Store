@@ -16,6 +16,15 @@ declare var alloc: any;
 declare var walOf: any;
 declare var payTot: any;
 declare var splitC: any;
+/* created by the build head from src/data/text.ts */
+declare var esc: any;
+declare var N: any;
+declare var tot: any;
+declare var uid: any;
+declare var norm: any;
+declare var csvEsc: any;
+declare var csvDate: any;
+declare var csvDay: any;
 declare var setRole: any;
 declare var showGate: any;
 declare var OWNER_UID: any;

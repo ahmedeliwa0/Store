@@ -351,6 +351,27 @@ var splitC = (total, n) => {
   return Array.from({ length: n }, (_, i) => (b + (i < r ? 1 : 0)) / 100);
 };
 
+// src/data/text.ts
+var esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+var N = (n) => (Math.round((+n || 0) * 100) / 100).toLocaleString("en-US");
+var tot = (it) => (it.sizes || []).reduce((a, x) => a + (+x.q || 0), 0);
+var uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+function norm(s) {
+  return String(s == null ? "" : s).toLowerCase().replace(/[\u064B-\u0652\u0670\u0640\u200f\u200e]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/ة/g, "ه").replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/\s+/g, " ").trim();
+}
+var csvEsc = (v) => {
+  const s = String(v == null ? "" : v);
+  return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+};
+var csvDate = (ts) => {
+  const d = new Date(ts), p = (n) => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+};
+var csvDay = (ts) => {
+  const d = new Date(ts), p = (n) => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+};
+
 // <stdin>
 var LF = createLocalFirst({ toast: (m, u) => toast(m, u) });
 (function() {
@@ -840,7 +861,6 @@ var lastBk = null;
 var payF = "all";
 var LOW = 2;
 var $ = (s) => document.querySelector(s);
-var esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 var IC = {
   gear: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
   rcpt: '<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/>',
@@ -852,8 +872,6 @@ var IC = {
   arrow: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>'
 };
 var ic = (n) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
-var N = (n) => (Math.round((+n || 0) * 100) / 100).toLocaleString("en-US");
-var tot = (it) => (it.sizes || []).reduce((a, x) => a + (+x.q || 0), 0);
 var LOCS = ["أ", "ب", "ت", "ث", "ج"];
 var GRPS = [["kg", "أطفال بناتي"], ["kb", "أطفال أولادي"], ["ab", "كبار أولادي"], ["ag", "كبار بناتي"]];
 var allLocs = () => [...LOCS.filter((l) => !(cfg.hl || []).includes(l)), ...cfg.locs || []];
@@ -863,7 +881,6 @@ var addRow = () => `<div style="display:flex;gap:8px;margin:6px 0"><input id="ea
 var renLRow = () => `<div style="display:flex;gap:8px;margin:6px 0"><input id="elri" value="${esc(ed.renL)}" style="flex:1 1 0;min-width:0"><button class="btn g" id="elrb">حفظ</button></div>`;
 var renRow = () => `<div style="display:flex;gap:8px;margin:6px 0"><input id="eri" value="${esc(grpName(ed.renK))}" style="flex:1 1 0;min-width:0"><button class="btn g" id="erb">حفظ</button></div>`;
 var szPr = (it, x) => spOf(it, x) !== +it.price ? `<div class="sub" style="font-weight:600">${N(spOf(it, x))} ج</div>` : "";
-var uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 var hap = (n) => {
   try {
     navigator.vibrate && navigator.vibrate(n);
@@ -3900,13 +3917,6 @@ function cancelOrder(key) {
     });
   });
 }
-function norm(s) {
-  return String(s == null ? "" : s).toLowerCase().replace(/[\u064B-\u0652\u0670\u0640\u200f\u200e]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/ة/g, "ه").replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/\s+/g, " ").trim();
-}
-var csvEsc = (v) => {
-  const s = String(v == null ? "" : v);
-  return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
-};
 function downloadCSV(name, rows) {
   const csv = "\uFEFF" + rows.map((r) => r.map(csvEsc).join(",")).join("\r\n");
   const b = new Blob([csv], { type: "text/csv;charset=utf-8" }), u = URL.createObjectURL(b), a = document.createElement("a");
@@ -3918,14 +3928,6 @@ function downloadCSV(name, rows) {
   setTimeout(() => URL.revokeObjectURL(u), 5e3);
   toast("اتنزّل الملف: " + name);
 }
-var csvDate = (ts) => {
-  const d = new Date(ts), p = (n) => String(n).padStart(2, "0");
-  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
-};
-var csvDay = (ts) => {
-  const d = new Date(ts), p = (n) => String(n).padStart(2, "0");
-  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
-};
 var FQ = {};
 var PB = [];
 var FK = {

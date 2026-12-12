@@ -3,7 +3,6 @@ let stkMode=null;const stkSel=new Set();
 let db=null,items=[],stk=[],sales=[],days=[],expenses=[],salesLoaded=false,tab='inv',q='',cat='',gF='',lF='',lOpen=false,cfg={locs:[],grps:[],hg:[],hl:[],gn:{},sz:[]},range='today',ed=null,ready=false,editSales=false,sq2='',stab='s',wday=-1,sview='n',lowF=false,lastBk=null,payF='all';
 const LOW=2;
 const $=s=>document.querySelector(s);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const IC={gear:'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
 rcpt:'<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/>',
 image:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
@@ -13,15 +12,12 @@ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-2.93 1.41-1.4
 auto:'<circle cx="12" cy="12" r="9"/><path style="fill:currentColor" d="M12 3v18a9 9 0 0 0 0-18Z"/>',
 arrow:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>'};
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
-const N=n=>(Math.round((+n||0)*100)/100).toLocaleString('en-US');
-const tot=it=>(it.sizes||[]).reduce((a,x)=>a+(+x.q||0),0);
 const LOCS=['أ','ب','ت','ث','ج'],GRPS=[['kg','أطفال بناتي'],['kb','أطفال أولادي'],['ab','كبار أولادي'],['ag','كبار بناتي']];
 const allLocs=()=>[...LOCS.filter(l=>!(cfg.hl||[]).includes(l)),...(cfg.locs||[])],allGrps=()=>[...GRPS.filter(g=>!(cfg.hg||[]).includes(g[0])).map(g=>[g[0],(cfg.gn||{})[g[0]]||g[1]]),...(cfg.grps||[]).map(g=>[g.k,g.n])];
 const grpName=k=>(allGrps().find(g=>g[0]===k)||['',''])[1];
 const addRow=()=>`<div style="display:flex;gap:8px;margin:6px 0"><input id="eai" placeholder="${ed.addMode==='l'?'اسم المكان الجديد':'اسم القسم الجديد'}" style="flex:1 1 0;min-width:0"><button class="btn g" id="eaa">إضافة</button></div>`;
 const renLRow=()=>`<div style="display:flex;gap:8px;margin:6px 0"><input id="elri" value="${esc(ed.renL)}" style="flex:1 1 0;min-width:0"><button class="btn g" id="elrb">حفظ</button></div>`; const renRow=()=>`<div style="display:flex;gap:8px;margin:6px 0"><input id="eri" value="${esc(grpName(ed.renK))}" style="flex:1 1 0;min-width:0"><button class="btn g" id="erb">حفظ</button></div>`; 
 const szPr=(it,x)=>spOf(it,x)!==+it.price?`<div class="sub" style="font-weight:600">${N(spOf(it,x))} ج</div>`:'';
-const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const hap=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
 function toast(m,undo){const t=$('#toast');t.textContent=m;t.classList.remove('in');void t.offsetWidth;t.style.display='flex';t.classList.add('in');hap(undo?[14,40,14]:12);
   if(undo){const b=document.createElement('button');b.textContent='تراجع';b.className='tund';

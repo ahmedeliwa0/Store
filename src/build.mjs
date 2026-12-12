@@ -35,6 +35,7 @@ for (const [i, f] of parts.entries()) {
    parts run — same as any other name the parts read. */
 const head = `import { createLocalFirst } from './data/lf';
 import { spOf, cstO, lpOf, cqPrGet, r2, dv, alloc, walOf, payTot, splitC } from './data/money';
+import { esc, N, tot, uid, norm, csvEsc, csvDate, csvDay } from './data/text';
 var LF = createLocalFirst({ toast: (m, u) => toast(m, u) });
 `;
 
