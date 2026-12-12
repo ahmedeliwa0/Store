@@ -2129,7 +2129,7 @@ function createExpenses(pg) {
   const $2 = pg.$;
   const sheet2 = pg.sheet;
   const ECATS2 = ["مواصلات", "نظافة", "تغليف", "أخرى"];
-  function expList2() {
+  function expList3() {
     const [from, to] = pg.rng(), inR = (ts) => ts >= from && ts < to, t3 = pg.norm(pg.sq2());
     const l = pg.expenses().filter((e) => inR(e.ts) && (!t3 || pg.norm([e.title, e.cat, e.note, e.amount].join(" ")).includes(t3)));
     pg.$("#slist").innerHTML = '<div style="display:flex;justify-content:flex-end;margin:0 0 10px"><button class="btn" id="ae" style="font-size:13px;padding:7px 14px">+ إضافة مصروف</button></div>' + (l.length ? l.map((e) => `<div class="sale" data-ex="${pg.esc(e.id)}" style="cursor:pointer"><div class="grow"><div class="nm">${pg.esc(e.title || e.cat || "مصروف")}${e.cat && e.title ? ` <span class="mut" style="font-weight:400;font-size:12px">• ${pg.esc(e.cat)}</span>` : ""}</div><div class="sub">${pg.dy(e.ts)}${e.note ? " • " + pg.esc(e.note) : ""}</div></div><b class="xp">−${N2(e.amount)} ج</b></div>`).join("") : `<div class="empty">${t3 ? "مفيش نتائج" : "مفيش مصاريف في الفترة دي"}</div>`);
@@ -2167,7 +2167,7 @@ function createExpenses(pg) {
     if (isE) pg.$("#xdl").onclick = () => pg.ask("تحذف المصروف ده؟", "أيوه، احذف", () => pg.delDoc("expenses", e.id));
     if (!isE) pg.$("#xa").focus();
   }
-  return { expList: expList2, expSheet: expSheet2, ECATS: ECATS2 };
+  return { expList: expList3, expSheet: expSheet2, ECATS: ECATS2 };
 }
 
 // src/screens/sale-detail.ts
@@ -2222,9 +2222,9 @@ function createSaleDetail(pg) {
     ${x.ret ? `<div style="color:var(--red);font-size:13px;font-weight:700;margin-top:4px">مرتجع −${N2(x.tr)} ج • ${pg.dy(x.ret)}</div>` : ""}</div>`;
     }).join("")}
   <div class="sum" style="margin-top:12px;grid-template-columns:1fr"><div class="sc" style="padding:4px 14px"><div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0"><span class="mut">عدد القطع</span><b style="font-size:20px">${mem.length}</b></div><div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid var(--bd)"><span style="font-weight:700">إجمالي الدفع</span><b style="font-size:24px;color:var(--ac)">${N2(sum)} ج</b></div>${orig - sum > 0 ? `<div style="display:flex;justify-content:space-between;align-items:center;padding:0 0 9px"><span class="mut" style="font-size:12px">الخصم</span><span class="dis" style="font-size:12px">${N2(orig - sum)} ج</span></div>` : ""}</div></div>${rt.length ? `<div class="sum"><div class="sc">المرتجع (${rt.length} قطعة)<b style="color:var(--red)">${N2(rv)} ج</b></div><div class="sc big" style="grid-column:auto">الصافي<b>${N2(sum - rv)} ج</b></div></div>` : ""}${rt.length ? '<button class="btn g" id="rdb" style="width:100%;margin-top:12px">تفاصيل المرتجع</button>' : ""}`);
-    if (pg.$("#rdb")) pg.$("#rdb").onclick = () => retDetail2(key, true);
+    if (pg.$("#rdb")) pg.$("#rdb").onclick = () => retDetail3(key, true);
   }
-  function retDetail2(key, fromOrder) {
+  function retDetail3(key, fromOrder) {
     const mem = pg.sales().filter((x) => okey2(x) === key && x.ret).sort((a, b) => a.ret - b.ret);
     if (!mem.length) return;
     const lines = /* @__PURE__ */ new Map();
@@ -2243,7 +2243,7 @@ function createSaleDetail(pg) {
   ${[...lines.values()].map((x) => `<div style="padding:12px 0;border-bottom:1px solid var(--bd)"><div class="nm" style="font-size:17px;margin-bottom:4px">${pg.esc(x.name)}</div>${kv("العدد", x.n + " " + (x.n === 1 ? "قطعة" : x.n <= 10 ? "قطع" : "قطعة"))}${pg.szRows(x.st, x.size).map((r3) => kv(r3[0], r3[1])).join("")}${x.color ? kv("اللون", x.color) : ""}${x.code ? kv("الكود", x.code) : ""}${tot2 > 1 ? kv("سعر القطعة", x.n > 1 ? N2(x.tr / x.n) + " ج × " + x.n + " = " + N2(x.tr) + " ج" : N2(x.tr) + " ج") : ""}<div style="color:var(--red);font-size:13px;font-weight:700;margin-top:4px">مرتجع −${N2(x.tr)} ج • ${pg.dy(x.ret)}</div></div>`).join("")}
   ${tot2 > 1 ? `<div class="sum" style="margin-top:12px"><div class="sc big" style="grid-column:auto">إجمالي المرتجع (${tot2} ${tot2 <= 10 ? "قطع" : "قطعة"})<b style="color:var(--red)">${N2(rv)} ج</b></div></div>` : ""}`, fromOrder ? () => saleDetail2(key) : close);
   }
-  return { saleDetail: saleDetail2, retDetail: retDetail2, okey: okey2, buildNums: buildNums2 };
+  return { saleDetail: saleDetail2, retDetail: retDetail3, okey: okey2, buildNums: buildNums2 };
 }
 
 // src/screens/period.ts
@@ -2310,6 +2310,253 @@ function createPeriod(pg) {
     }).join("")}</div>`;
   }
   return { rng: rng2, ywRow: ywRow2, dayChips: dayChips2 };
+}
+
+// src/screens/sales.ts
+function createSales(pg) {
+  const st = pg.state;
+  const $2 = pg.$;
+  function renderSales2() {
+    const d0 = /* @__PURE__ */ new Date();
+    d0.setHours(0, 0, 0, 0);
+    const [from, to] = pg.rng(), inR = (ts) => ts >= from && ts < to;
+    const l = pg.sales().filter((s3) => inR(s3.ts) || s3.ret && inR(s3.ret)), S = l.filter((s3) => inR(s3.ts)), K = S.filter((s3) => !s3.ret), RT = pg.sales().filter((s3) => s3.ret && inR(s3.ret));
+    const sum = S.reduce((a, s3) => a + s3.price, 0), rtn = pg.sales().filter((s3) => s3.ret && inR(s3.ret)).reduce((a, s3) => a + (+s3.refund || 0), 0), disc = K.reduce((a, s3) => a + s3.list - s3.price, 0);
+    if (pg.ROLE() === "staff" && st.sview !== "o") st.sview = "o";
+    const PF = pg.profitOf(S);
+    if (st.sview === "n" && (st.stab === "s" || st.stab === "r" || st.stab === "d")) st.stab = "e";
+    if (st.sview === "o" && (st.stab === "e" || st.stab === "d")) st.stab = "s";
+    const SV = st.sview, STB = { s: `<button class="chip ${st.stab === "s" ? "on" : ""}" data-st="s">المبيعات (${new Set(K.map(pg.okey)).size})</button>`, r: `<button class="chip ${st.stab === "r" ? "on" : ""}" data-st="r">المرتجعات (${new Set(RT.map(pg.okey)).size})</button>`, e: `<button class="chip ${st.stab === "e" ? "on" : ""}" data-st="e">المصاريف (${pg.expenses().filter((e) => inR(e.ts)).length})</button>`, d: `<button class="chip ${st.stab === "d" ? "on" : ""}" data-st="d">سجل الأيام (${pg.days().filter((d) => d.close).length})</button>` };
+    const R = [["today", "النهارده"], ["week", "الأسبوع ده"], ["month", "الشهر ده"], ["year", "السنة دي"], ["all", "الكل"]];
+    const sc0 = pg.$("#dayc") ? pg.$("#dayc").scrollLeft : null;
+    pg.$("#view").innerHTML = `<div class="chips" style="padding-top:0">${R.map((r3) => `<button class="chip ${st.range === r3[0] ? "on" : ""}" data-r="${r3[0]}">${r3[1]}</button>`).join("")}</div>
+  <div id="wk" data-wr="${st.range}">${st.range === "week" || st.range === "month" || st.range === "year" ? pg.dayChips() : ""}</div><div style="display:flex;gap:8px;margin:0 0 10px">${[["n", "الحسابات"], ["o", "الأوردات (" + new Set(K.map(pg.okey)).size + ")"], ["p", "الربح"]].filter((v) => pg.ROLE() !== "staff" || v[0] === "o").map((v) => `<button class="chip ${SV === v[0] ? "on" : ""}" data-sv="${v[0]}" style="flex:1 1 0;justify-content:center;text-align:center;font-size:16px;padding:11px 8px">${v[1]}</button>`).join("")}</div>
+  ${SV === "p" ? profTab2(S, inR, PF) + '<div id="slist">' + (pg.PROFIT_ON() ? "" : '<div class="empty">الربح لسه متفعلش</div>') + "</div>" : SV === "n" ? `<div class="sum"><div class="sc bl">إجمالي المبيعات<b id="v1">${N2(sum)} ج</b><span class="dis" style="display:block;font-size:12px;margin-top:2px">خصم <span id="v5">${N2(disc)}</span></span></div><div class="sc ro">إجمالي المرتجعات<b id="v2">${N2(rtn)} ج</b></div>
+  <div class="sc ne big"><span class="tt">إجمالي الفلوس بعد المرتجعات</span><b id="v3">${N2(sum - rtn)} ج</b><div class="cw"><div class="r"><span>كاش</span><b id="v8" class="k">${N2(pg.payTot(S, RT).cash)}</b></div><div class="r"><span>محافظ</span><b id="v9" class="m">${N2(pg.payTot(S, RT).wallet)}</b></div></div></div>
+  <div class="sc or pc">عدد القطع<b id="v4">${K.length}</b></div><div class="sc">المصاريف<b id="v6">${N2(pg.exSum(inR))}</b></div><div class="sc vi big">الصافي بعد المصاريف<b id="v7">${N2(sum - rtn - pg.exSum(inR))} ج</b></div></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin:0 0 8px">${pg.ROLE() === "admin" ? '<button class="btn g" id="rpx" style="font-size:13px;padding:7px 14px">📊 التقارير</button>' : ""}<button class="btn g" id="rpc" style="font-size:13px;padding:7px 14px">نسخ التقرير</button></div><div id="rpt"></div>
+  <div class="chips st">${["e"].map((k) => STB[k]).join("")}</div>
+  <div style="display:flex;justify-content:flex-end;margin:2px 0 8px"><button class="btn g" id="es" style="font-size:13px;padding:7px 14px">${st.editSales ? "تم" : "تعديل المبيعات"}</button></div>` : `<input id="sq2" placeholder="ابحث بالاسم أو الكود أو السعر…" value="${pg.esc(st.sq2)}">
+  <div class="chips" style="padding:6px 0">${[["all", "كل الدفع"], ["cash", "كاش"], ["wallet", "محفظة"], ["split", "مقسّم"]].map(([k, l2]) => `<button class="chip ${st.payF === k ? "on" : ""}" data-pf="${k}">${l2}</button>`).join("")}</div>
+  <div class="chips st">${["s", "r"].map((k) => STB[k]).join("")}</div>
+  <div style="display:flex;justify-content:flex-end;margin:2px 0 8px"><button class="btn g" id="es" style="font-size:13px;padding:7px 14px">${st.editSales ? "تم" : "تعديل المبيعات"}</button></div>`}
+  <div id="slist"></div>
+  <div style="height:70px"></div>`;
+    document.querySelectorAll("[data-r]").forEach((b) => b.onclick = () => {
+      st.range = b.dataset.r;
+      st.wday = -1;
+      st.ywk = -1;
+      upd2();
+    });
+    document.querySelectorAll("[data-st]").forEach((b) => b.onclick = () => {
+      const pv = pg.viewState();
+      st.stab = b.dataset.st;
+      upd2();
+      const nv = pg.viewState();
+      if (nv.st.stab !== pv.st.stab || nv.tab !== pv.tab || nv.st.sview !== pv.st.sview) pg.viewPush(pv);
+    });
+    bindWk2();
+    if (pg.$("#sq2")) pg.$("#sq2").oninput = (e) => {
+      st.sq2 = e.target.value;
+      salesList2();
+    };
+    document.querySelectorAll("[data-pf]").forEach((b) => b.onclick = () => {
+      st.payF = b.dataset.pf;
+      upd2();
+    });
+    if (pg.$("#rpc")) pg.$("#rpc").onclick = () => {
+      const [f, t3] = pg.rng();
+      pg.copyTxt(pg.repText(f, t3, pg.repLabel(f, t3)), pg.$("#rpt"));
+    };
+    if (pg.$("#rpx")) pg.$("#rpx").onclick = pg.openReports;
+    document.querySelectorAll("[data-sv]").forEach((b) => b.onclick = () => {
+      if (st.sview === b.dataset.sv) return;
+      const pv = pg.viewState();
+      st.sview = b.dataset.sv;
+      st.editSales = false;
+      renderSales2();
+      const nv = pg.viewState();
+      if (nv.st.sview !== pv.st.sview || nv.st.stab !== pv.st.stab) pg.viewPush(pv);
+    });
+    if (pg.$("#de")) pg.$("#de").onclick = pg.dayEnd;
+    if (pg.$("#ds")) pg.$("#ds").onclick = pg.dayStart;
+    {
+      const dc = pg.$("#dayc");
+      if (dc) {
+        if (sc0 != null) dc.scrollLeft = sc0;
+        else {
+          const a = dc.querySelector(".on");
+          if (a) dc.scrollLeft += a.getBoundingClientRect().left + a.offsetWidth / 2 - (dc.getBoundingClientRect().left + dc.clientWidth / 2);
+        }
+      }
+    }
+    if (st.stab === "e" && pg.$("#es")) pg.$("#es").style.display = "none";
+    if (pg.$("#es")) pg.$("#es").onclick = () => {
+      st.editSales = !st.editSales;
+      renderSales2();
+    };
+    if (SV === "p") {
+      if (pg.PROFIT_ON()) fixList2();
+    } else salesList2();
+    pg.animAll();
+  }
+  const FIXC = ["إيجار", "كهرباء ومياه", "مرتبات", "إنترنت وتليفون"];
+  function profTab2(S, inR, PF) {
+    const ex = pg.expenses().filter((e) => inR(e.ts)), tot2 = ex.reduce((a, e) => a + (+e.amount || 0), 0), fx = ex.filter((e) => FIXC.includes(e.cat)).reduce((a, e) => a + (+e.amount || 0), 0);
+    return `<div class="sum"><div class="sc ne big"><span class="tt">الربح الإجمالي (بيع − شراء)</span><b id="v10">${pg.PROFIT_ON() ? N2(PF.p) + " ج" : "—"}</b><div class="cw"><div class="r"><span>النسبة</span><b id="v11">${pg.PROFIT_ON() && PF.b > 0 ? Math.round(PF.p / PF.b * 100) + "%" : "—"}</b></div></div></div><div class="sc">مصاريف عادية<b id="v13">${pg.PROFIT_ON() ? N2(tot2 - fx) + " ج" : "—"}</b></div><div class="sc">مصاريف ثابتة<b id="v14">${pg.PROFIT_ON() ? N2(fx) + " ج" : "—"}</b></div><div class="sc vi big">صافي الربح بعد كل التكاليف<b id="v12">${pg.PROFIT_ON() ? N2(PF.p - tot2) + " ج" : "—"}</b></div></div><div id="pnote" class="dis" style="margin:-2px 2px 8px;font-size:12px">${pg.PROFIT_ON() && PF.m ? PF.m + " قطعة من غير سعر شراء مش داخلة في الربح" : ""}</div>`;
+  }
+  function fixList2() {
+    const [from, to] = pg.rng(), inR = (ts) => ts >= from && ts < to, l = pg.expenses().filter((e) => inR(e.ts) && FIXC.includes(e.cat));
+    pg.$("#slist").innerHTML = '<div class="sub" style="margin:0 2px 8px">الإيجار والمرتبات والفواتير بتتسجل مرة في الشهر، اختار نوعها من القايمة وبتتخصم من الربح.</div><button class="btn" id="ae" style="width:100%;margin-bottom:10px">+ إضافة مصروف ثابت</button>' + (l.length ? l.map((e) => `<div class="sale" data-ex="${pg.esc(e.id)}" style="cursor:pointer"><div class="grow"><div class="nm">${pg.esc(e.title || e.cat)}${e.title ? ` <span class="mut" style="font-weight:400;font-size:12px">• ${pg.esc(e.cat)}</span>` : ""}</div><div class="sub">${dy2(e.ts)}${e.note ? " • " + pg.esc(e.note) : ""}</div></div><b class="xp">−${N2(e.amount)} ج</b></div>`).join("") : '<div class="empty">مفيش مصاريف ثابتة في الفترة دي</div>');
+    pg.$("#ae").onclick = () => pg.expSheet();
+    document.querySelectorAll("[data-ex]").forEach((r3) => r3.onclick = () => pg.expSheet(pg.expenses().find((e) => e.id === r3.dataset.ex)));
+  }
+  function bindWk2() {
+    document.querySelectorAll("[data-wd]").forEach((b) => b.onclick = () => {
+      if (st.range === "year" && st.wday !== +b.dataset.wd) st.ywk = -1;
+      st.wday = +b.dataset.wd;
+      upd2();
+    });
+    document.querySelectorAll("[data-yw]").forEach((b) => b.onclick = () => {
+      st.ywk = +b.dataset.yw;
+      upd2();
+    });
+  }
+  function upd2() {
+    if (st.sview === "p" || !pg.$("#slist")) {
+      renderSales2();
+      return;
+    }
+    const hasN = !!pg.$("#v1");
+    const [from, to] = pg.rng(), inR = (ts) => ts >= from && ts < to;
+    const S = pg.sales().filter((s3) => inR(s3.ts)), K = S.filter((s3) => !s3.ret), RT = pg.sales().filter((s3) => s3.ret && inR(s3.ret));
+    const sum = S.reduce((a, s3) => a + s3.price, 0), rtn = RT.reduce((a, s3) => a + (+s3.refund || 0), 0), disc = K.reduce((a, s3) => a + s3.list - s3.price, 0);
+    document.querySelectorAll("[data-r]").forEach((b) => b.classList.toggle("on", st.range === b.dataset.r));
+    document.querySelectorAll("[data-st]").forEach((b) => b.classList.toggle("on", st.stab === b.dataset.st));
+    const wk = pg.$("#wk");
+    if (wk) {
+      if (st.range === "week" || st.range === "month" || st.range === "year") {
+        if (!pg.$("#dayc") || wk.dataset.wr !== st.range || st.range === "year") {
+          wk.innerHTML = pg.dayChips();
+          wk.dataset.wr = st.range;
+          bindWk2();
+          const dc = pg.$("#dayc"), a = dc && dc.querySelector(".on");
+          if (a) dc.scrollLeft += a.getBoundingClientRect().left + a.offsetWidth / 2 - (dc.getBoundingClientRect().left + dc.clientWidth / 2);
+        } else document.querySelectorAll("[data-wd]").forEach((b) => b.classList.toggle("on", +b.dataset.wd === st.wday));
+      } else if (pg.$("#dayc")) wk.innerHTML = "";
+    }
+    if (hasN) {
+      pg.$("#v1").textContent = N2(sum) + " ج";
+      pg.$("#v2").textContent = N2(rtn) + " ج";
+      pg.$("#v3").textContent = N2(sum - rtn) + " ج";
+      pg.$("#v4").textContent = K.length;
+      pg.$("#v5").textContent = N2(disc);
+      {
+        const pt = pg.payTot(S, RT);
+        pg.$("#v8").textContent = N2(pt.cash);
+        pg.$("#v9").textContent = N2(pt.wallet);
+      }
+    }
+    {
+      const ex = pg.exSum(inR);
+      if (hasN) {
+        pg.$("#v6").textContent = N2(ex);
+        pg.$("#v7").textContent = N2(sum - rtn - ex) + " ج";
+      }
+      const be = document.querySelector('[data-st="e"]');
+      if (be) be.textContent = "المصاريف (" + pg.expenses().filter((e) => inR(e.ts)).length + ")";
+      const es = pg.$("#es");
+      if (es) es.style.display = st.stab === "e" ? "none" : "";
+    }
+    pg.animAll();
+    const bs = document.querySelector('[data-st="s"]'), br = document.querySelector('[data-st="r"]');
+    {
+      const sv = document.querySelector('[data-sv="o"]');
+      if (sv) sv.textContent = "الأوردات (" + new Set(K.map(pg.okey)).size + ")";
+    }
+    if (bs) bs.textContent = "المبيعات (" + new Set(K.map(pg.okey)).size + ")";
+    if (br) br.textContent = "المرتجعات (" + new Set(RT.map(pg.okey)).size + ")";
+    salesList2();
+    const sl = pg.$("#slist");
+    sl.classList.remove("sw");
+    void sl.offsetWidth;
+    sl.classList.add("sw");
+  }
+  function dy2(t3) {
+    const d = new Date(t3);
+    return ["الأحد", "الإثنين", "التلات", "الأربع", "الخميس", "الجمعة", "السبت"][d.getDay()] + " " + d.getDate() + "/" + (d.getMonth() + 1) + " • " + d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  }
+  let GRP = [];
+  function orderRow2(g, i3) {
+    const u = g.units, n2 = u.length, names = /* @__PURE__ */ new Map();
+    u.forEach((x) => names.set(x.name, (names.get(x.name) || 0) + 1));
+    const title = [...names].map(([k, v]) => "<span>" + pg.esc(k) + "</span>" + (names.size > 1 ? '<span style="font-weight:400;color:var(--tx);text-align:right">(' + v + ")</span>" : "")).join("");
+    const isR = st.stab === "r", sum = u.reduce((a, x) => a + x.price, 0), orig = u.reduce((a, x) => a + x.list, 0), ref = u.reduce((a, x) => a + (+x.refund || 0), 0), hasRet = !isR && g.all.some((x) => x.ret);
+    const tm = (t3) => new Date(t3).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+    const codes = [...new Set(u.map((x) => x.code).filter(Boolean))];
+    const code = codes.map((c) => '<div class="mut" style="unicode-bidi:isolate;font-size:13px;line-height:1.35">كود ' + pg.esc(c) + "</div>").join("");
+    const wal = u[0].pay === "wallet" ? '<span class="mut" style="font-size:12px">محفظة</span>' : u[0].pay === "split" ? '<span class="mut" style="font-size:12px">مقسّم</span>' : "";
+    const price = isR ? `<div style="display:flex;justify-content:space-between;align-items:baseline;width:124px;flex:0 0 124px;white-space:nowrap"><span style="color:var(--red);font-weight:700;font-size:15px">−${N2(ref)} ج</span>${wal}</div>` : `<div style="display:flex;flex-direction:column;align-items:flex-start;text-align:right;width:124px;flex:0 0 124px;line-height:1.25;white-space:nowrap">${orig > sum ? `<span class="mut" style="font-size:11px">${N2(orig)} ج</span><span class="dis" style="font-size:11px">خصم ${N2(orig - sum)}</span>` : ""}<div style="display:flex;justify-content:space-between;align-items:baseline;width:100%"><span class="pr" style="font-size:16px">${N2(sum)} ج</span>${wal}</div></div>`;
+    return `<div class="sale" data-gi="${i3}" style="cursor:pointer${st.editSales ? ";flex-wrap:wrap;row-gap:8px" : ""}"><div class="grow" style="min-width:0"><div class="nm" style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div style="display:flex;gap:16px;min-width:0"><span style="font-weight:900;font-size:21px;line-height:1.15;color:var(--mut);min-width:26px;text-align:center">${st.NUMS.get(g.key) || ""}</span><div style="min-width:0;display:grid;grid-template-columns:auto auto;column-gap:8px;justify-content:start">${title}</div></div><b class="pr" style="${st.editSales ? "flex:0 0 auto;" : "width:124px;flex:0 0 124px;"}text-align:right;white-space:nowrap">${n2} قطعة</b></div>
+  <div class="sub" style="margin-top:8px;font-size:15px">${tm(g.all[0].ts)}${isR ? " • اترجعت " + tm(Math.max(...u.map((x) => x.ret))) : ""}${hasRet ? ' • <span style="color:var(--red)">' + (g.all.some((x) => x.exch) ? "فيه استبدال" : "فيه قطع اترجعت") + "</span>" : ""}</div>${st.range === "all" || st.range === "month" || st.range === "year" || st.range === "week" && st.wday < 0 ? `<div class="sub" style="font-size:14px;margin-top:2px">${new Date(g.all[0].ts).getDate()}/${new Date(g.all[0].ts).getMonth() + 1}</div>` : ""}
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:6px;min-height:62px"><div>${code}</div>${price}</div></div>
+  ${st.editSales ? isR ? `<div style="align-self:flex-start;flex:none"><button class="btn g" data-er="${i3}" style="padding:4px 12px;font-size:12px;border-radius:8px">تعديل مرتجع</button></div>` : `<div style="align-self:flex-start;flex:none;display:flex;flex-direction:column;gap:6px"><button class="btn g" data-rt="${i3}" style="padding:4px 12px;font-size:12px;border-radius:8px">مرتجع</button><button class="btn g" data-xc="${i3}" style="padding:4px 12px;font-size:12px;border-radius:8px">استبدال</button></div><div style="flex:0 0 100%;border-top:1px dashed var(--bd)"></div><div style="flex:0 0 100%;display:flex;justify-content:flex-end"><button class="btn r" data-u="${i3}" style="padding:4px 12px;font-size:12px;border-radius:8px;white-space:nowrap">إلغاء الأوردر</button></div>` : ""}</div>`;
+  }
+  function salesList2() {
+    st.NUMS = pg.buildNums();
+    if (st.stab === "e") {
+      expList();
+      return;
+    }
+    if (st.stab === "d") {
+      pg.$("#slist").innerHTML = pg.dayLog() + (st.editSales && pg.days().some((d) => d.close) ? '<button class="btn r" id="clrd" style="margin-top:14px;width:100%">مسح سجل الأيام</button>' : "");
+      document.querySelectorAll("[data-dg]").forEach((r3) => r3.onclick = () => pg.dayShifts(+r3.dataset.dg));
+      if (pg.$("#clrd")) pg.$("#clrd").onclick = () => pg.ask("تمسح سجل الأيام المقفولة كله؟ مش هينفع ترجعه. (اليوم المفتوح لو فيه مش هيتمسح)", "أيوه، امسح", async () => {
+        await Promise.all(pg.days().filter((d) => d.close).map((d) => pg.db().collection("days").doc(d.id).delete()));
+        st.editSales = false;
+        pg.toast("اتمسح سجل الأيام");
+      });
+      return;
+    }
+    const [from, to] = pg.rng(), inR = (ts) => ts >= from && ts < to;
+    const t3 = pg.norm(st.sq2), m = (s3) => pg.norm([s3.name, s3.color, s3.code, s3.size, s3.price, s3.list, s3.cname, s3.cphone].join(" ")).includes(t3);
+    const payOk = (s3) => st.payF === "all" || (st.payF === "wallet" ? s3.pay === "wallet" : st.payF === "split" ? s3.pay === "split" : s3.pay !== "wallet" && s3.pay !== "split");
+    const l = (st.stab === "r" ? pg.sales().filter((s3) => s3.ret && inR(s3.ret)) : pg.sales().filter((s3) => inR(s3.ts) && !s3.ret)).filter(payOk);
+    const g = /* @__PURE__ */ new Map(), allBy = /* @__PURE__ */ new Map();
+    pg.sales().forEach((s3) => {
+      const k = pg.okey(s3);
+      if (!allBy.has(k)) allBy.set(k, []);
+      allBy.get(k).push(s3);
+    });
+    l.forEach((s3) => {
+      const k = pg.okey(s3);
+      if (!g.has(k)) g.set(k, { key: k, units: [], all: (allBy.get(k) || []).sort((a, b) => a.ts - b.ts) });
+      g.get(k).units.push(s3);
+    });
+    GRP = [...g.values()].filter((o2) => {
+      if (!t3) return true;
+      const sm = o2.units.reduce((a, x) => a + x.price, 0);
+      return o2.units.some(m) || String(Math.round(sm * 100) / 100) === t3 || String(Math.round(sm)) === t3;
+    }).sort((a, b) => b.all[0].ts - a.all[0].ts);
+    pg.$("#slist").innerHTML = GRP.length ? GRP.map((o2, i3) => orderRow2(o2, i3)).join("") : `<div class="empty">${t3 ? "مفيش نتائج" : st.stab === "r" ? "مفيش مرتجعات في الفترة دي" : "مفيش مبيعات في الفترة دي"}</div>`;
+    if (st.editSales && pg.sales().length) {
+      pg.$("#slist").insertAdjacentHTML("beforeend", '<div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn r" id="clrs" style="padding:5px 12px;font-size:12px;border-radius:8px">مسح كل المبيعات والمرتجعات</button></div>');
+      pg.$("#clrs").onclick = () => pg.ask("تمسح كل المبيعات والمرتجعات (" + new Set(pg.sales().map(pg.okey)).size + " أوردر)؟ المخزن مش هيتغير، ومش هينفع ترجعها.", "أيوه، امسح الكل", async () => {
+        await Promise.all(pg.sales().map((s3) => pg.db().collection("sales").doc(s3.id).delete()));
+        st.editSales = false;
+        pg.toast("اتمسحت كل المبيعات");
+      });
+    }
+    document.querySelectorAll("[data-u]").forEach((b) => b.onclick = () => pg.cancelOrder(GRP[+b.dataset.u].key));
+    document.querySelectorAll("[data-rt]").forEach((b) => b.onclick = () => pg.retOrder(GRP[+b.dataset.rt].key));
+    document.querySelectorAll("[data-xc]").forEach((b) => b.onclick = () => pg.exOrder(GRP[+b.dataset.xc].key));
+    document.querySelectorAll("[data-er]").forEach((b) => b.onclick = () => pg.retEdit(GRP[+b.dataset.er].key));
+    document.querySelectorAll("[data-gi]").forEach((r3) => r3.onclick = (e) => {
+      if (e.target.closest("button")) return;
+      (st.stab === "r" ? retDetail : pg.saleDetail)(GRP[+r3.dataset.gi].key);
+    });
+  }
+  return { renderSales: renderSales2, upd: upd2, bindWk: bindWk2, salesList: salesList2, orderRow: orderRow2, profTab: profTab2, fixList: fixList2, dy: dy2 };
 }
 
 // src/screens/stock.ts
@@ -5423,7 +5670,7 @@ var EXPS = createExpenses({
   expenses: () => expenses,
   close: () => close2()
 });
-var expList = EXPS.expList;
+var expList2 = EXPS.expList;
 var expSheet = EXPS.expSheet;
 var ECATS = EXPS.ECATS;
 var SD = createSaleDetail({
@@ -5438,7 +5685,7 @@ var SD = createSaleDetail({
   rng: () => rng()
 });
 var saleDetail = SD.saleDetail;
-var retDetail = SD.retDetail;
+var retDetail2 = SD.retDetail;
 var okey = SD.okey;
 var buildNums = SD.buildNums;
 var PERIOD = createPeriod({
@@ -5451,6 +5698,108 @@ var PERIOD = createPeriod({
 var rng = PERIOD.rng;
 var ywRow = PERIOD.ywRow;
 var dayChips = PERIOD.dayChips;
+var SALES = createSales({
+  state: {
+    get range() {
+      return range;
+    },
+    set range(v) {
+      range = v;
+    },
+    get wday() {
+      return wday;
+    },
+    set wday(v) {
+      wday = v;
+    },
+    get ywk() {
+      return ywk;
+    },
+    set ywk(v) {
+      ywk = v;
+    },
+    get stab() {
+      return stab;
+    },
+    set stab(v) {
+      stab = v;
+    },
+    get sview() {
+      return sview;
+    },
+    set sview(v) {
+      sview = v;
+    },
+    get payF() {
+      return payF;
+    },
+    set payF(v) {
+      payF = v;
+    },
+    get editSales() {
+      return editSales;
+    },
+    set editSales(v) {
+      editSales = v;
+    },
+    get sq2() {
+      return sq2;
+    },
+    set sq2(v) {
+      sq2 = v;
+    },
+    get NUMS() {
+      return NUMS;
+    },
+    set NUMS(v) {
+      NUMS = v;
+    }
+  },
+  $: (s3) => $(s3),
+  rng: () => rng(),
+  profitOf: (S) => profitOf(S),
+  payTot: (S, RT) => payTot(S, RT),
+  exSum: (inR) => exSum(inR),
+  esc: (s3) => esc2(s3),
+  toast: (m, u) => toast(m, u),
+  viewState: () => viewState(),
+  viewPush: (v) => viewPush(v),
+  copyTxt: (t3, h2) => copyTxt(t3, h2),
+  repText: (f, t3, l, v, dr) => repText(f, t3, l, v, dr),
+  repLabel: (f, t3) => repLabel(f, t3),
+  animAll: () => animAll(),
+  expSheet: (e) => expSheet(e),
+  dayChips: () => dayChips(),
+  okey: (s3) => okey(s3),
+  dayLog: () => dayLog(),
+  dayShifts: (i3) => dayShifts(i3),
+  ask: (m, o2, f) => ask(m, o2, f),
+  norm: (s3) => norm(s3),
+  buildNums: () => buildNums(),
+  cancelOrder: (k) => cancelOrder(k),
+  retOrder: (k) => retOrder(k),
+  exOrder: (k) => exOrder(k),
+  retEdit: (k) => retEdit(k),
+  retDetail: (k) => retDetail2(k),
+  saleDetail: (k) => saleDetail(k),
+  openReports: () => openReports(),
+  dayEnd: () => dayEnd(),
+  dayStart: () => dayStart(),
+  ROLE: () => ROLE,
+  sales: () => sales,
+  expenses: () => expenses,
+  days: () => days,
+  PROFIT_ON: () => PROFIT_ON,
+  db: () => db
+});
+var renderSales = SALES.renderSales;
+var upd = SALES.upd;
+var bindWk = SALES.bindWk;
+var salesList = SALES.salesList;
+var orderRow = SALES.orderRow;
+var profTab = SALES.profTab;
+var fixList = SALES.fixList;
+var dy = SALES.dy;
 var downloadCSV2 = (name, rows) => downloadCSV(name, rows, (m, u) => toast(m, u));
 startLoginWatch();
 registerServiceWorker();
@@ -5625,16 +5974,24 @@ Object.assign(window, {
   repLabel,
   copyTxt,
   ordW,
-  expList,
+  expList: expList2,
   expSheet,
   ECATS,
   saleDetail,
-  retDetail,
+  retDetail: retDetail2,
   okey,
   buildNums,
   rng,
   ywRow,
   dayChips,
+  renderSales,
+  upd,
+  bindWk,
+  salesList,
+  orderRow,
+  profTab,
+  fixList,
+  dy,
   downloadCSV: downloadCSV2,
   toolsSheet: toolsSheet2,
   daysSheet,
@@ -6997,249 +7354,7 @@ function animAll() {
     el._r = requestAnimationFrame(step);
   });
 }
-function renderSales() {
-  const d0 = /* @__PURE__ */ new Date();
-  d0.setHours(0, 0, 0, 0);
-  const [from, to] = rng(), inR = (ts) => ts >= from && ts < to;
-  const l = sales.filter((s3) => inR(s3.ts) || s3.ret && inR(s3.ret)), S = l.filter((s3) => inR(s3.ts)), K = S.filter((s3) => !s3.ret), RT = sales.filter((s3) => s3.ret && inR(s3.ret));
-  const sum = S.reduce((a, s3) => a + s3.price, 0), rtn = sales.filter((s3) => s3.ret && inR(s3.ret)).reduce((a, s3) => a + (+s3.refund || 0), 0), disc = K.reduce((a, s3) => a + s3.list - s3.price, 0);
-  if (ROLE === "staff" && sview !== "o") sview = "o";
-  const PF = profitOf(S);
-  if (sview === "n" && (stab === "s" || stab === "r" || stab === "d")) stab = "e";
-  if (sview === "o" && (stab === "e" || stab === "d")) stab = "s";
-  const SV = sview, STB = { s: `<button class="chip ${stab === "s" ? "on" : ""}" data-st="s">المبيعات (${new Set(K.map(okey)).size})</button>`, r: `<button class="chip ${stab === "r" ? "on" : ""}" data-st="r">المرتجعات (${new Set(RT.map(okey)).size})</button>`, e: `<button class="chip ${stab === "e" ? "on" : ""}" data-st="e">المصاريف (${expenses.filter((e) => inR(e.ts)).length})</button>`, d: `<button class="chip ${stab === "d" ? "on" : ""}" data-st="d">سجل الأيام (${days.filter((d) => d.close).length})</button>` };
-  const R = [["today", "النهارده"], ["week", "الأسبوع ده"], ["month", "الشهر ده"], ["year", "السنة دي"], ["all", "الكل"]];
-  const sc0 = $("#dayc") ? $("#dayc").scrollLeft : null;
-  $("#view").innerHTML = `<div class="chips" style="padding-top:0">${R.map((r3) => `<button class="chip ${range === r3[0] ? "on" : ""}" data-r="${r3[0]}">${r3[1]}</button>`).join("")}</div>
-  <div id="wk" data-wr="${range}">${range === "week" || range === "month" || range === "year" ? dayChips() : ""}</div><div style="display:flex;gap:8px;margin:0 0 10px">${[["n", "الحسابات"], ["o", "الأوردات (" + new Set(K.map(okey)).size + ")"], ["p", "الربح"]].filter((v) => ROLE !== "staff" || v[0] === "o").map((v) => `<button class="chip ${SV === v[0] ? "on" : ""}" data-sv="${v[0]}" style="flex:1 1 0;justify-content:center;text-align:center;font-size:16px;padding:11px 8px">${v[1]}</button>`).join("")}</div>
-  ${SV === "p" ? profTab(S, inR, PF) + '<div id="slist">' + (PROFIT_ON ? "" : '<div class="empty">الربح لسه متفعلش</div>') + "</div>" : SV === "n" ? `<div class="sum"><div class="sc bl">إجمالي المبيعات<b id="v1">${N2(sum)} ج</b><span class="dis" style="display:block;font-size:12px;margin-top:2px">خصم <span id="v5">${N2(disc)}</span></span></div><div class="sc ro">إجمالي المرتجعات<b id="v2">${N2(rtn)} ج</b></div>
-  <div class="sc ne big"><span class="tt">إجمالي الفلوس بعد المرتجعات</span><b id="v3">${N2(sum - rtn)} ج</b><div class="cw"><div class="r"><span>كاش</span><b id="v8" class="k">${N2(payTot(S, RT).cash)}</b></div><div class="r"><span>محافظ</span><b id="v9" class="m">${N2(payTot(S, RT).wallet)}</b></div></div></div>
-  <div class="sc or pc">عدد القطع<b id="v4">${K.length}</b></div><div class="sc">المصاريف<b id="v6">${N2(exSum(inR))}</b></div><div class="sc vi big">الصافي بعد المصاريف<b id="v7">${N2(sum - rtn - exSum(inR))} ج</b></div></div>
-  <div style="display:flex;gap:8px;justify-content:flex-end;margin:0 0 8px">${ROLE === "admin" ? '<button class="btn g" id="rpx" style="font-size:13px;padding:7px 14px">📊 التقارير</button>' : ""}<button class="btn g" id="rpc" style="font-size:13px;padding:7px 14px">نسخ التقرير</button></div><div id="rpt"></div>
-  <div class="chips st">${["e"].map((k) => STB[k]).join("")}</div>
-  <div style="display:flex;justify-content:flex-end;margin:2px 0 8px"><button class="btn g" id="es" style="font-size:13px;padding:7px 14px">${editSales ? "تم" : "تعديل المبيعات"}</button></div>` : `<input id="sq2" placeholder="ابحث بالاسم أو الكود أو السعر…" value="${esc2(sq2)}">
-  <div class="chips" style="padding:6px 0">${[["all", "كل الدفع"], ["cash", "كاش"], ["wallet", "محفظة"], ["split", "مقسّم"]].map(([k, l2]) => `<button class="chip ${payF === k ? "on" : ""}" data-pf="${k}">${l2}</button>`).join("")}</div>
-  <div class="chips st">${["s", "r"].map((k) => STB[k]).join("")}</div>
-  <div style="display:flex;justify-content:flex-end;margin:2px 0 8px"><button class="btn g" id="es" style="font-size:13px;padding:7px 14px">${editSales ? "تم" : "تعديل المبيعات"}</button></div>`}
-  <div id="slist"></div>
-  <div style="height:70px"></div>`;
-  document.querySelectorAll("[data-r]").forEach((b) => b.onclick = () => {
-    range = b.dataset.r;
-    wday = -1;
-    ywk = -1;
-    upd();
-  });
-  document.querySelectorAll("[data-st]").forEach((b) => b.onclick = () => {
-    const pv = viewState();
-    stab = b.dataset.st;
-    upd();
-    const nv = viewState();
-    if (nv.stab !== pv.stab || nv.tab !== pv.tab || nv.sview !== pv.sview) viewPush(pv);
-  });
-  bindWk();
-  if ($("#sq2")) $("#sq2").oninput = (e) => {
-    sq2 = e.target.value;
-    salesList();
-  };
-  document.querySelectorAll("[data-pf]").forEach((b) => b.onclick = () => {
-    payF = b.dataset.pf;
-    upd();
-  });
-  if ($("#rpc")) $("#rpc").onclick = () => {
-    const [f, t3] = rng();
-    copyTxt(repText(f, t3, repLabel(f, t3)), $("#rpt"));
-  };
-  if ($("#rpx")) $("#rpx").onclick = openReports;
-  document.querySelectorAll("[data-sv]").forEach((b) => b.onclick = () => {
-    if (sview === b.dataset.sv) return;
-    const pv = viewState();
-    sview = b.dataset.sv;
-    editSales = false;
-    renderSales();
-    const nv = viewState();
-    if (nv.sview !== pv.sview || nv.stab !== pv.stab) viewPush(pv);
-  });
-  if ($("#de")) $("#de").onclick = dayEnd;
-  if ($("#ds")) $("#ds").onclick = dayStart;
-  {
-    const dc = $("#dayc");
-    if (dc) {
-      if (sc0 != null) dc.scrollLeft = sc0;
-      else {
-        const a = dc.querySelector(".on");
-        if (a) dc.scrollLeft += a.getBoundingClientRect().left + a.offsetWidth / 2 - (dc.getBoundingClientRect().left + dc.clientWidth / 2);
-      }
-    }
-  }
-  if (stab === "e" && $("#es")) $("#es").style.display = "none";
-  if ($("#es")) $("#es").onclick = () => {
-    editSales = !editSales;
-    renderSales();
-  };
-  if (SV === "p") {
-    if (PROFIT_ON) fixList();
-  } else salesList();
-  animAll();
-}
 var PROFIT_ON = false;
-var FIXC = ["إيجار", "كهرباء ومياه", "مرتبات", "إنترنت وتليفون"];
-function profTab(S, inR, PF) {
-  const ex = expenses.filter((e) => inR(e.ts)), tot2 = ex.reduce((a, e) => a + (+e.amount || 0), 0), fx = ex.filter((e) => FIXC.includes(e.cat)).reduce((a, e) => a + (+e.amount || 0), 0);
-  return `<div class="sum"><div class="sc ne big"><span class="tt">الربح الإجمالي (بيع − شراء)</span><b id="v10">${PROFIT_ON ? N2(PF.p) + " ج" : "—"}</b><div class="cw"><div class="r"><span>النسبة</span><b id="v11">${PROFIT_ON && PF.b > 0 ? Math.round(PF.p / PF.b * 100) + "%" : "—"}</b></div></div></div><div class="sc">مصاريف عادية<b id="v13">${PROFIT_ON ? N2(tot2 - fx) + " ج" : "—"}</b></div><div class="sc">مصاريف ثابتة<b id="v14">${PROFIT_ON ? N2(fx) + " ج" : "—"}</b></div><div class="sc vi big">صافي الربح بعد كل التكاليف<b id="v12">${PROFIT_ON ? N2(PF.p - tot2) + " ج" : "—"}</b></div></div><div id="pnote" class="dis" style="margin:-2px 2px 8px;font-size:12px">${PROFIT_ON && PF.m ? PF.m + " قطعة من غير سعر شراء مش داخلة في الربح" : ""}</div>`;
-}
-function fixList() {
-  const [from, to] = rng(), inR = (ts) => ts >= from && ts < to, l = expenses.filter((e) => inR(e.ts) && FIXC.includes(e.cat));
-  $("#slist").innerHTML = '<div class="sub" style="margin:0 2px 8px">الإيجار والمرتبات والفواتير بتتسجل مرة في الشهر، اختار نوعها من القايمة وبتتخصم من الربح.</div><button class="btn" id="ae" style="width:100%;margin-bottom:10px">+ إضافة مصروف ثابت</button>' + (l.length ? l.map((e) => `<div class="sale" data-ex="${esc2(e.id)}" style="cursor:pointer"><div class="grow"><div class="nm">${esc2(e.title || e.cat)}${e.title ? ` <span class="mut" style="font-weight:400;font-size:12px">• ${esc2(e.cat)}</span>` : ""}</div><div class="sub">${dy(e.ts)}${e.note ? " • " + esc2(e.note) : ""}</div></div><b class="xp">−${N2(e.amount)} ج</b></div>`).join("") : '<div class="empty">مفيش مصاريف ثابتة في الفترة دي</div>');
-  $("#ae").onclick = () => expSheet();
-  document.querySelectorAll("[data-ex]").forEach((r3) => r3.onclick = () => expSheet(expenses.find((e) => e.id === r3.dataset.ex)));
-}
-function bindWk() {
-  document.querySelectorAll("[data-wd]").forEach((b) => b.onclick = () => {
-    if (range === "year" && wday !== +b.dataset.wd) ywk = -1;
-    wday = +b.dataset.wd;
-    upd();
-  });
-  document.querySelectorAll("[data-yw]").forEach((b) => b.onclick = () => {
-    ywk = +b.dataset.yw;
-    upd();
-  });
-}
-function upd() {
-  if (sview === "p" || !$("#slist")) {
-    renderSales();
-    return;
-  }
-  const hasN = !!$("#v1");
-  const [from, to] = rng(), inR = (ts) => ts >= from && ts < to;
-  const S = sales.filter((s3) => inR(s3.ts)), K = S.filter((s3) => !s3.ret), RT = sales.filter((s3) => s3.ret && inR(s3.ret));
-  const sum = S.reduce((a, s3) => a + s3.price, 0), rtn = RT.reduce((a, s3) => a + (+s3.refund || 0), 0), disc = K.reduce((a, s3) => a + s3.list - s3.price, 0);
-  document.querySelectorAll("[data-r]").forEach((b) => b.classList.toggle("on", range === b.dataset.r));
-  document.querySelectorAll("[data-st]").forEach((b) => b.classList.toggle("on", stab === b.dataset.st));
-  const wk = $("#wk");
-  if (wk) {
-    if (range === "week" || range === "month" || range === "year") {
-      if (!$("#dayc") || wk.dataset.wr !== range || range === "year") {
-        wk.innerHTML = dayChips();
-        wk.dataset.wr = range;
-        bindWk();
-        const dc = $("#dayc"), a = dc && dc.querySelector(".on");
-        if (a) dc.scrollLeft += a.getBoundingClientRect().left + a.offsetWidth / 2 - (dc.getBoundingClientRect().left + dc.clientWidth / 2);
-      } else document.querySelectorAll("[data-wd]").forEach((b) => b.classList.toggle("on", +b.dataset.wd === wday));
-    } else if ($("#dayc")) wk.innerHTML = "";
-  }
-  if (hasN) {
-    $("#v1").textContent = N2(sum) + " ج";
-    $("#v2").textContent = N2(rtn) + " ج";
-    $("#v3").textContent = N2(sum - rtn) + " ج";
-    $("#v4").textContent = K.length;
-    $("#v5").textContent = N2(disc);
-    {
-      const pt = payTot(S, RT);
-      $("#v8").textContent = N2(pt.cash);
-      $("#v9").textContent = N2(pt.wallet);
-    }
-  }
-  {
-    const ex = exSum(inR);
-    if (hasN) {
-      $("#v6").textContent = N2(ex);
-      $("#v7").textContent = N2(sum - rtn - ex) + " ج";
-    }
-    const be = document.querySelector('[data-st="e"]');
-    if (be) be.textContent = "المصاريف (" + expenses.filter((e) => inR(e.ts)).length + ")";
-    const es = $("#es");
-    if (es) es.style.display = stab === "e" ? "none" : "";
-  }
-  animAll();
-  const bs = document.querySelector('[data-st="s"]'), br = document.querySelector('[data-st="r"]');
-  {
-    const sv = document.querySelector('[data-sv="o"]');
-    if (sv) sv.textContent = "الأوردات (" + new Set(K.map(okey)).size + ")";
-  }
-  if (bs) bs.textContent = "المبيعات (" + new Set(K.map(okey)).size + ")";
-  if (br) br.textContent = "المرتجعات (" + new Set(RT.map(okey)).size + ")";
-  salesList();
-  const sl = $("#slist");
-  sl.classList.remove("sw");
-  void sl.offsetWidth;
-  sl.classList.add("sw");
-}
-var ywk = -1;
-var NUMS = /* @__PURE__ */ new Map();
-function dy(t3) {
-  const d = new Date(t3);
-  return ["الأحد", "الإثنين", "التلات", "الأربع", "الخميس", "الجمعة", "السبت"][d.getDay()] + " " + d.getDate() + "/" + (d.getMonth() + 1) + " • " + d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
-}
-var GRP = [];
-function orderRow(g, i3) {
-  const u = g.units, n2 = u.length, names = /* @__PURE__ */ new Map();
-  u.forEach((x) => names.set(x.name, (names.get(x.name) || 0) + 1));
-  const title = [...names].map(([k, v]) => "<span>" + esc2(k) + "</span>" + (names.size > 1 ? '<span style="font-weight:400;color:var(--tx);text-align:right">(' + v + ")</span>" : "")).join("");
-  const isR = stab === "r", sum = u.reduce((a, x) => a + x.price, 0), orig = u.reduce((a, x) => a + x.list, 0), ref = u.reduce((a, x) => a + (+x.refund || 0), 0), hasRet = !isR && g.all.some((x) => x.ret);
-  const tm = (t3) => new Date(t3).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
-  const codes = [...new Set(u.map((x) => x.code).filter(Boolean))];
-  const code = codes.map((c) => '<div class="mut" style="unicode-bidi:isolate;font-size:13px;line-height:1.35">كود ' + esc2(c) + "</div>").join("");
-  const wal = u[0].pay === "wallet" ? '<span class="mut" style="font-size:12px">محفظة</span>' : u[0].pay === "split" ? '<span class="mut" style="font-size:12px">مقسّم</span>' : "";
-  const price = isR ? `<div style="display:flex;justify-content:space-between;align-items:baseline;width:124px;flex:0 0 124px;white-space:nowrap"><span style="color:var(--red);font-weight:700;font-size:15px">−${N2(ref)} ج</span>${wal}</div>` : `<div style="display:flex;flex-direction:column;align-items:flex-start;text-align:right;width:124px;flex:0 0 124px;line-height:1.25;white-space:nowrap">${orig > sum ? `<span class="mut" style="font-size:11px">${N2(orig)} ج</span><span class="dis" style="font-size:11px">خصم ${N2(orig - sum)}</span>` : ""}<div style="display:flex;justify-content:space-between;align-items:baseline;width:100%"><span class="pr" style="font-size:16px">${N2(sum)} ج</span>${wal}</div></div>`;
-  return `<div class="sale" data-gi="${i3}" style="cursor:pointer${editSales ? ";flex-wrap:wrap;row-gap:8px" : ""}"><div class="grow" style="min-width:0"><div class="nm" style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div style="display:flex;gap:16px;min-width:0"><span style="font-weight:900;font-size:21px;line-height:1.15;color:var(--mut);min-width:26px;text-align:center">${NUMS.get(g.key) || ""}</span><div style="min-width:0;display:grid;grid-template-columns:auto auto;column-gap:8px;justify-content:start">${title}</div></div><b class="pr" style="${editSales ? "flex:0 0 auto;" : "width:124px;flex:0 0 124px;"}text-align:right;white-space:nowrap">${n2} قطعة</b></div>
-  <div class="sub" style="margin-top:8px;font-size:15px">${tm(g.all[0].ts)}${isR ? " • اترجعت " + tm(Math.max(...u.map((x) => x.ret))) : ""}${hasRet ? ' • <span style="color:var(--red)">' + (g.all.some((x) => x.exch) ? "فيه استبدال" : "فيه قطع اترجعت") + "</span>" : ""}</div>${range === "all" || range === "month" || range === "year" || range === "week" && wday < 0 ? `<div class="sub" style="font-size:14px;margin-top:2px">${new Date(g.all[0].ts).getDate()}/${new Date(g.all[0].ts).getMonth() + 1}</div>` : ""}
-  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:6px;min-height:62px"><div>${code}</div>${price}</div></div>
-  ${editSales ? isR ? `<div style="align-self:flex-start;flex:none"><button class="btn g" data-er="${i3}" style="padding:4px 12px;font-size:12px;border-radius:8px">تعديل مرتجع</button></div>` : `<div style="align-self:flex-start;flex:none;display:flex;flex-direction:column;gap:6px"><button class="btn g" data-rt="${i3}" style="padding:4px 12px;font-size:12px;border-radius:8px">مرتجع</button><button class="btn g" data-xc="${i3}" style="padding:4px 12px;font-size:12px;border-radius:8px">استبدال</button></div><div style="flex:0 0 100%;border-top:1px dashed var(--bd)"></div><div style="flex:0 0 100%;display:flex;justify-content:flex-end"><button class="btn r" data-u="${i3}" style="padding:4px 12px;font-size:12px;border-radius:8px;white-space:nowrap">إلغاء الأوردر</button></div>` : ""}</div>`;
-}
-function salesList() {
-  NUMS = buildNums();
-  if (stab === "e") {
-    expList();
-    return;
-  }
-  if (stab === "d") {
-    $("#slist").innerHTML = dayLog() + (editSales && days.some((d) => d.close) ? '<button class="btn r" id="clrd" style="margin-top:14px;width:100%">مسح سجل الأيام</button>' : "");
-    document.querySelectorAll("[data-dg]").forEach((r3) => r3.onclick = () => dayShifts(+r3.dataset.dg));
-    if ($("#clrd")) $("#clrd").onclick = () => ask("تمسح سجل الأيام المقفولة كله؟ مش هينفع ترجعه. (اليوم المفتوح لو فيه مش هيتمسح)", "أيوه، امسح", async () => {
-      await Promise.all(days.filter((d) => d.close).map((d) => db.collection("days").doc(d.id).delete()));
-      editSales = false;
-      toast("اتمسح سجل الأيام");
-    });
-    return;
-  }
-  const [from, to] = rng(), inR = (ts) => ts >= from && ts < to;
-  const t3 = norm(sq2), m = (s3) => norm([s3.name, s3.color, s3.code, s3.size, s3.price, s3.list, s3.cname, s3.cphone].join(" ")).includes(t3);
-  const payOk = (s3) => payF === "all" || (payF === "wallet" ? s3.pay === "wallet" : payF === "split" ? s3.pay === "split" : s3.pay !== "wallet" && s3.pay !== "split");
-  const l = (stab === "r" ? sales.filter((s3) => s3.ret && inR(s3.ret)) : sales.filter((s3) => inR(s3.ts) && !s3.ret)).filter(payOk);
-  const g = /* @__PURE__ */ new Map(), allBy = /* @__PURE__ */ new Map();
-  sales.forEach((s3) => {
-    const k = okey(s3);
-    if (!allBy.has(k)) allBy.set(k, []);
-    allBy.get(k).push(s3);
-  });
-  l.forEach((s3) => {
-    const k = okey(s3);
-    if (!g.has(k)) g.set(k, { key: k, units: [], all: (allBy.get(k) || []).sort((a, b) => a.ts - b.ts) });
-    g.get(k).units.push(s3);
-  });
-  GRP = [...g.values()].filter((o2) => {
-    if (!t3) return true;
-    const sm = o2.units.reduce((a, x) => a + x.price, 0);
-    return o2.units.some(m) || String(Math.round(sm * 100) / 100) === t3 || String(Math.round(sm)) === t3;
-  }).sort((a, b) => b.all[0].ts - a.all[0].ts);
-  $("#slist").innerHTML = GRP.length ? GRP.map((o2, i3) => orderRow(o2, i3)).join("") : `<div class="empty">${t3 ? "مفيش نتائج" : stab === "r" ? "مفيش مرتجعات في الفترة دي" : "مفيش مبيعات في الفترة دي"}</div>`;
-  if (editSales && sales.length) {
-    $("#slist").insertAdjacentHTML("beforeend", '<div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn r" id="clrs" style="padding:5px 12px;font-size:12px;border-radius:8px">مسح كل المبيعات والمرتجعات</button></div>');
-    $("#clrs").onclick = () => ask("تمسح كل المبيعات والمرتجعات (" + new Set(sales.map(okey)).size + " أوردر)؟ المخزن مش هيتغير، ومش هينفع ترجعها.", "أيوه، امسح الكل", async () => {
-      await Promise.all(sales.map((s3) => db.collection("sales").doc(s3.id).delete()));
-      editSales = false;
-      toast("اتمسحت كل المبيعات");
-    });
-  }
-  document.querySelectorAll("[data-u]").forEach((b) => b.onclick = () => cancelOrder(GRP[+b.dataset.u].key));
-  document.querySelectorAll("[data-rt]").forEach((b) => b.onclick = () => retOrder(GRP[+b.dataset.rt].key));
-  document.querySelectorAll("[data-xc]").forEach((b) => b.onclick = () => exOrder(GRP[+b.dataset.xc].key));
-  document.querySelectorAll("[data-er]").forEach((b) => b.onclick = () => retEdit(GRP[+b.dataset.er].key));
-  document.querySelectorAll("[data-gi]").forEach((r3) => r3.onclick = (e) => {
-    if (e.target.closest("button")) return;
-    (stab === "r" ? retDetail : saleDetail)(GRP[+r3.dataset.gi].key);
-  });
-}
 var NAVSTK = [];
 var NAVSKIP = 0;
 var NAVPOP = false;

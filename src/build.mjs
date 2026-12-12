@@ -51,6 +51,7 @@ import { createDays } from './screens/days';
 import { createExpenses } from './screens/expenses';
 import { createSaleDetail } from './screens/sale-detail';
 import { createPeriod } from './screens/period';
+import { createSales } from './screens/sales';
 import { payLbl, tlab, bothP, szS, hasAB, szT, szH, cpS, cqGet, cqAdd, avail, rowData, saveSz, coverH, photosOf, gal, colorsOf, lineGroups, lineLabel } from './data/variants';
 import { createStockScreen, mbarReserve, resetStockMode, setStockMode, stockState } from './screens/stock';
 import { createScanner } from './screens/scanner';
@@ -378,6 +379,39 @@ var PERIOD = createPeriod({
 var rng = PERIOD.rng;
 var ywRow = PERIOD.ywRow;
 var dayChips = PERIOD.dayChips;
+/* The sales screen: counters, tabs, chips and the order list. */
+var SALES = createSales({
+  state: {
+    get range() { return range; }, set range(v) { range = v; },
+    get wday() { return wday; }, set wday(v) { wday = v; },
+    get ywk() { return ywk; }, set ywk(v) { ywk = v; },
+    get stab() { return stab; }, set stab(v) { stab = v; },
+    get sview() { return sview; }, set sview(v) { sview = v; },
+    get payF() { return payF; }, set payF(v) { payF = v; },
+    get editSales() { return editSales; }, set editSales(v) { editSales = v; },
+    get sq2() { return sq2; }, set sq2(v) { sq2 = v; },
+    get NUMS() { return NUMS; }, set NUMS(v) { NUMS = v; },
+  },
+  $: (s) => $(s), rng: () => rng(), profitOf: (S) => profitOf(S), payTot: (S, RT) => payTot(S, RT),
+  exSum: (inR) => exSum(inR), esc: (s) => esc(s), toast: (m, u) => toast(m, u), viewState: () => viewState(), viewPush: (v) => viewPush(v),
+  copyTxt: (t, h) => copyTxt(t, h), repText: (f, t, l, v, dr) => repText(f, t, l, v, dr),
+  repLabel: (f, t) => repLabel(f, t), animAll: () => animAll(), expSheet: (e) => expSheet(e),
+  dayChips: () => dayChips(), okey: (s) => okey(s), dayLog: () => dayLog(), dayShifts: (i) => dayShifts(i),
+  ask: (m, o, f) => ask(m, o, f), norm: (s) => norm(s), buildNums: () => buildNums(),
+  cancelOrder: (k) => cancelOrder(k), retOrder: (k) => retOrder(k), exOrder: (k) => exOrder(k),
+  retEdit: (k) => retEdit(k), retDetail: (k) => retDetail(k), saleDetail: (k) => saleDetail(k),
+  openReports: () => openReports(), dayEnd: () => dayEnd(), dayStart: () => dayStart(),
+  ROLE: () => ROLE, sales: () => sales, expenses: () => expenses, days: () => days,
+  PROFIT_ON: () => PROFIT_ON, db: () => db,
+});
+var renderSales = SALES.renderSales;
+var upd = SALES.upd;
+var bindWk = SALES.bindWk;
+var salesList = SALES.salesList;
+var orderRow = SALES.orderRow;
+var profTab = SALES.profTab;
+var fixList = SALES.fixList;
+var dy = SALES.dy;
 var downloadCSV = (name, rows) => saveCsv(name, rows, (m, u) => toast(m, u));
 /* the sign-in watcher: it polls for Firebase itself, so it can start here */
 startLoginWatch();
@@ -424,6 +458,7 @@ Object.assign(window, {
   costOf, profitOf, exSum, toLocal, monthWeeks, eod, dayKey, fd, szRows, lineSum,
   openDay, autoClose, noDay, daySum, dayBar, dayStart, dayEnd, dRange, dayBody, dayLog, dayShifts, repText, repLabel, copyTxt, ordW,
   expList, expSheet, ECATS, saleDetail, retDetail, okey, buildNums, rng, ywRow, dayChips,
+  renderSales, upd, bindWk, salesList, orderRow, profTab, fixList, dy,
   downloadCSV, toolsSheet, daysSheet, bkBan, doBackup, doRestore, fixPhotos, seedCreate, seedClear, openReports, openLabels, bcBlock, bcBind, ensureCodes, findByCode, variantCodes, printCSS, drawBarcode,
   scanForOrder, openScanResult, newItemWithCode, printLabelItem,
   retOrder, retEdit, exOrder, cancelOrder, restock, colSel,

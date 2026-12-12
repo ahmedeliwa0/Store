@@ -103,6 +103,15 @@ declare var PERIOD: any;
 declare var rng: any;
 declare var ywRow: any;
 declare var dayChips: any;
+/* created by the build head from src/screens/sales.ts */
+declare var SALES: any;
+declare var renderSales: any;
+declare var upd: any;
+declare var bindWk: any;
+declare var salesList: any;
+declare var orderRow: any;
+declare var profTab: any;
+declare var fixList: any;
 /* created by the build head from src/data/variants.ts */
 declare var payLbl: any;
 declare var tlab: any;
