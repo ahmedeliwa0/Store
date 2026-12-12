@@ -88,15 +88,20 @@ function drawEd(){
   document.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>{sync();ed.cols.splice(+b.dataset.rc,1);drawEd()});
   document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{sync();ed.sizes.splice(+b.dataset.d,1);drawEd()});
   $('#cn').onclick=()=>ed.id?show(ed.id):ed.stockId&&!ed.stockNew?stkShow(ed.stockId):close();
-  $('#sv').onclick=async()=>{sync();
+  const svRun=async()=>{sync();
     {const seen=new Set();for(const x of ed.sizes){const bt=x.t==='both',k=(bt?'b|'+String(x.a!=null?x.a:String(x.s).split(' / ')[0]).trim()+'|'+String(x.b!=null?x.b:(String(x.s).split(' / ')[1]||'')).trim():(x.t==='age'?'a|':'s|')+String(x.s).trim()).toLowerCase();if(!bt&&!String(x.s).trim())continue;if(seen.has(k))return toast('المقاس '+(bt?(x.a!=null?x.a:String(x.s).split(' / ')[0])+' / '+(x.b!=null?x.b:(String(x.s).split(' / ')[1]||'')):x.s)+' متكرر — ادمجه في صف واحد');seen.add(k)}}
     ed.name=(ed.cat||'');if(!ed.name.trim())return toast('اكتب الاسم');if(ed.price===''||+ed.price<0)return toast('اكتب السعر');if(JSON.stringify(ed.photos||[]).length>200000)return toast('الصور كتيرة، شيل بعضها');
     const SC=[...(ed.cols||[]),...(ed.cl&&ed.cl.trim()?[ed.cl.trim()]:[])];const sizes=ed.sizes.filter(x=>x.s.trim()).map(x=>saveSz(x,SC));
-    const id=ed.id||ed.restoreId||uid('i');
+    const id=ed.id||ed.restoreId||ed.saveId||(ed.saveId=uid('i'));
     if(ed.stockId){try{const itm={name:ed.name.trim(),code:(ed.code||'').trim(),cat:ed.cat.trim(),color:SC.join('، '),price:+ed.price,...cstO(ed),sizes,loc:ed.loc||'',grp:ed.grp||''},ph=ed.photos||[],base={photo:ph[0]||'',photos:ph,note:itm.name,item:itm};
       if(ed.stockNew)await db.collection('stock').doc(ed.stockId).set({...base,ts:Date.now()});else await db.collection('stock').doc(ed.stockId).update(base);toast('اتحفظت');close()}catch(e){toast('الحفظ فشل، جرب تاني')}return}
     try{await db.collection('items').doc(id).set({name:ed.name.trim(),code:(ed.code||'').trim(),cat:ed.cat.trim(),color:[...(ed.cols||[]),...(ed.cl&&ed.cl.trim()?[ed.cl.trim()]:[])].join('، '),price:+ed.price,...cstO(ed),photo:(ed.photos||[])[0]||'',photos:ed.photos||[],sizes,loc:ed.loc||'',grp:ed.grp||''});if(ed.fromStock)await db.collection('stock').doc(ed.fromStock).delete();toast('اتحفظت');close()}
     catch(e){toast('الحفظ فشل، جرب تاني')}};
+  /* ضغطة سريعة مرتين كانت بتحفظ القطعة مرتين: كل نداء كان بياخد رقم جديد.
+     القفل ده متزامن (قبل أي await)، والرقم بيتخزن على المسودة فإعادة المحاولة
+     بعد فشل بتكتب على نفس المستند بدل ما تعمل قطعة تانية. */
+  let svBusy=false;
+  $('#sv').onclick=async()=>{if(svBusy)return;svBusy=true;try{await svRun()}finally{svBusy=false}};
   if($('#dl'))$('#dl').onclick=()=>{const did=ed.id;ask('تحذف القطعة دي؟ سجل مبيعاتها هيفضل موجود.','أيوه، احذف',()=>delDoc('items',did))};
 }
 function photo(file){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{

@@ -1601,7 +1601,7 @@ function drawEd() {
     drawEd();
   });
   $("#cn").onclick = () => ed.id ? show(ed.id) : ed.stockId && !ed.stockNew ? stkShow(ed.stockId) : close();
-  $("#sv").onclick = async () => {
+  const svRun = async () => {
     sync();
     {
       const seen = /* @__PURE__ */ new Set();
@@ -1618,7 +1618,7 @@ function drawEd() {
     if (JSON.stringify(ed.photos || []).length > 2e5) return toast("الصور كتيرة، شيل بعضها");
     const SC = [...ed.cols || [], ...ed.cl && ed.cl.trim() ? [ed.cl.trim()] : []];
     const sizes = ed.sizes.filter((x) => x.s.trim()).map((x) => saveSz(x, SC));
-    const id = ed.id || ed.restoreId || uid("i");
+    const id = ed.id || ed.restoreId || ed.saveId || (ed.saveId = uid("i"));
     if (ed.stockId) {
       try {
         const itm = { name: ed.name.trim(), code: (ed.code || "").trim(), cat: ed.cat.trim(), color: SC.join("، "), price: +ed.price, ...cstO(ed), sizes, loc: ed.loc || "", grp: ed.grp || "" }, ph = ed.photos || [], base = { photo: ph[0] || "", photos: ph, note: itm.name, item: itm };
@@ -1638,6 +1638,16 @@ function drawEd() {
       close();
     } catch (e) {
       toast("الحفظ فشل، جرب تاني");
+    }
+  };
+  let svBusy = false;
+  $("#sv").onclick = async () => {
+    if (svBusy) return;
+    svBusy = true;
+    try {
+      await svRun();
+    } finally {
+      svBusy = false;
     }
   };
   if ($("#dl")) $("#dl").onclick = () => {
