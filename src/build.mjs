@@ -44,6 +44,7 @@ import { createSizesSheet } from './screens/sizes';
 import { createRender } from './screens/render';
 import { createFilters } from './screens/filters';
 import { createCsv } from './screens/csv';
+import { createShortages } from './screens/shortages';
 /* The sheets and the piece form. It owns the draft, so the page reads it with
    getEd() and writes it with setEd(); the rest of the page's names come in as
    thunks because most of them are declared after this point. */
@@ -133,6 +134,16 @@ var csvItems = CSV.csvItems;
 var csvSales = CSV.csvSales;
 var csvExpenses = CSV.csvExpenses;
 var openCsv = CSV.openCsv;
+/* The shortages screen and the banner that points at it. */
+var SHORT = createShortages({
+  $: (s) => $(s), items: () => items, cqGet: (x, c) => cqGet(x, c), szT: (x) => szT(x), norm: (s) => norm(s),
+  photosOf: (x) => photosOf(x), esc: (s) => esc(s), sheet: (h, b, lg) => sheet(h, b, lg), close: () => close(),
+  copyTxt: (t) => copyTxt(t), downloadCSV: (n, r) => downloadCSV(n, r),
+});
+var lowRows = SHORT.lowRows;
+var lowBanH = SHORT.lowBanH;
+var lowBanBind = SHORT.lowBanBind;
+var openReorder = SHORT.openReorder;
 var LF = createLocalFirst({ toast: (m, u) => toast(m, u) });
 var STOCK = createStockScreen({
   stk: () => stk, ready: () => ready, draft: () => stkDraft,

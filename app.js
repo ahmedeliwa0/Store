@@ -1864,6 +1864,65 @@ function createCsv(pg) {
   return { csvItems: csvItems2, csvSales: csvSales2, csvExpenses: csvExpenses2, openCsv: openCsv2 };
 }
 
+// src/screens/shortages.ts
+function createShortages(pg) {
+  const $2 = pg.$;
+  const sheet2 = pg.sheet;
+  const close2 = pg.close;
+  function lowRows2() {
+    const out = [];
+    pg.items().forEach((it) => (it.sizes || []).forEach((x, i) => {
+      const cols = x.cq && x.cq.length ? x.cq.map((e) => e.c) : [""];
+      cols.forEach((c) => {
+        const q2 = c ? pg.cqGet(x, c) : +x.q || 0;
+        if (q2 <= 1) out.push({ it, i, x, c, q: q2, label: pg.szT(x) + (c ? " • " + c : "") });
+      });
+    }));
+    return out.sort((a, b) => a.q - b.q || pg.norm(a.it.name).localeCompare(pg.norm(b.it.name)));
+  }
+  function lowBanH2() {
+    const L = lowRows2(), out = L.filter((r) => r.q <= 0).length, low = L.filter((r) => r.q > 0).length;
+    if (!L.length) return "";
+    return `<div onclick="openReorder()" style="display:flex;align-items:center;gap:10px;padding:10px 12px;margin:0 0 10px;border:1px solid var(--amb);border-radius:14px;background:var(--card);cursor:pointer">
+    <div class="grow" style="min-width:0"><b style="color:var(--amb);font-size:14px">${out ? "خلص " + out + " مقاس" : "فيه " + low + " مقاس ناقص"}</b>
+    <div class="sub">${L.length} مقاس ناقص — اضغط للقائمة</div></div>
+    <span class="btn g" style="padding:7px 12px;font-size:13px">اعرض</span></div>`;
+  }
+  function lowBanBind2() {
+  }
+  function openReorder2() {
+    const L = lowRows2();
+    const groups = /* @__PURE__ */ new Map();
+    L.forEach((r) => {
+      if (!groups.has(r.it.id)) groups.set(r.it.id, { it: r.it, rows: [] });
+      groups.get(r.it.id).rows.push(r);
+    });
+    const body = [...groups.values()].map((g) => `<div style="border:1px solid var(--bd);border-radius:12px;padding:10px;margin-top:10px;background:var(--card)">
+    <div style="display:flex;gap:8px;align-items:center">${pg.photosOf(g.it)[0] ? `<img src="${pg.esc(pg.photosOf(g.it)[0])}" style="width:44px;height:44px;border-radius:8px;object-fit:cover" alt="">` : ""}
+    <div class="grow" style="min-width:0"><div class="nm" style="font-size:14px">${pg.esc(g.it.name)}</div><div class="sub">${pg.esc([g.it.code && "كود " + g.it.code, g.it.loc && "قسم " + g.it.loc].filter(Boolean).join(" • "))}</div></div>
+    <b class="pr" style="font-size:12px;color:var(--amb)">${g.rows.length} مقاس</b></div>
+    <div style="margin-top:6px">${g.rows.map((r) => `<div style="display:flex;gap:8px;align-items:center;padding:5px 0;border-top:1px solid var(--bd);font-size:13px">
+      <span class="grow" style="min-width:0">${pg.esc(r.label)}</span>
+      <span class="${r.q <= 0 ? "q z" : "q l"}" style="min-width:52px">${r.q}</span></div>`).join("")}</div></div>`).join("") || '<div class="empty">مفيش نواقص — كل المقاسات فيها قطعتين أو أكتر</div>';
+    const zeros = L.filter((r) => r.q <= 0).length, ones = L.length - zeros;
+    pg.sheet(`<div class="nm" style="font-size:18px">النواقص</div>
+  <div class="sub">المقاسات اللي خلصت (${zeros}) أو فاضل منها واحد (${ones}) — ${L.length} مقاس في ${groups.size} قطعة</div>
+  <div style="display:flex;gap:8px;margin-top:10px">
+  <button class="btn g grow" id="rocopy" style="padding:10px 12px;font-size:13px">نسخ القائمة</button>
+  <button class="btn g" id="rocsv" style="padding:10px 12px;font-size:13px">CSV</button></div>
+  <div id="rolist">${body}</div>`, pg.close, 1);
+    pg.$("#rocopy").onclick = () => {
+      const txt = "النواقص (" + L.length + "):\n" + [...groups.values()].map((g) => "• " + g.it.name + " — " + g.rows.map((r) => r.label + " (فاضل " + r.q + ")").join(" / ")).join("\n");
+      pg.copyTxt(txt);
+    };
+    pg.$("#rocsv").onclick = () => pg.downloadCSV(
+      "jard-low-stock-" + csvDay(Date.now()) + ".csv",
+      [["القطعة", "الكود", "القسم", "المقاس", "اللون", "الفاضل"]].concat(L.map((r) => [r.it.name, r.it.code || "", r.it.loc || "", pg.szT(r.x), r.c || "", r.q]))
+    );
+  }
+  return { lowRows: lowRows2, lowBanH: lowBanH2, lowBanBind: lowBanBind2, openReorder: openReorder2 };
+}
+
 // <stdin>
 var SHEETS = createSheets({
   $: (s) => $(s),
@@ -2024,6 +2083,23 @@ var csvItems = CSV.csvItems;
 var csvSales = CSV.csvSales;
 var csvExpenses = CSV.csvExpenses;
 var openCsv = CSV.openCsv;
+var SHORT = createShortages({
+  $: (s) => $(s),
+  items: () => items,
+  cqGet: (x, c) => cqGet(x, c),
+  szT: (x) => szT(x),
+  norm: (s) => norm(s),
+  photosOf: (x) => photosOf(x),
+  esc: (s) => esc(s),
+  sheet: (h, b, lg) => sheet(h, b, lg),
+  close: () => close(),
+  copyTxt: (t) => copyTxt(t),
+  downloadCSV: (n, r) => downloadCSV(n, r)
+});
+var lowRows = SHORT.lowRows;
+var lowBanH = SHORT.lowBanH;
+var lowBanBind = SHORT.lowBanBind;
+var openReorder = SHORT.openReorder;
 var LF = createLocalFirst({ toast: (m, u) => toast(m, u) });
 var STOCK = createStockScreen({
   stk: () => stk,
@@ -5134,57 +5210,6 @@ function toolsSheet() {
     const f = e.target.files[0];
     if (f) doRestore(f);
   };
-}
-function lowRows() {
-  const out = [];
-  items.forEach((it) => (it.sizes || []).forEach((x, i) => {
-    const cols = x.cq && x.cq.length ? x.cq.map((e) => e.c) : [""];
-    cols.forEach((c) => {
-      const q2 = c ? cqGet(x, c) : +x.q || 0;
-      if (q2 <= 1) out.push({ it, i, x, c, q: q2, label: szT(x) + (c ? " • " + c : "") });
-    });
-  }));
-  return out.sort((a, b) => a.q - b.q || norm(a.it.name).localeCompare(norm(b.it.name)));
-}
-function lowBanH() {
-  const L = lowRows(), out = L.filter((r) => r.q <= 0).length, low = L.filter((r) => r.q > 0).length;
-  if (!L.length) return "";
-  return `<div onclick="openReorder()" style="display:flex;align-items:center;gap:10px;padding:10px 12px;margin:0 0 10px;border:1px solid var(--amb);border-radius:14px;background:var(--card);cursor:pointer">
-    <div class="grow" style="min-width:0"><b style="color:var(--amb);font-size:14px">${out ? "خلص " + out + " مقاس" : "فيه " + low + " مقاس ناقص"}</b>
-    <div class="sub">${L.length} مقاس ناقص — اضغط للقائمة</div></div>
-    <span class="btn g" style="padding:7px 12px;font-size:13px">اعرض</span></div>`;
-}
-function lowBanBind() {
-}
-function openReorder() {
-  const L = lowRows();
-  const groups = /* @__PURE__ */ new Map();
-  L.forEach((r) => {
-    if (!groups.has(r.it.id)) groups.set(r.it.id, { it: r.it, rows: [] });
-    groups.get(r.it.id).rows.push(r);
-  });
-  const body = [...groups.values()].map((g) => `<div style="border:1px solid var(--bd);border-radius:12px;padding:10px;margin-top:10px;background:var(--card)">
-    <div style="display:flex;gap:8px;align-items:center">${photosOf(g.it)[0] ? `<img src="${esc(photosOf(g.it)[0])}" style="width:44px;height:44px;border-radius:8px;object-fit:cover" alt="">` : ""}
-    <div class="grow" style="min-width:0"><div class="nm" style="font-size:14px">${esc(g.it.name)}</div><div class="sub">${esc([g.it.code && "كود " + g.it.code, g.it.loc && "قسم " + g.it.loc].filter(Boolean).join(" • "))}</div></div>
-    <b class="pr" style="font-size:12px;color:var(--amb)">${g.rows.length} مقاس</b></div>
-    <div style="margin-top:6px">${g.rows.map((r) => `<div style="display:flex;gap:8px;align-items:center;padding:5px 0;border-top:1px solid var(--bd);font-size:13px">
-      <span class="grow" style="min-width:0">${esc(r.label)}</span>
-      <span class="${r.q <= 0 ? "q z" : "q l"}" style="min-width:52px">${r.q}</span></div>`).join("")}</div></div>`).join("") || '<div class="empty">مفيش نواقص — كل المقاسات فيها قطعتين أو أكتر</div>';
-  const zeros = L.filter((r) => r.q <= 0).length, ones = L.length - zeros;
-  sheet(`<div class="nm" style="font-size:18px">النواقص</div>
-  <div class="sub">المقاسات اللي خلصت (${zeros}) أو فاضل منها واحد (${ones}) — ${L.length} مقاس في ${groups.size} قطعة</div>
-  <div style="display:flex;gap:8px;margin-top:10px">
-  <button class="btn g grow" id="rocopy" style="padding:10px 12px;font-size:13px">نسخ القائمة</button>
-  <button class="btn g" id="rocsv" style="padding:10px 12px;font-size:13px">CSV</button></div>
-  <div id="rolist">${body}</div>`, close, 1);
-  $("#rocopy").onclick = () => {
-    const txt = "النواقص (" + L.length + "):\n" + [...groups.values()].map((g) => "• " + g.it.name + " — " + g.rows.map((r) => r.label + " (فاضل " + r.q + ")").join(" / ")).join("\n");
-    copyTxt(txt);
-  };
-  $("#rocsv").onclick = () => downloadCSV(
-    "jard-low-stock-" + csvDay(Date.now()) + ".csv",
-    [["القطعة", "الكود", "القسم", "المقاس", "اللون", "الفاضل"]].concat(L.map((r) => [r.it.name, r.it.code || "", r.it.loc || "", szT(r.x), r.c || "", r.q]))
-  );
 }
 var MON = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
 var repR = "month";
