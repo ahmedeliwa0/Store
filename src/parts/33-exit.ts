@@ -64,12 +64,16 @@
     return true;
   };
 
-  /* ---- الترتيب: سحبة واحدة = تأكيد على طول، سحبتين ورا بعض = خروج ---- */
-  let lastSwipe=0;
+  /* ---- الترتيب: السؤال بيستنى 300ms، وسحبة تانية جواه = خروج من غير كلام ----
+     Showing the dialog on the first swipe would make the fast pair flash it for
+     a few frames, which reads as a glitch. So the first swipe only arms a
+     300ms timer: a second swipe inside it leaves at once and the dialog never
+     appears, otherwise the question comes up. */
+  let armed=0,pending=0;
   window.rootSwipe=function(){
-    const now=Date.now(),dt=now-lastSwipe;
-    lastSwipe=now;
-    if(dt<700){tryExit();return}
-    exitDialog();
+    if(pending){clearTimeout(pending);pending=0;armed=0;tryExit();return}
+    if(armed&&Date.now()-armed<300){tryExit();return}
+    armed=Date.now();
+    pending=setTimeout(function(){pending=0;armed=0;exitDialog()},300);
   };
 })();

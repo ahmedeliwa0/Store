@@ -7208,14 +7208,24 @@ async function seedClear() {
     tryExit();
     return true;
   };
-  let lastSwipe = 0;
+  let armed = 0, pending = 0;
   window.rootSwipe = function() {
-    const now = Date.now(), dt = now - lastSwipe;
-    lastSwipe = now;
-    if (dt < 700) {
+    if (pending) {
+      clearTimeout(pending);
+      pending = 0;
+      armed = 0;
       tryExit();
       return;
     }
-    exitDialog();
+    if (armed && Date.now() - armed < 300) {
+      tryExit();
+      return;
+    }
+    armed = Date.now();
+    pending = setTimeout(function() {
+      pending = 0;
+      armed = 0;
+      exitDialog();
+    }, 300);
   };
 })();
