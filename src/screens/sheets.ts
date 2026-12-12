@@ -3,121 +3,121 @@ import { cstO } from '../data/money';
 
 /* The item editor and every sheet that slides up over the page.
 
-   A sheet is the modal the shop works inside: the piece form, the piece card,
-   the stock boxes, the tools. This file owns the sheet frame (the overlay, the
-   swipe-down to close, the scroll lock, the back stack), the piece form and its
-   draft (the `ed` object), the photo preparation and the save.
+ A sheet is the modal the shop works inside: the piece form, the piece card,
+ the stock boxes, the tools. This file owns the sheet frame (the overlay, the
+ swipe-down to close, the scroll lock, the back stack), the piece form and its
+ draft (the `ed` object), the photo preparation and the save.
 
-   The draft used to be a page variable that the stock screen and the shape
-   screen wrote into directly. It belongs to the form, so it lives here now and
-   the page reads and writes it through getEd/setEd — the same behaviour, one
-   owner. Everything the page still owns (the pieces, the store, the config, the
-   helpers) comes in through the surface below. Behaviour is unchanged. */
+ The draft used to be a page variable that the stock screen and the shape
+ screen wrote into directly. It belongs to the form, so it lives here now and
+ the page reads and writes it through getEd/setEd — the same behaviour, one
+ owner. Everything the page still owns (the pieces, the store, the config, the
+ helpers) comes in through the surface below. Behaviour is unchanged. */
 
 export interface SheetDeps {
-  $: (sel: string) => any;
-  esc: (s: any) => string;
-  N: (n: any) => string;
-  ic: (n: string) => string;
-  hap: (n?: any) => void;
-  toast: (m: string, undo?: any) => void;
-  uid: (p: string) => string;
-  norm: (s: any) => string;
-  db: () => any;
-  items: () => any[];
-  stk: () => any[];
-  /** the config document, as the page currently has it */
-  cfg: () => any;
-  /** the page replaces the config object, so it is set through the page */
-  setCfg: (v: any) => void;
-  ROLE: () => any;
-  PROFIT_ON: () => any;
-  LOCS: () => any[];
-  GRPS: () => any[];
-  allLocs: () => any[];
-  allGrps: () => any[];
-  grpName: (k: string) => string;
-  colorsOf: (it: any) => string[];
-  cqGet: (x: any, c: string) => any;
-  cqPrGet: (x: any, c: string) => any;
-  szH: (x: any) => string;
-  szPr: (it: any, x: any) => string;
-  szList: () => string[];
-  saveSz: (x: any, sc: string[]) => any;
-  openSizes: (back: any) => void;
-  rowData: (r: any) => any;
-  anch: (y0: any, id: string) => void;
-  ytop: (id: string) => any;
-  lockS: (on: any) => void;
-  navPush: (b?: any, kind?: any) => void;
-  navDrop: () => void;
-  stepBack: () => any;
-  consumeGuard: () => void;
-  ask: (msg: string, ok: string, fn: () => any) => void;
-  delDoc: (c: string, id: string) => Promise<any>;
-  toStock: (it: any) => Promise<any>;
-  sellForm2: (id: string, i: number) => void;
-  ensureCodes: (it: any) => Promise<any>;
-  bcBlock: (it: any) => string;
-  bcBind: (it: any) => void;
-  gal: (it: any) => string;
-  initGal: () => void;
-  scanSheet: (onCode: (code: string) => void, title: string) => void;
-  stkShow: (id: string) => void;
-  addRow: () => string;
-  renLRow: () => string;
-  renRow: () => string;
+$: (sel: string) => any;
+esc: (s: any) => string;
+N: (n: any) => string;
+ic: (n: string) => string;
+hap: (n?: any) => void;
+toast: (m: string, undo?: any) => void;
+uid: (p: string) => string;
+norm: (s: any) => string;
+db: () => any;
+items: () => any[];
+stk: () => any[];
+/** the config document, as the page currently has it */
+cfg: () => any;
+/** the page replaces the config object, so it is set through the page */
+setCfg: (v: any) => void;
+ROLE: () => any;
+PROFIT_ON: () => any;
+LOCS: () => any[];
+GRPS: () => any[];
+allLocs: () => any[];
+allGrps: () => any[];
+grpName: (k: string) => string;
+colorsOf: (it: any) => string[];
+cqGet: (x: any, c: string) => any;
+cqPrGet: (x: any, c: string) => any;
+szH: (x: any) => string;
+szPr: (it: any, x: any) => string;
+szList: () => string[];
+saveSz: (x: any, sc: string[]) => any;
+openSizes: (back: any) => void;
+rowData: (r: any) => any;
+anch: (y0: any, id: string) => void;
+ytop: (id: string) => any;
+lockS: (on: any) => void;
+navPush: (b?: any, kind?: any) => void;
+navDrop: () => void;
+stepBack: () => any;
+consumeGuard: () => void;
+ask: (msg: string, ok: string, fn: () => any) => void;
+delDoc: (c: string, id: string) => Promise<any>;
+toStock: (it: any) => Promise<any>;
+sellForm2: (id: string, i: number) => void;
+ensureCodes: (it: any) => Promise<any>;
+bcBlock: (it: any) => string;
+bcBind: (it: any) => void;
+gal: (it: any) => string;
+initGal: () => void;
+scanSheet: (onCode: (code: string) => void, title: string) => void;
+stkShow: (id: string) => void;
+addRow: () => string;
+renLRow: () => string;
+renRow: () => string;
 }
 
 export function createSheets(d: SheetDeps) {
-  /* the piece being edited, or the stock piece being turned into one */
-  let ed: any = null;
+/* the piece being edited, or the stock piece being turned into one */
+let ed: any = null;
 
-  /* The page names this file reads. Each one is a thunk on the page side, so a
-     name declared later in the page is there by the time a sheet opens. */
-  const $ = d.$;
-  const esc = d.esc;
-  const N = d.N;
-  const ic = d.ic;
-  const hap = d.hap;
-  const toast = d.toast;
-  const uid = d.uid;
-  const norm = d.norm;
-  const allLocs = d.allLocs;
-  const allGrps = d.allGrps;
-  const grpName = d.grpName;
-  const colorsOf = d.colorsOf;
-  const cqGet = d.cqGet;
-  const cqPrGet = d.cqPrGet;
-  const szH = d.szH;
-  const szPr = d.szPr;
-  const szList = d.szList;
-  const saveSz = d.saveSz;
-  const openSizes = d.openSizes;
-  const rowData = d.rowData;
-  const anch = d.anch;
-  const ytop = d.ytop;
-  const lockS = d.lockS;
-  const navPush = d.navPush;
-  const navDrop = d.navDrop;
-  const stepBack = d.stepBack;
-  const consumeGuard = d.consumeGuard;
-  const ask = d.ask;
-  const delDoc = d.delDoc;
-  const toStock = d.toStock;
-  const sellForm2 = d.sellForm2;
-  const ensureCodes = d.ensureCodes;
-  const bcBlock = d.bcBlock;
-  const bcBind = d.bcBind;
-  const gal = d.gal;
-  const initGal = d.initGal;
-  const scanSheet = d.scanSheet;
-  const stkShow = d.stkShow;
-  const addRow = d.addRow;
-  const renLRow = d.renLRow;
-  const renRow = d.renRow;
-  /* the config is read and replaced, so it goes through the page both ways */
-  const CFG = { get v(): any { return d.cfg(); }, set v(x: any) { d.setCfg(x); } };
+/* The page names this file reads. Each one is a thunk on the page side, so a
+   name declared later in the page is there by the time a sheet opens. */
+const $ = d.$;
+const esc = d.esc;
+const N = d.N;
+const ic = d.ic;
+const hap = d.hap;
+const toast = d.toast;
+const uid = d.uid;
+const norm = d.norm;
+const allLocs = d.allLocs;
+const allGrps = d.allGrps;
+const grpName = d.grpName;
+const colorsOf = d.colorsOf;
+const cqGet = d.cqGet;
+const cqPrGet = d.cqPrGet;
+const szH = d.szH;
+const szPr = d.szPr;
+const szList = d.szList;
+const saveSz = d.saveSz;
+const openSizes = d.openSizes;
+const rowData = d.rowData;
+const anch = d.anch;
+const ytop = d.ytop;
+const lockS = d.lockS;
+const navPush = d.navPush;
+const navDrop = d.navDrop;
+const stepBack = d.stepBack;
+const consumeGuard = d.consumeGuard;
+const ask = d.ask;
+const delDoc = d.delDoc;
+const toStock = d.toStock;
+const sellForm2 = d.sellForm2;
+const ensureCodes = d.ensureCodes;
+const bcBlock = d.bcBlock;
+const bcBind = d.bcBind;
+const gal = d.gal;
+const initGal = d.initGal;
+const scanSheet = d.scanSheet;
+const stkShow = d.stkShow;
+const addRow = d.addRow;
+const renLRow = d.renLRow;
+const renRow = d.renRow;
+/* the config is read and replaced, so it goes through the page both ways */
+const CFG = { get v(): any { return d.cfg(); }, set v(x: any) { d.setCfg(x); } };
 
 function sheet(h,b,lg){const fresh=!$('#modal').firstChild;lockS(1);const f=b||close;navPush(b);$('#modal').innerHTML=`<div class="ov${fresh?' ovin':''}"><div class="sh${lg?' lg':''}${fresh?' shin':''}"><div class="bkbar"><button class="btn g" id="sback">${ic('arrow')}رجوع</button></div>${h}</div></div>`;
   $('#sback').onclick=()=>{if(typeof stepBack==='function'&&stepBack())return;try{f()}catch(e){}}
@@ -249,9 +249,9 @@ function photoNew(file){return new Promise((res,rej)=>{
     im.src=fr.result};
   fr.readAsDataURL(file)})}
 
-  return {
-    sheet, closeNow, close, show, edit, sync, fitIn, drawEd, photo, photoNew,
-    getEd: () => ed,
-    setEd: (v: any) => { ed = v; },
-  };
+return {
+  sheet, closeNow, close, show, edit, sync, fitIn, drawEd, photo, photoNew,
+  getEd: () => ed,
+  setEd: (v: any) => { ed = v; },
+};
 }
