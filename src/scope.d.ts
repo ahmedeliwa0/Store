@@ -111,6 +111,8 @@ declare var ICONS: any;
 declare var THEME: any;
 declare var FEEDBACK: any;
 declare var STATE: any;
+declare var COUNTUP: any;
+declare var animAll: any;
 declare var toast: any;
 declare var delDoc: any;
 declare var THM: any;

@@ -189,11 +189,3 @@ function stkShow(id){const x=stk.find(i=>i.id===id);if(!x)return close();const i
   $('#sd').onclick=()=>ask('تحذف القطعة دي من المخزون؟','أيوه، احذف',()=>delDoc('stock',id));
   $('#sm').onclick=()=>{if(it){setEd({...JSON.parse(JSON.stringify(it)),id:null,restoreId:x.itemId,photos:[...phs],fromStock:id})}else setEd({id:null,name:x.note||'',code:x.code||'',cat:'',color:'',price:'',photos:[...phs],sizes:[{s:'',q:+x.qty||1}],fromStock:id});drawEd()};
 }
-const lastV={},RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-function animAll(){document.querySelectorAll('.sum b[id^=v]').forEach(el=>{
-  const txt=el.textContent,m=txt.match(/-?[\d,]+(\.\d+)?/);if(!m)return;
-  const to=parseFloat(m[0].replace(/,/g,'')),pre=txt.slice(0,m.index),suf=txt.slice(m.index+m[0].length),from=lastV[el.id]??0;lastV[el.id]=to;
-  cancelAnimationFrame(el._r);if(RM||from===to||document.hidden)return;
-  const whole=Number.isInteger(to)&&Number.isInteger(from),t0=performance.now(),dur=650;
-  const step=now=>{const p=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-p,3);let v=from+(to-from)*e;v=p>=1?to:(whole?Math.round(v):Math.round(v*100)/100);el.textContent=pre+N(v)+suf;if(p<1)el._r=requestAnimationFrame(step)};
-  el.textContent=pre+N(from)+suf;el._r=requestAnimationFrame(step)})}

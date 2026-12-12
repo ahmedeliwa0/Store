@@ -3267,6 +3267,32 @@ var STATE_KEYS = [
   "tabAnim"
 ];
 
+// src/screens/count-up.ts
+function createCountUp() {
+  const lastV = {}, RM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function animAll2() {
+    document.querySelectorAll(".sum b[id^=v]").forEach((el) => {
+      const txt = el.textContent, m = txt.match(/-?[\d,]+(\.\d+)?/);
+      if (!m) return;
+      const to = parseFloat(m[0].replace(/,/g, "")), pre = txt.slice(0, m.index), suf = txt.slice(m.index + m[0].length), from = lastV[el.id] ?? 0;
+      lastV[el.id] = to;
+      cancelAnimationFrame(el._r);
+      if (RM || from === to || document.hidden) return;
+      const whole = Number.isInteger(to) && Number.isInteger(from), t0 = performance.now(), dur = 650;
+      const step = (now) => {
+        const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+        let v = from + (to - from) * e;
+        v = p >= 1 ? to : whole ? Math.round(v) : Math.round(v * 100) / 100;
+        el.textContent = pre + N2(v) + suf;
+        if (p < 1) el._r = requestAnimationFrame(step);
+      };
+      el.textContent = pre + N2(from) + suf;
+      el._r = requestAnimationFrame(step);
+    });
+  }
+  return { animAll: animAll2 };
+}
+
 // src/data/version.ts
 var APP_VER = "3.11";
 
@@ -6512,6 +6538,8 @@ var orderRow = SALES.orderRow;
 var profTab = SALES.profTab;
 var fixList = SALES.fixList;
 var dy = SALES.dy;
+var COUNTUP = createCountUp();
+var animAll = COUNTUP.animAll;
 var STATE = createState();
 STATE_KEYS.forEach((k) => Object.defineProperty(window, k, {
   get: () => STATE[k],
@@ -6826,6 +6854,7 @@ Object.assign(window, {
   toast,
   delDoc,
   STATE,
+  animAll,
   downloadCSV: downloadCSV2,
   toolsSheet: toolsSheet2,
   daysSheet,
@@ -7531,28 +7560,6 @@ function stkShow(id) {
     drawEd();
   };
 }
-var lastV = {};
-var RM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-function animAll() {
-  document.querySelectorAll(".sum b[id^=v]").forEach((el) => {
-    const txt = el.textContent, m = txt.match(/-?[\d,]+(\.\d+)?/);
-    if (!m) return;
-    const to = parseFloat(m[0].replace(/,/g, "")), pre = txt.slice(0, m.index), suf = txt.slice(m.index + m[0].length), from = lastV[el.id] ?? 0;
-    lastV[el.id] = to;
-    cancelAnimationFrame(el._r);
-    if (RM || from === to || document.hidden) return;
-    const whole = Number.isInteger(to) && Number.isInteger(from), t0 = performance.now(), dur = 650;
-    const step = (now) => {
-      const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
-      let v = from + (to - from) * e;
-      v = p >= 1 ? to : whole ? Math.round(v) : Math.round(v * 100) / 100;
-      el.textContent = pre + N2(v) + suf;
-      if (p < 1) el._r = requestAnimationFrame(step);
-    };
-    el.textContent = pre + N2(from) + suf;
-    el._r = requestAnimationFrame(step);
-  });
-}
 var PROFIT_ON = false;
 var NAVSTK = [];
 var NAVSKIP = 0;
@@ -7734,7 +7741,7 @@ function stepBack() {
 }
 (function() {
   if (document.getElementById("motion")) return;
-  const RM2 = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const RM = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
   const st = document.createElement("style");
   st.id = "motion";
   st.textContent = `
@@ -7787,7 +7794,7 @@ function stepBack() {
   document.head.appendChild(st);
   try {
     const v = document.getElementById("view");
-    if (v && v.querySelector(".empty") && /تحميل/.test(v.textContent) && !RM2) {
+    if (v && v.querySelector(".empty") && /تحميل/.test(v.textContent) && !RM) {
       v.innerHTML = '<div class="grid">' + Array.from({ length: 6 }, () => '<div class="skel" style="height:190px"></div>').join("") + '</div><div class="skel" style="height:14px;width:60%;margin:14px auto"></div>';
     }
   } catch (e) {
@@ -7895,7 +7902,7 @@ function stepBack() {
   window.addEventListener("popstate", function() {
     mark(true);
   });
-  if (!RM2) {
+  if (!RM) {
     const ghostOut = function() {
       const ov = document.querySelector("#modal .ov");
       if (!ov) return;
@@ -7978,7 +7985,7 @@ function stepBack() {
     threshold: 8,
     passive: true,
     canStart: function(ev) {
-      if (RM2) return false;
+      if (RM) return false;
       const target = ev.event && ev.event.target;
       const sh = target && target.closest ? target.closest(".sh") : null;
       if (!sh) return false;
@@ -8131,7 +8138,7 @@ function stepBack() {
   body.settle{transition:transform .19s cubic-bezier(.22,.72,.3,1)}
   @media(prefers-reduced-motion:reduce){body.settle{transition:none!important}}`;
   document.head.appendChild(st);
-  const RM2 = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const RM = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
   const IN = 28;
   const BAND = 150;
   const START = 14;
@@ -8200,7 +8207,7 @@ function stepBack() {
     threshold: 10,
     passive: true,
     canStart: function(ev) {
-      if (RM2) return false;
+      if (RM) return false;
       const sd = side(ev.startX);
       if (!sd) return false;
       const target = ev.event && ev.event.target;
