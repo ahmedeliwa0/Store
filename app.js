@@ -6520,7 +6520,7 @@ function stepBack() {
   return true;
 }
 (function() {
-  const EDGE = 26, MIN = 70;
+  const EDGE = 40, MIN = 60;
   let sx = 0, sy = 0, st = 0;
   const edge = (x) => x <= EDGE || x >= window.innerWidth - EDGE;
   document.addEventListener("touchstart", (e) => {
@@ -6543,9 +6543,11 @@ function stepBack() {
     sx = 0;
     if (!t) return;
     const dx = t.clientX - x0, dy2 = Math.abs(t.clientY - y0), dt = Date.now() - t0;
-    if (Math.abs(dx) < MIN || Math.abs(dx) <= dy2 * 1.4 || dt > 900) return;
+    if (Math.abs(dx) < MIN || Math.abs(dx) <= dy2 * 1.2 || dt > 1200) return;
     SWIPEBACK = Date.now();
-    stepBack();
+    if (typeof exitSwipe === "function" && exitSwipe()) return;
+    if (stepBack()) return;
+    if (typeof rootSwipe === "function") rootSwipe();
   }, { passive: true });
 })();
 var SEED_TAG = "demo-seed-1";
@@ -7136,4 +7138,84 @@ async function seedClear() {
     }
   } catch (e) {
   }
+})();
+(function() {
+  if (document.getElementById("exitflow")) return;
+  const st = document.createElement("style");
+  st.id = "exitflow";
+  st.textContent = `
+  /* الإعدادات شاشة فوق التابات، مش تاب: بتغطي الشاشة كلها.
+     وسمها بالشيت الوحيد اللي فيه زرار الخروج (#tlo)، من غير ما نلمس الماركب */
+  .sh:has(#tlo){height:100%!important;max-height:100%!important;border-radius:0!important;
+    padding-top:calc(16px + env(safe-area-inset-top,0px))!important}
+  /* والتابات اللي وراها مابيتحركش فيها حاجة وهي مفتوحة */
+  :root.sheet-open .tabs .pill,:root.sheet-open .tabs button{transition:none!important}
+  #toast{text-align:center;line-height:1.5}`;
+  document.head.appendChild(st);
+  function markSheets() {
+    const m = document.getElementById("modal");
+    const sh = m && m.querySelector(".sh");
+    document.documentElement.classList.toggle("sheet-open", !!sh);
+    if (!sh) dlgOpen = false;
+  }
+  try {
+    new MutationObserver(markSheets).observe(document.getElementById("modal") || document.body, { childList: true, subtree: true });
+    markSheets();
+  } catch (e) {
+  }
+  function tryExit() {
+    let closed = false;
+    try {
+      window.close();
+      closed = document.hidden;
+    } catch (e) {
+    }
+    setTimeout(function() {
+      if (document.hidden || closed) return;
+      try {
+        toast("المتصفح مش بيقفل التطبيق لوحده — اقفله من زرار الهوم");
+      } catch (e) {
+      }
+    }, 420);
+  }
+  let dlgOpen = false;
+  function exitDialog() {
+    dlgOpen = true;
+    sheet(`<div class="nm" style="font-size:18px">هل تريد الخروج حقًا؟</div>
+    <div class="sub" style="margin-top:6px">هتقفل التطبيق. البيانات محفوظة على الجهاز.</div>
+    <div style="display:flex;gap:8px;margin-top:16px">
+      <button class="btn grow" id="exy" style="padding:14px;font-size:15px">نعم</button>
+      <button class="btn g grow" id="exn" style="padding:14px;font-size:15px">لا</button>
+    </div>`, close);
+    const y = document.getElementById("exy"), n = document.getElementById("exn");
+    if (y) y.onclick = function() {
+      dlgOpen = false;
+      close();
+      tryExit();
+    };
+    if (n) n.onclick = function() {
+      dlgOpen = false;
+      close();
+    };
+  }
+  window.exitSwipe = function() {
+    if (!dlgOpen) return false;
+    dlgOpen = false;
+    try {
+      close();
+    } catch (e) {
+    }
+    tryExit();
+    return true;
+  };
+  let lastSwipe = 0;
+  window.rootSwipe = function() {
+    const now = Date.now(), dt = now - lastSwipe;
+    lastSwipe = now;
+    if (dt < 700) {
+      tryExit();
+      return;
+    }
+    exitDialog();
+  };
 })();

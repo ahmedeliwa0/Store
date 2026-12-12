@@ -160,3 +160,6 @@ declare var colSel: any;
 declare var setRole: any;
 declare var showGate: any;
 declare var OWNER_UID: any;
+/* created by the build head from src/parts/33-exit.ts */
+declare function rootSwipe(): void;
+declare function exitSwipe(): boolean;

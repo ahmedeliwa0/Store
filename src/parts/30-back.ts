@@ -26,7 +26,7 @@ function stepBack(){
   return true;
 }
 (function(){
-  const EDGE=26,MIN=70;
+  const EDGE=40,MIN=60;
   let sx=0,sy=0,st=0;
   const edge=x=>x<=EDGE||x>=window.innerWidth-EDGE;
   document.addEventListener('touchstart',e=>{
@@ -43,9 +43,13 @@ function stepBack(){
     const x0=sx,y0=sy,t0=st;sx=0;
     if(!t)return;
     const dx=t.clientX-x0,dy=Math.abs(t.clientY-y0),dt=Date.now()-t0;
-    if(Math.abs(dx)<MIN||Math.abs(dx)<=dy*1.4||dt>900)return;
+    if(Math.abs(dx)<MIN||Math.abs(dx)<=dy*1.2||dt>1200)return;
     SWIPEBACK=Date.now();
-    stepBack();
+    /* نفس اللي بيحصل مع زرار الرجوع بالظبط: خطوة لورا في السكات.
+       لو مفيش حاجة تتقفل، إحنا في أول شاشة — والخروج ليه ترتيبه */
+    if(typeof exitSwipe==='function'&&exitSwipe())return;   /* التأكيد ظاهر؟ سحبة = خروج */
+    if(stepBack())return;
+    if(typeof rootSwipe==='function')rootSwipe();
   },{passive:true});
 })();
 
