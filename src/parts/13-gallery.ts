@@ -8,7 +8,7 @@ function invLive(){
   setH($('#fbar'),fBar(),bindC);
   {const f=fRows();setH($('#gchips'),f[0],bindF);setH($('#lchips'),f[1],bindF)}
   setH($('#lowban'),lowBanH(),lowBanBind);
-  setH($('#ordb'),`${ic('rcpt')}أوردر${ord.length?' ('+ord.reduce((a,l)=>a+l.n,0)+')':''}`);
+  setH($('#ordb'),`${ic('rcpt')}أوردر${getOrd().length?' ('+getOrd().reduce((a,l)=>a+l.n,0)+')':''}`);
   grid()}
 
 function renderInv(){
@@ -21,7 +21,7 @@ function renderInv(){
   <div style="display:flex;gap:8px;margin:0 0 10px"><button class="btn" id="add" style="padding:8px 16px;font-size:14px;border-radius:20px">+ قطعة جديدة</button></div>
   <div id="lowban">${lowBanH()}</div>
   <div class="grid" id="grid"></div>
-  <button class="fab sm" id="ordb" style="inset-inline-start:auto;inset-inline-end:18px">${ic('rcpt')}أوردر${ord.length?' ('+ord.reduce((a,l)=>a+l.n,0)+')':''}</button>`;
+  <button class="fab sm" id="ordb" style="inset-inline-start:auto;inset-inline-end:18px">${ic('rcpt')}أوردر${getOrd().length?' ('+getOrd().reduce((a,l)=>a+l.n,0)+')':''}</button>`;
   $('#sq').oninput=e=>{q=e.target.value;grid()};
   $('#sqs').onclick=()=>scanSheet(code=>{
     const hit=findByCode(code);

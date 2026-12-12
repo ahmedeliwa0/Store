@@ -48,6 +48,7 @@ import { createShortages } from './screens/shortages';
 import { createUsers } from './screens/users';
 import { createAdvanced } from './screens/advanced';
 import { createRules } from './screens/rules';
+import { createOrder } from './screens/order';
 /* The sheets and the piece form. It owns the draft, so the page reads it with
    getEd() and writes it with setEd(); the rest of the page's names come in as
    thunks because most of them are declared after this point. */
@@ -176,6 +177,33 @@ Object.assign(window, {
   csvItems, csvSales, csvExpenses, openCsv, lowRows, lowBanH, lowBanBind, openReorder,
   openUsers, ROLELBL, openAdvanced, openRules, RULES_TXT,
 });
+/* The order draft. It owns the draft; the page reads it with getOrd and friends. */
+var ORDER = createOrder({
+  $: (s) => $(s), items: () => items, db: () => db, toast: (m, u) => toast(m, u),
+  sheet: (h, b, lg) => sheet(h, b, lg), close: () => close(), show: (id) => show(id), render: () => render(),
+  ytop: (id) => ytop(id), anch: (y0, id) => anch(y0, id), colorsOf: (it) => colorsOf(it), szT: (x) => szT(x),
+  avail: (it, i, c) => avail(it, i, c), cqGet: (x, c) => cqGet(x, c), restock: (rows) => restock(rows),
+  photosOf: (x) => photosOf(x), openDay: () => openDay(), autoClose: () => autoClose(), noDay: () => noDay(),
+  scanForOrder: () => scanForOrder(),
+});
+var addLine = ORDER.addLine;
+var sellForm2 = ORDER.sellForm2;
+var chooseVar = ORDER.chooseVar;
+var openOrder = ORDER.openOrder;
+var pickItem = ORDER.pickItem;
+var calc = ORDER.calc;
+var lineHtml = ORDER.lineHtml;
+var refresh = ORDER.refresh;
+var drawOrder = ORDER.drawOrder;
+var confirmOrder = ORDER.confirmOrder;
+var getOrd = ORDER.getOrd;
+var setOrd = ORDER.setOrd;
+var getOrdT = ORDER.getOrdT;
+var setOrdT = ORDER.setOrdT;
+var getOrdAuto = ORDER.getOrdAuto;
+var setOrdAuto = ORDER.setOrdAuto;
+var getOrdPay = ORDER.getOrdPay;
+var setOrdPay = ORDER.setOrdPay;
 var LF = createLocalFirst({ toast: (m, u) => toast(m, u) });
 var STOCK = createStockScreen({
   stk: () => stk, ready: () => ready, draft: () => stkDraft,
