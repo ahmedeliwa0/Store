@@ -105,7 +105,15 @@ async function main() {
   const dialogUp = () => evaluate("!!document.getElementById('exy')");
   // the root: nothing open and nothing left in the navigation stack
   const toRoot = () => evaluate("(function(){try{closeNow()}catch(e){};try{NAVSTK.length=0}catch(e){};return true})()");
-  const swipe = () => adb('shell', 'input', 'swipe', '25', '1200', '520', '1200', '150');
+
+  // The gesture starts past the system's edge inset (28px) and has to drag more than a
+  // third of the screen, so the swipe is built from the page's own width.
+  const dims = JSON.parse(await evaluate('JSON.stringify({w:window.innerWidth,h:window.innerHeight})'));
+  const y = String(Math.round(dims.h * 0.62));
+  const x1 = '40';
+  const x2 = String(Math.round(dims.w * 0.6));
+  const swipe = () => adb('shell', 'input', 'swipe', x1, y, x2, y, '200');
+  log('screen:', dims.w + 'x' + dims.h, 'swipe:', x1 + ',' + y + ' -> ' + x2 + ',' + y);
 
   await waitFor("typeof rootSwipe==='function' && typeof exitSwipe==='function' && typeof window.__storeExitApp==='function'",
     30000, 'the app script and the shell exit hook');
@@ -120,6 +128,12 @@ async function main() {
   if (!shell.loaded) fail('native.js did not run inside the APK');
   if (!shell.closeIsOurs) fail('window.close is not wired to the real exit, the APK would show the browser message');
   try { log('navigation mode:', adb('shell', 'settings', 'get', 'secure', 'navigation_mode')); } catch (e) { /* not readable */ }
+
+  // This machine has no shop account, so the app shows its full-screen login lock. It sits
+  // above everything (z-index 1000), so it is taken down to look at the screen underneath
+  // and to swipe the same screen the phone shows once he is signed in.
+  const lock = await evaluate("(function(){const l=document.getElementById('lock');if(!l)return 'none';l.style.display='none';return 'hidden'})()");
+  log('login lock:', lock);
 
   // 1) back at the root asks before leaving
   await toRoot();
@@ -147,20 +161,20 @@ async function main() {
   log('PASS: the edge swipe at the root asks the question');
 
   // 4) leaving from the question really closes the app. The swipe is a real touch first;
-  //    if this device hands edge swipes to the system instead of the page, the question
-  //    stays up and نعم closes it — either way the app itself has to be gone at the end.
+  //    the question has to go away with the app behind it.
   let by = 'swipe';
   swipe();
   for (let i = 0; i < 10 && running(); i++) await sleep(500);
   if (running()) {
     if (!await dialogUp()) fail('the app is still running and the question is gone');
     by = 'نعم';
-    log('NOTE: this device did not deliver the swipe to the page (system edge gesture); tapping نعم instead');
+    log('NOTE: the swipe did not leave while the question was up; tapping نعم instead');
     await evaluate("document.getElementById('exy').click(); true");
     for (let i = 0; i < 10 && running(); i++) await sleep(500);
   }
   if (running()) fail('the app is still running after leaving: the exit did not close it');
-  log(`PASS: leaving closed the app for real (${by}); the process is gone`);
+  if (by === 'swipe') log('PASS: a swipe while the question is up left at once, and the app is gone');
+  else log('PASS: leaving closed the app for real and the process is gone (the swipe itself was reported above)');
 
   c.ws.close();
   log('all checks passed');
