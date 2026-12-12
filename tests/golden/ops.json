@@ -1,0 +1,3602 @@
+{
+  "sell-cash": {
+    "writes": [
+      {
+        "c": "sales",
+        "id": "id1",
+        "op": "set",
+        "data": {
+          "itemId": "it-tee",
+          "name": "تيشيرت قطن",
+          "color": "أبيض",
+          "code": "629104150021",
+          "size": "M",
+          "st": "size",
+          "list": 250,
+          "price": 250,
+          "oid": "id2",
+          "ts": 1797076800000,
+          "pay": "cash"
+        }
+      },
+      {
+        "c": "items",
+        "id": "it-tee",
+        "op": "update",
+        "data": {
+          "sizes": [
+            {
+              "s": "M",
+              "t": "size",
+              "q": 4,
+              "cq": [
+                {
+                  "c": "أبيض",
+                  "q": 2,
+                  "pr": 250
+                },
+                {
+                  "c": "أسود",
+                  "q": 2,
+                  "pr": 260
+                }
+              ]
+            },
+            {
+              "s": "L",
+              "t": "size",
+              "q": 2,
+              "cq": [
+                {
+                  "c": "أبيض",
+                  "q": 2,
+                  "pr": 250
+                },
+                {
+                  "c": "أسود",
+                  "q": 0,
+                  "pr": 260
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "state": {
+      "items": [
+        {
+          "id": "it-jacket",
+          "data": {
+            "name": "جاكيت شتوي",
+            "cat": "جواكت",
+            "loc": "أ",
+            "grp": "ab",
+            "code": "629104150024",
+            "price": 700,
+            "color": "كحلي",
+            "photo": "",
+            "ts": 1796299200000,
+            "sizes": [
+              {
+                "s": "XL",
+                "t": "size",
+                "q": 0
+              }
+            ]
+          }
+        },
+        {
+          "id": "it-jeans",
+          "data": {
+            "name": "بنطلون جينز",
+            "cat": "بناطيل",
+            "loc": "ب",
+            "grp": "ab",
+            "code": "629104150022",
+            "price": 450,
+            "color": "",
+            "photo": "",
+            "ts": 1795521600000,
+            "sizes": [
+              {
+                "s": "40",
+                "t": "size",
+                "q": 0
+              },
+              {
+                "s": "42",
+                "t": "size",
+                "q": 4
+              }
+            ]
+          }
+        },
+        {
+          "id": "it-kid",
+          "data": {
+            "name": "طقم أطفال",
+            "cat": "أطفال",
+            "loc": "ج",
+            "grp": "kg",
+            "code": "629104150023",
+            "price": 180,
+            "color": "وردي",
+            "photo": "",
+            "ts": 1796040000000,
+            "sizes": [
+              {
+                "s": "4",
+                "t": "age",
+                "q": 3
+              }
+            ]
+          }
+        },
+        {
+          "id": "it-tee",
+          "data": {
+            "name": "تيشيرت قطن",
+            "cat": "تيشيرتات",
+            "loc": "أ",
+            "grp": "ab",
+            "code": "629104150021",
+            "price": 250,
+            "color": "أبيض,أسود",
+            "photo": "",
+            "ts": 1795348800000,
+            "sizes": [
+              {
+                "s": "M",
+                "t": "size",
+                "q": 4,
+                "cq": [
+                  {
+                    "c": "أبيض",
+                    "q": 2,
+                    "pr": 250
+                  },
+                  {
+                    "c": "أسود",
+                    "q": 2,
+                    "pr": 260
+                  }
+                ]
+              },
+              {
+                "s": "L",
+                "t": "size",
+                "q": 2,
+                "cq": [
+                  {
+                    "c": "أبيض",
+                    "q": 2,
+                    "pr": 250
+                  },
+                  {
+                    "c": "أسود",
+                    "q": 0,
+                    "pr": 260
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "sales": [
+        {
+          "id": "s-seed-1",
+          "data": {
+            "itemId": "it-tee",
+            "name": "تيشيرت قطن",
+            "color": "أبيض",
+            "code": "629104150021",
+            "size": "M",
+            "st": "size",
+            "list": 250,
+            "price": 250,
+            "oid": "o-seed-1",
+            "ts": 1797069600000,
+            "pay": "cash"
+          }
+        },
+        {
+          "id": "s-seed-2",
+          "data": {
+            "itemId": "it-tee",
+            "name": "تيشيرت قطن",
+            "color": "أسود",
+            "code": "629104150021",
+            "size": "L",
+            "st": "size",
+            "list": 260,
+            "price": 250,
+            "oid": "o-seed-1",
+            "ts": 1797069600001,
+            "pay": "cash"
+          }
+        },
+        {
+          "id": "s-seed-3",
+          "data": {
+            "itemId": "it-jeans",
+            "name": "بنطلون جينز",
+            "color": "",
+            "code": "629104150022",
+            "size": "42",
+            "st": "size",
+            "list": 450,
+            "price": 400,
+            "oid": "o-seed-2",
+            "ts": 1797073200000,
+            "pay": "split",
+            "wal": 100,
+            "cname": "محمد",
+            "cphone": "01000000000"
+          }
+        },
+        {
+          "id": "s-seed-4",
+          "data": {
+            "itemId": "it-kid",
+            "name": "طقم أطفال",
+            "color": "وردي",
+            "code": "629104150023",
+            "size": "4",
+            "st": "age",
+            "list": 180,
+            "price": 180,
+            "oid": "o-seed-3",
+            "ts": 1797074400000,
+            "pay": "wallet",
+            "ret": 1797075000000,
+            "refund": 180
+          }
+        },
+        {
+          "id": "id1",
+          "data": {
+            "itemId": "it-tee",
+            "name": "تيشيرت قطن",
+            "color": "أبيض",
+            "code": "629104150021",
+            "size": "M",
+            "st": "size",
+            "list": 250,
+            "price": 250,
+            "oid": "id2",
+            "ts": 1797076800000,
+            "pay": "cash"
+          }
+        }
+      ],
+      "stock": [
+        {
+          "id": "stk-1",
+          "data": {
+            "photo": "",
+            "photos": [],
+            "note": "تيشيرت قطن",
+            "ts": 1796644800000,
+            "itemId": "it-x1",
+            "item": {
+              "name": "تيشيرت قطن",
+              "code": "629104150099",
+              "cat": "تيشيرتات",
+              "loc": "أ",
+              "price": 250,
+              "color": "أبيض",
+              "sizes": [
+                {
+                  "s": "M",
+                  "t": "size",
+                  "q": 2
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "stk-2",
+          "data": {
+            "photo": "",
+            "photos": [],
+            "note": "كرتونة من غير تفاصيل",
+            "code": "629104150098",
+            "ts": 1796731200000
+          }
+        }
+      ],
+      "days": [
+        {
+          "id": "d-closed",
+          "data": {
+            "open": 1796979600000,
+            "openCash": 300,
+            "close": 1797019200000,
+            "closeCash": 900,
+            "sum": 1200,
+            "rtn": 0,
+            "net": 1200,
+            "orders": 2,
+            "pieces": 3,
+            "disc": 0,
+            "cash": 700,
+            "wallet": 500
+          }
+        },
+        {
+          "id": "d-open",
+          "data": {
+            "open": 1797066000000,
+            "openCash": 500,
+            "close": 0
+          }
+        }
+      ],
+      "expenses": [
+        {
+          "id": "ex-seed-1",
+          "data": {
+            "ts": 1797069600000,
+            "amount": 120,
+            "cat": "نظافة",
+            "note": "صابون ومياه"
+          }
+        }
+      ],
+      "cfg": [
+        {
+          "id": "backup",
+          "data": {
+            "ts": 1796212800000
+          }
+        },
+        {
+          "id": "lists",
+          "data": {
+            "locs": [
+              "د"
+            ],
+            "grps": [
+              {
+                "k": "xx",
+                "n": "قسم جديد"
+              }
+            ],
+            "hg": [],
+            "hl": [],
+            "gn": {},
+            "sz": [
+              "S",
+              "M",
+              "L",
+              "XL",
+              "XXL"
+            ]
+          }
+        },
+        {
+          "id": "theme",
+          "data": {
+            "m": "dark"
+          }
+        }
+      ],
+      "users": [
+        {
+          "id": "uid-test-owner",
+          "data": {
+            "role": "admin",
+            "email": "owner@example.com"
+          }
+        }
+      ]
+    },
+    "toast": "اتباع 1 قطعة بإجمالي 250 ج"
+  },
+  "sell-split-payment": {
+    "writes": [
+      {
+        "c": "sales",
+        "id": "id1",
+        "op": "set",
+        "data": {
+          "itemId": "it-tee",
+          "name": "تيشيرت قطن",
+          "color": "أبيض",
+          "code": "629104150021",
+          "size": "M",
+          "st": "size",
+          "list": 250,
+          "price": 250,
+          "oid": "id2",
+          "ts": 1797076800000,
+          "pay": "split",
+          "wal": 100
+        }
+      },
+      {
+        "c": "items",
+        "id": "it-tee",
+        "op": "update",
+        "data": {
+          "sizes": [
+            {
+              "s": "M",
+              "t": "size",
+              "q": 4,
+              "cq": [
+                {
+                  "c": "أبيض",
+                  "q": 2,
+                  "pr": 250
+                },
+                {
+                  "c": "أسود",
+                  "q": 2,
+                  "pr": 260
+                }
+              ]
+            },
+            {
+              "s": "L",
+              "t": "size",
+              "q": 2,
+              "cq": [
+                {
+                  "c": "أبيض",
+                  "q": 2,
+                  "pr": 250
+                },
+                {
+                  "c": "أسود",
+                  "q": 0,
+                  "pr": 260
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "state": {
+      "items": [
+        {
+          "id": "it-jacket",
+          "data": {
+            "name": "جاكيت شتوي",
+            "cat": "جواكت",
+            "loc": "أ",
+            "grp": "ab",
+            "code": "629104150024",
+            "price": 700,
+            "color": "كحلي",
+            "photo": "",
+            "ts": 1796299200000,
+            "sizes": [
+              {
+                "s": "XL",
+                "t": "size",
+                "q": 0
+              }
+            ]
+          }
+        },
+        {
+          "id": "it-jeans",
+          "data": {
+            "name": "بنطلون جينز",
+            "cat": "بناطيل",
+            "loc": "ب",
+            "grp": "ab",
+            "code": "629104150022",
+            "price": 450,
+            "color": "",
+            "photo": "",
+            "ts": 1795521600000,
+            "sizes": [
+              {
+                "s": "40",
+                "t": "size",
+                "q": 0
+              },
+              {
+                "s": "42",
+                "t": "size",
+                "q": 4
+              }
+            ]
+          }
+        },
+        {
+          "id": "it-kid",
+          "data": {
+            "name": "طقم أطفال",
+            "cat": "أطفال",
+            "loc": "ج",
+            "grp": "kg",
+            "code": "629104150023",
+            "price": 180,
+            "color": "وردي",
+            "photo": "",
+            "ts": 1796040000000,
+            "sizes": [
+              {
+                "s": "4",
+                "t": "age",
+                "q": 3
+              }
+            ]
+          }
+        },
+        {
+          "id": "it-tee",
+          "data": {
+            "name": "تيشيرت قطن",
+            "cat": "تيشيرتات",
+            "loc": "أ",
+            "grp": "ab",
+            "code": "629104150021",
+            "price": 250,
+            "color": "أبيض,أسود",
+            "photo": "",
+            "ts": 1795348800000,
+            "sizes": [
+              {
+                "s": "M",
+                "t": "size",
+                "q": 4,
+                "cq": [
+                  {
+                    "c": "أبيض",
+                    "q": 2,
+                    "pr": 250
+                  },
+                  {
+                    "c": "أسود",
+                    "q": 2,
+                    "pr": 260
+                  }
+                ]
+              },
+              {
+                "s": "L",
+                "t": "size",
+                "q": 2,
+                "cq": [
+                  {
+                    "c": "أبيض",
+                    "q": 2,
+                    "pr": 250
+                  },
+                  {
+                    "c": "أسود",
+                    "q": 0,
+                    "pr": 260
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "sales": [
+        {
+          "id": "s-seed-1",
+          "data": {
+            "itemId": "it-tee",
+            "name": "تيشيرت قطن",
+            "color": "أبيض",
+            "code": "629104150021",
+            "size": "M",
+            "st": "size",
+            "list": 250,
+            "price": 250,
+            "oid": "o-seed-1",
+            "ts": 1797069600000,
+            "pay": "cash"
+          }
+        },
+        {
+          "id": "s-seed-2",
+          "data": {
+            "itemId": "it-tee",
+            "name": "تيشيرت قطن",
+            "color": "أسود",
+            "code": "629104150021",
+            "size": "L",
+            "st": "size",
+            "list": 260,
+            "price": 250,
+            "oid": "o-seed-1",
+            "ts": 1797069600001,
+            "pay": "cash"
+          }
+        },
+        {
+          "id": "s-seed-3",
+          "data": {
+            "itemId": "it-jeans",
+            "name": "بنطلون جينز",
+            "color": "",
+            "code": "629104150022",
+            "size": "42",
+            "st": "size",
+            "list": 450,
+            "price": 400,
+            "oid": "o-seed-2",
+            "ts": 1797073200000,
+            "pay": "split",
+            "wal": 100,
+            "cname": "محمد",
+            "cphone": "01000000000"
+          }
+        },
+        {
+          "id": "s-seed-4",
+          "data": {
+            "itemId": "it-kid",
+            "name": "طقم أطفال",
+            "color": "وردي",
+            "code": "629104150023",
+            "size": "4",
+            "st": "age",
+            "list": 180,
+            "price": 180,
+            "oid": "o-seed-3",
+            "ts": 1797074400000,
+            "pay": "wallet",
+            "ret": 1797075000000,
+            "refund": 180
+          }
+        },
+        {
+          "id": "id1",
+          "data": {
+            "itemId": "it-tee",
+            "name": "تيشيرت قطن",
+            "color": "أبيض",
+            "code": "629104150021",
+            "size": "M",
+            "st": "size",
+            "list": 250,
+            "price": 250,
+            "oid": "id2",
+            "ts": 1797076800000,
+            "pay": "split",
+            "wal": 100
+          }
+        }
+      ],
+      "stock": [
+        {
+          "id": "stk-1",
+          "data": {
+            "photo": "",
+            "photos": [],
+            "note": "تيشيرت قطن",
+            "ts": 1796644800000,
+            "itemId": "it-x1",
+            "item": {
+              "name": "تيشيرت قطن",
+              "code": "629104150099",
+              "cat": "تيشيرتات",
+              "loc": "أ",
+              "price": 250,
+              "color": "أبيض",
+              "sizes": [
+                {
+                  "s": "M",
+                  "t": "size",
+                  "q": 2
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "stk-2",
+          "data": {
+            "photo": "",
+            "photos": [],
+            "note": "كرتونة من غير تفاصيل",
+            "code": "629104150098",
+            "ts": 1796731200000
+          }
+        }
+      ],
+      "days": [
+        {
+          "id": "d-closed",
+          "data": {
+            "open": 1796979600000,
+            "openCash": 300,
+            "close": 1797019200000,
+            "closeCash": 900,
+            "sum": 1200,
+            "rtn": 0,
+            "net": 1200,
+            "orders": 2,
+            "pieces": 3,
+            "disc": 0,
+            "cash": 700,
+            "wallet": 500
+          }
+        },
+        {
+          "id": "d-open",
+          "data": {
+            "open": 1797066000000,
+            "openCash": 500,
+            "close": 0
+          }
+        }
+      ],
+      "expenses": [
+        {
+          "id": "ex-seed-1",
+          "data": {
+            "ts": 1797069600000,
+            "amount": 120,
+            "cat": "نظافة",
+            "note": "صابون ومياه"
+          }
+        }
+      ],
+      "cfg": [
+        {
+          "id": "backup",
+          "data": {
+            "ts": 1796212800000
+          }
+        },
+        {
+          "id": "lists",
+          "data": {
+            "locs": [
+              "د"
+            ],
+            "grps": [
+              {
+                "k": "xx",
+                "n": "قسم جديد"
+              }
+            ],
+            "hg": [],
+            "hl": [],
+            "gn": {},
+            "sz": [
+              "S",
+              "M",
+              "L",
+              "XL",
+              "XXL"
+            ]
+          }
+        },
+        {
+          "id": "theme",
+          "data": {
+            "m": "dark"
+          }
+        }
+      ],
+      "users": [
+        {
+          "id": "uid-test-owner",
+          "data": {
+            "role": "admin",
+            "email": "owner@example.com"
+          }
+        }
+      ]
+    },
+    "toast": "اتباع 1 قطعة بإجمالي 250 ج"
+  },
+  "sell-with-discount": {
+    "writes": [
+      {
+        "c": "sales",
+        "id": "id1",
+        "op": "set",
+        "data": {
+          "itemId": "it-tee",
+          "name": "تيشيرت قطن",
+          "color": "أبيض",
+          "code": "629104150021",
+          "size": "M",
+          "st": "size",
+          "list": 250,
+          "price": 200,
+          "oid": "id2",
+          "ts": 1797076800000,
+          "pay": "cash"
+        }
+      },
+      {
+        "c": "items",
+        "id": "it-tee",
+        "op": "update",
+        "data": {
+          "sizes": [
+            {
+              "s": "M",
+              "t": "size",
+              "q": 4,
+              "cq": [
+                {
+                  "c": "أبيض",
+                  "q": 2,
+                  "pr": 250
+                },
+                {
+                  "c": "أسود",
+                  "q": 2,
+                  "pr": 260
+                }
+              ]
+            },
+            {
+              "s": "L",
+              "t": "size",
+              "q": 2,
+              "cq": [
+                {
+                  "c": "أبيض",
+                  "q": 2,
+                  "pr": 250
+                },
+                {
+                  "c": "أسود",
+                  "q": 0,
+                  "pr": 260
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "state": {
+      "items": [
+        {
+          "id": "it-jacket",
+          "data": {
+            "name": "جاكيت شتوي",
+            "cat": "جواكت",
+            "loc": "أ",
+            "grp": "ab",
+            "code": "629104150024",
+            "price": 700,
+            "color": "كحلي",
+            "photo": "",
+            "ts": 1796299200000,
+            "sizes": [
+              {
+                "s": "XL",
+                "t": "size",
+                "q": 0
+              }
+            ]
+          }
+        },
+        {
+          "id": "it-jeans",
+          "data": {
+            "name": "بنطلون جينز",
+            "cat": "بناطيل",
+            "loc": "ب",
+            "grp": "ab",
+            "code": "629104150022",
+            "price": 450,
+            "color": "",
+            "photo": "",
+            "ts": 1795521600000,
+            "sizes": [
+              {
+                "s": "40",
+                "t": "size",
+                "q": 0
+              },
+              {
+                "s": "42",
+                "t": "size",
+                "q": 4
+              }
+            ]
+          }
+        },
+        {
+          "id": "it-kid",
+          "data": {
+            "name": "طقم أطفال",
+            "cat": "أطفال",
+            "loc": "ج",
+            "grp": "kg",
+            "code": "629104150023",
+            "price": 180,
+            "color": "وردي",
+            "photo": "",
+            "ts": 1796040000000,
+            "sizes": [
+              {
+                "s": "4",
+                "t": "age",
+                "q": 3
+              }
+            ]
+          }
+        },
+        {
+          "id": "it-tee",
+          "data": {
+            "name": "تيشيرت قطن",
+            "cat": "تيشيرتات",
+            "loc": "أ",
+            "grp": "ab",
+            "code": "629104150021",
+            "price": 250,
+            "color": "أبيض,أسود",
+            "photo": "",
+            "ts": 1795348800000,
+            "sizes": [
+              {
+                "s": "M",
+                "t": "size",
+                "q": 4,
+                "cq": [
+                  {
+                    "c": "أبيض",
+                    "q": 2,
+                    "pr": 250
+                  },
+                  {
+                    "c": "أسود",
+                    "q": 2,
+                    "pr": 260
+                  }
+                ]
+              },
+              {
+                "s": "L",
+                "t": "size",
+                "q": 2,
+                "cq": [
+                  {
+                    "c": "أبيض",
+                    "q": 2,
+                    "pr": 250
+                  },
+                  {
+                    "c": "أسود",
+                    "q": 0,
+                    "pr": 260
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "sales": [
+        {
+          "id": "s-seed-1",
+          "data": {
+            "itemId": "it-tee",
+            "name": "تيشيرت قطن",
+            "color": "أبيض",
+            "code": "629104150021",
+            "size": "M",
+            "st": "size",
+            "list": 250,
+            "price": 250,
+            "oid": "o-seed-1",
+            "ts": 1797069600000,
+            "pay": "cash"
+          }
+        },
+        {
+          "id": "s-seed-2",
+          "data": {
+            "itemId": "it-tee",
+            "name": "تيشيرت قطن",
+            "color": "أسود",
+            "code": "629104150021",
+            "size": "L",
+            "st": "size",
+            "list": 260,
+            "price": 250,
+            "oid": "o-seed-1",
+            "ts": 1797069600001,
+            "pay": "cash"
+          }
+        },
+        {
+          "id": "s-seed-3",
+          "data": {
+            "itemId": "it-jeans",
+            "name": "بنطلون جينز",
+            "color": "",
+            "code": "629104150022",
+            "size": "42",
+            "st": "size",
+            "list": 450,
+            "price": 400,
+            "oid": "o-seed-2",
+            "ts": 1797073200000,
+            "pay": "split",
+            "wal": 100,
+            "cname": "محمد",
+            "cphone": "01000000000"
+          }
+        },
+        {
+          "id": "s-seed-4",
+          "data": {
+            "itemId": "it-kid",
+            "name": "طقم أطفال",
+            "color": "وردي",
+            "code": "629104150023",
+            "size": "4",
+            "st": "age",
+            "list": 180,
+            "price": 180,
+            "oid": "o-seed-3",
+            "ts": 1797074400000,
+            "pay": "wallet",
+            "ret": 1797075000000,
+            "refund": 180
+          }
+        },
+        {
+          "id": "id1",
+          "data": {
+            "itemId": "it-tee",
+            "name": "تيشيرت قطن",
+            "color": "أبيض",
+            "code": "629104150021",
+            "size": "M",
+            "st": "size",
+            "list": 250,
+            "price": 200,
+            "oid": "id2",
+            "ts": 1797076800000,
+            "pay": "cash"
+          }
+        }
+      ],
+      "stock": [
+        {
+          "id": "stk-1",
+          "data": {
+            "photo": "",
+            "photos": [],
+            "note": "تيشيرت قطن",
+            "ts": 1796644800000,
+            "itemId": "it-x1",
+            "item": {
+              "name": "تيشيرت قطن",
+              "code": "629104150099",
+              "cat": "تيشيرتات",
+              "loc": "أ",
+              "price": 250,
+              "color": "أبيض",
+              "sizes": [
+                {
+                  "s": "M",
+                  "t": "size",
+                  "q": 2
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "stk-2",
+          "data": {
+            "photo": "",
+            "photos": [],
+            "note": "كرتونة من غير تفاصيل",
+            "code": "629104150098",
+            "ts": 1796731200000
+          }
+        }
+      ],
+      "days": [
+        {
+          "id": "d-closed",
+          "data": {
+            "open": 1796979600000,
+            "openCash": 300,
+            "close": 1797019200000,
+            "closeCash": 900,
+            "sum": 1200,
+            "rtn": 0,
+            "net": 1200,
+            "orders": 2,
+            "pieces": 3,
+            "disc": 0,
+            "cash": 700,
+            "wallet": 500
+          }
+        },
+        {
+          "id": "d-open",
+          "data": {
+            "open": 1797066000000,
+            "openCash": 500,
+            "close": 0
+          }
+        }
+      ],
+      "expenses": [
+        {
+          "id": "ex-seed-1",
+          "data": {
+            "ts": 1797069600000,
+            "amount": 120,
+            "cat": "نظافة",
+            "note": "صابون ومياه"
+          }
+        }
+      ],
+      "cfg": [
+        {
+          "id": "backup",
+          "data": {
+            "ts": 1796212800000
+          }
+        },
+        {
+          "id": "lists",
+          "data": {
+            "locs": [
+              "د"
+            ],
+            "grps": [
+              {
+                "k": "xx",
+                "n": "قسم جديد"
+              }
+            ],
+            "hg": [],
+            "hl": [],
+            "gn": {},
+            "sz": [
+              "S",
+              "M",
+              "L",
+              "XL",
+              "XXL"
+            ]
+          }
+        },
+        {
+          "id": "theme",
+          "data": {
+            "m": "dark"
+          }
+        }
+      ],
+      "users": [
+        {
+          "id": "uid-test-owner",
+          "data": {
+            "role": "admin",
+            "email": "owner@example.com"
+          }
+        }
+      ]
+    },
+    "toast": "اتباع 1 قطعة بإجمالي 200 ج"
+  },
+  "return-one-piece": {
+    "writes": [
+      {
+        "c": "sales",
+        "id": "s-seed-1",
+        "op": "update",
+        "data": {
+          "ret": 1797076800000,
+          "refund": 250
+        }
+      },
+      {
+        "c": "items",
+        "id": "it-tee",
+        "op": "update",
+        "data": {
+          "sizes": [
+            {
+              "s": "M",
+              "t": "size",
+              "q": 6,
+              "cq": [
+                {
+                  "c": "أبيض",
+                  "q": 4,
+                  "pr": 250
+                },
+                {
+                  "c": "أسود",
+                  "q": 2,
+                  "pr": 260
+                }
+              ]
+            },
+            {
+              "s": "L",
+              "t": "size",
+              "q": 2,
+              "cq": [
+                {
+                  "c": "أبيض",
+                  "q": 2,
+                  "pr": 250
+                },
+                {
+                  "c": "أسود",
+                  "q": 0,
+                  "pr": 260
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "state": {
+      "items": [
+        {
+          "id": "it-jacket",
+          "data": {
+            "name": "جاكيت شتوي",
+            "cat": "جواكت",
+            "loc": "أ",
+            "grp": "ab",
+            "code": "629104150024",
+            "price": 700,
+            "color": "كحلي",
+            "photo": "",
+            "ts": 1796299200000,
+            "sizes": [
+              {
+                "s": "XL",
+                "t": "size",
+                "q": 0
+              }
+            ]
+          }
+        },
+        {
+          "id": "it-jeans",
+          "data": {
+            "name": "بنطلون جينز",
+            "cat": "بناطيل",
+            "loc": "ب",
+            "grp": "ab",
+            "code": "629104150022",
+            "price": 450,
+            "color": "",
+            "photo": "",
+            "ts": 1795521600000,
+            "sizes": [
+              {
+                "s": "40",
+                "t": "size",
+                "q": 0
+              },
+              {
+                "s": "42",
+                "t": "size",
+                "q": 4
+              }
+            ]
+          }
+        },
+        {
+          "id": "it-kid",
+          "data": {
+            "name": "طقم أطفال",
+            "cat": "أطفال",
+            "loc": "ج",
+            "grp": "kg",
+            "code": "629104150023",
+            "price": 180,
+            "color": "وردي",
+            "photo": "",
+            "ts": 1796040000000,
+            "sizes": [
+              {
+                "s": "4",
+                "t": "age",
+                "q": 3
+              }
+            ]
+          }
+        },
+        {
+          "id": "it-tee",
+          "data": {
+            "name": "تيشيرت قطن",
+            "cat": "تيشيرتات",
+            "loc": "أ",
+            "grp": "ab",
+            "code": "629104150021",
+            "price": 250,
+            "color": "أبيض,أسود",
+            "photo": "",
+            "ts": 1795348800000,
+            "sizes": [
+              {
+                "s": "M",
+                "t": "size",
+                "q": 6,
+                "cq": [
+                  {
+                    "c": "أبيض",
+                    "q": 4,
+                    "pr": 250
+                  },
+                  {
+                    "c": "أسود",
+                    "q": 2,
+                    "pr": 260
+                  }
+                ]
+              },
+              {
+                "s": "L",
+                "t": "size",
+                "q": 2,
+                "cq": [
+                  {
+                    "c": "أبيض",
+                    "q": 2,
+                    "pr": 250
+                  },
+                  {
+                    "c": "أسود",
+                    "q": 0,
+                    "pr": 260
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "sales": [
+        {
+          "id": "s-seed-1",
+          "data": {
+            "itemId": "it-tee",
+            "name": "تيشيرت قطن",
+            "color": "أبيض",
+            "code": "629104150021",
+            "size": "M",
+            "st": "size",
+            "list": 250,
+            "price": 250,
+            "oid": "o-seed-1",
+            "ts": 1797069600000,
+            "pay": "cash",
+            "ret": 1797076800000,
+            "refund": 250
+          }
+        },
+        {
+          "id": "s-seed-2",
+          "data": {
+            "itemId": "it-tee",
+            "name": "تيشيرت قطن",
+            "color": "أسود",
+            "code": "629104150021",
+            "size": "L",
+            "st": "size",
+            "list": 260,
+            "price": 250,
+            "oid": "o-seed-1",
+            "ts": 1797069600001,
+            "pay": "cash"
+          }
+        },
+        {
+          "id": "s-seed-3",
+          "data": {
+            "itemId": "it-jeans",
+            "name": "بنطلون جينز",
+            "color": "",
+            "code": "629104150022",
+            "size": "42",
+            "st": "size",
+            "list": 450,
+            "price": 400,
+            "oid": "o-seed-2",
+            "ts": 1797073200000,
+            "pay": "split",
+            "wal": 100,
+            "cname": "محمد",
+            "cphone": "01000000000"
+          }
+        },
+        {
+          "id": "s-seed-4",
+          "data": {
+            "itemId": "it-kid",
+            "name": "طقم أطفال",
+            "color": "وردي",
+            "code": "629104150023",
+            "size": "4",
+            "st": "age",
+            "list": 180,
+            "price": 180,
+            "oid": "o-seed-3",
+            "ts": 1797074400000,
+            "pay": "wallet",
+            "ret": 1797075000000,
+            "refund": 180
+          }
+        }
+      ],
+      "stock": [
+        {
+          "id": "stk-1",
+          "data": {
+            "photo": "",
+            "photos": [],
+            "note": "تيشيرت قطن",
+            "ts": 1796644800000,
+            "itemId": "it-x1",
+            "item": {
+              "name": "تيشيرت قطن",
+              "code": "629104150099",
+              "cat": "تيشيرتات",
+              "loc": "أ",
+              "price": 250,
+              "color": "أبيض",
+              "sizes": [
+                {
+                  "s": "M",
+                  "t": "size",
+                  "q": 2
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "stk-2",
+          "data": {
+            "photo": "",
+            "photos": [],
+            "note": "كرتونة من غير تفاصيل",
+            "code": "629104150098",
+            "ts": 1796731200000
+          }
+        }
+      ],
+      "days": [
+        {
+          "id": "d-closed",
+          "data": {
+            "open": 1796979600000,
+            "openCash": 300,
+            "close": 1797019200000,
+            "closeCash": 900,
+            "sum": 1200,
+            "rtn": 0,
+            "net": 1200,
+            "orders": 2,
+            "pieces": 3,
+            "disc": 0,
+            "cash": 700,
+            "wallet": 500
+          }
+        },
+        {
+          "id": "d-open",
+          "data": {
+            "open": 1797066000000,
+            "openCash": 500,
+            "close": 0
+          }
+        }
+      ],
+      "expenses": [
+        {
+          "id": "ex-seed-1",
+          "data": {
+            "ts": 1797069600000,
+            "amount": 120,
+            "cat": "نظافة",
+            "note": "صابون ومياه"
+          }
+        }
+      ],
+      "cfg": [
+        {
+          "id": "backup",
+          "data": {
+            "ts": 1796212800000
+          }
+        },
+        {
+          "id": "lists",
+          "data": {
+            "locs": [
+              "د"
+            ],
+            "grps": [
+              {
+                "k": "xx",
+                "n": "قسم جديد"
+              }
+            ],
+            "hg": [],
+            "hl": [],
+            "gn": {},
+            "sz": [
+              "S",
+              "M",
+              "L",
+              "XL",
+              "XXL"
+            ]
+          }
+        },
+        {
+          "id": "theme",
+          "data": {
+            "m": "dark"
+          }
+        }
+      ],
+      "users": [
+        {
+          "id": "uid-test-owner",
+          "data": {
+            "role": "admin",
+            "email": "owner@example.com"
+          }
+        }
+      ]
+    },
+    "toast": "اتسجل المرتجع وخُصم 250 ج"
+  },
+  "close-day": {
+    "writes": [
+      {
+        "c": "days",
+        "id": "d-open",
+        "op": "update",
+        "data": {
+          "close": 1797076800000,
+          "closeCash": 1500,
+          "sum": 1080,
+          "rtn": 180,
+          "net": 900,
+          "orders": 3,
+          "pieces": 3,
+          "disc": 60,
+          "cash": 800,
+          "wallet": 100
+        }
+      }
+    ],
+    "state": {
+      "items": [
+        {
+          "id": "it-jacket",
+          "data": {
+            "name": "جاكيت شتوي",
+            "cat": "جواكت",
+            "loc": "أ",
+            "grp": "ab",
+            "code": "629104150024",
+            "price": 700,
+            "color": "كحلي",
+            "photo": "",
+            "ts": 1796299200000,
+            "sizes": [
+              {
+                "s": "XL",
+                "t": "size",
+                "q": 0
+              }
+            ]
+          }
+        },
+        {
+          "id": "it-jeans",
+          "data": {
+            "name": "بنطلون جينز",
+            "cat": "بناطيل",
+            "loc": "ب",
+            "grp": "ab",
+            "code": "629104150022",
+            "price": 450,
+            "color": "",
+            "photo": "",
+            "ts": 1795521600000,
+            "sizes": [
+              {
+                "s": "40",
+                "t": "size",
+                "q": 0
+              },
+              {
+                "s": "42",
+                "t": "size",
+                "q": 4
+              }
+            ]
+          }
+        },
+        {
+          "id": "it-kid",
+          "data": {
+            "name": "طقم أطفال",
+            "cat": "أطفال",
+            "loc": "ج",
+            "grp": "kg",
+            "code": "629104150023",
+            "price": 180,
+            "color": "وردي",
+            "photo": "",
+            "ts": 1796040000000,
+            "sizes": [
+              {
+                "s": "4",
+                "t": "age",
+                "q": 3
+              }
+            ]
+          }
+        },
+        {
+          "id": "it-tee",
+          "data": {
+            "name": "تيشيرت قطن",
+            "cat": "تيشيرتات",
+            "loc": "أ",
+            "grp": "ab",
+            "code": "629104150021",
+            "price": 250,
+            "color": "أبيض,أسود",
+            "photo": "",
+            "ts": 1795348800000,
+            "sizes": [
+              {
+                "s": "M",
+                "t": "size",
+                "q": 5,
+                "cq": [
+                  {
+                    "c": "أبيض",
+                    "q": 3,
+                    "pr": 250
+                  },
+                  {
+                    "c": "أسود",
+                    "q": 2,
+                    "pr": 260
+                  }
+                ]
+              },
+              {
+                "s": "L",
+                "t": "size",
+                "q": 2,
+                "cq": [
+                  {
+                    "c": "أبيض",
+                    "q": 2,
+                    "pr": 250
+                  },
+                  {
+                    "c": "أسود",
+                    "q": 0,
+                    "pr": 260
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "sales": [
+        {
+          "id": "s-seed-1",
+          "data": {
+            "itemId": "it-tee",
+            "name": "تيشيرت قطن",
+            "color": "أبيض",
+            "code": "629104150021",
+            "size": "M",
+            "st": "size",
+            "list": 250,
+            "price": 250,
+            "oid": "o-seed-1",
+            "ts": 1797069600000,
+            "pay": "cash"
+          }
+        },
+        {
+          "id": "s-seed-2",
+          "data": {
+            "itemId": "it-tee",
+            "name": "تيشيرت قطن",
+            "color": "أسود",
+            "code": "629104150021",
+            "size": "L",
+            "st": "size",
+            "list": 260,
+            "price": 250,
+            "oid": "o-seed-1",
+            "ts": 1797069600001,
+            "pay": "cash"
+          }
+        },
+        {
+          "id": "s-seed-3",
+          "data": {
+            "itemId": "it-jeans",
+            "name": "بنطلون جينز",
+            "color": "",
+            "code": "629104150022",
+            "size": "42",
+            "st": "size",
+            "list": 450,
+            "price": 400,
+            "oid": "o-seed-2",
+            "ts": 1797073200000,
+            "pay": "split",
+            "wal": 100,
+            "cname": "محمد",
+            "cphone": "01000000000"
+          }
+        },
+        {
+          "id": "s-seed-4",
+          "data": {
+            "itemId": "it-kid",
+            "name": "طقم أطفال",
+            "color": "وردي",
+            "code": "629104150023",
+            "size": "4",
+            "st": "age",
+            "list": 180,
+            "price": 180,
+            "oid": "o-seed-3",
+            "ts": 1797074400000,
+            "pay": "wallet",
+            "ret": 1797075000000,
+            "refund": 180
+          }
+        }
+      ],
+      "stock": [
+        {
+          "id": "stk-1",
+          "data": {
+            "photo": "",
+            "photos": [],
+            "note": "تيشيرت قطن",
+            "ts": 1796644800000,
+            "itemId": "it-x1",
+            "item": {
+              "name": "تيشيرت قطن",
+              "code": "629104150099",
+              "cat": "تيشيرتات",
+              "loc": "أ",
+              "price": 250,
+              "color": "أبيض",
+              "sizes": [
+                {
+                  "s": "M",
+                  "t": "size",
+                  "q": 2
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "stk-2",
+          "data": {
+            "photo": "",
+            "photos": [],
+            "note": "كرتونة من غير تفاصيل",
+            "code": "629104150098",
+            "ts": 1796731200000
+          }
+        }
+      ],
+      "days": [
+        {
+          "id": "d-closed",
+          "data": {
+            "open": 1796979600000,
+            "openCash": 300,
+            "close": 1797019200000,
+            "closeCash": 900,
+            "sum": 1200,
+            "rtn": 0,
+            "net": 1200,
+            "orders": 2,
+            "pieces": 3,
+            "disc": 0,
+            "cash": 700,
+            "wallet": 500
+          }
+        },
+        {
+          "id": "d-open",
+          "data": {
+            "open": 1797066000000,
+            "openCash": 500,
+            "close": 1797076800000,
+            "closeCash": 1500,
+            "sum": 1080,
+            "rtn": 180,
+            "net": 900,
+            "orders": 3,
+            "pieces": 3,
+            "disc": 60,
+            "cash": 800,
+            "wallet": 100
+          }
+        }
+      ],
+      "expenses": [
+        {
+          "id": "ex-seed-1",
+          "data": {
+            "ts": 1797069600000,
+            "amount": 120,
+            "cat": "نظافة",
+            "note": "صابون ومياه"
+          }
+        }
+      ],
+      "cfg": [
+        {
+          "id": "backup",
+          "data": {
+            "ts": 1796212800000
+          }
+        },
+        {
+          "id": "lists",
+          "data": {
+            "locs": [
+              "د"
+            ],
+            "grps": [
+              {
+                "k": "xx",
+                "n": "قسم جديد"
+              }
+            ],
+            "hg": [],
+            "hl": [],
+            "gn": {},
+            "sz": [
+              "S",
+              "M",
+              "L",
+              "XL",
+              "XXL"
+            ]
+          }
+        },
+        {
+          "id": "theme",
+          "data": {
+            "m": "dark"
+          }
+        }
+      ],
+      "users": [
+        {
+          "id": "uid-test-owner",
+          "data": {
+            "role": "admin",
+            "email": "owner@example.com"
+          }
+        }
+      ]
+    },
+    "toast": "اتقفل اليوم"
+  },
+  "scan-barcode-then-sell": {
+    "order": 1,
+    "writes": [
+      {
+        "c": "sales",
+        "id": "id1",
+        "op": "set",
+        "data": {
+          "itemId": "it-tee",
+          "name": "تيشيرت قطن",
+          "color": "أسود",
+          "code": "629104150021",
+          "size": "M",
+          "st": "size",
+          "list": 260,
+          "price": 260,
+          "oid": "id2",
+          "ts": 1797076800000,
+          "pay": "cash"
+        }
+      },
+      {
+        "c": "items",
+        "id": "it-tee",
+        "op": "update",
+        "data": {
+          "sizes": [
+            {
+              "s": "M",
+              "t": "size",
+              "q": 4,
+              "cq": [
+                {
+                  "c": "أبيض",
+                  "q": 3,
+                  "pr": 250
+                },
+                {
+                  "c": "أسود",
+                  "q": 1,
+                  "pr": 260
+                }
+              ]
+            },
+            {
+              "s": "L",
+              "t": "size",
+              "q": 2,
+              "cq": [
+                {
+                  "c": "أبيض",
+                  "q": 2,
+                  "pr": 250
+                },
+                {
+                  "c": "أسود",
+                  "q": 0,
+                  "pr": 260
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "state": {
+      "items": [
+        {
+          "id": "it-jacket",
+          "data": {
+            "name": "جاكيت شتوي",
+            "cat": "جواكت",
+            "loc": "أ",
+            "grp": "ab",
+            "code": "629104150024",
+            "price": 700,
+            "color": "كحلي",
+            "photo": "",
+            "ts": 1796299200000,
+            "sizes": [
+              {
+                "s": "XL",
+                "t": "size",
+                "q": 0
+              }
+            ]
+          }
+        },
+        {
+          "id": "it-jeans",
+          "data": {
+            "name": "بنطلون جينز",
+            "cat": "بناطيل",
+            "loc": "ب",
+            "grp": "ab",
+            "code": "629104150022",
+            "price": 450,
+            "color": "",
+            "photo": "",
+            "ts": 1795521600000,
+            "sizes": [
+              {
+                "s": "40",
+                "t": "size",
+                "q": 0
+              },
+              {
+                "s": "42",
+                "t": "size",
+                "q": 4
+              }
+            ]
+          }
+        },
+        {
+          "id": "it-kid",
+          "data": {
+            "name": "طقم أطفال",
+            "cat": "أطفال",
+            "loc": "ج",
+            "grp": "kg",
+            "code": "629104150023",
+            "price": 180,
+            "color": "وردي",
+            "photo": "",
+            "ts": 1796040000000,
+            "sizes": [
+              {
+                "s": "4",
+                "t": "age",
+                "q": 3
+              }
+            ]
+          }
+        },
+        {
+          "id": "it-tee",
+          "data": {
+            "name": "تيشيرت قطن",
+            "cat": "تيشيرتات",
+            "loc": "أ",
+            "grp": "ab",
+            "code": "629104150021",
+            "price": 250,
+            "color": "أبيض,أسود",
+            "photo": "",
+            "ts": 1795348800000,
+            "sizes": [
+              {
+                "s": "M",
+                "t": "size",
+                "q": 4,
+                "cq": [
+                  {
+                    "c": "أبيض",
+                    "q": 3,
+                    "pr": 250
+                  },
+                  {
+                    "c": "أسود",
+                    "q": 1,
+                    "pr": 260
+                  }
+                ]
+              },
+              {
+                "s": "L",
+                "t": "size",
+                "q": 2,
+                "cq": [
+                  {
+                    "c": "أبيض",
+                    "q": 2,
+                    "pr": 250
+                  },
+                  {
+                    "c": "أسود",
+                    "q": 0,
+                    "pr": 260
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "sales": [
+        {
+          "id": "s-seed-1",
+          "data": {
+            "itemId": "it-tee",
+            "name": "تيشيرت قطن",
+            "color": "أبيض",
+            "code": "629104150021",
+            "size": "M",
+            "st": "size",
+            "list": 250,
+            "price": 250,
+            "oid": "o-seed-1",
+            "ts": 1797069600000,
+            "pay": "cash"
+          }
+        },
+        {
+          "id": "s-seed-2",
+          "data": {
+            "itemId": "it-tee",
+            "name": "تيشيرت قطن",
+            "color": "أسود",
+            "code": "629104150021",
+            "size": "L",
+            "st": "size",
+            "list": 260,
+            "price": 250,
+            "oid": "o-seed-1",
+            "ts": 1797069600001,
+            "pay": "cash"
+          }
+        },
+        {
+          "id": "s-seed-3",
+          "data": {
+            "itemId": "it-jeans",
+            "name": "بنطلون جينز",
+            "color": "",
+            "code": "629104150022",
+            "size": "42",
+            "st": "size",
+            "list": 450,
+            "price": 400,
+            "oid": "o-seed-2",
+            "ts": 1797073200000,
+            "pay": "split",
+            "wal": 100,
+            "cname": "محمد",
+            "cphone": "01000000000"
+          }
+        },
+        {
+          "id": "s-seed-4",
+          "data": {
+            "itemId": "it-kid",
+            "name": "طقم أطفال",
+            "color": "وردي",
+            "code": "629104150023",
+            "size": "4",
+            "st": "age",
+            "list": 180,
+            "price": 180,
+            "oid": "o-seed-3",
+            "ts": 1797074400000,
+            "pay": "wallet",
+            "ret": 1797075000000,
+            "refund": 180
+          }
+        },
+        {
+          "id": "id1",
+          "data": {
+            "itemId": "it-tee",
+            "name": "تيشيرت قطن",
+            "color": "أسود",
+            "code": "629104150021",
+            "size": "M",
+            "st": "size",
+            "list": 260,
+            "price": 260,
+            "oid": "id2",
+            "ts": 1797076800000,
+            "pay": "cash"
+          }
+        }
+      ],
+      "stock": [
+        {
+          "id": "stk-1",
+          "data": {
+            "photo": "",
+            "photos": [],
+            "note": "تيشيرت قطن",
+            "ts": 1796644800000,
+            "itemId": "it-x1",
+            "item": {
+              "name": "تيشيرت قطن",
+              "code": "629104150099",
+              "cat": "تيشيرتات",
+              "loc": "أ",
+              "price": 250,
+              "color": "أبيض",
+              "sizes": [
+                {
+                  "s": "M",
+                  "t": "size",
+                  "q": 2
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "stk-2",
+          "data": {
+            "photo": "",
+            "photos": [],
+            "note": "كرتونة من غير تفاصيل",
+            "code": "629104150098",
+            "ts": 1796731200000
+          }
+        }
+      ],
+      "days": [
+        {
+          "id": "d-closed",
+          "data": {
+            "open": 1796979600000,
+            "openCash": 300,
+            "close": 1797019200000,
+            "closeCash": 900,
+            "sum": 1200,
+            "rtn": 0,
+            "net": 1200,
+            "orders": 2,
+            "pieces": 3,
+            "disc": 0,
+            "cash": 700,
+            "wallet": 500
+          }
+        },
+        {
+          "id": "d-open",
+          "data": {
+            "open": 1797066000000,
+            "openCash": 500,
+            "close": 0
+          }
+        }
+      ],
+      "expenses": [
+        {
+          "id": "ex-seed-1",
+          "data": {
+            "ts": 1797069600000,
+            "amount": 120,
+            "cat": "نظافة",
+            "note": "صابون ومياه"
+          }
+        }
+      ],
+      "cfg": [
+        {
+          "id": "backup",
+          "data": {
+            "ts": 1796212800000
+          }
+        },
+        {
+          "id": "lists",
+          "data": {
+            "locs": [
+              "د"
+            ],
+            "grps": [
+              {
+                "k": "xx",
+                "n": "قسم جديد"
+              }
+            ],
+            "hg": [],
+            "hl": [],
+            "gn": {},
+            "sz": [
+              "S",
+              "M",
+              "L",
+              "XL",
+              "XXL"
+            ]
+          }
+        },
+        {
+          "id": "theme",
+          "data": {
+            "m": "dark"
+          }
+        }
+      ],
+      "users": [
+        {
+          "id": "uid-test-owner",
+          "data": {
+            "role": "admin",
+            "email": "owner@example.com"
+          }
+        }
+      ]
+    },
+    "toast": "اتباع 1 قطعة بإجمالي 260 ج"
+  },
+  "backup-export": {
+    "filename": "jard-almahal-backup-2026-12-12.json",
+    "backup": {
+      "app": "jard-almahal",
+      "v": 2,
+      "ts": 1797076800000,
+      "items": [
+        {
+          "id": "it-tee",
+          "name": "تيشيرت قطن",
+          "cat": "تيشيرتات",
+          "loc": "أ",
+          "grp": "ab",
+          "code": "629104150021",
+          "price": 250,
+          "color": "أبيض,أسود",
+          "photo": "",
+          "ts": 1795348800000,
+          "sizes": [
+            {
+              "s": "M",
+              "t": "size",
+              "q": 5,
+              "cq": [
+                {
+                  "c": "أبيض",
+                  "q": 3,
+                  "pr": 250
+                },
+                {
+                  "c": "أسود",
+                  "q": 2,
+                  "pr": 260
+                }
+              ]
+            },
+            {
+              "s": "L",
+              "t": "size",
+              "q": 2,
+              "cq": [
+                {
+                  "c": "أبيض",
+                  "q": 2,
+                  "pr": 250
+                },
+                {
+                  "c": "أسود",
+                  "q": 0,
+                  "pr": 260
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "it-jeans",
+          "name": "بنطلون جينز",
+          "cat": "بناطيل",
+          "loc": "ب",
+          "grp": "ab",
+          "code": "629104150022",
+          "price": 450,
+          "color": "",
+          "photo": "",
+          "ts": 1795521600000,
+          "sizes": [
+            {
+              "s": "40",
+              "t": "size",
+              "q": 0
+            },
+            {
+              "s": "42",
+              "t": "size",
+              "q": 4
+            }
+          ]
+        },
+        {
+          "id": "it-kid",
+          "name": "طقم أطفال",
+          "cat": "أطفال",
+          "loc": "ج",
+          "grp": "kg",
+          "code": "629104150023",
+          "price": 180,
+          "color": "وردي",
+          "photo": "",
+          "ts": 1796040000000,
+          "sizes": [
+            {
+              "s": "4",
+              "t": "age",
+              "q": 3
+            }
+          ]
+        },
+        {
+          "id": "it-jacket",
+          "name": "جاكيت شتوي",
+          "cat": "جواكت",
+          "loc": "أ",
+          "grp": "ab",
+          "code": "629104150024",
+          "price": 700,
+          "color": "كحلي",
+          "photo": "",
+          "ts": 1796299200000,
+          "sizes": [
+            {
+              "s": "XL",
+              "t": "size",
+              "q": 0
+            }
+          ]
+        }
+      ],
+      "sales": [
+        {
+          "id": "s-seed-4",
+          "itemId": "it-kid",
+          "name": "طقم أطفال",
+          "color": "وردي",
+          "code": "629104150023",
+          "size": "4",
+          "st": "age",
+          "list": 180,
+          "price": 180,
+          "oid": "o-seed-3",
+          "ts": 1797074400000,
+          "pay": "wallet",
+          "ret": 1797075000000,
+          "refund": 180
+        },
+        {
+          "id": "s-seed-3",
+          "itemId": "it-jeans",
+          "name": "بنطلون جينز",
+          "color": "",
+          "code": "629104150022",
+          "size": "42",
+          "st": "size",
+          "list": 450,
+          "price": 400,
+          "oid": "o-seed-2",
+          "ts": 1797073200000,
+          "pay": "split",
+          "wal": 100,
+          "cname": "محمد",
+          "cphone": "01000000000"
+        },
+        {
+          "id": "s-seed-2",
+          "itemId": "it-tee",
+          "name": "تيشيرت قطن",
+          "color": "أسود",
+          "code": "629104150021",
+          "size": "L",
+          "st": "size",
+          "list": 260,
+          "price": 250,
+          "oid": "o-seed-1",
+          "ts": 1797069600001,
+          "pay": "cash"
+        },
+        {
+          "id": "s-seed-1",
+          "itemId": "it-tee",
+          "name": "تيشيرت قطن",
+          "color": "أبيض",
+          "code": "629104150021",
+          "size": "M",
+          "st": "size",
+          "list": 250,
+          "price": 250,
+          "oid": "o-seed-1",
+          "ts": 1797069600000,
+          "pay": "cash"
+        }
+      ],
+      "stock": [
+        {
+          "id": "stk-2",
+          "photo": "",
+          "photos": [],
+          "note": "كرتونة من غير تفاصيل",
+          "code": "629104150098",
+          "ts": 1796731200000
+        },
+        {
+          "id": "stk-1",
+          "photo": "",
+          "photos": [],
+          "note": "تيشيرت قطن",
+          "ts": 1796644800000,
+          "itemId": "it-x1",
+          "item": {
+            "name": "تيشيرت قطن",
+            "code": "629104150099",
+            "cat": "تيشيرتات",
+            "loc": "أ",
+            "price": 250,
+            "color": "أبيض",
+            "sizes": [
+              {
+                "s": "M",
+                "t": "size",
+                "q": 2
+              }
+            ]
+          }
+        }
+      ],
+      "days": [
+        {
+          "id": "d-open",
+          "open": 1797066000000,
+          "openCash": 500,
+          "close": 0
+        },
+        {
+          "id": "d-closed",
+          "open": 1796979600000,
+          "openCash": 300,
+          "close": 1797019200000,
+          "closeCash": 900,
+          "sum": 1200,
+          "rtn": 0,
+          "net": 1200,
+          "orders": 2,
+          "pieces": 3,
+          "disc": 0,
+          "cash": 700,
+          "wallet": 500
+        }
+      ],
+      "expenses": [
+        {
+          "id": "ex-seed-1",
+          "ts": 1797069600000,
+          "amount": 120,
+          "cat": "نظافة",
+          "note": "صابون ومياه"
+        }
+      ],
+      "cfg": [
+        {
+          "id": "lists",
+          "locs": [
+            "د"
+          ],
+          "grps": [
+            {
+              "k": "xx",
+              "n": "قسم جديد"
+            }
+          ],
+          "hg": [],
+          "hl": [],
+          "gn": {},
+          "sz": [
+            "S",
+            "M",
+            "L",
+            "XL",
+            "XXL"
+          ]
+        }
+      ],
+      "photos": {}
+    },
+    "writes": [
+      {
+        "c": "cfg",
+        "id": "backup",
+        "op": "set",
+        "data": {
+          "ts": 1797076800000
+        }
+      }
+    ],
+    "state": {
+      "items": [
+        {
+          "id": "it-jacket",
+          "data": {
+            "name": "جاكيت شتوي",
+            "cat": "جواكت",
+            "loc": "أ",
+            "grp": "ab",
+            "code": "629104150024",
+            "price": 700,
+            "color": "كحلي",
+            "photo": "",
+            "ts": 1796299200000,
+            "sizes": [
+              {
+                "s": "XL",
+                "t": "size",
+                "q": 0
+              }
+            ]
+          }
+        },
+        {
+          "id": "it-jeans",
+          "data": {
+            "name": "بنطلون جينز",
+            "cat": "بناطيل",
+            "loc": "ب",
+            "grp": "ab",
+            "code": "629104150022",
+            "price": 450,
+            "color": "",
+            "photo": "",
+            "ts": 1795521600000,
+            "sizes": [
+              {
+                "s": "40",
+                "t": "size",
+                "q": 0
+              },
+              {
+                "s": "42",
+                "t": "size",
+                "q": 4
+              }
+            ]
+          }
+        },
+        {
+          "id": "it-kid",
+          "data": {
+            "name": "طقم أطفال",
+            "cat": "أطفال",
+            "loc": "ج",
+            "grp": "kg",
+            "code": "629104150023",
+            "price": 180,
+            "color": "وردي",
+            "photo": "",
+            "ts": 1796040000000,
+            "sizes": [
+              {
+                "s": "4",
+                "t": "age",
+                "q": 3
+              }
+            ]
+          }
+        },
+        {
+          "id": "it-tee",
+          "data": {
+            "name": "تيشيرت قطن",
+            "cat": "تيشيرتات",
+            "loc": "أ",
+            "grp": "ab",
+            "code": "629104150021",
+            "price": 250,
+            "color": "أبيض,أسود",
+            "photo": "",
+            "ts": 1795348800000,
+            "sizes": [
+              {
+                "s": "M",
+                "t": "size",
+                "q": 5,
+                "cq": [
+                  {
+                    "c": "أبيض",
+                    "q": 3,
+                    "pr": 250
+                  },
+                  {
+                    "c": "أسود",
+                    "q": 2,
+                    "pr": 260
+                  }
+                ]
+              },
+              {
+                "s": "L",
+                "t": "size",
+                "q": 2,
+                "cq": [
+                  {
+                    "c": "أبيض",
+                    "q": 2,
+                    "pr": 250
+                  },
+                  {
+                    "c": "أسود",
+                    "q": 0,
+                    "pr": 260
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "sales": [
+        {
+          "id": "s-seed-1",
+          "data": {
+            "itemId": "it-tee",
+            "name": "تيشيرت قطن",
+            "color": "أبيض",
+            "code": "629104150021",
+            "size": "M",
+            "st": "size",
+            "list": 250,
+            "price": 250,
+            "oid": "o-seed-1",
+            "ts": 1797069600000,
+            "pay": "cash"
+          }
+        },
+        {
+          "id": "s-seed-2",
+          "data": {
+            "itemId": "it-tee",
+            "name": "تيشيرت قطن",
+            "color": "أسود",
+            "code": "629104150021",
+            "size": "L",
+            "st": "size",
+            "list": 260,
+            "price": 250,
+            "oid": "o-seed-1",
+            "ts": 1797069600001,
+            "pay": "cash"
+          }
+        },
+        {
+          "id": "s-seed-3",
+          "data": {
+            "itemId": "it-jeans",
+            "name": "بنطلون جينز",
+            "color": "",
+            "code": "629104150022",
+            "size": "42",
+            "st": "size",
+            "list": 450,
+            "price": 400,
+            "oid": "o-seed-2",
+            "ts": 1797073200000,
+            "pay": "split",
+            "wal": 100,
+            "cname": "محمد",
+            "cphone": "01000000000"
+          }
+        },
+        {
+          "id": "s-seed-4",
+          "data": {
+            "itemId": "it-kid",
+            "name": "طقم أطفال",
+            "color": "وردي",
+            "code": "629104150023",
+            "size": "4",
+            "st": "age",
+            "list": 180,
+            "price": 180,
+            "oid": "o-seed-3",
+            "ts": 1797074400000,
+            "pay": "wallet",
+            "ret": 1797075000000,
+            "refund": 180
+          }
+        }
+      ],
+      "stock": [
+        {
+          "id": "stk-1",
+          "data": {
+            "photo": "",
+            "photos": [],
+            "note": "تيشيرت قطن",
+            "ts": 1796644800000,
+            "itemId": "it-x1",
+            "item": {
+              "name": "تيشيرت قطن",
+              "code": "629104150099",
+              "cat": "تيشيرتات",
+              "loc": "أ",
+              "price": 250,
+              "color": "أبيض",
+              "sizes": [
+                {
+                  "s": "M",
+                  "t": "size",
+                  "q": 2
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "stk-2",
+          "data": {
+            "photo": "",
+            "photos": [],
+            "note": "كرتونة من غير تفاصيل",
+            "code": "629104150098",
+            "ts": 1796731200000
+          }
+        }
+      ],
+      "days": [
+        {
+          "id": "d-closed",
+          "data": {
+            "open": 1796979600000,
+            "openCash": 300,
+            "close": 1797019200000,
+            "closeCash": 900,
+            "sum": 1200,
+            "rtn": 0,
+            "net": 1200,
+            "orders": 2,
+            "pieces": 3,
+            "disc": 0,
+            "cash": 700,
+            "wallet": 500
+          }
+        },
+        {
+          "id": "d-open",
+          "data": {
+            "open": 1797066000000,
+            "openCash": 500,
+            "close": 0
+          }
+        }
+      ],
+      "expenses": [
+        {
+          "id": "ex-seed-1",
+          "data": {
+            "ts": 1797069600000,
+            "amount": 120,
+            "cat": "نظافة",
+            "note": "صابون ومياه"
+          }
+        }
+      ],
+      "cfg": [
+        {
+          "id": "backup",
+          "data": {
+            "ts": 1797076800000
+          }
+        },
+        {
+          "id": "lists",
+          "data": {
+            "locs": [
+              "د"
+            ],
+            "grps": [
+              {
+                "k": "xx",
+                "n": "قسم جديد"
+              }
+            ],
+            "hg": [],
+            "hl": [],
+            "gn": {},
+            "sz": [
+              "S",
+              "M",
+              "L",
+              "XL",
+              "XXL"
+            ]
+          }
+        },
+        {
+          "id": "theme",
+          "data": {
+            "m": "dark"
+          }
+        }
+      ],
+      "users": [
+        {
+          "id": "uid-test-owner",
+          "data": {
+            "role": "admin",
+            "email": "owner@example.com"
+          }
+        }
+      ]
+    },
+    "toast": "اتحفظت النسخة"
+  },
+  "backup-import": {
+    "writes": [
+      {
+        "c": "items",
+        "id": "it-tee",
+        "op": "set",
+        "data": {
+          "name": "تيشيرت قطن",
+          "cat": "تيشيرتات",
+          "loc": "أ",
+          "grp": "ab",
+          "code": "629104150021",
+          "price": 275,
+          "color": "أبيض,أسود",
+          "photo": "",
+          "ts": 1795348800000,
+          "sizes": [
+            {
+              "s": "M",
+              "t": "size",
+              "q": 5,
+              "cq": [
+                {
+                  "c": "أبيض",
+                  "q": 3,
+                  "pr": 250
+                },
+                {
+                  "c": "أسود",
+                  "q": 2,
+                  "pr": 260
+                }
+              ]
+            },
+            {
+              "s": "L",
+              "t": "size",
+              "q": 2,
+              "cq": [
+                {
+                  "c": "أبيض",
+                  "q": 2,
+                  "pr": 250
+                },
+                {
+                  "c": "أسود",
+                  "q": 0,
+                  "pr": 260
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "c": "items",
+        "id": "it-jeans",
+        "op": "set",
+        "data": {
+          "name": "بنطلون جينز",
+          "cat": "بناطيل",
+          "loc": "ب",
+          "grp": "ab",
+          "code": "629104150022",
+          "price": 450,
+          "color": "",
+          "photo": "",
+          "ts": 1795521600000,
+          "sizes": [
+            {
+              "s": "40",
+              "t": "size",
+              "q": 0
+            },
+            {
+              "s": "42",
+              "t": "size",
+              "q": 4
+            }
+          ]
+        }
+      },
+      {
+        "c": "items",
+        "id": "it-kid",
+        "op": "set",
+        "data": {
+          "name": "طقم أطفال",
+          "cat": "أطفال",
+          "loc": "ج",
+          "grp": "kg",
+          "code": "629104150023",
+          "price": 180,
+          "color": "وردي",
+          "photo": "",
+          "ts": 1796040000000,
+          "sizes": [
+            {
+              "s": "4",
+              "t": "age",
+              "q": 3
+            }
+          ]
+        }
+      },
+      {
+        "c": "items",
+        "id": "it-jacket",
+        "op": "set",
+        "data": {
+          "name": "جاكيت شتوي",
+          "cat": "جواكت",
+          "loc": "أ",
+          "grp": "ab",
+          "code": "629104150024",
+          "price": 700,
+          "color": "كحلي",
+          "photo": "",
+          "ts": 1796299200000,
+          "sizes": [
+            {
+              "s": "XL",
+              "t": "size",
+              "q": 0
+            }
+          ]
+        }
+      },
+      {
+        "c": "sales",
+        "id": "s-seed-1",
+        "op": "set",
+        "data": {
+          "itemId": "it-tee",
+          "name": "تيشيرت قطن",
+          "color": "أبيض",
+          "code": "629104150021",
+          "size": "M",
+          "st": "size",
+          "list": 250,
+          "price": 250,
+          "oid": "o-seed-1",
+          "ts": 1797069600000,
+          "pay": "cash"
+        }
+      },
+      {
+        "c": "sales",
+        "id": "s-seed-2",
+        "op": "set",
+        "data": {
+          "itemId": "it-tee",
+          "name": "تيشيرت قطن",
+          "color": "أسود",
+          "code": "629104150021",
+          "size": "L",
+          "st": "size",
+          "list": 260,
+          "price": 250,
+          "oid": "o-seed-1",
+          "ts": 1797069600001,
+          "pay": "cash"
+        }
+      },
+      {
+        "c": "sales",
+        "id": "s-seed-3",
+        "op": "set",
+        "data": {
+          "itemId": "it-jeans",
+          "name": "بنطلون جينز",
+          "color": "",
+          "code": "629104150022",
+          "size": "42",
+          "st": "size",
+          "list": 450,
+          "price": 400,
+          "oid": "o-seed-2",
+          "ts": 1797073200000,
+          "pay": "split",
+          "wal": 100,
+          "cname": "محمد",
+          "cphone": "01000000000"
+        }
+      },
+      {
+        "c": "sales",
+        "id": "s-seed-4",
+        "op": "set",
+        "data": {
+          "itemId": "it-kid",
+          "name": "طقم أطفال",
+          "color": "وردي",
+          "code": "629104150023",
+          "size": "4",
+          "st": "age",
+          "list": 180,
+          "price": 180,
+          "oid": "o-seed-3",
+          "ts": 1797074400000,
+          "pay": "wallet",
+          "ret": 1797075000000,
+          "refund": 180
+        }
+      },
+      {
+        "c": "sales",
+        "id": "s-import-1",
+        "op": "set",
+        "data": {
+          "itemId": "it-jeans",
+          "name": "بنطلون جينز",
+          "color": "",
+          "code": "629104150022",
+          "size": "42",
+          "st": "size",
+          "list": 450,
+          "price": 430,
+          "oid": "o-import-1",
+          "ts": 1796983200000,
+          "pay": "cash"
+        }
+      },
+      {
+        "c": "stock",
+        "id": "stk-1",
+        "op": "set",
+        "data": {
+          "photo": "",
+          "photos": [],
+          "note": "تيشيرت قطن",
+          "ts": 1796644800000,
+          "itemId": "it-x1",
+          "item": {
+            "name": "تيشيرت قطن",
+            "code": "629104150099",
+            "cat": "تيشيرتات",
+            "loc": "أ",
+            "price": 250,
+            "color": "أبيض",
+            "sizes": [
+              {
+                "s": "M",
+                "t": "size",
+                "q": 2
+              }
+            ]
+          }
+        }
+      },
+      {
+        "c": "stock",
+        "id": "stk-2",
+        "op": "set",
+        "data": {
+          "photo": "",
+          "photos": [],
+          "note": "كرتونة من غير تفاصيل",
+          "code": "629104150098",
+          "ts": 1796731200000
+        }
+      },
+      {
+        "c": "days",
+        "id": "d-open",
+        "op": "set",
+        "data": {
+          "open": 1797066000000,
+          "openCash": 500,
+          "close": 0
+        }
+      },
+      {
+        "c": "days",
+        "id": "d-closed",
+        "op": "set",
+        "data": {
+          "open": 1796979600000,
+          "openCash": 300,
+          "close": 1797019200000,
+          "closeCash": 900,
+          "sum": 1200,
+          "rtn": 0,
+          "net": 1200,
+          "orders": 2,
+          "pieces": 3,
+          "disc": 0,
+          "cash": 700,
+          "wallet": 500
+        }
+      },
+      {
+        "c": "expenses",
+        "id": "ex-seed-1",
+        "op": "set",
+        "data": {
+          "ts": 1797069600000,
+          "amount": 120,
+          "cat": "نظافة",
+          "note": "صابون ومياه"
+        }
+      },
+      {
+        "c": "cfg",
+        "id": "lists",
+        "op": "set",
+        "data": {
+          "locs": [
+            "د"
+          ],
+          "grps": [
+            {
+              "k": "xx",
+              "n": "قسم جديد"
+            }
+          ]
+        }
+      },
+      {
+        "c": "cfg",
+        "id": "theme",
+        "op": "set",
+        "data": {
+          "locs": [
+            "د"
+          ],
+          "grps": [
+            {
+              "k": "xx",
+              "n": "قسم جديد"
+            }
+          ]
+        }
+      },
+      {
+        "c": "cfg",
+        "id": "backup",
+        "op": "set",
+        "data": {
+          "locs": [
+            "د"
+          ],
+          "grps": [
+            {
+              "k": "xx",
+              "n": "قسم جديد"
+            }
+          ]
+        }
+      }
+    ],
+    "state": {
+      "items": [
+        {
+          "id": "it-jacket",
+          "data": {
+            "name": "جاكيت شتوي",
+            "cat": "جواكت",
+            "loc": "أ",
+            "grp": "ab",
+            "code": "629104150024",
+            "price": 700,
+            "color": "كحلي",
+            "photo": "",
+            "ts": 1796299200000,
+            "sizes": [
+              {
+                "s": "XL",
+                "t": "size",
+                "q": 0
+              }
+            ]
+          }
+        },
+        {
+          "id": "it-jeans",
+          "data": {
+            "name": "بنطلون جينز",
+            "cat": "بناطيل",
+            "loc": "ب",
+            "grp": "ab",
+            "code": "629104150022",
+            "price": 450,
+            "color": "",
+            "photo": "",
+            "ts": 1795521600000,
+            "sizes": [
+              {
+                "s": "40",
+                "t": "size",
+                "q": 0
+              },
+              {
+                "s": "42",
+                "t": "size",
+                "q": 4
+              }
+            ]
+          }
+        },
+        {
+          "id": "it-kid",
+          "data": {
+            "name": "طقم أطفال",
+            "cat": "أطفال",
+            "loc": "ج",
+            "grp": "kg",
+            "code": "629104150023",
+            "price": 180,
+            "color": "وردي",
+            "photo": "",
+            "ts": 1796040000000,
+            "sizes": [
+              {
+                "s": "4",
+                "t": "age",
+                "q": 3
+              }
+            ]
+          }
+        },
+        {
+          "id": "it-tee",
+          "data": {
+            "name": "تيشيرت قطن",
+            "cat": "تيشيرتات",
+            "loc": "أ",
+            "grp": "ab",
+            "code": "629104150021",
+            "price": 275,
+            "color": "أبيض,أسود",
+            "photo": "",
+            "ts": 1795348800000,
+            "sizes": [
+              {
+                "s": "M",
+                "t": "size",
+                "q": 5,
+                "cq": [
+                  {
+                    "c": "أبيض",
+                    "q": 3,
+                    "pr": 250
+                  },
+                  {
+                    "c": "أسود",
+                    "q": 2,
+                    "pr": 260
+                  }
+                ]
+              },
+              {
+                "s": "L",
+                "t": "size",
+                "q": 2,
+                "cq": [
+                  {
+                    "c": "أبيض",
+                    "q": 2,
+                    "pr": 250
+                  },
+                  {
+                    "c": "أسود",
+                    "q": 0,
+                    "pr": 260
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "sales": [
+        {
+          "id": "s-import-1",
+          "data": {
+            "itemId": "it-jeans",
+            "name": "بنطلون جينز",
+            "color": "",
+            "code": "629104150022",
+            "size": "42",
+            "st": "size",
+            "list": 450,
+            "price": 430,
+            "oid": "o-import-1",
+            "ts": 1796983200000,
+            "pay": "cash"
+          }
+        },
+        {
+          "id": "s-seed-1",
+          "data": {
+            "itemId": "it-tee",
+            "name": "تيشيرت قطن",
+            "color": "أبيض",
+            "code": "629104150021",
+            "size": "M",
+            "st": "size",
+            "list": 250,
+            "price": 250,
+            "oid": "o-seed-1",
+            "ts": 1797069600000,
+            "pay": "cash"
+          }
+        },
+        {
+          "id": "s-seed-2",
+          "data": {
+            "itemId": "it-tee",
+            "name": "تيشيرت قطن",
+            "color": "أسود",
+            "code": "629104150021",
+            "size": "L",
+            "st": "size",
+            "list": 260,
+            "price": 250,
+            "oid": "o-seed-1",
+            "ts": 1797069600001,
+            "pay": "cash"
+          }
+        },
+        {
+          "id": "s-seed-3",
+          "data": {
+            "itemId": "it-jeans",
+            "name": "بنطلون جينز",
+            "color": "",
+            "code": "629104150022",
+            "size": "42",
+            "st": "size",
+            "list": 450,
+            "price": 400,
+            "oid": "o-seed-2",
+            "ts": 1797073200000,
+            "pay": "split",
+            "wal": 100,
+            "cname": "محمد",
+            "cphone": "01000000000"
+          }
+        },
+        {
+          "id": "s-seed-4",
+          "data": {
+            "itemId": "it-kid",
+            "name": "طقم أطفال",
+            "color": "وردي",
+            "code": "629104150023",
+            "size": "4",
+            "st": "age",
+            "list": 180,
+            "price": 180,
+            "oid": "o-seed-3",
+            "ts": 1797074400000,
+            "pay": "wallet",
+            "ret": 1797075000000,
+            "refund": 180
+          }
+        }
+      ],
+      "stock": [
+        {
+          "id": "stk-1",
+          "data": {
+            "photo": "",
+            "photos": [],
+            "note": "تيشيرت قطن",
+            "ts": 1796644800000,
+            "itemId": "it-x1",
+            "item": {
+              "name": "تيشيرت قطن",
+              "code": "629104150099",
+              "cat": "تيشيرتات",
+              "loc": "أ",
+              "price": 250,
+              "color": "أبيض",
+              "sizes": [
+                {
+                  "s": "M",
+                  "t": "size",
+                  "q": 2
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "stk-2",
+          "data": {
+            "photo": "",
+            "photos": [],
+            "note": "كرتونة من غير تفاصيل",
+            "code": "629104150098",
+            "ts": 1796731200000
+          }
+        }
+      ],
+      "days": [
+        {
+          "id": "d-closed",
+          "data": {
+            "open": 1796979600000,
+            "openCash": 300,
+            "close": 1797019200000,
+            "closeCash": 900,
+            "sum": 1200,
+            "rtn": 0,
+            "net": 1200,
+            "orders": 2,
+            "pieces": 3,
+            "disc": 0,
+            "cash": 700,
+            "wallet": 500
+          }
+        },
+        {
+          "id": "d-open",
+          "data": {
+            "open": 1797066000000,
+            "openCash": 500,
+            "close": 0
+          }
+        }
+      ],
+      "expenses": [
+        {
+          "id": "ex-seed-1",
+          "data": {
+            "ts": 1797069600000,
+            "amount": 120,
+            "cat": "نظافة",
+            "note": "صابون ومياه"
+          }
+        }
+      ],
+      "cfg": [
+        {
+          "id": "backup",
+          "data": {
+            "locs": [
+              "د"
+            ],
+            "grps": [
+              {
+                "k": "xx",
+                "n": "قسم جديد"
+              }
+            ]
+          }
+        },
+        {
+          "id": "lists",
+          "data": {
+            "locs": [
+              "د"
+            ],
+            "grps": [
+              {
+                "k": "xx",
+                "n": "قسم جديد"
+              }
+            ]
+          }
+        },
+        {
+          "id": "theme",
+          "data": {
+            "locs": [
+              "د"
+            ],
+            "grps": [
+              {
+                "k": "xx",
+                "n": "قسم جديد"
+              }
+            ]
+          }
+        }
+      ],
+      "users": [
+        {
+          "id": "uid-test-owner",
+          "data": {
+            "role": "admin",
+            "email": "owner@example.com"
+          }
+        }
+      ]
+    },
+    "toast": "اترجعت النسخة"
+  }
+}

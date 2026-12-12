@@ -6,13 +6,18 @@
   "scripts": {
     "web:sync": "node scripts/sync-web.mjs",
     "android:sync": "npm run web:sync && npx cap sync android",
-    "android:build": "npm run android:sync && cd android && ./gradlew assembleRelease"
+    "android:build": "npm run android:sync && cd android && ./gradlew assembleRelease",
+    "test": "node --test --test-force-exit tests/*.test.mjs",
+    "test:update": "GOLDEN_UPDATE=1 node --test --test-force-exit tests/*.test.mjs"
   },
   "dependencies": {
     "@capacitor/android": "7.6.11",
     "@capacitor/core": "7.6.11"
   },
   "devDependencies": {
-    "@capacitor/cli": "7.6.11"
+    "@capacitor/cli": "7.6.11",
+    "esbuild": "^0.28.2",
+    "jsdom": "^26.1.0",
+    "typescript": "^7.0.2"
   }
 }
