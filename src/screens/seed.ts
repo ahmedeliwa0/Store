@@ -1,3 +1,19 @@
+/* The demo data: the sample pieces the advanced screen can drop into the
+   database, and the one button that clears them again.
+
+   Everything it writes is tagged, so clearing only ever removes what this file
+   made. The role and the toast come in below, and the id helper from the text
+   module. Behaviour is unchanged. */
+
+import { uid } from '../data/text';
+
+export interface SeedDeps {
+  ROLE: () => string;
+  toast: (m: string, undo?: any) => void;
+}
+
+export function createSeed(pg: SeedDeps) {
+
 /* ---------- 19) بيانات تجريبية: صور متولدة في التطبيق + إضافة/مسح آمن ---------- */
 const SEED_TAG='demo-seed-1';
 const SEED_HEX={'أبيض':'#f0f0f0','أسود':'#23232b','رمادي':'#9aa0a6','أزرق':'#2f5fa8','أزرق فاتح':'#6fa8dc',
@@ -83,24 +99,24 @@ function seedAsk(title,body,okText){
   });
 }
 async function seedCreate(){
-  if(ROLE!=='admin')return toast('لصاحب المحل بس');
-  const fs=window.__rawFs&&window.__rawFs();if(!fs)return toast('مفيش اتصال بقاعدة البيانات');
+  if(pg.ROLE()!=='admin')return pg.toast('لصاحب المحل بس');
+  const fs=window.__rawFs&&window.__rawFs();if(!fs)return pg.toast('مفيش اتصال بقاعدة البيانات');
   const yes=await seedAsk('بيانات تجريبية؟','هيتعمل '+SEED_SPEC.length+' قطعة بصور وأسعار وكميات، ومتعلّمة بعلامة خاصة عشان تمسحها لوحدها بعدين.');
   if(!yes)return;
-  toast('جاري إنشاء البيانات…');
+  pg.toast('جاري إنشاء البيانات…');
   let made=0,failed=0;
   for(const sp of SEED_SPEC){
     try{await fs.collection('items').doc(uid('i')).set(seedDoc(sp));made++}catch(e){failed++}
   }
-  if(failed)toast('اتعملت '+made+' قطعة، و'+failed+' فشلت');
-  else toast('اتعملت '+made+' قطعة تجريبية');
+  if(failed)pg.toast('اتعملت '+made+' قطعة، و'+failed+' فشلت');
+  else pg.toast('اتعملت '+made+' قطعة تجريبية');
 }
 async function seedClear(){
-  if(ROLE!=='admin')return toast('لصاحب المحل بس');
-  const fs=window.__rawFs&&window.__rawFs();if(!fs)return toast('مفيش اتصال بقاعدة البيانات');
+  if(pg.ROLE()!=='admin')return pg.toast('لصاحب المحل بس');
+  const fs=window.__rawFs&&window.__rawFs();if(!fs)return pg.toast('مفيش اتصال بقاعدة البيانات');
   let mine=[];
-  try{const s=await fs.collection('items').get();mine=s.docs.filter(d=>(d.data()||{}).seed===SEED_TAG)}catch(e){return toast('مش قادر أقرأ القطع')}
-  if(!mine.length)return toast('مفيش بيانات تجريبية');
+  try{const s=await fs.collection('items').get();mine=s.docs.filter(d=>(d.data()||{}).seed===SEED_TAG)}catch(e){return pg.toast('مش قادر أقرأ القطع')}
+  if(!mine.length)return pg.toast('مفيش بيانات تجريبية');
   const yes=await seedAsk('مسح البيانات التجريبية؟','هيتشال '+mine.length+' قطعة ات عملت من الزرار ده. أي قطعة تانية مش هتتأثر.');
   if(!yes)return;
   let gone=0,failed=0;
@@ -108,7 +124,10 @@ async function seedClear(){
     if((d.data()||{}).seed!==SEED_TAG)continue;
     try{await fs.collection('items').doc(d.id).delete();gone++}catch(e){failed++}
   }
-  if(failed)toast('اتمسحت '+gone+' قطعة، و'+failed+' فشلت');
-  else toast('اتمسحت '+gone+' قطعة تجريبية');
+  if(failed)pg.toast('اتمسحت '+gone+' قطعة، و'+failed+' فشلت');
+  else pg.toast('اتمسحت '+gone+' قطعة تجريبية');
 }
 
+
+  return { seedCreate, seedClear, SEED_TAG };
+}

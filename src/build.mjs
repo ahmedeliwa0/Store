@@ -40,6 +40,7 @@ import { downloadCSV as saveCsv } from './data/download';
 import { startLoginWatch } from './screens/login';
 import { createTools } from './screens/tools';
 import { createBackup } from './screens/backup';
+import { createSeed } from './screens/seed';
 import { payLbl, tlab, bothP, szS, hasAB, szT, szH, cpS, cqGet, cqAdd, avail, rowData, saveSz, coverH, photosOf, gal, colorsOf, lineGroups, lineLabel } from './data/variants';
 import { createStockScreen, mbarReserve, resetStockMode, setStockMode, stockState } from './screens/stock';
 import { createScanner } from './screens/scanner';
@@ -258,6 +259,10 @@ var bkBan = BACKUP.bkBan;
 var doBackup = BACKUP.doBackup;
 var doRestore = BACKUP.doRestore;
 var fixPhotos = BACKUP.fixPhotos;
+/* The demo data the advanced screen can drop in and clear again. */
+var SEED = createSeed({ ROLE: () => ROLE, toast: (m, u) => toast(m, u) });
+var seedCreate = SEED.seedCreate;
+var seedClear = SEED.seedClear;
 var downloadCSV = (name, rows) => saveCsv(name, rows, (m, u) => toast(m, u));
 /* the sign-in watcher: it polls for Firebase itself, so it can start here */
 startLoginWatch();
@@ -297,7 +302,7 @@ Object.assign(window, {
   esc, N, tot, uid, norm, csvEsc, csvDate, csvDay,
   spOf, cstO, lpOf, cqPrGet, r2, dv, alloc, walOf, payTot, splitC,
   payLbl, tlab, bothP, szS, hasAB, szT, szH, cpS, cqGet, cqAdd, avail, rowData, saveSz, coverH, photosOf, gal, colorsOf, lineGroups, lineLabel,
-  downloadCSV, toolsSheet, daysSheet, bkBan, doBackup, doRestore, fixPhotos,
+  downloadCSV, toolsSheet, daysSheet, bkBan, doBackup, doRestore, fixPhotos, seedCreate, seedClear,
   retOrder, retEdit, exOrder, cancelOrder, restock, colSel,
 });
 
