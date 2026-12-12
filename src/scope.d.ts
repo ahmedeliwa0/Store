@@ -106,6 +106,7 @@ declare var dayChips: any;
 /* created by the build head from src/screens/sales.ts */
 declare var APP_VERSION: any;
 declare var SYNC: any;
+declare var FIREBASE: any;
 declare var SALES: any;
 declare var renderSales: any;
 declare var upd: any;
