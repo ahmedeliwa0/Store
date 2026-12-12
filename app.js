@@ -3109,6 +3109,20 @@ function createFirebase(pg) {
   return { start };
 }
 
+// src/data/icons.ts
+var IC = {
+  gear: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+  rcpt: '<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/>',
+  image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
+  cam: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>',
+  moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-2.93 1.41-1.41m11.32-11.32 1.41-1.41M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41"/>',
+  auto: '<circle cx="12" cy="12" r="9"/><path style="fill:currentColor" d="M12 3v18a9 9 0 0 0 0-18Z"/>',
+  arrow: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>'
+};
+var ic = (n2) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n2]}</svg>`;
+var ICONS = { IC, ic };
+
 // src/data/version.ts
 var APP_VER = "3.11";
 
@@ -3507,7 +3521,7 @@ function createSheets(d) {
   const $2 = d.$;
   const esc3 = d.esc;
   const N3 = d.N;
-  const ic2 = d.ic;
+  const ic3 = d.ic;
   const hap2 = d.hap;
   const toast2 = d.toast;
   const uid2 = d.uid;
@@ -3553,7 +3567,7 @@ function createSheets(d) {
     lockS2(1);
     const f = b || close3;
     navPush2(b);
-    $2("#modal").innerHTML = `<div class="ov${fresh ? " ovin" : ""}"><div class="sh${lg ? " lg" : ""}${fresh ? " shin" : ""}"><div class="bkbar"><button class="btn g" id="sback">${ic2("arrow")}رجوع</button></div>${h2}</div></div>`;
+    $2("#modal").innerHTML = `<div class="ov${fresh ? " ovin" : ""}"><div class="sh${lg ? " lg" : ""}${fresh ? " shin" : ""}"><div class="bkbar"><button class="btn g" id="sback">${ic3("arrow")}رجوع</button></div>${h2}</div></div>`;
     $2("#sback").onclick = () => {
       if (typeof stepBack2 === "function" && stepBack2()) return;
       try {
@@ -3675,7 +3689,7 @@ function createSheets(d) {
     const cats = [...new Set(d.items().map((i3) => i3.cat).filter(Boolean))];
     sheet2(`<div class="nm" style="font-size:18px">${ed.stockId ? ed.stockNew ? "قطعة جديدة في المخزون" : "تعديل تفاصيل المخزون" : ed.id ? "تعديل القطعة" : "قطعة جديدة"}</div>
   <div style="display:flex;gap:8px;overflow-x:auto;margin-top:10px">${ed.photos.map((u, i3) => `<div style="position:relative;flex:0 0 84px"><img data-pc="${i3}" src="${esc3(u)}" style="width:84px;height:84px;object-fit:cover;border-radius:10px;border:2px solid ${i3 ? "var(--bd)" : "var(--ac)"}" alt=""><b data-px="${i3}" style="position:absolute;top:2px;right:2px;background:var(--red);color:#fff;border-radius:50%;width:22px;height:22px;text-align:center;line-height:22px;font-size:14px">×</b>${i3 ? "" : '<span class="tag" style="top:auto;bottom:4px;right:4px;left:auto;font-size:11px">الرئيسية</span>'}</div>`).join("")}</div>${ed.photos.length > 1 ? "" : ""}
-  <label>الصورة</label><div style="display:flex;gap:8px"><label class="btn g grow" style="position:relative;margin:0;text-align:center;font-size:16px;color:var(--tx)">${ic2("image")}من المعرض<input id="ef" type="file" accept="image/*" multiple style="position:absolute;inset:0;opacity:0;width:100%;height:100%"></label><label class="btn g grow" style="position:relative;margin:0;text-align:center;font-size:16px;color:var(--tx)">${ic2("cam")}تصوير<input id="ef2" type="file" accept="image/*" capture="environment" style="position:absolute;inset:0;opacity:0;width:100%;height:100%"></label></div>
+  <label>الصورة</label><div style="display:flex;gap:8px"><label class="btn g grow" style="position:relative;margin:0;text-align:center;font-size:16px;color:var(--tx)">${ic3("image")}من المعرض<input id="ef" type="file" accept="image/*" multiple style="position:absolute;inset:0;opacity:0;width:100%;height:100%"></label><label class="btn g grow" style="position:relative;margin:0;text-align:center;font-size:16px;color:var(--tx)">${ic3("cam")}تصوير<input id="ef2" type="file" accept="image/*" capture="environment" style="position:absolute;inset:0;opacity:0;width:100%;height:100%"></label></div>
   <div style="display:flex;gap:8px"><div style="flex:1 1 0;min-width:0"><label>الاسم</label><input id="ec" value="${esc3(ed.cat || ed.name)}" placeholder="بناطيل، تيشيرتات…"></div><div style="flex:1 1 0;min-width:0"><label>الكود</label><div style="display:flex;gap:6px"><input id="ecd" value="${esc3(ed.code || "")}" style="flex:1 1 0;min-width:0"><button type="button" class="btn g" id="escd" aria-label="مسح كود" style="padding:8px 10px">📷</button></div></div></div>
   <label style="display:flex;justify-content:space-between;align-items:center;gap:8px">الألوان <button type="button" class="chip" id="ecqp" style="font-size:12px">${ed.cqP ? "أسعار لكل لون ✓" : "سعر لكل لون"}</button></label><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px">${ed.cols.map((c, i3) => `<span class="chip on">${esc3(c)} <b data-rc="${i3}" style="padding:0 4px">×</b></span>`).join("")}</div>${ed.cols.length === 1 && /\s/.test(ed.cols[0]) ? `<div class="dis" style="margin-bottom:6px">لو "${esc3(ed.cols[0])}" لونين، امسحها (×) وضيف كل لون لوحده.</div>` : ""}<div style="display:flex;gap:8px"><input id="ecl" value="${esc3(ed.cl || "")}" style="flex:0 0 150px;width:150px;min-width:0"><button class="btn g" id="acl" style="white-space:nowrap">+ لون</button></div>
   <div style="display:flex;gap:8px"><div style="flex:1 1 0;min-width:0"><label>سعر البيع (ج)</label><input id="epr" type="number" inputmode="decimal" value="${esc3(ed.price)}"></div><div style="flex:1 1 0;min-width:0"><label>سعر الشراء (ج)</label><input id="ecs" type="number" inputmode="decimal" value="${esc3(ed.cost == null ? "" : ed.cost)}"></div></div><div id="epf" class="sub" style="margin:6px 0 2px;min-height:18px"></div>
@@ -5723,7 +5737,7 @@ var SHEETS = createSheets({
   $: (s3) => $(s3),
   esc: (s3) => esc2(s3),
   N: (n2) => N2(n2),
-  ic: (n2) => ic(n2),
+  ic: (n2) => ic2(n2),
   hap: (n2) => hap(n2),
   toast: (m, u) => toast(m, u),
   uid: (p) => uid(p),
@@ -5978,7 +5992,7 @@ var GALLERY = createGallery({
   colorsOf: (it) => colorsOf(it),
   coverH: (ph) => coverH(ph),
   photosOf: (x) => photosOf(x),
-  ic: (n2) => ic(n2),
+  ic: (n2) => ic2(n2),
   toast: (m, u) => toast(m, u),
   setH: (el, h2, after) => setH(el, h2, after),
   morphGrid: (g, t3, k, b) => morphGrid(g, t3, k, b),
@@ -6038,7 +6052,7 @@ var TOOLS = createTools({
   days: () => days,
   sheet: (h2, b, lg) => sheet(h2, b, lg),
   esc: (s3) => esc2(s3),
-  ic: (n2) => ic(n2),
+  ic: (n2) => ic2(n2),
   dayBar: () => dayBar(),
   THM: () => THM(),
   setTheme: (t3) => setTheme(t3),
@@ -6354,6 +6368,8 @@ var orderRow = SALES.orderRow;
 var profTab = SALES.profTab;
 var fixList = SALES.fixList;
 var dy = SALES.dy;
+var IC2 = ICONS.IC;
+var ic2 = ICONS.ic;
 var FIREBASE = createFirebase({ ready: () => ready });
 var SYNC = createSync({
   state: {
@@ -6626,6 +6642,8 @@ Object.assign(window, {
   dy,
   SYNC,
   FIREBASE,
+  IC: IC2,
+  ic: ic2,
   downloadCSV: downloadCSV2,
   toolsSheet: toolsSheet2,
   daysSheet,
@@ -6679,17 +6697,6 @@ var lastBk = null;
 var payF = "all";
 var LOW = 2;
 var $ = (s3) => document.querySelector(s3);
-var IC = {
-  gear: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
-  rcpt: '<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/>',
-  image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
-  cam: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>',
-  moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
-  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-2.93 1.41-1.41m11.32-11.32 1.41-1.41M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41"/>',
-  auto: '<circle cx="12" cy="12" r="9"/><path style="fill:currentColor" d="M12 3v18a9 9 0 0 0 0-18Z"/>',
-  arrow: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>'
-};
-var ic = (n2) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n2]}</svg>`;
 var LOCS = ["أ", "ب", "ت", "ث", "ج"];
 var GRPS = [["kg", "أطفال بناتي"], ["kb", "أطفال أولادي"], ["ab", "كبار أولادي"], ["ag", "كبار بناتي"]];
 var allLocs = () => [...LOCS.filter((l) => !(cfg.hl || []).includes(l)), ...cfg.locs || []];
@@ -7185,7 +7192,7 @@ function stkAdd() {
   sheet(`<div class="nm" style="font-size:18px">إضافة للمخزون</div>
   <label>إضافة بالكود</label><div style="display:flex;gap:8px"><input id="kc" placeholder="اكتب الكود واضغط إضافة" autocomplete="off" autocapitalize="off" style="flex:1 1 0;min-width:0;width:auto"><input id="kq" type="text" inputmode="numeric" placeholder="العدد" aria-label="العدد (اختياري)" autocomplete="off" style="flex:0 0 68px;width:68px;min-width:0;text-align:center;padding:6px 4px"><button class="btn g" id="ksc" aria-label="مسح كود" style="padding:10px 12px">📷</button><button class="btn" id="kca" style="padding:10px 22px;white-space:nowrap">إضافة</button></div><div id="kcs" class="sub" style="margin:6px 0 4px;min-height:20px"></div>
   ${n2 ? `<div style="display:flex;gap:8px;margin-top:12px"><button class="btn grow" id="sres" style="padding:12px">كمّل الصور اللي اخترتها (${n2})</button><button class="btn r" id="sdis" style="padding:12px">مسح</button></div><div class="sub dprog" style="margin-top:6px"></div>` : ""}
-  <div style="display:flex;gap:8px;margin-top:12px"><label class="btn g grow" style="${ls}">${ic("image")}من المعرض<input id="sf" type="file" accept="image/*" multiple style="${is}"></label><label class="btn g grow" style="${ls}">${ic("cam")}تصوير<input id="sf2" type="file" accept="image/*" capture="environment" style="${is}"></label></div>
+  <div style="display:flex;gap:8px;margin-top:12px"><label class="btn g grow" style="${ls}">${ic2("image")}من المعرض<input id="sf" type="file" accept="image/*" multiple style="${is}"></label><label class="btn g grow" style="${ls}">${ic2("cam")}تصوير<input id="sf2" type="file" accept="image/*" capture="environment" style="${is}"></label></div>
   <button class="btn g" id="sn2" style="margin-top:10px;width:100%">+ قطعة بتفاصيلها (اسم، سعر، ألوان، مقاسات)</button><button class="btn g" id="sc" style="margin-top:14px;width:100%">إغلاق</button>`);
   dProg();
   $("#sc").onclick = close2;
@@ -7236,7 +7243,7 @@ function stkCam() {
   const ls = "position:relative;margin:12px 0 0;text-align:center;font-size:16px;color:var(--tx);padding:14px", is = "position:absolute;inset:0;opacity:0;width:100%;height:100%";
   sheet(`<div class="nm" style="font-size:18px">صور متصوّرة (${ps.length})</div><div class="sub dprog" style="margin-top:4px"></div>
   <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px">${ps.map((e, i3) => `<div style="position:relative"><img src="${esc2(dSrc(e))}" alt="" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px"><b data-cx="${i3}" style="position:absolute;top:4px;inset-inline-end:4px;background:var(--red);color:#fff;border-radius:50%;width:24px;height:24px;text-align:center;line-height:24px;font-size:15px">×</b></div>`).join("")}</div>
-  <label class="btn g" style="${ls}">${ic("cam")}صورة تانية<input id="cf" type="file" accept="image/*" capture="environment" style="${is}"></label>
+  <label class="btn g" style="${ls}">${ic2("cam")}صورة تانية<input id="cf" type="file" accept="image/*" capture="environment" style="${is}"></label>
   <button class="btn" id="cdn" style="margin-top:10px;width:100%;padding:14px;font-size:16px">${ps.length > 1 ? "تم، كمّل" : "حفظ"}</button>`, () => stkAdd());
   dProg();
   $("#cf").onchange = (e) => {
