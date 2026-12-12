@@ -61,7 +61,13 @@ window.addEventListener('popstate',function(){
   if(NAVSKIP>0){NAVSKIP--;return}
   /* صدى سحبنا إحنا: المتصفح كمان عمل رجوع لنفس الحركة — ممنوع مستوى تاني */
   if(SWIPEBACK&&Date.now()-SWIPEBACK<900){SWIPEBACK=0;navGuard();return}
-  if(!NAVSTK.length)return;         /* مفيش حاجة مفتوحة — المتصفح يخرج من التطبيق */
+  if(!NAVSTK.length){
+    /* رجوع النظام عند أول شاشة: التطبيق هو اللي بيقرر الخروج، مش المتصفح.
+       بنرجّع الحارس مكانه علشان الصفحة ماتتسيبش، وبنسأل قبل الخروج */
+    navGuard();
+    if(typeof rootSwipe==='function')rootSwipe();
+    return;
+  }
   navPopNow();
   navSync();
   if(NAVSTK.length)navGuard();      /* لسه فيه مستوى تحته — نسلّح الرجوع تاني */

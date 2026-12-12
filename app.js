@@ -6812,7 +6812,11 @@ window.addEventListener("popstate", function() {
     navGuard();
     return;
   }
-  if (!NAVSTK.length) return;
+  if (!NAVSTK.length) {
+    navGuard();
+    if (typeof rootSwipe === "function") rootSwipe();
+    return;
+  }
   navPopNow();
   navSync();
   if (NAVSTK.length) navGuard();
@@ -7260,6 +7264,7 @@ function stepBack() {
   };
   let armed = 0, pending = 0;
   window.rootSwipe = function() {
+    if (document.querySelector("#modal .ov")) return;
     if (pending) {
       clearTimeout(pending);
       pending = 0;
@@ -7322,17 +7327,21 @@ function stepBack() {
   }
   document.addEventListener("touchstart", function(e) {
     if (!e.touches || e.touches.length !== 1) return;
-    if (document.getElementById("modal").firstChild) return;
     const p = e.touches[0];
     const sd = side(p.clientX);
     if (!sd) return;
     if (e.target.closest && e.target.closest("input,select,textarea,.chips,.gal")) return;
-    t = { x: p.clientX, y: p.clientY, sd, dx: 0, on: false, used: 0 };
+    const sheetOpen = !!document.getElementById("modal").firstChild;
+    t = { x: p.clientX, y: p.clientY, sd, dx: 0, on: false, sheet: sheetOpen };
   }, { passive: true });
   document.addEventListener("touchmove", function(e) {
     if (!t || !e.touches || e.touches.length !== 1) return;
     const p = e.touches[0];
     const dx = p.clientX - t.x, dy2 = Math.abs(p.clientY - t.y);
+    if (t.sheet) {
+      if (Math.abs(dx) >= START && Math.abs(dx) > dy2) t.on = true;
+      return;
+    }
     if (!t.on) {
       if (Math.abs(dx) < START) return;
       if (Math.abs(dx) <= dy2) return;
@@ -7351,6 +7360,13 @@ function stepBack() {
     if (!t) return;
     const d = t;
     t = null;
+    if (d.sheet) {
+      if (!d.on) return;
+      if (typeof exitSwipe === "function" && exitSwipe()) return;
+      SWIPEBACK = Date.now();
+      if (typeof stepBack === "function") stepBack();
+      return;
+    }
     if (!d.on) {
       reset(false);
       return;

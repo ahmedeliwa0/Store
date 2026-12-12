@@ -71,6 +71,8 @@
      appears, otherwise the question comes up. */
   let armed=0,pending=0;
   window.rootSwipe=function(){
+    /* إحنا في أول شاشة بس لو مفيش شيت مفتوح — شيت مفتوح معناه لسه فيه خطوة */
+    if(document.querySelector('#modal .ov'))return;
     if(pending){clearTimeout(pending);pending=0;armed=0;tryExit();return}
     if(armed&&Date.now()-armed<300){tryExit();return}
     armed=Date.now();
