@@ -43,10 +43,6 @@ function fixList(){
   $('#ae').onclick=()=>expSheet();
   document.querySelectorAll('[data-ex]').forEach(r=>r.onclick=()=>expSheet(expenses.find(e=>e.id===r.dataset.ex)));
 }
-const costOf=s=>{if(s.cost!=null&&s.cost!==''&&!isNaN(+s.cost))return +s.cost;const it=items.find(x=>x.id===s.itemId);return it&&it.cost!=null&&it.cost!==''&&!isNaN(+it.cost)?+it.cost:null};
-function profitOf(S){let p=0,b=0,m=0;S.forEach(s=>{const c=costOf(s);if(c==null){if(!s.ret)m++;return}if(s.ret){p+=s.price-(+s.refund||0)}else{p+=s.price-c;b+=s.price}});return{p,b,m}}
-const exSum=f=>expenses.filter(e=>f(e.ts)).reduce((a,e)=>a+(+e.amount||0),0);
-const toLocal=ts=>{const d=new Date(ts);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
 function expList(){
   const [from,to]=rng(),inR=ts=>ts>=from&&ts<to,t=norm(sq2);
   const l=expenses.filter(e=>inR(e.ts)&&(!t||norm([e.title,e.cat,e.note,e.amount].join(' ')).includes(t)));
@@ -98,7 +94,6 @@ function upd(){
   salesList();
   const sl=$('#slist');sl.classList.remove('sw');void sl.offsetWidth;sl.classList.add('sw')
 }
-function monthWeeks(y0,m0){const n=new Date(),y=y0??n.getFullYear(),m=m0??n.getMonth(),ld=new Date(y,m+1,0).getDate(),st=[1];for(let d=8;d<=ld;d+=7)st.push(d);const k=st.length;return st.slice(0,k).map((a,i)=>[a,i<k-1?st[i+1]-1:ld])}
 function rng(){const d=new Date();d.setHours(0,0,0,0);
   if(range==='all')return[0,Infinity];
   if(range==='month'){d.setDate(1);if(wday>=0){const W=monthWeeks(),w=W[wday]||W[W.length-1],a=new Date(d.getFullYear(),d.getMonth(),w[0]),e=new Date(d.getFullYear(),d.getMonth(),w[1]+1);return[a.getTime(),wday<W.length-1?e.getTime():Infinity]}return[d.getTime(),Infinity]}
@@ -112,12 +107,10 @@ function ywRow(){const W=monthWeeks(new Date().getFullYear(),wday);return `<div 
 function dayChips(){if(range==='year'){const MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],cm=new Date().getMonth();return `<div class="chips" id="dayc" style="padding-top:0"><button class="chip ${wday<0?'on':''}" data-wd="-1">السنة كلها</button>${MN.slice(0,cm+1).map((n,i)=>`<button class="chip ${wday===i?'on':''}" data-wd="${i}">${n}</button>`).join('')}</div>${wday>=0?ywRow():''}`}if(range==='month'){const W=monthWeeks();return `<div class="chips" id="dayc" style="padding-top:0"><button class="chip ${wday<0?'on':''}" data-wd="-1">الشهر كله</button>${W.map((w,i)=>`<button class="chip ${wday===i?'on':''}" data-wd="${i}">${i<4?'أسبوع '+(i+1)+' • '+w[0]+'-'+w[1]:Array.from({length:w[1]-w[0]+1},(_,k)=>w[0]+k).join(' . ')}</button>`).join('')}</div>`}const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+1)%7);
   const nm=['السبت','الأحد','الإثنين','التلات','الأربع','الخميس','الجمعة'];
   return `<div class="chips" id="dayc" style="padding-top:0"><button class="chip ${wday<0?'on':''}" data-wd="-1">الأسبوع كله</button>${nm.map((n,i)=>{const x=new Date(d);x.setDate(x.getDate()+i);return `<button class="chip ${wday===i?'on':''}" data-wd="${i}">${n} ${x.getDate()}/${x.getMonth()+1}</button>`}).join('')}</div>`}
-const eod=ts=>{const e=new Date(ts);e.setHours(23,59,59,999);return e.getTime()};
 const openDay=()=>days.find(x=>!x.close&&Date.now()<=eod(x.open));
 async function autoClose(){if(!db||!salesLoaded||autoClose.b)return;const ex=days.filter(x=>!x.close&&Date.now()>eod(x.open));if(!ex.length)return;autoClose.b=true;
   try{for(const d of ex){const tc=eod(d.open),s=daySum(d.open,tc);await db.collection('days').doc(d.id).update({close:tc,closeCash:null,auto:true,sum:s.sum,rtn:s.rtn,net:s.net,orders:s.orders,pieces:s.pieces,disc:s.disc,cash:s.cash,wallet:s.wallet})}}catch(e){}autoClose.b=false}
 function noDay(){sheet(`<div class="nm" style="font-size:17px">مفيش يوم مفتوح</div><button class="btn" id="nd" style="margin-top:14px;width:100%">بداية اليوم</button>`);$('#nd').onclick=dayStart}
-function dayKey(ts){const d=days.find(x=>ts>=x.open&&(!x.close||ts<=x.close));if(d)return d.id;const e=new Date(ts);e.setHours(0,0,0,0);return e.getTime()}
 function daySum(from,to){const inR=t=>t>=from&&t<=to,S=sales.filter(s=>inR(s.ts)),K=S.filter(s=>!s.ret),RT=sales.filter(s=>s.ret&&inR(s.ret));
   const sum=S.reduce((a,s)=>a+s.price,0),rtn=RT.reduce((a,s)=>a+(+s.refund||0),0);
   return{orders:new Set(S.map(okey)).size,pieces:K.length,sum,rtn,net:sum-rtn,disc:K.reduce((a,s)=>a+s.list-s.price,0),...(PROFIT_ON?{profit:profitOf(S).p}:{}),...payTot(S,RT)}}
@@ -128,7 +121,6 @@ function dayStart(){const last=days.find(d=>d.close);
   sheet(`<div class="nm" style="font-size:17px">بداية اليوم</div><label>الفلوس اللي في الدرج دلوقتي</label><input id="oc" type="number" inputmode="decimal" value="${last&&last.closeCash!=null?last.closeCash:''}" placeholder="0">
   <button class="btn" id="os" style="margin-top:14px;width:100%">ابدأ اليوم</button>`);
   $('#os').onclick=async()=>{const od=openDay();if(od)return toast('فيه يوم مفتوح بالفعل');$('#os').disabled=true;try{await autoClose();await db.collection('days').doc(uid('d')).set({open:Date.now(),openCash:+$('#oc').value||0,close:0});toast('اتفتح اليوم');close()}catch(e){toast('فشل، جرب تاني');$('#os').disabled=false}}}
-const fd=ts=>{const x=new Date(ts);return x.getDate()+'/'+(x.getMonth()+1)+'/'+x.getFullYear()};
 const repLabel=(f,t)=>range==='all'?'كل الفترات':range==='today'?'النهارده '+fd(f):(t===Infinity?'من '+fd(f)+' لحد دلوقتي':(t-f<=90000000?fd(f):'من '+fd(f)+' إلى '+fd(t-1)));
 function repText(from,to,label,dr){
   const inR=t=>t>=from&&t<=to,S=sales.filter(s=>inR(s.ts)),K=S.filter(s=>!s.ret),RT=sales.filter(s=>s.ret&&inR(s.ret));
@@ -196,11 +188,8 @@ function retDetail(key,fromOrder){
   ${[...lines.values()].map(x=>`<div style="padding:12px 0;border-bottom:1px solid var(--bd)"><div class="nm" style="font-size:17px;margin-bottom:4px">${esc(x.name)}</div>${kv('العدد',x.n+' '+(x.n===1?'قطعة':x.n<=10?'قطع':'قطعة'))}${szRows(x.st,x.size).map(r=>kv(r[0],r[1])).join('')}${x.color?kv('اللون',x.color):''}${x.code?kv('الكود',x.code):''}${tot>1?kv('سعر القطعة',x.n>1?N(x.tr/x.n)+' ج × '+x.n+' = '+N(x.tr)+' ج':N(x.tr)+' ج'):''}<div style="color:var(--red);font-size:13px;font-weight:700;margin-top:4px">مرتجع −${N(x.tr)} ج • ${dy(x.ret)}</div></div>`).join('')}
   ${tot>1?`<div class="sum" style="margin-top:12px"><div class="sc big" style="grid-column:auto">إجمالي المرتجع (${tot} ${tot<=10?'قطع':'قطعة'})<b style="color:var(--red)">${N(rv)} ج</b></div></div>`:''}`,fromOrder?()=>saleDetail(key):close);
 }
-function szRows(t,sz){if(t!=='both')return[[t==='age'?'العمر':'المقاس',sz]];const q=String(sz),k=q.lastIndexOf(' / ');return k<0?[['المقاس والعمر',q]]:[['المقاس',q.slice(0,k)],['العمر',q.slice(k+3)]]}
 function dy(t){const d=new Date(t);return ['الأحد','الإثنين','التلات','الأربع','الخميس','الجمعة','السبت'][d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1)+' • '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}
 let GRP=[];
-function lineSum(u){const m=new Map(),names=new Set(u.map(x=>x.name));u.forEach(x=>{const k=[x.name,x.st,x.size,x.color].join('|'),o=m.get(k);if(o)o.n++;else m.set(k,{x,n:1})});
-  const a=[...m.values()].map(o=>`${names.size>1?o.x.name+' ':''}${szS(o.x.st,o.x.size)}${o.x.color?' '+o.x.color:''}${o.n>1?' ('+o.n+' قطع)':''}`);return a.length>4?a.slice(0,4).join(' • ')+' …':a.join(' • ')}
 function orderRow(g,i){
   const u=g.units,n=u.length,names=new Map();u.forEach(x=>names.set(x.name,(names.get(x.name)||0)+1));
   const title=[...names].map(([k,v])=>'<span>'+esc(k)+'</span>'+(names.size>1?'<span style="font-weight:400;color:var(--tx);text-align:right">('+v+')</span>':'')).join('');

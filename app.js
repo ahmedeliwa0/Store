@@ -1891,6 +1891,87 @@ function lineLabel(x) {
   return esc2(szS(x.st, x.size) + (x.color ? " • " + x.color : ""));
 }
 
+// src/data/sales-math.ts
+function createSalesMath(pg) {
+  const costOf2 = (s3) => {
+    if (s3.cost != null && s3.cost !== "" && !isNaN(+s3.cost)) return +s3.cost;
+    const it = pg.items().find((x) => x.id === s3.itemId);
+    return it && it.cost != null && it.cost !== "" && !isNaN(+it.cost) ? +it.cost : null;
+  };
+  function profitOf2(S) {
+    let p = 0, b = 0, m = 0;
+    S.forEach((s3) => {
+      const c = costOf2(s3);
+      if (c == null) {
+        if (!s3.ret) m++;
+        return;
+      }
+      if (s3.ret) {
+        p += s3.price - (+s3.refund || 0);
+      } else {
+        p += s3.price - c;
+        b += s3.price;
+      }
+    });
+    return { p, b, m };
+  }
+  const exSum2 = (f) => pg.expenses().filter((e) => f(e.ts)).reduce((a, e) => a + (+e.amount || 0), 0);
+  const toLocal2 = (ts) => {
+    const d = new Date(ts);
+    d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+    return d.toISOString().slice(0, 16);
+  };
+  function monthWeeks2(y0, m0) {
+    const n2 = /* @__PURE__ */ new Date(), y = y0 ?? n2.getFullYear(), m = m0 ?? n2.getMonth(), ld = new Date(y, m + 1, 0).getDate(), st = [1];
+    for (let d = 8; d <= ld; d += 7) st.push(d);
+    const k = st.length;
+    return st.slice(0, k).map((a, i3) => [a, i3 < k - 1 ? st[i3 + 1] - 1 : ld]);
+  }
+  const eod2 = (ts) => {
+    const e = new Date(ts);
+    e.setHours(23, 59, 59, 999);
+    return e.getTime();
+  };
+  function dayKey2(ts) {
+    const d = pg.days().find((x) => ts >= x.open && (!x.close || ts <= x.close));
+    if (d) return d.id;
+    const e = new Date(ts);
+    e.setHours(0, 0, 0, 0);
+    return e.getTime();
+  }
+  const fd2 = (ts) => {
+    const x = new Date(ts);
+    return x.getDate() + "/" + (x.getMonth() + 1) + "/" + x.getFullYear();
+  };
+  function szRows2(t3, sz) {
+    if (t3 !== "both") return [[t3 === "age" ? "العمر" : "المقاس", sz]];
+    const q3 = String(sz), k = q3.lastIndexOf(" / ");
+    return k < 0 ? [["المقاس والعمر", q3]] : [["المقاس", q3.slice(0, k)], ["العمر", q3.slice(k + 3)]];
+  }
+  function lineSum2(u) {
+    const m = /* @__PURE__ */ new Map(), names = new Set(u.map((x) => x.name));
+    u.forEach((x) => {
+      const k = [x.name, x.st, x.size, x.color].join("|"), o2 = m.get(k);
+      if (o2) o2.n++;
+      else m.set(k, { x, n: 1 });
+    });
+    const a = [...m.values()].map((o2) => `${names.size > 1 ? o2.x.name + " " : ""}${szS(o2.x.st, o2.x.size)}${o2.x.color ? " " + o2.x.color : ""}${o2.n > 1 ? " (" + o2.n + " قطع)" : ""}`);
+    return a.length > 4 ? a.slice(0, 4).join(" • ") + " …" : a.join(" • ");
+  }
+  return {
+    costOf: costOf2,
+    profitOf: profitOf2,
+    exSum: exSum2,
+    toLocal: toLocal2,
+    monthWeeks: monthWeeks2,
+    eod: eod2,
+    dayKey: dayKey2,
+    fd: fd2,
+    szRows: szRows2,
+    lineSum: lineSum2
+  };
+}
+
 // src/screens/stock.ts
 var stockState = { mode: null, sel: /* @__PURE__ */ new Set() };
 var resetStockMode = () => {
@@ -4938,6 +5019,17 @@ var scanForOrder = SHAPE.scanForOrder;
 var openScanResult = SHAPE.openScanResult;
 var newItemWithCode = SHAPE.newItemWithCode;
 var printLabelItem = SHAPE.printLabelItem;
+var SMATH = createSalesMath({ items: () => items, expenses: () => expenses, days: () => days });
+var costOf = SMATH.costOf;
+var profitOf = SMATH.profitOf;
+var exSum = SMATH.exSum;
+var toLocal = SMATH.toLocal;
+var monthWeeks = SMATH.monthWeeks;
+var eod = SMATH.eod;
+var dayKey = SMATH.dayKey;
+var fd = SMATH.fd;
+var szRows = SMATH.szRows;
+var lineSum = SMATH.lineSum;
 var downloadCSV2 = (name, rows) => downloadCSV(name, rows, (m, u) => toast(m, u));
 startLoginWatch();
 registerServiceWorker();
@@ -5087,6 +5179,16 @@ Object.assign(window, {
   colorsOf,
   lineGroups,
   lineLabel,
+  costOf,
+  profitOf,
+  exSum,
+  toLocal,
+  monthWeeks,
+  eod,
+  dayKey,
+  fd,
+  szRows,
+  lineSum,
   downloadCSV: downloadCSV2,
   toolsSheet: toolsSheet2,
   daysSheet,
@@ -6546,34 +6648,6 @@ function fixList() {
   $("#ae").onclick = () => expSheet();
   document.querySelectorAll("[data-ex]").forEach((r3) => r3.onclick = () => expSheet(expenses.find((e) => e.id === r3.dataset.ex)));
 }
-var costOf = (s3) => {
-  if (s3.cost != null && s3.cost !== "" && !isNaN(+s3.cost)) return +s3.cost;
-  const it = items.find((x) => x.id === s3.itemId);
-  return it && it.cost != null && it.cost !== "" && !isNaN(+it.cost) ? +it.cost : null;
-};
-function profitOf(S) {
-  let p = 0, b = 0, m = 0;
-  S.forEach((s3) => {
-    const c = costOf(s3);
-    if (c == null) {
-      if (!s3.ret) m++;
-      return;
-    }
-    if (s3.ret) {
-      p += s3.price - (+s3.refund || 0);
-    } else {
-      p += s3.price - c;
-      b += s3.price;
-    }
-  });
-  return { p, b, m };
-}
-var exSum = (f) => expenses.filter((e) => f(e.ts)).reduce((a, e) => a + (+e.amount || 0), 0);
-var toLocal = (ts) => {
-  const d = new Date(ts);
-  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
-  return d.toISOString().slice(0, 16);
-};
 function expList() {
   const [from, to] = rng(), inR = (ts) => ts >= from && ts < to, t3 = norm(sq2);
   const l = expenses.filter((e) => inR(e.ts) && (!t3 || norm([e.title, e.cat, e.note, e.amount].join(" ")).includes(t3)));
@@ -6683,12 +6757,6 @@ function upd() {
   void sl.offsetWidth;
   sl.classList.add("sw");
 }
-function monthWeeks(y0, m0) {
-  const n2 = /* @__PURE__ */ new Date(), y = y0 ?? n2.getFullYear(), m = m0 ?? n2.getMonth(), ld = new Date(y, m + 1, 0).getDate(), st = [1];
-  for (let d = 8; d <= ld; d += 7) st.push(d);
-  const k = st.length;
-  return st.slice(0, k).map((a, i3) => [a, i3 < k - 1 ? st[i3 + 1] - 1 : ld]);
-}
 function rng() {
   const d = /* @__PURE__ */ new Date();
   d.setHours(0, 0, 0, 0);
@@ -6751,11 +6819,6 @@ function dayChips() {
     return `<button class="chip ${wday === i3 ? "on" : ""}" data-wd="${i3}">${n2} ${x.getDate()}/${x.getMonth() + 1}</button>`;
   }).join("")}</div>`;
 }
-var eod = (ts) => {
-  const e = new Date(ts);
-  e.setHours(23, 59, 59, 999);
-  return e.getTime();
-};
 var openDay = () => days.find((x) => !x.close && Date.now() <= eod(x.open));
 async function autoClose() {
   if (!db || !salesLoaded || autoClose.b) return;
@@ -6774,13 +6837,6 @@ async function autoClose() {
 function noDay() {
   sheet(`<div class="nm" style="font-size:17px">مفيش يوم مفتوح</div><button class="btn" id="nd" style="margin-top:14px;width:100%">بداية اليوم</button>`);
   $("#nd").onclick = dayStart;
-}
-function dayKey(ts) {
-  const d = days.find((x) => ts >= x.open && (!x.close || ts <= x.close));
-  if (d) return d.id;
-  const e = new Date(ts);
-  e.setHours(0, 0, 0, 0);
-  return e.getTime();
 }
 function daySum(from, to) {
   const inR = (t3) => t3 >= from && t3 <= to, S = sales.filter((s3) => inR(s3.ts)), K = S.filter((s3) => !s3.ret), RT = sales.filter((s3) => s3.ret && inR(s3.ret));
@@ -6810,10 +6866,6 @@ function dayStart() {
     }
   };
 }
-var fd = (ts) => {
-  const x = new Date(ts);
-  return x.getDate() + "/" + (x.getMonth() + 1) + "/" + x.getFullYear();
-};
 var repLabel = (f, t3) => range === "all" ? "كل الفترات" : range === "today" ? "النهارده " + fd(f) : t3 === Infinity ? "من " + fd(f) + " لحد دلوقتي" : t3 - f <= 9e7 ? fd(f) : "من " + fd(f) + " إلى " + fd(t3 - 1);
 function repText(from, to, label, dr) {
   const inR = (t3) => t3 >= from && t3 <= to, S = sales.filter((s3) => inR(s3.ts)), K = S.filter((s3) => !s3.ret), RT = sales.filter((s3) => s3.ret && inR(s3.ret));
@@ -6981,11 +7033,6 @@ function retDetail(key, fromOrder) {
   sheet(`<div class="nm" style="font-size:17px">مرتجع أوردر ${NUMS.get(key) || buildNums().get(key) || ""}</div>
   ${[...lines.values()].map((x) => `<div style="padding:12px 0;border-bottom:1px solid var(--bd)"><div class="nm" style="font-size:17px;margin-bottom:4px">${esc2(x.name)}</div>${kv("العدد", x.n + " " + (x.n === 1 ? "قطعة" : x.n <= 10 ? "قطع" : "قطعة"))}${szRows(x.st, x.size).map((r3) => kv(r3[0], r3[1])).join("")}${x.color ? kv("اللون", x.color) : ""}${x.code ? kv("الكود", x.code) : ""}${tot2 > 1 ? kv("سعر القطعة", x.n > 1 ? N2(x.tr / x.n) + " ج × " + x.n + " = " + N2(x.tr) + " ج" : N2(x.tr) + " ج") : ""}<div style="color:var(--red);font-size:13px;font-weight:700;margin-top:4px">مرتجع −${N2(x.tr)} ج • ${dy(x.ret)}</div></div>`).join("")}
   ${tot2 > 1 ? `<div class="sum" style="margin-top:12px"><div class="sc big" style="grid-column:auto">إجمالي المرتجع (${tot2} ${tot2 <= 10 ? "قطع" : "قطعة"})<b style="color:var(--red)">${N2(rv)} ج</b></div></div>` : ""}`, fromOrder ? () => saleDetail(key) : close);
-}
-function szRows(t3, sz) {
-  if (t3 !== "both") return [[t3 === "age" ? "العمر" : "المقاس", sz]];
-  const q3 = String(sz), k = q3.lastIndexOf(" / ");
-  return k < 0 ? [["المقاس والعمر", q3]] : [["المقاس", q3.slice(0, k)], ["العمر", q3.slice(k + 3)]];
 }
 function dy(t3) {
   const d = new Date(t3);

@@ -58,6 +58,18 @@ declare var scanForOrder: any;
 declare var openScanResult: any;
 declare var newItemWithCode: any;
 declare var printLabelItem: any;
+/* created by the build head from src/data/sales-math.ts */
+declare var SMATH: any;
+declare var costOf: any;
+declare var profitOf: any;
+declare var exSum: any;
+declare var toLocal: any;
+declare var monthWeeks: any;
+declare var eod: any;
+declare var dayKey: any;
+declare var fd: any;
+declare var szRows: any;
+declare var lineSum: any;
 /* created by the build head from src/data/variants.ts */
 declare var payLbl: any;
 declare var tlab: any;
