@@ -4978,22 +4978,12 @@ service cloud.firestore {
     function isAdmin() { return signedIn() && myRole() == 'admin'; }
     function isTeam() { return signedIn() && (myRole() == 'admin' || myRole() == 'staff'); }
 
-    /* سعر القطعة المسجّل في المخزون: أي سعر بيع بيتقاس عليه */
-    function itemPrice(itemId) {
-      return get(/databases/$(database)/documents/items/$(itemId)).data.price;
-    }
-
-    /* ===== البيعة: الشكل + السعر مربوط بالقطعة ===== */
+    /* ===== البيعة: الشكل + السعر ===== */
+    /* الخصم مفتوح للكل. القيد الوحيد على السعر إنه لازم يكون أكبر من صفر. */
     function saleShape(d) {
       return d.itemId is string && d.price is number && d.list is number
-        && d.price > 0 && d.list > 0 && d.price <= 100000 && d.list <= 100000
+        && d.price > 0
         && d.get('pay', 'cash') in ['cash', 'wallet', 'split'];
-    }
-    /* مفيش سعر عشوائي: من −٧٥٪ لحد +٥٠٪ من سعر القطعة، وسعر القائمة نفسه مش مضخّم */
-    function salePriceOk(d) {
-      return d.price <= d.list * 1.5
-        && d.price >= d.list * 0.25
-        && d.list <= itemPrice(d.itemId) * 3;
     }
     /* المحفظة جزء من السعر، ومش موجودة غير في الدفع المقسّم */
     function saleWalletOk(d) {
@@ -5040,11 +5030,10 @@ service cloud.firestore {
 
     match /sales/{id} {
       allow read: if isTeam();
-      /* بيعة جديدة: من غير مرتجع جاهز، وبسعر مربوط بالقطعة.
+      /* بيعة جديدة: من غير مرتجع جاهز، وبسعر أكبر من صفر.
          المسؤول مستثنى من شرط المرتجع بس (استرجاع النسخة الاحتياطية وإلغاء أوردر). */
       allow create: if isTeam()
         && saleShape(request.resource.data)
-        && salePriceOk(request.resource.data)
         && saleWalletOk(request.resource.data)
         && refundOk(request.resource.data)
         && (isAdmin() || ((!('ret' in request.resource.data) || request.resource.data.ret == 0)
