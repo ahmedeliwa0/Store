@@ -10,13 +10,6 @@ const szPr=(it,x)=>spOf(it,x)!==+it.price?`<div class="sub" style="font-weight:6
 /* the theme paints at the same point it always did: before the tabs are wired */
 THEME.start();
 const hap=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
-document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.btn,.chip,.card,.tabs button'))hap(6)},{passive:true});
-{const inField=e=>e.target&&e.target.closest&&e.target.closest('input,textarea,select');
-['contextmenu','selectstart','dragstart'].forEach(t=>document.addEventListener(t,e=>{if(!inField(e))e.preventDefault()}))}
-function goTab(t){if(t===tab){render();return}const pv=viewState();tabAnim=true;tab=t;editSales=false;render();if(viewState().tab!==pv.tab)viewPush(pv)}
-$('#t1').onclick=()=>goTab('inv');$('#t2').onclick=()=>goTab('sales');$('#t3').onclick=()=>goTab('stk');$('#tools').onclick=()=>toolsSheet();
-function movePill(){const b=document.querySelector('.tabs button.on'),p=$('#pill');if(!b||!p)return;
-  if(!movePill.init){p.style.transition='none';p.style.left=b.offsetLeft+'px';p.style.width=b.offsetWidth+'px';void p.offsetWidth;p.style.transition='';movePill.init=1}
-  else{p.style.left=b.offsetLeft+'px';p.style.width=b.offsetWidth+'px'}}
-window.addEventListener('resize',()=>{const p=$('#pill');if(p){p.style.transition='none';movePill.init=0;movePill();void p.offsetWidth;p.style.transition=''}});
+/* the tabs, their pill and the touch guards */
+TABS.start();
 

@@ -309,3 +309,6 @@ declare var tabAnim: any;
 declare var stkDraft: any;
 declare var stkQ: any;
 declare var STOCK: any;
+declare var TABS: any;
+declare var goTab: any;
+declare var movePill: any;

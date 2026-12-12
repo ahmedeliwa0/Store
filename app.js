@@ -3297,6 +3297,65 @@ function createCountUp() {
   return { animAll: animAll2 };
 }
 
+// src/screens/tabs.ts
+function createTabs(pg) {
+  const st = pg.state;
+  const $2 = pg.$;
+  function goTab2(t3) {
+    if (t3 === st.tab) {
+      pg.render();
+      return;
+    }
+    const pv = pg.viewState();
+    st.tabAnim = true;
+    st.tab = t3;
+    st.editSales = false;
+    pg.render();
+    if (pg.viewState().tab !== pv.tab) pg.viewPush(pv);
+  }
+  function movePill2() {
+    const b = document.querySelector(".tabs button.on"), p = $2("#pill");
+    if (!b || !p) return;
+    if (!movePill2.init) {
+      p.style.transition = "none";
+      p.style.left = b.offsetLeft + "px";
+      p.style.width = b.offsetWidth + "px";
+      void p.offsetWidth;
+      p.style.transition = "";
+      movePill2.init = 1;
+    } else {
+      p.style.left = b.offsetLeft + "px";
+      p.style.width = b.offsetWidth + "px";
+    }
+  }
+  function start() {
+    document.addEventListener("pointerdown", (e) => {
+      if (e.target.closest && e.target.closest(".btn,.chip,.card,.tabs button")) pg.hap(6);
+    }, { passive: true });
+    {
+      const inField = (e) => e.target && e.target.closest && e.target.closest("input,textarea,select");
+      ["contextmenu", "selectstart", "dragstart"].forEach((t3) => document.addEventListener(t3, (e) => {
+        if (!inField(e)) e.preventDefault();
+      }));
+    }
+    $2("#t1").onclick = () => goTab2("inv");
+    $2("#t2").onclick = () => goTab2("sales");
+    $2("#t3").onclick = () => goTab2("stk");
+    $2("#tools").onclick = () => pg.toolsSheet();
+    window.addEventListener("resize", () => {
+      const p = $2("#pill");
+      if (p) {
+        p.style.transition = "none";
+        movePill2.init = 0;
+        movePill2();
+        void p.offsetWidth;
+        p.style.transition = "";
+      }
+    });
+  }
+  return { goTab: goTab2, movePill: movePill2, start };
+}
+
 // src/data/codes.ts
 var normCode = (s3) => String(s3 || "").replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/\s+/g, " ").trim();
 function createToStock(pg) {
@@ -7156,6 +7215,36 @@ var dy = SALES.dy;
 var normCode2 = normCode;
 var TOSTOCK = createToStock({ db: () => db, uid: (p) => uid(p), photosOf: (x) => photosOf(x) });
 var toStock = TOSTOCK.toStock;
+var TABS = createTabs({
+  $: (s3) => $(s3),
+  hap: (n2) => hap(n2),
+  render: () => render2(),
+  viewState: () => viewState(),
+  viewPush: (v) => viewPush(v),
+  toolsSheet: () => toolsSheet2(),
+  state: {
+    get tab() {
+      return tab;
+    },
+    set tab(v) {
+      tab = v;
+    },
+    get tabAnim() {
+      return tabAnim;
+    },
+    set tabAnim(v) {
+      tabAnim = v;
+    },
+    get editSales() {
+      return editSales;
+    },
+    set editSales(v) {
+      editSales = v;
+    }
+  }
+});
+var goTab = TABS.goTab;
+var movePill = TABS.movePill;
 var COUNTUP = createCountUp();
 var animAll = COUNTUP.animAll;
 var STATE = createState();
@@ -7490,6 +7579,9 @@ Object.assign(window, {
   animAll,
   normCode: normCode2,
   toStock,
+  TABS,
+  goTab,
+  movePill,
   downloadCSV: downloadCSV2,
   toolsSheet: toolsSheet2,
   daysSheet,
@@ -7538,56 +7630,7 @@ var hap = (n2) => {
   } catch (e) {
   }
 };
-document.addEventListener("pointerdown", (e) => {
-  if (e.target.closest && e.target.closest(".btn,.chip,.card,.tabs button")) hap(6);
-}, { passive: true });
-{
-  const inField = (e) => e.target && e.target.closest && e.target.closest("input,textarea,select");
-  ["contextmenu", "selectstart", "dragstart"].forEach((t3) => document.addEventListener(t3, (e) => {
-    if (!inField(e)) e.preventDefault();
-  }));
-}
-function goTab(t3) {
-  if (t3 === tab) {
-    render2();
-    return;
-  }
-  const pv = viewState();
-  tabAnim = true;
-  tab = t3;
-  editSales = false;
-  render2();
-  if (viewState().tab !== pv.tab) viewPush(pv);
-}
-$("#t1").onclick = () => goTab("inv");
-$("#t2").onclick = () => goTab("sales");
-$("#t3").onclick = () => goTab("stk");
-$("#tools").onclick = () => toolsSheet2();
-function movePill() {
-  const b = document.querySelector(".tabs button.on"), p = $("#pill");
-  if (!b || !p) return;
-  if (!movePill.init) {
-    p.style.transition = "none";
-    p.style.left = b.offsetLeft + "px";
-    p.style.width = b.offsetWidth + "px";
-    void p.offsetWidth;
-    p.style.transition = "";
-    movePill.init = 1;
-  } else {
-    p.style.left = b.offsetLeft + "px";
-    p.style.width = b.offsetWidth + "px";
-  }
-}
-window.addEventListener("resize", () => {
-  const p = $("#pill");
-  if (p) {
-    p.style.transition = "none";
-    movePill.init = 0;
-    movePill();
-    void p.offsetWidth;
-    p.style.transition = "";
-  }
-});
+TABS.start();
 var RELV = { inv: ["items", "cfg"], stk: ["stock"], sales: ["sales", "days", "expenses"] };
 SYNC.start();
 Object.assign(window, STOCK.page);

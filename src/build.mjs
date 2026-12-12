@@ -59,6 +59,7 @@ import { createTheme } from './data/theme';
 import { createToast } from './data/toast';
 import { createState, STATE_KEYS } from './data/state';
 import { createCountUp } from './screens/count-up';
+import { createTabs } from './screens/tabs';
 import { normCode as codesNormCode, createToStock } from './data/codes';
 import * as APP_VERSION from './data/version';
 import { payLbl, tlab, bothP, szS, hasAB, szT, szH, cpS, cqGet, cqAdd, avail, rowData, saveSz, coverH, photosOf, gal, colorsOf, lineGroups, lineLabel } from './data/variants';
@@ -428,6 +429,18 @@ var dy = SALES.dy;
 var normCode = codesNormCode;
 var TOSTOCK = createToStock({ db: () => db, uid: (p) => uid(p), photosOf: (x) => photosOf(x) });
 var toStock = TOSTOCK.toStock;
+/* The tabs, the pill and the touch guards. */
+var TABS = createTabs({
+  $: (s) => $(s), hap: (n) => hap(n), render: () => render(), viewState: () => viewState(),
+  viewPush: (v) => viewPush(v), toolsSheet: () => toolsSheet(),
+  state: {
+    get tab() { return tab; }, set tab(v) { tab = v; },
+    get tabAnim() { return tabAnim; }, set tabAnim(v) { tabAnim = v; },
+    get editSales() { return editSales; }, set editSales(v) { editSales = v; },
+  },
+});
+var goTab = TABS.goTab;
+var movePill = TABS.movePill;
 /* The count-up on the money figures. */
 var COUNTUP = createCountUp();
 var animAll = COUNTUP.animAll;
@@ -526,7 +539,7 @@ Object.assign(window, {
   costOf, profitOf, exSum, toLocal, monthWeeks, eod, dayKey, fd, szRows, lineSum,
   openDay, autoClose, noDay, daySum, dayBar, dayStart, dayEnd, dRange, dayBody, dayLog, dayShifts, repText, repLabel, copyTxt, ordW,
   expList, expSheet, ECATS, saleDetail, retDetail, okey, buildNums, rng, ywRow, dayChips,
-  renderSales, upd, bindWk, salesList, orderRow, profTab, fixList, dy, SYNC, FIREBASE, IC, ic, THEME, THM, applyTheme, setTheme, toast, delDoc, STATE, animAll, normCode, toStock,
+  renderSales, upd, bindWk, salesList, orderRow, profTab, fixList, dy, SYNC, FIREBASE, IC, ic, THEME, THM, applyTheme, setTheme, toast, delDoc, STATE, animAll, normCode, toStock, TABS, goTab, movePill,
   downloadCSV, toolsSheet, daysSheet, bkBan, doBackup, doRestore, fixPhotos, seedCreate, seedClear, openReports, openLabels, bcBlock, bcBind, ensureCodes, findByCode, variantCodes, printCSS, drawBarcode,
   scanForOrder, openScanResult, newItemWithCode, printLabelItem,
   retOrder, retEdit, exOrder, cancelOrder, restock, colSel,
