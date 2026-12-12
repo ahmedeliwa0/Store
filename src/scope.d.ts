@@ -32,6 +32,13 @@ declare var fixPhotos: any;
 declare var SEED: any;
 declare var seedCreate: any;
 declare var seedClear: any;
+/* created by the build head from src/screens/reports.ts */
+declare var REPORTS: any;
+declare var openReports: any;
+declare var repCalc: any;
+declare var repBuckets: any;
+declare var repBar: any;
+declare var repRange: any;
 /* created by the build head from src/data/variants.ts */
 declare var payLbl: any;
 declare var tlab: any;

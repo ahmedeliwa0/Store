@@ -41,6 +41,7 @@ import { startLoginWatch } from './screens/login';
 import { createTools } from './screens/tools';
 import { createBackup } from './screens/backup';
 import { createSeed } from './screens/seed';
+import { createReports } from './screens/reports';
 import { payLbl, tlab, bothP, szS, hasAB, szT, szH, cpS, cqGet, cqAdd, avail, rowData, saveSz, coverH, photosOf, gal, colorsOf, lineGroups, lineLabel } from './data/variants';
 import { createStockScreen, mbarReserve, resetStockMode, setStockMode, stockState } from './screens/stock';
 import { createScanner } from './screens/scanner';
@@ -263,6 +264,18 @@ var fixPhotos = BACKUP.fixPhotos;
 var SEED = createSeed({ ROLE: () => ROLE, toast: (m, u) => toast(m, u) });
 var seedCreate = SEED.seedCreate;
 var seedClear = SEED.seedClear;
+/* The reports screen. It owns the chosen range; the data comes from the page. */
+var REPORTS = createReports({
+  $: (s) => $(s), sales: () => sales, expenses: () => expenses, days: () => days, items: () => items,
+  PROFIT_ON: () => PROFIT_ON, okey: (s) => okey(s), costOf: (s) => costOf(s), copyTxt: (t) => copyTxt(t),
+  downloadCSV: (n, r) => downloadCSV(n, r), toolsSheet: () => toolsSheet(), sheet: (h, b, lg) => sheet(h, b, lg),
+  esc: (s) => esc(s), szS: (t, s) => szS(t, s),
+});
+var openReports = REPORTS.openReports;
+var repCalc = REPORTS.repCalc;
+var repBuckets = REPORTS.repBuckets;
+var repBar = REPORTS.repBar;
+var repRange = REPORTS.repRange;
 var downloadCSV = (name, rows) => saveCsv(name, rows, (m, u) => toast(m, u));
 /* the sign-in watcher: it polls for Firebase itself, so it can start here */
 startLoginWatch();
@@ -302,7 +315,7 @@ Object.assign(window, {
   esc, N, tot, uid, norm, csvEsc, csvDate, csvDay,
   spOf, cstO, lpOf, cqPrGet, r2, dv, alloc, walOf, payTot, splitC,
   payLbl, tlab, bothP, szS, hasAB, szT, szH, cpS, cqGet, cqAdd, avail, rowData, saveSz, coverH, photosOf, gal, colorsOf, lineGroups, lineLabel,
-  downloadCSV, toolsSheet, daysSheet, bkBan, doBackup, doRestore, fixPhotos, seedCreate, seedClear,
+  downloadCSV, toolsSheet, daysSheet, bkBan, doBackup, doRestore, fixPhotos, seedCreate, seedClear, openReports,
   retOrder, retEdit, exOrder, cancelOrder, restock, colSel,
 });
 
