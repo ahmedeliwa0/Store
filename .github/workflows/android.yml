@@ -11,6 +11,9 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - 'app.js'
+      - 'src/**'
+      - 'tsconfig.json'
       - 'native.js'
       - 'sw.js'
       - 'manifest.json'
@@ -21,6 +24,7 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - 'scripts/**'
+      - 'tests/**'
       - 'android/**'
       - '.github/workflows/android.yml'
 
@@ -32,6 +36,38 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Gates for the code itself: the typecheck over every file in src, a build
+  # whose output is exactly the parts, and the screens/operations baseline.
+  # Deliberately independent of the APK job: a red check must be visible on the
+  # push, but it must never be the reason the shop's app stops building.
+  checks:
+    name: typecheck + baseline
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install npm packages
+        run: npm ci
+
+      # app.js and the ?v= on the script tag are build output: a stale copy in
+      # the repo means the page is not running the code in src.
+      - name: Build
+        run: npm run build
+
+      - name: Build output is committed
+        run: git diff --exit-code app.js index.html
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Screens and operations baseline
+        run: npm test
+
   apk:
     name: assembleRelease
     runs-on: ubuntu-latest

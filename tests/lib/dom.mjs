@@ -9,7 +9,7 @@
    in-memory store (fake-fs.mjs) instead of Firestore. The app's own local-
    first layer, role gate and screens are untouched. */
 
-import { JSDOM, VirtualConsole } from 'jsdom';
+import { JSDOM, VirtualConsole, ResourceLoader } from 'jsdom';
 import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -30,7 +30,24 @@ function prng(seed) {
   };
 }
 
-function installStubs(w) {
+/* The page loads its own scripts by URL. Serve them from the repo, and leave
+   anything on another origin (the Firebase SDK) unloaded: the fake store stands
+   in for it. */
+class LocalFiles extends ResourceLoader {
+  fetch(url) {
+    let u;
+    try {
+      u = new URL(url);
+    } catch (e) {
+      return null;
+    }
+    const path = decodeURIComponent(u.pathname).replace(/^\/Store\//, '').split('?')[0];
+    const file = join(ROOT, path);
+    return existsSync(file) ? Promise.resolve(readFileSync(file)) : null;
+  }
+}
+
+function installStubs(w, fakeFs, opts, saved) {
   const RealDate = w.Date;
   class FixedDate extends RealDate {
     constructor(...a) {
@@ -44,8 +61,10 @@ function installStubs(w) {
   w.Date = FixedDate;
   w.Math.random = prng(20261212);
 
+  /* Reduced motion on: the counters in the sales screen animate otherwise, and
+     a screen captured mid-animation is not the same screen twice. */
   w.matchMedia = q => ({
-    matches: false,
+    matches: /prefers-reduced-motion/.test(String(q)),
     media: q,
     onchange: null,
     addEventListener() {},
@@ -113,33 +132,40 @@ function installStubs(w) {
   };
   w.HTMLCanvasElement.prototype.toDataURL = () => 'data:image/png;base64,';
   w.HTMLCanvasElement.prototype.toBlob = cb => cb(new w.Blob([]));
-}
 
-/* The page's scripts in document order: inline blocks and local src files.
-   Anything loaded from another origin (the Firebase SDK) is skipped; the
-   fake store stands in for it. */
-export function pageScripts(html) {
-  const out = [];
-  const re = /<script([^>]*)>([\s\S]*?)<\/script>/gi;
-  let m;
-  while ((m = re.exec(html))) {
-    const attrs = m[1];
-    const src = /\bsrc\s*=\s*["']([^"']+)["']/i.exec(attrs);
-    if (src) {
-      if (/^(https?:)?\/\//i.test(src[1])) continue;
-      const p = join(ROOT, src[1].split('?')[0]);
-      out.push({ name: src[1], code: existsSync(p) ? readFileSync(p, 'utf8') : '' });
-    } else {
-      out.push({ name: 'inline#' + out.length, code: m[2] });
-    }
-  }
-  return out;
+  /* Firebase is the one thing replaced. These two are defined as getters on
+     purpose: the page's own bootstrap assigns them while it loads, and an
+     assignment to a getter-only property does nothing, so the fake store wins
+     without the harness having to race the page. */
+  const fixed = (name, value) => Object.defineProperty(w, name, { get: () => value, configurable: true });
+  fixed('__getFs', async () => fakeFs);
+  fixed('claude', {
+    use: async name =>
+      name === 'downloads'
+        ? {
+            save: async ({ filename, data }) => {
+              saved.push({ filename, data });
+            },
+          }
+        : null,
+  });
+  fixed('__roleGate', async () => {
+    /* what the page's own gate sets when the role document says admin */
+    w.ROLE = opts.role || 'admin';
+    w.__myUid = 'uid-test-owner';
+    w.UID = w.__myUid;
+    w.USEREMAIL = 'owner@example.com';
+    return true;
+  });
+  w.__rawFs = () => fakeFs;
 }
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 export async function boot(opts = {}) {
-  const html = readFileSync(join(ROOT, 'index.html'), 'utf8');
+  /* opts.page lets a check run against another copy of the page (used once, to
+     prove the build and the page it replaced render the same screens). */
+  const html = readFileSync(opts.page || join(ROOT, 'index.html'), 'utf8');
   const fs = createFakeFs(opts.seed || {});
   const saved = [];
   const errors = [];
@@ -150,32 +176,10 @@ export async function boot(opts = {}) {
     runScripts: 'dangerously',
     pretendToBeVisual: true,
     virtualConsole: vc,
-    beforeParse: installStubs,
+    resources: new LocalFiles(),
+    beforeParse: w => installStubs(w, fs, opts, saved),
   });
   const w = dom.window;
-
-  /* The page's own Firebase bootstrap is replaced before the app's first
-     await resumes: the local-first layer then attaches to the fake store. */
-  w.__getFs = async () => fs;
-  w.__rawFs = () => fs;
-  w.__roleGate = async () => {
-    w.ROLE = opts.role || 'admin';
-    return true;
-  };
-  w.ROLE = opts.role || 'admin';
-  w.__myUid = 'uid-test-owner';
-  w.UID = w.__myUid;
-  w.USEREMAIL = 'owner@example.com';
-  w.claude = {
-    use: async name =>
-      name === 'downloads'
-        ? {
-            save: async ({ filename, data }) => {
-              saved.push({ filename, data });
-            },
-          }
-        : null,
-  };
 
   const ev = expr => w.eval(expr);
   const until = async (expr, ms = 4000, label = expr) => {

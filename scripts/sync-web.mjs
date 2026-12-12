@@ -5,6 +5,7 @@ import { mkdirSync, copyFileSync, readFileSync, writeFileSync, rmSync } from 'no
 
 const FILES = [
   'index.html',
+  'app.js',
   'native.js',
   'scan.js',
   'zxing.min.js',

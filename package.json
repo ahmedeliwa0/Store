@@ -4,11 +4,13 @@
   "private": true,
   "description": "إدارة المتجر — Android shell (Capacitor) around the web app in this repo",
   "scripts": {
+    "build": "node src/build.mjs",
+    "typecheck": "node scripts/typecheck.mjs",
+    "test": "node --test --test-force-exit tests/*.test.mjs",
+    "test:update": "GOLDEN_UPDATE=1 node --test --test-force-exit tests/*.test.mjs",
     "web:sync": "node scripts/sync-web.mjs",
     "android:sync": "npm run web:sync && npx cap sync android",
-    "android:build": "npm run android:sync && cd android && ./gradlew assembleRelease",
-    "test": "node --test --test-force-exit tests/*.test.mjs",
-    "test:update": "GOLDEN_UPDATE=1 node --test --test-force-exit tests/*.test.mjs"
+    "android:build": "npm run android:sync && cd android && ./gradlew assembleRelease"
   },
   "dependencies": {
     "@capacitor/android": "7.6.11",
