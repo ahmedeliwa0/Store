@@ -197,3 +197,5 @@ declare var OWNER_UID: any;
 /* created by the build head from src/parts/33-exit.ts */
 declare function rootSwipe(): void;
 declare function exitSwipe(): boolean;
+/* the gesture engine from @ionic/core, imported in the build head */
+declare var createGesture: any;

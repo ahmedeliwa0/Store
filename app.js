@@ -1,3 +1,205 @@
+// node_modules/@ionic/core/components/p-B_gJaBk0.js
+var t = class {
+  constructor(t3, s3, i3, h2, e) {
+    this.id = s3, this.name = i3, this.disableScroll = e, this.priority = 1e6 * h2 + s3, this.ctrl = t3;
+  }
+  canStart() {
+    return !!this.ctrl && this.ctrl.canStart(this.name);
+  }
+  start() {
+    return !!this.ctrl && this.ctrl.start(this.name, this.id, this.priority);
+  }
+  capture() {
+    if (!this.ctrl) return false;
+    const t3 = this.ctrl.capture(this.name, this.id, this.priority);
+    return t3 && this.disableScroll && this.ctrl.disableScroll(this.id), t3;
+  }
+  release() {
+    this.ctrl && (this.ctrl.release(this.id), this.disableScroll && this.ctrl.enableScroll(this.id));
+  }
+  destroy() {
+    this.release(), this.ctrl = void 0;
+  }
+};
+var s = class {
+  constructor(t3, s3, i3, h2) {
+    this.id = s3, this.disable = i3, this.disableScroll = h2, this.ctrl = t3;
+  }
+  block() {
+    if (this.ctrl) {
+      if (this.disable) for (const t3 of this.disable) this.ctrl.disableGesture(t3, this.id);
+      this.disableScroll && this.ctrl.disableScroll(this.id);
+    }
+  }
+  unblock() {
+    if (this.ctrl) {
+      if (this.disable) for (const t3 of this.disable) this.ctrl.enableGesture(t3, this.id);
+      this.disableScroll && this.ctrl.enableScroll(this.id);
+    }
+  }
+  destroy() {
+    this.unblock(), this.ctrl = void 0;
+  }
+};
+var i = "backdrop-no-scroll";
+var h = new class {
+  constructor() {
+    this.gestureId = 0, this.requestedStart = /* @__PURE__ */ new Map(), this.disabledGestures = /* @__PURE__ */ new Map(), this.disabledScroll = /* @__PURE__ */ new Set();
+  }
+  createGesture(s3) {
+    return new t(this, this.newID(), s3.name, s3.priority ?? 0, !!s3.disableScroll);
+  }
+  createBlocker(t3 = {}) {
+    return new s(this, this.newID(), t3.disable, !!t3.disableScroll);
+  }
+  start(t3, s3, i3) {
+    return this.canStart(t3) ? (this.requestedStart.set(s3, i3), true) : (this.requestedStart.delete(s3), false);
+  }
+  capture(t3, s3, i3) {
+    if (!this.start(t3, s3, i3)) return false;
+    const h2 = this.requestedStart;
+    let e = -1e4;
+    if (h2.forEach(((t4) => {
+      e = Math.max(e, t4);
+    })), e === i3) {
+      this.capturedId = s3, h2.clear();
+      const i4 = new CustomEvent("ionGestureCaptured", { detail: { gestureName: t3 } });
+      return document.dispatchEvent(i4), true;
+    }
+    return h2.delete(s3), false;
+  }
+  release(t3) {
+    this.requestedStart.delete(t3), this.capturedId === t3 && (this.capturedId = void 0);
+  }
+  disableGesture(t3, s3) {
+    let i3 = this.disabledGestures.get(t3);
+    void 0 === i3 && (i3 = /* @__PURE__ */ new Set(), this.disabledGestures.set(t3, i3)), i3.add(s3);
+  }
+  enableGesture(t3, s3) {
+    const i3 = this.disabledGestures.get(t3);
+    void 0 !== i3 && i3.delete(s3);
+  }
+  disableScroll(t3) {
+    this.disabledScroll.add(t3), 1 === this.disabledScroll.size && document.body.classList.add(i);
+  }
+  enableScroll(t3) {
+    this.disabledScroll.delete(t3), 0 === this.disabledScroll.size && document.body.classList.remove(i);
+  }
+  canStart(t3) {
+    return void 0 === this.capturedId && !this.isDisabled(t3);
+  }
+  isCaptured() {
+    return void 0 !== this.capturedId;
+  }
+  isScrollDisabled() {
+    return this.disabledScroll.size > 0;
+  }
+  isDisabled(t3) {
+    const s3 = this.disabledGestures.get(t3);
+    return !!(s3 && s3.size > 0);
+  }
+  newID() {
+    return this.gestureId++, this.gestureId;
+  }
+}();
+
+// node_modules/@ionic/core/components/p-D0YpjgON.js
+var t2 = (e, t3, o2, n2) => {
+  const r3 = { capture: false, passive: !!n2.passive };
+  let s3, i3;
+  return e.__zone_symbol__addEventListener ? (s3 = "__zone_symbol__addEventListener", i3 = "__zone_symbol__removeEventListener") : (s3 = "addEventListener", i3 = "removeEventListener"), e[s3](t3, o2, r3), () => {
+    e[i3](t3, o2, r3);
+  };
+};
+var o = (e) => e instanceof Document ? e : e.ownerDocument;
+var n = (n2) => {
+  let c = false, a = false, d = true, u = false;
+  const v = { direction: "x", passive: true, maxAngle: 40, threshold: 10, ...n2 }, l = v.canStart, m = v.onWillStart, p = v.onStart, f = v.onEnd, _ = v.notCaptured, h2 = v.onMove, y = v.threshold, b = v.passive, D = v.blurOnStart, x = { type: "pan", startX: 0, startY: 0, startTime: 0, currentX: 0, currentY: 0, velocityX: 0, velocityY: 0, deltaX: 0, deltaY: 0, currentTime: 0, event: void 0, data: void 0 }, E = ((e, t3, o2) => {
+    const n3 = o2 * (Math.PI / 180), r3 = "x" === e, s3 = Math.cos(n3), i3 = t3 * t3;
+    let c2 = 0, a2 = 0, d2 = false, u2 = 0;
+    return { start(e2, t4) {
+      c2 = e2, a2 = t4, u2 = 0, d2 = true;
+    }, detect(e2, t4) {
+      if (!d2) return false;
+      const o3 = e2 - c2, n4 = t4 - a2, v2 = o3 * o3 + n4 * n4;
+      if (v2 < i3) return false;
+      const l2 = Math.sqrt(v2), m2 = (r3 ? o3 : n4) / l2;
+      return u2 = m2 > s3 ? 1 : m2 < -s3 ? -1 : 0, d2 = false, true;
+    }, isGesture: () => 0 !== u2, getDirection: () => u2 };
+  })(v.direction, v.threshold, v.maxAngle), L = h.createGesture({ name: n2.gestureName, priority: n2.gesturePriority, disableScroll: n2.disableScroll }), X = () => {
+    c && (u = false, h2 && h2(x));
+  }, Y = () => !!L.capture() && (c = true, d = false, x.startX = x.currentX, x.startY = x.currentY, x.startTime = x.currentTime, m ? m(x).then(g) : g(), true), g = () => {
+    D && (() => {
+      if ("undefined" != typeof document) {
+        const e = document.activeElement;
+        e?.blur && e.blur();
+      }
+    })(), p && p(x), d = true;
+  }, M = () => {
+    c = false, a = false, u = false, d = true, L.release();
+  }, z = (e) => {
+    const t3 = c, o2 = d;
+    M(), o2 && (r(x, e), t3 ? f && f(x) : _ && _(x));
+  }, A = /* @__PURE__ */ ((e, n3, r3, s3, i3) => {
+    let c2, a2, d2, u2, v2, l2, m2, p2 = 0;
+    const f2 = (o2) => {
+      p2 = Date.now() + 2e3, n3(o2) && (!a2 && r3 && (a2 = t2(e, "touchmove", r3, i3)), d2 || (d2 = t2(o2.target, "touchend", h3, i3)), u2 || (u2 = t2(o2.target, "touchcancel", h3, i3)));
+    }, _2 = (s4) => {
+      p2 > Date.now() || n3(s4) && (!l2 && r3 && (l2 = t2(o(e), "mousemove", r3, i3)), m2 || (m2 = t2(o(e), "mouseup", y2, i3)));
+    }, h3 = (e2) => {
+      b2(), s3 && s3(e2);
+    }, y2 = (e2) => {
+      D2(), s3 && s3(e2);
+    }, b2 = () => {
+      a2 && a2(), d2 && d2(), u2 && u2(), a2 = d2 = u2 = void 0;
+    }, D2 = () => {
+      l2 && l2(), m2 && m2(), l2 = m2 = void 0;
+    }, x2 = () => {
+      b2(), D2();
+    }, E2 = (o2 = true) => {
+      o2 ? (c2 || (c2 = t2(e, "touchstart", f2, i3)), v2 || (v2 = t2(e, "mousedown", _2, i3))) : (c2 && c2(), v2 && v2(), c2 = v2 = void 0, x2());
+    };
+    return { enable: E2, stop: x2, destroy: () => {
+      E2(false), s3 = r3 = n3 = void 0;
+    } };
+  })(v.el, ((e) => {
+    const t3 = i2(e);
+    return !(a || !d) && (s2(e, x), x.startX = x.currentX, x.startY = x.currentY, x.startTime = x.currentTime = t3, x.velocityX = x.velocityY = x.deltaX = x.deltaY = 0, x.event = e, (!l || false !== l(x)) && (L.release(), !!L.start() && (a = true, 0 === y ? Y() : (E.start(x.startX, x.startY), true))));
+  }), ((e) => {
+    c ? !u && d && (u = true, r(x, e), requestAnimationFrame(X)) : (r(x, e), E.detect(x.currentX, x.currentY) && (E.isGesture() && Y() || B()));
+  }), z, { passive: b }), B = () => {
+    M(), A.stop(), _ && _(x);
+  };
+  return { enable(e = true) {
+    e || (c && z(void 0), M()), A.enable(e);
+  }, destroy() {
+    L.destroy(), A.destroy();
+  } };
+};
+var r = (e, t3) => {
+  if (!t3) return;
+  const o2 = e.currentX, n2 = e.currentY, r3 = e.currentTime;
+  s2(t3, e);
+  const c = e.currentX, a = e.currentY, d = (e.currentTime = i2(t3)) - r3;
+  if (d > 0 && d < 100) {
+    const t4 = (a - n2) / d;
+    e.velocityX = (c - o2) / d * 0.7 + 0.3 * e.velocityX, e.velocityY = 0.7 * t4 + 0.3 * e.velocityY;
+  }
+  e.deltaX = c - e.startX, e.deltaY = a - e.startY, e.event = t3;
+};
+var s2 = (e, t3) => {
+  let o2 = 0, n2 = 0;
+  if (e) {
+    const t4 = e.changedTouches;
+    if (t4 && t4.length > 0) {
+      const e2 = t4[0];
+      o2 = e2.clientX, n2 = e2.clientY;
+    } else void 0 !== e.pageX && (o2 = e.pageX, n2 = e.pageY);
+  }
+  t3.currentX = o2, t3.currentY = n2;
+};
+var i2 = (e) => e.timeStamp || Date.now();
+
 // src/data/lf.ts
 function createLocalFirst(deps) {
   const COLS = ["items", "sales", "stock", "days", "expenses", "cfg"];
@@ -6,37 +208,37 @@ function createLocalFirst(deps) {
   let real = null, idb = null, q3 = [], recent = [], seq = 0, cache = false, netOk = true, fl = false, fails = 0, ft = null, mt = null, wasOff = false, hadPend = false, bar = null;
   const clone = (v) => v === void 0 ? void 0 : JSON.parse(JSON.stringify(v));
   const sleepErr = (ms) => new Promise((_, j) => setTimeout(() => j(new Error("timeout")), ms));
-  const idbOpen = () => Promise.race([new Promise((r) => {
+  const idbOpen = () => Promise.race([new Promise((r3) => {
     try {
-      const o = indexedDB.open("jard-lf", 1);
-      o.onupgradeneeded = () => o.result.createObjectStore("kv");
-      o.onsuccess = () => r(o.result);
-      o.onerror = () => r(null);
-      o.onblocked = () => r(null);
+      const o2 = indexedDB.open("jard-lf", 1);
+      o2.onupgradeneeded = () => o2.result.createObjectStore("kv");
+      o2.onsuccess = () => r3(o2.result);
+      o2.onerror = () => r3(null);
+      o2.onblocked = () => r3(null);
     } catch (e) {
-      r(null);
+      r3(null);
     }
-  }), new Promise((r) => setTimeout(() => r(null), 2500))]);
-  const kvGet = (k) => new Promise((r) => {
-    if (!idb) return r(null);
+  }), new Promise((r3) => setTimeout(() => r3(null), 2500))]);
+  const kvGet = (k) => new Promise((r3) => {
+    if (!idb) return r3(null);
     try {
-      const t = idb.transaction("kv").objectStore("kv").get(k);
-      t.onsuccess = () => r(t.result === void 0 ? null : t.result);
-      t.onerror = () => r(null);
+      const t3 = idb.transaction("kv").objectStore("kv").get(k);
+      t3.onsuccess = () => r3(t3.result === void 0 ? null : t3.result);
+      t3.onerror = () => r3(null);
     } catch (e) {
-      r(null);
+      r3(null);
     }
   });
-  const kvSet = (k, v) => new Promise((r) => {
-    if (!idb) return r();
+  const kvSet = (k, v) => new Promise((r3) => {
+    if (!idb) return r3();
     try {
-      const t = idb.transaction("kv", "readwrite");
-      t.objectStore("kv").put(v, k);
-      t.oncomplete = () => r();
-      t.onerror = () => r();
-      t.onabort = () => r();
+      const t3 = idb.transaction("kv", "readwrite");
+      t3.objectStore("kv").put(v, k);
+      t3.oncomplete = () => r3();
+      t3.onerror = () => r3();
+      t3.onabort = () => r3();
     } catch (e) {
-      r();
+      r3();
     }
   });
   const persistQ = () => kvSet("q", q3);
@@ -52,19 +254,19 @@ function createLocalFirst(deps) {
   const saveMirSoon = () => {
     if (!mt) mt = setTimeout(saveMir, 500);
   };
-  function apply(m, o) {
-    if (o.op === "delete") m.delete(o.id);
-    else if (o.op === "set") m.set(o.id, clone(o.data));
+  function apply(m, o2) {
+    if (o2.op === "delete") m.delete(o2.id);
+    else if (o2.op === "set") m.set(o2.id, clone(o2.data));
     else {
-      const cur = m.get(o.id);
-      if (cur) m.set(o.id, { ...cur, ...clone(o.data) });
+      const cur = m.get(o2.id);
+      if (cur) m.set(o2.id, { ...cur, ...clone(o2.data) });
     }
   }
   function view(c) {
     const m = new Map(mir[c]), now = Date.now();
     recent = recent.filter((x) => x.t > now - 6e3);
-    for (const o of recent) if (o.c === c) apply(m, o);
-    for (const o of q3) if (o.c === c) apply(m, o);
+    for (const o2 of recent) if (o2.c === c) apply(m, o2);
+    for (const o2 of q3) if (o2.c === c) apply(m, o2);
     return m;
   }
   let es = false;
@@ -80,7 +282,7 @@ function createLocalFirst(deps) {
     });
   }
   function push(c) {
-    const l = subs.filter((s) => s.c === c);
+    const l = subs.filter((s3) => s3.c === c);
     if (!l.length || !loaded[c]) return;
     const v = view(c);
     let sig = null;
@@ -89,11 +291,11 @@ function createLocalFirst(deps) {
     } catch (e) {
     }
     const snap = { docs: [...v].map(([id, d]) => ({ id, data: () => d })) };
-    l.forEach((s) => {
-      if (sig !== null && s.sig === sig) return;
-      s.sig = sig;
+    l.forEach((s3) => {
+      if (sig !== null && s3.sig === sig) return;
+      s3.sig = sig;
       try {
-        s.cb(snap);
+        s3.cb(snap);
       } catch (e) {
         console.error(e);
       }
@@ -105,9 +307,9 @@ function createLocalFirst(deps) {
     setTimeout(flush, 0);
     return persistQ();
   }
-  const send = (o) => {
-    const d = real.collection(o.c).doc(o.id);
-    return o.op === "delete" ? d.delete() : d[o.op](clone(o.data));
+  const send = (o2) => {
+    const d = real.collection(o2.c).doc(o2.id);
+    return o2.op === "delete" ? d.delete() : d[o2.op](clone(o2.data));
   };
   async function flush() {
     if (fl || !real || !q3.length) return;
@@ -115,23 +317,23 @@ function createLocalFirst(deps) {
     let bad = false;
     try {
       const g = /* @__PURE__ */ new Map();
-      q3.slice().forEach((o) => {
-        const k = o.c + "/" + o.id;
+      q3.slice().forEach((o2) => {
+        const k = o2.c + "/" + o2.id;
         if (!g.has(k)) g.set(k, []);
-        g.get(k).push(o);
+        g.get(k).push(o2);
       });
       await Promise.all([...g.values()].map(async (arr) => {
-        for (const o of arr) {
+        for (const o2 of arr) {
           try {
-            await Promise.race([send(o), sleepErr(1e4)]);
-            q3 = q3.filter((x) => x !== o);
-            recent.push({ ...o, t: Date.now() });
-            if (loaded[o.c]) apply(mir[o.c], o);
+            await Promise.race([send(o2), sleepErr(1e4)]);
+            q3 = q3.filter((x) => x !== o2);
+            recent.push({ ...o2, t: Date.now() });
+            if (loaded[o2.c]) apply(mir[o2.c], o2);
           } catch (e) {
             bad = true;
-            o.tries = (o.tries || 0) + 1;
-            if (navigator.onLine && e && e.message !== "timeout" && o.tries >= 6) {
-              q3 = q3.filter((x) => x !== o);
+            o2.tries = (o2.tries || 0) + 1;
+            if (navigator.onLine && e && e.message !== "timeout" && o2.tries >= 6) {
+              q3 = q3.filter((x) => x !== o2);
               try {
                 deps.toast("عملية واحدة ماتزامنتش");
               } catch (_) {
@@ -159,16 +361,16 @@ function createLocalFirst(deps) {
     paintBar();
   }
   function listen(c) {
-    let un = null, t = null;
+    let un = null, t3 = null;
     const go = () => {
       try {
         un && un();
       } catch (e) {
       }
       try {
-        un = real.collection(c).onSnapshot((s) => {
+        un = real.collection(c).onSnapshot((s3) => {
           const m = /* @__PURE__ */ new Map();
-          s.docs.forEach((d) => m.set(d.id, d.data()));
+          s3.docs.forEach((d) => m.set(d.id, d.data()));
           mir[c] = m;
           loaded[c] = true;
           netOk = true;
@@ -189,40 +391,40 @@ function createLocalFirst(deps) {
             window.__diag(cd);
           } catch (_) {
           }
-          clearTimeout(t);
-          t = setTimeout(go, 8e3);
+          clearTimeout(t3);
+          t3 = setTimeout(go, 8e3);
         });
       } catch (e) {
         netOk = false;
-        clearTimeout(t);
-        t = setTimeout(go, 8e3);
+        clearTimeout(t3);
+        t3 = setTimeout(go, 8e3);
       }
     };
     go();
     window.addEventListener("online", () => {
-      clearTimeout(t);
+      clearTimeout(t3);
       go();
     });
   }
-  function attach(r) {
-    if (real || !r) return;
-    real = r;
+  function attach(r3) {
+    if (real || !r3) return;
+    real = r3;
     COLS.forEach(listen);
     flush();
   }
   function paintBar() {
     if (!bar) return;
-    const off = !navigator.onLine || !netOk, n = q3.length;
+    const off = !navigator.onLine || !netOk, n2 = q3.length;
     let txt = "", bg = "";
     if (off) {
       wasOff = true;
-      if (n) hadPend = true;
-      txt = "النت قاطع — كمّل شغل عادي، كله بيتحفظ على الجهاز" + (n ? " (" + n + " في الانتظار)" : "");
+      if (n2) hadPend = true;
+      txt = "النت قاطع — كمّل شغل عادي، كله بيتحفظ على الجهاز" + (n2 ? " (" + n2 + " في الانتظار)" : "");
       bg = "#ff6b7d";
-    } else if (n && Date.now() - q3[0].t > 3e3) {
-      txt = "جاري مزامنة " + n + " عملية…";
+    } else if (n2 && Date.now() - q3[0].t > 3e3) {
+      txt = "جاري مزامنة " + n2 + " عملية…";
       bg = "#f4b740";
-    } else if (wasOff && !n) {
+    } else if (wasOff && !n2) {
       wasOff = false;
       try {
         deps.toast(hadPend ? "اتزامن كل الشغل ✓" : "النت رجع ✓");
@@ -245,14 +447,14 @@ function createLocalFirst(deps) {
     const sq = await kvGet("q");
     if (Array.isArray(sq) && sq.length) {
       q3 = sq;
-      seq = Math.max(...q3.map((o) => o.n || 0));
+      seq = Math.max(...q3.map((o2) => o2.n || 0));
       cache = true;
     }
-    const h = document.querySelector("header");
+    const h2 = document.querySelector("header");
     bar = document.createElement("div");
     bar.id = "netbar";
     bar.style.cssText = "display:none;text-align:center;font-size:13px;font-weight:700;color:#07070c;padding:5px 10px;margin:-10px -14px 8px";
-    (h || document.body).prepend(bar);
+    (h2 || document.body).prepend(bar);
     window.addEventListener("online", () => {
       netOk = true;
       fails = 0;
@@ -280,12 +482,12 @@ function createLocalFirst(deps) {
   const db2 = { collection: (c) => ({
     doc: (id) => ({ set: (d) => write(c, id, "set", d), update: (d) => write(c, id, "update", d), delete: () => write(c, id, "delete") }),
     onSnapshot: (cb) => {
-      const s = { c, cb };
-      subs.push(s);
+      const s3 = { c, cb };
+      subs.push(s3);
       if (loaded[c]) emit(c);
       return () => {
-        const i = subs.indexOf(s);
-        if (i >= 0) subs.splice(i, 1);
+        const i3 = subs.indexOf(s3);
+        if (i3 >= 0) subs.splice(i3, 1);
       };
     }
   }) };
@@ -305,19 +507,19 @@ var cqPrGet = (x, c) => {
   const e = (x.cq || []).find((e2) => e2.c === c);
   return e && e.pr != null ? e.pr : "";
 };
-var r2 = (n) => Math.round(n * 100) / 100;
+var r2 = (n2) => Math.round(n2 * 100) / 100;
 var dv = (it, l) => {
-  const o = lpOf(it, l);
+  const o2 = lpOf(it, l);
   const p = l.p === "" ? null : +l.p;
-  if (p == null || !(o > 0) || p > o || isNaN(p)) return { pct: "", amt: "" };
-  return { pct: r2((o - p) / o * 100), amt: r2(o - p) };
+  if (p == null || !(o2 > 0) || p > o2 || isNaN(p)) return { pct: "", amt: "" };
+  return { pct: r2((o2 - p) / o2 * 100), amt: r2(o2 - p) };
 };
 function alloc(c) {
   const out = [], freeP = [], Tc = Math.round(c.T * 100);
-  c.L.forEach((o) => {
-    for (let k = 0; k < o.l.n; k++) {
-      const e = { l: o.l, it: o.it };
-      if (c.isF(o.l)) e.cents = Math.round(+o.l.p * 100);
+  c.L.forEach((o2) => {
+    for (let k = 0; k < o2.l.n; k++) {
+      const e = { l: o2.l, it: o2.it };
+      if (c.isF(o2.l)) e.cents = Math.round(+o2.l.p * 100);
       else freeP.push(e);
       out.push(e);
     }
@@ -329,12 +531,12 @@ function alloc(c) {
       const ideal = freeP.map((e) => Rc * lpOf(e.it, e.l) / W);
       const fl = ideal.map(Math.floor);
       let rem = Rc - fl.reduce((a, b) => a + b, 0);
-      const ord2 = ideal.map((v, i) => [v - Math.floor(v), i]).sort((a, b) => b[0] - a[0]);
+      const ord2 = ideal.map((v, i3) => [v - Math.floor(v), i3]).sort((a, b) => b[0] - a[0]);
       for (let k = 0; k < rem; k++) fl[ord2[k % ord2.length][1]]++;
-      freeP.forEach((e, i) => e.cents = fl[i]);
+      freeP.forEach((e, i3) => e.cents = fl[i3]);
     } else {
       const base = Math.floor(Rc / freeP.length), rem = Rc - base * freeP.length;
-      freeP.forEach((e, i) => e.cents = base + (i < rem ? 1 : 0));
+      freeP.forEach((e, i3) => e.cents = base + (i3 < rem ? 1 : 0));
     }
   }
   return out;
@@ -342,39 +544,39 @@ function alloc(c) {
 var walOf = (x, a) => x.pay === "wallet" ? a : x.pay === "split" && +x.price > 0 ? Math.round(a * (+x.wal || 0) / x.price * 100) / 100 : 0;
 var payTot = (S, RT) => {
   const rf = (x) => +x.refund || 0;
-  const w = S.reduce((t, x) => t + walOf(x, x.price), 0) - RT.reduce((t, x) => t + walOf(x, rf(x)), 0);
-  const all = S.reduce((t, x) => t + x.price, 0) - RT.reduce((t, x) => t + rf(x), 0);
+  const w = S.reduce((t3, x) => t3 + walOf(x, x.price), 0) - RT.reduce((t3, x) => t3 + walOf(x, rf(x)), 0);
+  const all = S.reduce((t3, x) => t3 + x.price, 0) - RT.reduce((t3, x) => t3 + rf(x), 0);
   return { wallet: Math.round(w * 100) / 100, cash: Math.round((all - w) * 100) / 100 };
 };
-var splitC = (total, n) => {
-  const c = Math.round(total * 100), b = Math.floor(c / n), r = c - b * n;
-  return Array.from({ length: n }, (_, i) => (b + (i < r ? 1 : 0)) / 100);
+var splitC = (total, n2) => {
+  const c = Math.round(total * 100), b = Math.floor(c / n2), r3 = c - b * n2;
+  return Array.from({ length: n2 }, (_, i3) => (b + (i3 < r3 ? 1 : 0)) / 100);
 };
 
 // src/data/text.ts
-var esc2 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-var N2 = (n) => (Math.round((+n || 0) * 100) / 100).toLocaleString("en-US");
+var esc2 = (s3) => String(s3 ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+var N2 = (n2) => (Math.round((+n2 || 0) * 100) / 100).toLocaleString("en-US");
 var tot = (it) => (it.sizes || []).reduce((a, x) => a + (+x.q || 0), 0);
 var uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-function norm(s) {
-  return String(s == null ? "" : s).toLowerCase().replace(/[\u064B-\u0652\u0670\u0640\u200f\u200e]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/ة/g, "ه").replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/\s+/g, " ").trim();
+function norm(s3) {
+  return String(s3 == null ? "" : s3).toLowerCase().replace(/[\u064B-\u0652\u0670\u0640\u200f\u200e]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/ة/g, "ه").replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/\s+/g, " ").trim();
 }
 var csvEsc = (v) => {
-  const s = String(v == null ? "" : v);
-  return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  const s3 = String(v == null ? "" : v);
+  return /[",\n\r]/.test(s3) ? '"' + s3.replace(/"/g, '""') + '"' : s3;
 };
 var csvDate = (ts) => {
-  const d = new Date(ts), p = (n) => String(n).padStart(2, "0");
+  const d = new Date(ts), p = (n2) => String(n2).padStart(2, "0");
   return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
 };
 var csvDay2 = (ts) => {
-  const d = new Date(ts), p = (n) => String(n).padStart(2, "0");
+  const d = new Date(ts), p = (n2) => String(n2).padStart(2, "0");
   return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
 };
 
 // src/data/download.ts
 function downloadCSV(name, rows, toast2) {
-  const csv = "\uFEFF" + rows.map((r) => r.map(csvEsc).join(",")).join("\r\n");
+  const csv = "\uFEFF" + rows.map((r3) => r3.map(csvEsc).join(",")).join("\r\n");
   const b = new Blob([csv], { type: "text/csv;charset=utf-8" }), u = URL.createObjectURL(b), a = document.createElement("a");
   a.href = u;
   a.download = name;
@@ -478,7 +680,7 @@ function createTools(pg) {
     <button class="btn g" id="tcnt" style="padding:14px;font-size:15px">🧮 جرد المخزون</button>
     <button class="btn g" id="tlbl" style="padding:14px;font-size:15px">🏷️ ملصقات باركود</button>
   </div>
-  <label>المظهر</label><div class="chips" style="gap:8px;overflow:visible;flex-wrap:wrap">${[["dark", "moon", "داكن"], ["light", "sun", "فاتح"], ["auto", "auto", "تلقائي"]].map(([k, i, t]) => `<button class="chip ${pg.THM() === k ? "on" : ""}" data-th="${k}" style="padding:12px 18px;font-size:16px">${pg.ic(i)}${t}</button>`).join("")}</div>
+  <label>المظهر</label><div class="chips" style="gap:8px;overflow:visible;flex-wrap:wrap">${[["dark", "moon", "داكن"], ["light", "sun", "فاتح"], ["auto", "auto", "تلقائي"]].map(([k, i3, t3]) => `<button class="chip ${pg.THM() === k ? "on" : ""}" data-th="${k}" style="padding:12px 18px;font-size:16px">${pg.ic(i3)}${t3}</button>`).join("")}</div>
   <button class="btn g" id="tdl" style="width:100%;margin-top:12px;padding:16px;font-size:16px">سجل الأيام (${pg.days().filter((d) => d.close).length})</button>
   ${admin ? `<button class="btn g" id="tbk" style="width:100%;margin-top:10px;padding:16px;font-size:16px">حفظ نسخة احتياطية</button>
   <label class="btn g" id="trl" style="display:block;position:relative;text-align:center;margin:10px 0 0;padding:16px;font-size:16px;color:var(--tx)">استرجاع من نسخة<input id="trs" type="file" style="position:absolute;inset:0;opacity:0;width:100%;height:100%"></label>` : ""}
@@ -517,7 +719,7 @@ function createBackup(pg) {
   const sheet2 = pg.sheet;
   function daysSheet2() {
     pg.sheet(`<div class="nm" style="font-size:18px">سجل الأيام</div><div style="margin-top:10px">${pg.dayLog()}</div>${pg.days().some((d) => d.close) ? '<button class="btn r" id="clrd" style="margin-top:14px;width:100%">مسح سجل الأيام</button>' : ""}`, toolsSheet);
-    document.querySelectorAll("[data-dg]").forEach((r) => r.onclick = () => pg.dayShifts(+r.dataset.dg));
+    document.querySelectorAll("[data-dg]").forEach((r3) => r3.onclick = () => pg.dayShifts(+r3.dataset.dg));
     if (pg.$("#clrd")) pg.$("#clrd").onclick = () => pg.ask("تمسح سجل الأيام المقفولة كله؟ مش هينفع ترجعه. (اليوم المفتوح لو فيه مش هيتمسح)", "أيوه، امسح", async () => {
       await Promise.all(pg.days().filter((d) => d.close).map((d) => pg.db().collection("days").doc(d.id).delete()));
       pg.toast("اتمسح سجل الأيام");
@@ -561,17 +763,17 @@ function createBackup(pg) {
     const d = /* @__PURE__ */ new Date(), nm = "jard-almahal-backup-" + d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") + ".json";
     pg.toast("جاري تجهيز النسخة مع الصور…");
     const urls = /* @__PURE__ */ new Set();
-    [...pg.items(), ...pg.stk()].forEach((o) => [o.photo, ...o.photos || []].forEach((u) => {
+    [...pg.items(), ...pg.stk()].forEach((o2) => [o2.photo, ...o2.photos || []].forEach((u) => {
       if (u && !/^data:/.test(u)) urls.add(u);
     }));
     const photos = {};
     let bad = 0;
     const ul = [...urls];
-    for (let i = 0; i < ul.length; i += 6) await Promise.all(ul.slice(i, i + 6).map(async (u) => {
+    for (let i3 = 0; i3 < ul.length; i3 += 6) await Promise.all(ul.slice(i3, i3 + 6).map(async (u) => {
       try {
-        const r = await Promise.race([fetch(u), new Promise((_, j) => setTimeout(() => j(0), 15e3))]);
-        if (!r.ok) throw 0;
-        const b = await r.blob();
+        const r3 = await Promise.race([fetch(u), new Promise((_, j) => setTimeout(() => j(0), 15e3))]);
+        if (!r3.ok) throw 0;
+        const b = await r3.blob();
         photos[u] = await new Promise((res, rej) => {
           const f = new FileReader();
           f.onload = () => res(f.result);
@@ -602,34 +804,34 @@ function createBackup(pg) {
     if (!ks.length) return;
     pg.toast("جاري استرجاع الصور…");
     const map = {}, blobOf = (du) => {
-      const [h, b] = du.split(","), m = (h.match(/:(.*?);/) || [])[1] || "image/jpeg", s = atob(b), a = new Uint8Array(s.length);
-      for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i);
+      const [h2, b] = du.split(","), m = (h2.match(/:(.*?);/) || [])[1] || "image/jpeg", s3 = atob(b), a = new Uint8Array(s3.length);
+      for (let i3 = 0; i3 < s3.length; i3++) a[i3] = s3.charCodeAt(i3);
       return new Blob([a], { type: m });
     };
-    const small = (du) => new Promise((r) => {
+    const small = (du) => new Promise((r3) => {
       const im = new Image();
-      im.onerror = () => r(du);
+      im.onerror = () => r3(du);
       im.onload = () => {
         const k = Math.min(1, 360 / Math.max(im.width, im.height)), c = document.createElement("canvas");
         c.width = Math.round(im.width * k);
         c.height = Math.round(im.height * k);
         c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
-        r(c.toDataURL("image/jpeg", 0.7));
+        r3(c.toDataURL("image/jpeg", 0.7));
       };
       im.src = du;
     });
     let as = null;
     if (navigator.onLine) {
       try {
-        as = await Promise.race([window.claude.use("assets"), new Promise((r) => setTimeout(() => r(null), 6e3))]);
+        as = await Promise.race([window.claude.use("assets"), new Promise((r3) => setTimeout(() => r3(null), 6e3))]);
       } catch (e) {
       }
     }
-    for (let i = 0; i < ks.length; i += 4) await Promise.all(ks.slice(i, i + 4).map(async (u) => {
+    for (let i3 = 0; i3 < ks.length; i3 += 4) await Promise.all(ks.slice(i3, i3 + 4).map(async (u) => {
       try {
         if (navigator.onLine) {
-          const r = await Promise.race([fetch(u), new Promise((_, j) => setTimeout(() => j(0), 8e3))]);
-          if (r.ok) {
+          const r3 = await Promise.race([fetch(u), new Promise((_, j) => setTimeout(() => j(0), 8e3))]);
+          if (r3.ok) {
             map[u] = u;
             return;
           }
@@ -638,9 +840,9 @@ function createBackup(pg) {
       }
       try {
         if (as) {
-          const r = await Promise.race([as.upload(blobOf(P[u])), new Promise((_, j) => setTimeout(() => j(0), 12e3))]);
-          if (r && r.url) {
-            map[u] = r.url;
+          const r3 = await Promise.race([as.upload(blobOf(P[u])), new Promise((_, j) => setTimeout(() => j(0), 12e3))]);
+          if (r3 && r3.url) {
+            map[u] = r3.url;
             return;
           }
         }
@@ -648,10 +850,10 @@ function createBackup(pg) {
       }
       map[u] = await small(P[u]);
     }));
-    L.forEach(([c, o]) => {
+    L.forEach(([c, o2]) => {
       if (c !== "items" && c !== "stock") return;
-      if (o.photo && map[o.photo]) o.photo = map[o.photo];
-      if (Array.isArray(o.photos)) o.photos = o.photos.map((u) => map[u] || u);
+      if (o2.photo && map[o2.photo]) o2.photo = map[o2.photo];
+      if (Array.isArray(o2.photos)) o2.photos = o2.photos.map((u) => map[u] || u);
     });
   }
   function doRestore2(f) {
@@ -665,17 +867,17 @@ function createBackup(pg) {
         return pg.toast("الملف مش نسخة صحيحة");
       }
       if (!d || d.app !== "jard-almahal" || d.v !== 1 && d.v !== 2) return pg.toast("الملف مش نسخة من إدارة المتجر");
-      const L = [["items", d.items], ["sales", d.sales], ["stock", d.stock], ["days", d.days], ["expenses", d.expenses], ["cfg", d.cfg]].flatMap(([c, a]) => Array.isArray(a) ? a.filter((o) => o && o.id).map((o) => [c, o]) : []);
+      const L = [["items", d.items], ["sales", d.sales], ["stock", d.stock], ["days", d.days], ["expenses", d.expenses], ["cfg", d.cfg]].flatMap(([c, a]) => Array.isArray(a) ? a.filter((o2) => o2 && o2.id).map((o2) => [c, o2]) : []);
       if (!L.length) return pg.toast("النسخة فاضية");
       pg.ask("هترجع " + L.length + " سجل من نسخة " + pg.dy(d.ts) + ". اللي بنفس الرقم هيتبدل بالقديم، واللي مش في النسخة هيفضل زي ما هو.", "أيوه، استرجع", async () => {
         await fixPhotos2(d.photos, L);
-        for (let i = 0; i < L.length; i += 25) await Promise.all(L.slice(i, i + 25).map(([c, o]) => {
-          const { id, ...r } = o;
+        for (let i3 = 0; i3 < L.length; i3 += 25) await Promise.all(L.slice(i3, i3 + 25).map(([c, o2]) => {
+          const { id, ...r3 } = o2;
           if (c === "cfg") {
-            const cur = pg.cfg().grps || [], m = { locs: [.../* @__PURE__ */ new Set([...pg.cfg().locs || [], ...r.locs || []])], grps: [...cur, ...(r.grps || []).filter((g) => !cur.some((x) => x.k === g.k))] };
+            const cur = pg.cfg().grps || [], m = { locs: [.../* @__PURE__ */ new Set([...pg.cfg().locs || [], ...r3.locs || []])], grps: [...cur, ...(r3.grps || []).filter((g) => !cur.some((x) => x.k === g.k))] };
             return pg.db().collection("cfg").doc(id).set(m);
           }
-          return pg.db().collection(c).doc(id).set(r);
+          return pg.db().collection(c).doc(id).set(r3);
         }));
         pg.toast("اترجعت النسخة");
       });
@@ -878,8 +1080,8 @@ function createSeed(pg) {
   }
   function seedDoc(sp) {
     const cols = sp.cols || [], grid2 = sp.grid || [];
-    const sizes = (sp.sizes || []).map((s, si) => {
-      const row = { s, t: sp.age ? "age" : "size" };
+    const sizes = (sp.sizes || []).map((s3, si) => {
+      const row = { s: s3, t: sp.age ? "age" : "size" };
       if (sp.prPerSize) row.pr = Math.round(sp.price * (1 + 0.06 * si) / 5) * 5;
       const cq = cols.map((c, ci) => ({ c, q: grid2[si] && +grid2[si][ci] || 0 }));
       if (cq.length) {
@@ -908,8 +1110,8 @@ function createSeed(pg) {
   function seedAsk(title, body, okText) {
     return new Promise((res) => {
       try {
-        const o = document.getElementById("seedask");
-        if (o) o.remove();
+        const o2 = document.getElementById("seedask");
+        if (o2) o2.remove();
       } catch (e) {
       }
       const ov = document.createElement("div");
@@ -917,9 +1119,9 @@ function createSeed(pg) {
       ov.style.cssText = "position:fixed;inset:0;z-index:1006;background:rgba(7,7,12,.9);color:#efeef8;display:flex;align-items:center;justify-content:center;padding:22px;direction:rtl;font-family:inherit";
       const w = document.createElement("div");
       w.style.cssText = "width:100%;max-width:340px;background:#12121c;border:1px solid #252437;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px;text-align:center";
-      const h = document.createElement("div");
-      h.style.cssText = "font-size:17px;font-weight:800";
-      h.textContent = title;
+      const h2 = document.createElement("div");
+      h2.style.cssText = "font-size:17px;font-weight:800";
+      h2.textContent = title;
       const p = document.createElement("div");
       p.style.cssText = "font-size:13px;line-height:1.9;color:#c9c7dd";
       p.textContent = body;
@@ -939,7 +1141,7 @@ function createSeed(pg) {
         ov.remove();
         res(false);
       };
-      w.appendChild(h);
+      w.appendChild(h2);
       w.appendChild(p);
       w.appendChild(b1);
       w.appendChild(b2);
@@ -972,8 +1174,8 @@ function createSeed(pg) {
     if (!fs) return pg.toast("مفيش اتصال بقاعدة البيانات");
     let mine = [];
     try {
-      const s = await fs.collection("items").get();
-      mine = s.docs.filter((d) => (d.data() || {}).seed === SEED_TAG);
+      const s3 = await fs.collection("items").get();
+      mine = s3.docs.filter((d) => (d.data() || {}).seed === SEED_TAG);
     } catch (e) {
       return pg.toast("مش قادر أقرأ القطع");
     }
@@ -1021,46 +1223,46 @@ function createReports(pg) {
     return { from: 0, to: Infinity, label: "كل الفترات" };
   }
   function repCalc2(from, to) {
-    const inR = (t) => t >= from && t < to;
-    const S = pg.sales().filter((s) => inR(s.ts)), RT = pg.sales().filter((s) => s.ret && inR(s.ret)), K = S.filter((s) => !s.ret);
-    const gross = S.reduce((a, s) => a + (+s.price || 0), 0), refund = RT.reduce((a, s) => a + (+s.refund || 0), 0), net = gross - refund;
-    const disc = K.reduce((a, s) => a + ((+s.list || 0) - (+s.price || 0)), 0);
+    const inR = (t3) => t3 >= from && t3 < to;
+    const S = pg.sales().filter((s3) => inR(s3.ts)), RT = pg.sales().filter((s3) => s3.ret && inR(s3.ret)), K = S.filter((s3) => !s3.ret);
+    const gross = S.reduce((a, s3) => a + (+s3.price || 0), 0), refund = RT.reduce((a, s3) => a + (+s3.refund || 0), 0), net = gross - refund;
+    const disc = K.reduce((a, s3) => a + ((+s3.list || 0) - (+s3.price || 0)), 0);
     const exL = pg.expenses().filter((e) => inR(e.ts)), ex = exL.reduce((a, e) => a + (+e.amount || 0), 0);
     const itemsM = /* @__PURE__ */ new Map();
     let cogs = 0, noCostU = 0;
-    S.forEach((s) => {
-      const k = s.itemId || "n:" + (s.name || "");
-      let o = itemsM.get(k);
-      if (!o) {
-        o = { id: k, name: s.name || "", code: s.code || "", units: 0, unitsNet: 0, rev: 0, cost: 0, noCost: 0 };
-        itemsM.set(k, o);
+    S.forEach((s3) => {
+      const k = s3.itemId || "n:" + (s3.name || "");
+      let o2 = itemsM.get(k);
+      if (!o2) {
+        o2 = { id: k, name: s3.name || "", code: s3.code || "", units: 0, unitsNet: 0, rev: 0, cost: 0, noCost: 0 };
+        itemsM.set(k, o2);
       }
-      o.units++;
-      o.rev += (+s.price || 0) - (+s.refund || 0);
-      if (!s.ret) {
-        o.unitsNet++;
-        const c = pg.costOf(s);
+      o2.units++;
+      o2.rev += (+s3.price || 0) - (+s3.refund || 0);
+      if (!s3.ret) {
+        o2.unitsNet++;
+        const c = pg.costOf(s3);
         if (c == null) {
-          o.noCost++;
+          o2.noCost++;
           noCostU++;
         } else {
-          o.cost += c;
+          o2.cost += c;
           cogs += c;
         }
       }
     });
     const bySize = /* @__PURE__ */ new Map(), byColor = /* @__PURE__ */ new Map();
-    S.forEach((s) => {
-      if (s.ret) return;
-      const sk = s.size ? pg.szS(s.st || "size", s.size) : "—";
+    S.forEach((s3) => {
+      if (s3.ret) return;
+      const sk = s3.size ? pg.szS(s3.st || "size", s3.size) : "—";
       const a = bySize.get(sk) || { n: 0, rev: 0 };
       a.n++;
-      a.rev += +s.price || 0;
+      a.rev += +s3.price || 0;
       bySize.set(sk, a);
-      const ck = s.color || "—";
+      const ck = s3.color || "—";
       const b = byColor.get(ck) || { n: 0, rev: 0 };
       b.n++;
-      b.rev += +s.price || 0;
+      b.rev += +s3.price || 0;
       byColor.set(ck, b);
     });
     return {
@@ -1088,8 +1290,8 @@ function createReports(pg) {
     let startMs = from;
     if (!startMs) {
       let m = Infinity;
-      [...pg.sales().map((s) => s.ts), ...pg.expenses().map((e) => e.ts)].forEach((t) => {
-        if (t < m) m = t;
+      [...pg.sales().map((s3) => s3.ts), ...pg.expenses().map((e) => e.ts)].forEach((t3) => {
+        if (t3 < m) m = t3;
       });
       startMs = m === Infinity ? now : m;
     }
@@ -1116,10 +1318,10 @@ function createReports(pg) {
     return out.slice(-26);
   }
   function repBar2(rows) {
-    const mx = Math.max(1, ...rows.map((r) => Math.max(r.sales, r.ex)));
-    return `<div style="display:flex;align-items:flex-end;gap:4px;height:96px;margin:10px 0 4px;padding:0 2px">${rows.map((r) => {
-      const hs = Math.max(1, Math.round(r.sales / mx * 84)), he = Math.max(1, Math.round(r.ex / mx * 84));
-      return `<div style="flex:1;min-width:0;display:flex;align-items:flex-end;gap:1px;height:100%" title="${pg.esc(r.label)} — بيع ${N(r.sales)} / مصاريف ${N(r.ex)}">
+    const mx = Math.max(1, ...rows.map((r3) => Math.max(r3.sales, r3.ex)));
+    return `<div style="display:flex;align-items:flex-end;gap:4px;height:96px;margin:10px 0 4px;padding:0 2px">${rows.map((r3) => {
+      const hs = Math.max(1, Math.round(r3.sales / mx * 84)), he = Math.max(1, Math.round(r3.ex / mx * 84));
+      return `<div style="flex:1;min-width:0;display:flex;align-items:flex-end;gap:1px;height:100%" title="${pg.esc(r3.label)} — بيع ${N(r3.sales)} / مصاريف ${N(r3.ex)}">
       <div style="flex:1;height:${hs}px;background:var(--ac);border-radius:2px 2px 0 0"></div>
       <div style="flex:1;height:${he}px;background:var(--amb);border-radius:2px 2px 0 0;opacity:.85"></div></div>`;
     }).join("")}</div>
@@ -1129,16 +1331,16 @@ function createReports(pg) {
   function openReports2() {
     const R = repRange2(), d = repCalc2(R.from, R.to), bk = repBuckets2(R.from, R.to);
     const rows = bk.map((b) => {
-      const s = repCalc2(b.from, b.to);
-      return { label: b.label, sales: s.net, ex: s.ex, orders: s.orders, pieces: s.pieces, profit: s.profit, gross: s.gross, refund: s.refund };
+      const s3 = repCalc2(b.from, b.to);
+      return { label: b.label, sales: s3.net, ex: s3.ex, orders: s3.orders, pieces: s3.pieces, profit: s3.profit, gross: s3.gross, refund: s3.refund };
     });
     const mv = [...d.itemsM.values()].sort((a, b) => b.unitsNet - a.unitsNet);
     const best = mv.slice(0, 8), slowAll = pg.items().map((it) => {
-      const o = d.itemsM.get(it.id) || { unitsNet: 0, rev: 0, cost: 0, noCost: 0 };
-      const last = pg.sales().filter((s) => s.itemId === it.id && !s.ret).reduce((a, s) => Math.max(a, s.ts), 0);
-      return { name: it.name, id: it.id, units: o.unitsNet, last };
+      const o2 = d.itemsM.get(it.id) || { unitsNet: 0, rev: 0, cost: 0, noCost: 0 };
+      const last = pg.sales().filter((s3) => s3.itemId === it.id && !s3.ret).reduce((a, s3) => Math.max(a, s3.ts), 0);
+      return { name: it.name, id: it.id, units: o2.unitsNet, last };
     }).sort((a, b) => a.units - b.units || a.last - b.last).slice(0, 8);
-    const prof = [...d.itemsM.values()].map((o) => ({ ...o, profit: o.rev - o.cost })).sort((a, b) => b.profit - a.profit);
+    const prof = [...d.itemsM.values()].map((o2) => ({ ...o2, profit: o2.rev - o2.cost })).sort((a, b) => b.profit - a.profit);
     const sizes = [...d.bySize].sort((a, b) => b[1].n - a[1].n).slice(0, 8), colors = [...d.byColor].sort((a, b) => b[1].n - a[1].n).slice(0, 8);
     const margin = d.net > 0 ? Math.round(d.profit / d.net * 1e3) / 10 : 0;
     const prevM = () => {
@@ -1173,20 +1375,20 @@ function createReports(pg) {
   ${repBar2(rows)}
   <div style="overflow:auto;margin-top:8px"><table style="width:100%;border-collapse:collapse;font-size:12.5px">
     <tr style="color:var(--mut)"><th style="text-align:start;padding:4px">الفترة</th><th style="padding:4px">قطع</th><th style="padding:4px">مبيعات</th>${pg.PROFIT_ON() ? '<th style="padding:4px">ربح البضاعة</th>' : ""}<th style="padding:4px">مصاريف</th>${pg.PROFIT_ON() ? '<th style="padding:4px">الصافي</th>' : ""}</tr>
-    ${rows.map((r) => `<tr style="border-top:1px solid var(--bd)"><td style="padding:4px;white-space:nowrap">${pg.esc(r.label)}</td><td style="padding:4px;text-align:center">${r.pieces}</td><td style="padding:4px;text-align:center">${N(r.sales)}</td>${pg.PROFIT_ON() ? `<td style="padding:4px;text-align:center;color:var(--ok)">${N(r.profit)}</td>` : ""}<td style="padding:4px;text-align:center;color:var(--amb)">${N(r.ex)}</td>${pg.PROFIT_ON() ? `<td style="padding:4px;text-align:center;color:${r.profit - r.ex >= 0 ? "var(--ok)" : "var(--red)"}">${N(r.profit - r.ex)}</td>` : ""}</tr>`).join("")}
+    ${rows.map((r3) => `<tr style="border-top:1px solid var(--bd)"><td style="padding:4px;white-space:nowrap">${pg.esc(r3.label)}</td><td style="padding:4px;text-align:center">${r3.pieces}</td><td style="padding:4px;text-align:center">${N(r3.sales)}</td>${pg.PROFIT_ON() ? `<td style="padding:4px;text-align:center;color:var(--ok)">${N(r3.profit)}</td>` : ""}<td style="padding:4px;text-align:center;color:var(--amb)">${N(r3.ex)}</td>${pg.PROFIT_ON() ? `<td style="padding:4px;text-align:center;color:${r3.profit - r3.ex >= 0 ? "var(--ok)" : "var(--red)"}">${N(r3.profit - r3.ex)}</td>` : ""}</tr>`).join("")}
   </table></div>
   <label>أكتر حاجة بتتباع (بالعدد)</label>
-  ${best.length ? best.map((o) => kv(pg.esc(o.name) + (o.code ? " • " + pg.esc(o.code) : ""), o.unitsNet + " قطعة • " + (pg.PROFIT_ON() ? "ربح " + N(o.rev - o.cost) : "إيراد " + N(o.rev)) + " ج")).join("") : '<div class="empty">مفيش مبيعات في الفترة</div>'}
+  ${best.length ? best.map((o2) => kv(pg.esc(o2.name) + (o2.code ? " • " + pg.esc(o2.code) : ""), o2.unitsNet + " قطعة • " + (pg.PROFIT_ON() ? "ربح " + N(o2.rev - o2.cost) : "إيراد " + N(o2.rev)) + " ج")).join("") : '<div class="empty">مفيش مبيعات في الفترة</div>'}
   <label>أبطأ حاجة بتتحرك</label>
-  ${slowAll.map((o) => kv(pg.esc(o.name), o.units + " قطعة" + (o.last ? " • آخر بيع " + csvDay(o.last) : " • مبيعتش خالص"))).join("")}
+  ${slowAll.map((o2) => kv(pg.esc(o2.name), o2.units + " قطعة" + (o2.last ? " • آخر بيع " + csvDay(o2.last) : " • مبيعتش خالص"))).join("")}
   <label>المقاسات الأكتر مبيعًا</label>
   ${sizes.length ? sizes.map(([k, v]) => kv(pg.esc(k), v.n + " قطعة • " + N(v.rev) + " ج")).join("") : '<div class="empty">—</div>'}
   <label>الألوان الأكتر مبيعًا</label>
   ${colors.length ? colors.map(([k, v]) => kv(pg.esc(k), v.n + " قطعة • " + N(v.rev) + " ج")).join("") : '<div class="empty">—</div>'}
   ${pg.PROFIT_ON() ? `<label>الربح لكل قطعة (ربح القطعة = بيع − شراء)</label>
-  ${prof.length ? prof.slice(0, 15).map((o) => {
-      const u = o.unitsNet ? Math.round((o.rev - o.cost) / o.unitsNet * 100) / 100 : 0;
-      return kv(pg.esc(o.name), "ربح القطعة " + N(u) + " ج • الإجمالي " + N(o.rev - o.cost) + " ج" + (o.noCost ? " ⚠" : "") + " • " + o.unitsNet + " قطعة");
+  ${prof.length ? prof.slice(0, 15).map((o2) => {
+      const u = o2.unitsNet ? Math.round((o2.rev - o2.cost) / o2.unitsNet * 100) / 100 : 0;
+      return kv(pg.esc(o2.name), "ربح القطعة " + N(u) + " ج • الإجمالي " + N(o2.rev - o2.cost) + " ج" + (o2.noCost ? " ⚠" : "") + " • " + o2.unitsNet + " قطعة");
     }).join("") : '<div class="empty">—</div>'}
   ${prof.length > 15 ? `<div class="sub" style="font-size:12px;margin-top:4px">… و${prof.length - 15} قطعة تانية في ملف CSV</div>` : ""}` : ""}
   <div style="display:flex;gap:8px;margin-top:16px"><button class="btn grow" id="rexp">تصدير التقرير CSV</button><button class="btn g" id="rcpy">نسخ الملخص</button></div>`, pg.toolsSheet, 1);
@@ -1221,8 +1423,8 @@ function createReports(pg) {
       else out.push(["الصافي بعد المصاريف", d.net - d.ex]);
       out.push(["أوردرات", d.orders], ["قطع", d.pieces], []);
       out.push(pg.PROFIT_ON() ? ["الفترة", "أوردرات", "قطع", "مبيعات", "مصاريف", "ربح"] : ["الفترة", "أوردرات", "قطع", "مبيعات", "مصاريف"]);
-      rows.forEach((r) => out.push(pg.PROFIT_ON() ? [r.label, r.orders, r.pieces, r.sales, r.ex, r.profit - r.ex] : [r.label, r.orders, r.pieces, r.sales, r.ex]));
-      if (pg.PROFIT_ON()) out.push([], ["القطعة", "قطع", "إيراد", "تكلفة", "ربح"], ...prof.map((o) => [o.name, o.unitsNet, o.rev, o.cost, o.rev - o.cost]));
+      rows.forEach((r3) => out.push(pg.PROFIT_ON() ? [r3.label, r3.orders, r3.pieces, r3.sales, r3.ex, r3.profit - r3.ex] : [r3.label, r3.orders, r3.pieces, r3.sales, r3.ex]));
+      if (pg.PROFIT_ON()) out.push([], ["القطعة", "قطع", "إيراد", "تكلفة", "ربح"], ...prof.map((o2) => [o2.name, o2.unitsNet, o2.rev, o2.cost, o2.rev - o2.cost]));
       out.push(
         [],
         ["المقاس", "قطع", "إيراد"],
@@ -1232,7 +1434,7 @@ function createReports(pg) {
         ...colors.map(([k, v]) => [k, v.n, v.rev]),
         [],
         ["أبطأ القطع", "قطع", "آخر بيع"],
-        ...slowAll.map((o) => [o.name, o.units, o.last ? csvDay(o.last) : "—"])
+        ...slowAll.map((o2) => [o2.name, o2.units, o2.last ? csvDay(o2.last) : "—"])
       );
       pg.downloadCSV("jard-report-" + csvDay(Date.now()) + ".csv", out);
     };
@@ -1246,13 +1448,13 @@ function createBarcode(pg) {
   const $2 = pg.$;
   const C128 = ["11011001100", "11001101100", "11001100110", "10010011000", "10010001100", "10001001100", "10011001000", "10011000100", "10001100100", "11001001000", "11001000100", "11000100100", "10110011100", "10011011100", "10011001110", "10111001100", "10011101100", "10011100110", "11001110010", "11001011100", "11001001110", "11011100100", "11001110100", "11101101110", "11101001100", "11100101100", "11100100110", "11101100100", "11100110100", "11100110010", "11011011000", "11011000110", "11000110110", "10100011000", "10001011000", "10001000110", "10110001000", "10001101000", "10001100010", "11010001000", "11000101000", "11000100010", "10110111000", "10110001110", "10001101110", "10111011000", "10111000110", "10001110110", "11101110110", "11010001110", "11000101110", "11011101000", "11011100010", "11011101110", "11101011000", "11101000110", "11100010110", "11101101000", "11101100010", "11100011010", "11101111010", "11001000010", "11110001010", "10100110000", "10100001100", "10010110000", "10010000110", "10000101100", "10000100110", "10110010000", "10110000100", "10011010000", "10011000010", "10000110100", "10000110010", "11000010010", "11001010000", "11110111010", "11000010100", "10001111010", "10100111100", "10010111100", "10010011110", "10111100100", "10011110100", "10011110010", "11110100100", "11110010100", "11110010010", "11011011110", "11011110110", "11110110110", "10101111000", "10100011110", "10001011110", "10111101000", "10111100010", "11110101000", "11110100010", "10111011110", "10111101110", "11101011110", "11110101110", "11010000100", "11010010000", "11010011100", "1100011101011"];
   function code1282(str) {
-    const s = String(str || "").replace(/[^\x20-\x7E]/g, "");
-    if (!s) return "";
+    const s3 = String(str || "").replace(/[^\x20-\x7E]/g, "");
+    if (!s3) return "";
     let out = C128[104], sum = 104;
-    for (let i = 0; i < s.length; i++) {
-      const v = s.charCodeAt(i) - 32;
+    for (let i3 = 0; i3 < s3.length; i3++) {
+      const v = s3.charCodeAt(i3) - 32;
       out += C128[v];
-      sum += v * (i + 1);
+      sum += v * (i3 + 1);
     }
     return out + C128[sum % 103] + C128[106];
   }
@@ -1276,7 +1478,7 @@ function createBarcode(pg) {
     g.fillStyle = "#fff";
     g.fillRect(0, 0, bw, H + txtH);
     g.fillStyle = "#000";
-    for (let i = 0; i < pat.length; i++) if (pat[i] === "1") g.fillRect((8 + i) * mw, 0, mw, H);
+    for (let i3 = 0; i3 < pat.length; i3++) if (pat[i3] === "1") g.fillRect((8 + i3) * mw, 0, mw, H);
     if (txtH) {
       g.font = "bold 9px ui-monospace,monospace";
       g.textAlign = "center";
@@ -1285,22 +1487,22 @@ function createBarcode(pg) {
     }
   }
   const B32 = "0123456789ABCDEFGHJKLMNPQRSTUVWXYZ";
-  const b32n = (n, len) => {
-    let s = "";
-    for (let i = 0; i < len; i++) {
-      s = B32[n % 32] + s;
-      n = Math.floor(n / 32);
+  const b32n = (n2, len) => {
+    let s3 = "";
+    for (let i3 = 0; i3 < len; i3++) {
+      s3 = B32[n2 % 32] + s3;
+      n2 = Math.floor(n2 / 32);
     }
-    return s;
+    return s3;
   };
   function genBase2(it) {
-    let h = 2166136261;
+    let h2 = 2166136261;
     const src = String(it.id || "") + "|" + String(it.name || "");
-    for (let i = 0; i < src.length; i++) {
-      h ^= src.charCodeAt(i);
-      h = Math.imul(h, 16777619);
+    for (let i3 = 0; i3 < src.length; i3++) {
+      h2 ^= src.charCodeAt(i3);
+      h2 = Math.imul(h2, 16777619);
     }
-    return "J" + b32n(h >>> 0, 4);
+    return "J" + b32n(h2 >>> 0, 4);
   }
   const genTail2 = () => b32n(Math.floor(Math.random() * 1024), 2);
   function variantCodes2(it) {
@@ -1358,14 +1560,14 @@ function createBarcode(pg) {
   let LBL_SCOPE = "all";
   function openLabels2() {
     printCSS2();
-    const lowIds = pg.lowRows().map((r) => r.it.id);
-    const list = () => LBL_SCOPE === "low" ? pg.items().filter((i) => lowIds.includes(i.id)) : LBL_SCOPE === "filtered" ? pg.items().filter((i) => pg.matchesF(i) && (!q || pg.norm(pg.searchBlob(i)).includes(pg.norm(q)))) : pg.items();
+    const lowIds = pg.lowRows().map((r3) => r3.it.id);
+    const list = () => LBL_SCOPE === "low" ? pg.items().filter((i3) => lowIds.includes(i3.id)) : LBL_SCOPE === "filtered" ? pg.items().filter((i3) => pg.matchesF(i3) && (!q || pg.norm(pg.searchBlob(i3)).includes(pg.norm(q)))) : pg.items();
     const total = list().reduce((a, it) => a + variantCodes2(it).length, 0);
     pg.sheet(`<div class="nm" style="font-size:18px">ملصقات الباركود</div>
   <div class="sub">التطبيق بيولّد كود لكل مقاس وكل لون، والملصقات بتطبع على A4 (24 ملصق في الصفحة)</div>
   <label>القطع</label><div class="chips" style="flex-wrap:wrap;overflow:visible;padding:0">
     <button class="chip ${LBL_SCOPE === "all" ? "on" : ""}" data-ls="all">كل القطع (${pg.items().length})</button>
-    <button class="chip ${LBL_SCOPE === "filtered" ? "on" : ""}" data-ls="filtered">المفلترة (${pg.items().filter((i) => pg.matchesF(i)).length})</button>
+    <button class="chip ${LBL_SCOPE === "filtered" ? "on" : ""}" data-ls="filtered">المفلترة (${pg.items().filter((i3) => pg.matchesF(i3)).length})</button>
     <button class="chip ${LBL_SCOPE === "low" ? "on" : ""}" data-ls="low">النواقص (${lowIds.length})</button></div>
   <div class="sub" style="margin-top:10px;font-weight:700">${total} ملصق • ${Math.ceil(total / 24) || 1} صفحة</div>
   <button class="btn" id="lgen" style="width:100%;margin-top:10px;padding:14px">تجهيز الملصقات</button>
@@ -1382,7 +1584,7 @@ function createBarcode(pg) {
       const box = $2("#lblprint"), prev = $2("#lprev");
       box.innerHTML = "";
       prev.innerHTML = "";
-      let n = 0;
+      let n2 = 0;
       for (const it0 of list()) {
         const codes = await ensureCodes2(it0);
         const it = { ...it0, ...codes || {} };
@@ -1405,9 +1607,9 @@ function createBarcode(pg) {
           d.appendChild(pz);
           d.appendChild(cv);
           box.appendChild(d);
-          n++;
+          n2++;
           drawBarcode2(cv, v.bc, { w: 200, h: 38 });
-          if (n <= 6) {
+          if (n2 <= 6) {
             const cp = d.cloneNode(true);
             prev.appendChild(cp);
             drawBarcode2(cp.querySelector("canvas"), v.bc, { w: 130, h: 30 });
@@ -1416,12 +1618,12 @@ function createBarcode(pg) {
         }
       }
       bt.disabled = false;
-      bt.textContent = "اطبع (" + n + " ملصق)";
+      bt.textContent = "اطبع (" + n2 + " ملصق)";
       bt.onclick = () => window.print();
       const note = document.createElement("div");
       note.className = "sub";
       note.style.fontWeight = "700";
-      note.textContent = n + " ملصق جاهز. اضغط اطبع، وبعدين قصّهم والصقهم على القطع.";
+      note.textContent = n2 + " ملصق جاهز. اضغط اطبع، وبعدين قصّهم والصقهم على القطع.";
       prev.insertBefore(note, prev.firstChild);
     };
   }
@@ -1456,26 +1658,26 @@ var payLbl = (a) => {
   const p = a[0].pay;
   if (p === "wallet") return "محفظة إلكترونية";
   if (p === "split") {
-    const w = a.reduce((t2, x) => t2 + (+x.wal || 0), 0), t = a.reduce((t2, x) => t2 + (+x.price || 0), 0);
-    return "مقسّم: كاش " + N(t - w) + " + محفظة " + N(w);
+    const w = a.reduce((t4, x) => t4 + (+x.wal || 0), 0), t3 = a.reduce((t4, x) => t4 + (+x.price || 0), 0);
+    return "مقسّم: كاش " + N(t3 - w) + " + محفظة " + N(w);
   }
   return "كاش";
 };
-var tlab = (t) => t === "age" ? "عمر" : t === "both" ? "مقاس وعمر" : "مقاس";
+var tlab = (t3) => t3 === "age" ? "عمر" : t3 === "both" ? "مقاس وعمر" : "مقاس";
 var bothP = (a, b) => [a && "مقاس " + a, b && "عمر " + b].filter(Boolean).join(" • ");
-var szS = (t, s) => {
-  if (t !== "both") return tlab(t) + " " + s;
-  s = String(s);
-  const k = s.lastIndexOf(" / ");
-  return k < 0 ? "مقاس وعمر " + s : bothP(s.slice(0, k), s.slice(k + 3));
+var szS = (t3, s3) => {
+  if (t3 !== "both") return tlab(t3) + " " + s3;
+  s3 = String(s3);
+  const k = s3.lastIndexOf(" / ");
+  return k < 0 ? "مقاس وعمر " + s3 : bothP(s3.slice(0, k), s3.slice(k + 3));
 };
 var hasAB = (x) => x.t === "both" && (x.a != null || x.b != null);
 var szT = (x) => hasAB(x) ? bothP(x.a, x.b) : szS(x.t, x.s);
 var szH = (x) => hasAB(x) ? [x.a && `<span class="mut">مقاس</span> <b>${esc2(x.a)}</b>`, x.b && `<span class="mut">عمر</span> <b>${esc2(x.b)}</b>`].filter(Boolean).join(' <span class="mut">•</span> ') : x.t === "both" ? `<span class="mut">${esc2(szS(x.t, x.s))}</span>` : `<span class="mut">${tlab(x.t)}</span> <b>${esc2(x.s)}</b>`;
 var cpS2 = (x) => {
-  const o = { ...x };
-  if (x.cq) o.cq = x.cq.map((e) => ({ ...e }));
-  return o;
+  const o2 = { ...x };
+  if (x.cq) o2.cq = x.cq.map((e) => ({ ...e }));
+  return o2;
 };
 var cqGet = (x, c) => {
   const e = (x.cq || []).find((e2) => e2.c === c);
@@ -1487,51 +1689,51 @@ var cqAdd = (x, c, d) => {
   if (e) e.q = Math.max(0, e.q + d);
   else x.cq.push({ c, q: Math.max(0, d) });
 };
-function avail(it, i, c) {
-  const x = it.sizes[i];
+function avail(it, i3, c) {
+  const x = it.sizes[i3];
   if (!x) return 0;
   return x.cq && x.cq.some((e) => e.c === c) ? cqGet(x, c) : x.q;
 }
-function rowData(r) {
-  const cq = [...r.querySelectorAll(".cqi")].map((i) => {
-    const pv = r.querySelector('.cqp[data-c="' + i.dataset.c + '"]'), o2 = { c: i.dataset.c, q: Math.max(0, +i.value || 0) };
-    if (pv && pv.value !== "" && +pv.value >= 0) o2.pr = +pv.value;
-    return o2;
-  }), sq = r.querySelector(".sq");
-  const t = r.querySelector(".st").value, ss = r.querySelector(".ss"), sa = r.querySelector(".sa"), sb = r.querySelector(".sb");
+function rowData(r3) {
+  const cq = [...r3.querySelectorAll(".cqi")].map((i3) => {
+    const pv = r3.querySelector('.cqp[data-c="' + i3.dataset.c + '"]'), o3 = { c: i3.dataset.c, q: Math.max(0, +i3.value || 0) };
+    if (pv && pv.value !== "" && +pv.value >= 0) o3.pr = +pv.value;
+    return o3;
+  }), sq = r3.querySelector(".sq");
+  const t3 = r3.querySelector(".st").value, ss = r3.querySelector(".ss"), sa = r3.querySelector(".sa"), sb = r3.querySelector(".sb");
   const a = sa ? sa.value : ss ? ss.value : "", b = sb ? sb.value : "";
-  const o = { s: t === "both" ? [a.trim(), b.trim()].filter(Boolean).join(" / ") : sa ? a || b : a, t, q: cq.length ? cq.reduce((x, e) => x + e.q, 0) : +(sq && sq.value) || 0 };
-  if (t === "both") {
-    o.a = a;
-    o.b = b;
+  const o2 = { s: t3 === "both" ? [a.trim(), b.trim()].filter(Boolean).join(" / ") : sa ? a || b : a, t: t3, q: cq.length ? cq.reduce((x, e) => x + e.q, 0) : +(sq && sq.value) || 0 };
+  if (t3 === "both") {
+    o2.a = a;
+    o2.b = b;
   }
-  if (cq.length) o.cq = cq;
-  const sp = r.querySelector(".spr");
-  if (sp && sp.value !== "" && +sp.value >= 0) o.pr = +sp.value;
-  return o;
+  if (cq.length) o2.cq = cq;
+  const sp = r3.querySelector(".spr");
+  if (sp && sp.value !== "" && +sp.value >= 0) o2.pr = +sp.value;
+  return o2;
 }
 function saveSz(x, SC) {
-  const o = { s: x.s.trim(), t: x.t || "size" };
+  const o2 = { s: x.s.trim(), t: x.t || "size" };
   if (x.t === "both") {
-    o.a = (x.a || "").trim();
-    o.b = (x.b || "").trim();
+    o2.a = (x.a || "").trim();
+    o2.b = (x.b || "").trim();
   }
   if (SC.length) {
-    o.cq = SC.map((c, i) => {
-      const cur = x.cq ? x.cq.find((e) => e.c === c) : null, e2 = { c, q: Math.max(0, cur ? cur.q : i ? 0 : +x.q || 0) };
+    o2.cq = SC.map((c, i3) => {
+      const cur = x.cq ? x.cq.find((e) => e.c === c) : null, e2 = { c, q: Math.max(0, cur ? cur.q : i3 ? 0 : +x.q || 0) };
       if (cur && cur.pr != null && cur.pr !== "") e2.pr = +cur.pr;
       return e2;
     });
-    o.q = o.cq.reduce((a, e) => a + e.q, 0);
-  } else o.q = Math.max(0, +x.q || 0);
-  if (x.pr != null && x.pr !== "" && !isNaN(+x.pr) && +x.pr >= 0) o.pr = +x.pr;
-  return o;
+    o2.q = o2.cq.reduce((a, e) => a + e.q, 0);
+  } else o2.q = Math.max(0, +x.q || 0);
+  if (x.pr != null && x.pr !== "" && !isNaN(+x.pr) && +x.pr >= 0) o2.pr = +x.pr;
+  return o2;
 }
 function coverH(l) {
   if (!l.length) return '<div class="ph">بدون صورة</div>';
   if (l.length === 1) return `<img class="ph" src="${esc2(l[0])}" alt="">`;
   const sh = l.slice(0, 4), c = sh.length === 2 ? 2 : 2, more = l.length - 4;
-  return `<div class="ph" style="position:relative;display:grid;grid-template-columns:repeat(${c},minmax(0,1fr));grid-auto-rows:1fr;gap:2px;overflow:hidden;background:var(--bd)">${sh.map((u, i) => `<img src="${esc2(u)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;min-height:0;${sh.length === 3 && i === 0 ? "grid-row:span 2;" : ""}">`).join("")}${more > 0 ? `<span style="position:absolute;bottom:4px;inset-inline-start:4px;background:rgba(0,0,0,.65);color:#fff;border-radius:9px;padding:1px 7px;font-size:12px;font-weight:700">+${more}</span>` : ""}</div>`;
+  return `<div class="ph" style="position:relative;display:grid;grid-template-columns:repeat(${c},minmax(0,1fr));grid-auto-rows:1fr;gap:2px;overflow:hidden;background:var(--bd)">${sh.map((u, i3) => `<img src="${esc2(u)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;min-height:0;${sh.length === 3 && i3 === 0 ? "grid-row:span 2;" : ""}">`).join("")}${more > 0 ? `<span style="position:absolute;bottom:4px;inset-inline-start:4px;background:rgba(0,0,0,.65);color:#fff;border-radius:9px;padding:1px 7px;font-size:12px;font-weight:700">+${more}</span>` : ""}</div>`;
 }
 function photosOf(it) {
   return it.photos && it.photos.length ? it.photos : it.photo ? [it.photo] : [];
@@ -1570,7 +1772,7 @@ var setStockMode = (m) => {
 };
 var MBAR_GAP = 14;
 var BODY_RESERVE = 80;
-var mbarReserve = (h) => Math.max(0, Math.ceil(+h || 0) + MBAR_GAP - BODY_RESERVE);
+var mbarReserve = (h2) => Math.max(0, Math.ceil(+h2 || 0) + MBAR_GAP - BODY_RESERVE);
 function reserveBar(vw) {
   const g = vw.querySelector("#sgrid");
   if (!g) return;
@@ -1579,13 +1781,13 @@ function reserveBar(vw) {
     g.style.paddingBottom = "";
     return;
   }
-  const h = b.getBoundingClientRect().height || 48;
-  g.style.paddingBottom = "calc(" + mbarReserve(h) + "px + env(safe-area-inset-bottom,0px))";
+  const h2 = b.getBoundingClientRect().height || 48;
+  g.style.paddingBottom = "calc(" + mbarReserve(h2) + "px + env(safe-area-inset-bottom,0px))";
 }
 function createStockScreen(d) {
   let search = "", filter = "all", shellCache = null;
   function render2() {
-    const m = stockState.mode, n = d.stk().length, t = d.norm(search);
+    const m = stockState.mode, n2 = d.stk().length, t3 = d.norm(search);
     const filtered = () => {
       const qq = d.norm(search);
       return d.stk().filter((x) => {
@@ -1602,10 +1804,10 @@ function createStockScreen(d) {
       const on = stockState.sel.has(x.id), np = d.photosOf(x).length;
       return `<div class="card" data-s="${x.id}" style="${m === "del" && on ? "outline:3px solid var(--red);outline-offset:-3px;" : ""}">${d.stkCover(x)}${m === "del" ? `<span style="position:absolute;top:8px;inset-inline-start:8px;width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:${on ? "var(--red)" : "rgba(0,0,0,.4)"};color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700">${on ? "✓" : ""}</span>` : ""}${m === "org" && np > 1 ? `<span style="position:absolute;top:8px;inset-inline-start:8px;background:var(--ac);color:var(--acx);border-radius:10px;padding:1px 8px;font-size:12px;font-weight:700">${np} صور</span>` : ""}${d.stkBody(x)}</div>`;
     };
-    const top = !m ? `<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><input id="stkq" placeholder="ابحث في المخزون بالكود أو الاسم…" value="${d.esc(search)}" style="flex:1 1 0;min-width:0">${n ? `<button class="btn g" id="sedit" style="padding:7px 12px;font-size:13px;border-radius:18px;white-space:nowrap">تعديل</button>` : ""}</div>
-    <div class="chips" style="padding:0 0 8px">${[["all", "الكل (" + n + ")"], ["det", "بتفاصيل"], ["code", "كود بس"], ["noph", "من غير صور"]].map(([k, l]) => `<button class="chip ${filter === k ? "on" : ""}" data-sf="${k}">${l}</button>`).join("")}</div>` : `<div class="sub" style="margin-bottom:10px">${m === "del" ? "اضغط على القطع اللي عايز تحذفها" : "اضغط ضغطة طويلة على مربع واسحبه فوق مربع تاني علشان يتجمعوا. واضغط على أي مربع لفتحه ونقل صوره."}</div>`;
-    const bar = m === "del" ? `<div class="mbar"><span class="grow" style="font-size:14px">${stockState.sel.size} مختار</span><button class="btn g" id="sall" style="padding:7px 12px;font-size:13px">${stockState.sel.size === n ? "إلغاء التحديد" : "تحديد الكل"}</button><button class="btn r" id="sdelsel" style="padding:7px 14px;font-size:13px" ${stockState.sel.size ? "" : "disabled"}>حذف</button><button class="btn" id="sdone" style="padding:7px 14px;font-size:13px">تم</button></div>` : m === "org" ? `<div class="mbar"><span class="grow" style="font-size:14px">وضع الترتيب</span><button class="btn" id="sdone" style="padding:7px 18px;font-size:13px">تم</button></div>` : `<button class="fab" id="addS">+ إضافة${d.draft() && d.draft().items.length ? " (" + d.draft().items.length + ")" : ""}</button>`;
-    const gh = base.length ? base.map(cardH).join("") : `<div class="empty" style="grid-column:1/-1">${d.ready() ? n ? "مفيش نتائج" : 'المخزون فاضي. دوس "+ إضافة".' : "جاري التحميل…"}</div>`;
+    const top = !m ? `<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><input id="stkq" placeholder="ابحث في المخزون بالكود أو الاسم…" value="${d.esc(search)}" style="flex:1 1 0;min-width:0">${n2 ? `<button class="btn g" id="sedit" style="padding:7px 12px;font-size:13px;border-radius:18px;white-space:nowrap">تعديل</button>` : ""}</div>
+    <div class="chips" style="padding:0 0 8px">${[["all", "الكل (" + n2 + ")"], ["det", "بتفاصيل"], ["code", "كود بس"], ["noph", "من غير صور"]].map(([k, l]) => `<button class="chip ${filter === k ? "on" : ""}" data-sf="${k}">${l}</button>`).join("")}</div>` : `<div class="sub" style="margin-bottom:10px">${m === "del" ? "اضغط على القطع اللي عايز تحذفها" : "اضغط ضغطة طويلة على مربع واسحبه فوق مربع تاني علشان يتجمعوا. واضغط على أي مربع لفتحه ونقل صوره."}</div>`;
+    const bar = m === "del" ? `<div class="mbar"><span class="grow" style="font-size:14px">${stockState.sel.size} مختار</span><button class="btn g" id="sall" style="padding:7px 12px;font-size:13px">${stockState.sel.size === n2 ? "إلغاء التحديد" : "تحديد الكل"}</button><button class="btn r" id="sdelsel" style="padding:7px 14px;font-size:13px" ${stockState.sel.size ? "" : "disabled"}>حذف</button><button class="btn" id="sdone" style="padding:7px 14px;font-size:13px">تم</button></div>` : m === "org" ? `<div class="mbar"><span class="grow" style="font-size:14px">وضع الترتيب</span><button class="btn" id="sdone" style="padding:7px 18px;font-size:13px">تم</button></div>` : `<button class="fab" id="addS">+ إضافة${d.draft() && d.draft().items.length ? " (" + d.draft().items.length + ")" : ""}</button>`;
+    const gh = base.length ? base.map(cardH).join("") : `<div class="empty" style="grid-column:1/-1">${d.ready() ? n2 ? "مفيش نتائج" : 'المخزون فاضي. دوس "+ إضافة".' : "جاري التحميل…"}</div>`;
     const bindCard = (c) => {
       const id = c.dataset.s;
       c.onclick = () => {
@@ -1682,7 +1884,7 @@ function createScanner(d) {
   let CAM = null, CAMRAF = 0;
   function camStop() {
     try {
-      if (CAM) CAM.getTracks().forEach((t) => t.stop());
+      if (CAM) CAM.getTracks().forEach((t3) => t3.stop());
     } catch (e) {
     }
     CAM = null;
@@ -1741,9 +1943,9 @@ function createScanner(d) {
       const f = e.target.files && e.target.files[0];
       if (!f) return;
       const st = d.$("#scgal");
-      const setT = (t) => {
+      const setT = (t3) => {
         const x = d.$("#scgal");
-        if (x) x.textContent = t;
+        if (x) x.textContent = t3;
       };
       setT("جاري قراءة الصورة…");
       if (!ss) {
@@ -1763,8 +1965,8 @@ function createScanner(d) {
       }
     };
     if (!can) return setTimeout(() => {
-      const i = d.$("#scm");
-      if (i) i.focus();
+      const i3 = d.$("#scm");
+      if (i3) i3.focus();
     }, 60);
     (async () => {
       const v = d.$("#scv");
@@ -1774,10 +1976,10 @@ function createScanner(d) {
         v.srcObject = CAM;
         await v.play();
       } catch (e) {
-        const s = d.$("#scst");
-        if (s) s.textContent = "مش قادر أفتح الكاميرا (" + (e && e.name === "NotAllowedError" ? "الصلاحية مرفوضة" : "مش متاحة هنا") + "). اختار صورة أو اكتب الكود تحت.";
-        const i = d.$("#scm");
-        if (i) i.focus();
+        const s3 = d.$("#scst");
+        if (s3) s3.textContent = "مش قادر أفتح الكاميرا (" + (e && e.name === "NotAllowedError" ? "الصلاحية مرفوضة" : "مش متاحة هنا") + "). اختار صورة أو اكتب الكود تحت.";
+        const i3 = d.$("#scm");
+        if (i3) i3.focus();
         return;
       }
       if (ss) {
@@ -1797,17 +1999,17 @@ function createScanner(d) {
         }
       }
       if (!det) {
-        const s = d.$("#scst");
-        if (s) s.textContent = "المتصفح مش بيدعم القراءة، اختار صورة أو اكتب الكود تحت";
+        const s3 = d.$("#scst");
+        if (s3) s3.textContent = "المتصفح مش بيدعم القراءة، اختار صورة أو اكتب الكود تحت";
         return;
       }
       const tick = async () => {
         if (!CAM || !document.getElementById("scv")) return;
         try {
-          const r = await det.detect(v);
-          if (r && r.length && r[0].rawValue) {
+          const r3 = await det.detect(v);
+          if (r3 && r3.length && r3[0].rawValue) {
             d.hap(30);
-            finish(r[0].rawValue);
+            finish(r3[0].rawValue);
             return;
           }
         } catch (e) {
@@ -1827,19 +2029,19 @@ function createScanner(d) {
 function createCountScreen(d) {
   let CNT = {};
   function cntRows() {
-    const r = [];
-    d.items().forEach((it) => (it.sizes || []).forEach((x, i) => {
+    const r3 = [];
+    d.items().forEach((it) => (it.sizes || []).forEach((x, i3) => {
       const cs = x.cq && x.cq.length ? x.cq.map((e) => e.c) : [""];
-      cs.forEach((c) => r.push({ it, i, c, k: it.id + "|" + i + "|" + c, rec: c ? d.cqGet(x, c) : +x.q || 0 }));
+      cs.forEach((c) => r3.push({ it, i: i3, c, k: it.id + "|" + i3 + "|" + c, rec: c ? d.cqGet(x, c) : +x.q || 0 }));
     }));
-    return r;
+    return r3;
   }
   function countSheet2() {
     CNT = {};
     d.sheet(`<div class="nm" style="font-size:18px">جرد المخزون</div><input id="cq" placeholder="ابحث بالاسم أو الكود أو اللون…" style="margin-top:8px"><div id="cl"></div>
   <div id="cs" class="sub" style="margin-top:12px;font-weight:700"></div><button class="btn" id="cap" style="margin-top:10px;width:100%;padding:14px;font-size:16px">تطبيق الفروق</button>`, () => d.toolsSheet(), 1);
     const sum = () => {
-      const R = cntRows().filter((r) => CNT[r.k] != null), dif = R.filter((r) => CNT[r.k] !== r.rec), neg = dif.reduce((a, r) => a + Math.min(0, CNT[r.k] - r.rec), 0), pos = dif.reduce((a, r) => a + Math.max(0, CNT[r.k] - r.rec), 0);
+      const R = cntRows().filter((r3) => CNT[r3.k] != null), dif = R.filter((r3) => CNT[r3.k] !== r3.rec), neg = dif.reduce((a, r3) => a + Math.min(0, CNT[r3.k] - r3.rec), 0), pos = dif.reduce((a, r3) => a + Math.max(0, CNT[r3.k] - r3.rec), 0);
       d.$("#cs").textContent = R.length ? "اتعدّ " + R.length + " خانة • فيها فروق " + dif.length + (dif.length ? " • نقص " + -neg + " • زيادة " + pos : "") : "";
       return dif;
     };
@@ -1858,21 +2060,21 @@ function createCountScreen(d) {
       el.style.color = d2 === 0 ? "var(--mut)" : d2 > 0 ? "var(--amb)" : "var(--red)";
     };
     const valHTML = (k) => CNT[k] == null ? '<span class="mut">—</span>' : '<b style="color:var(--ac)">' + CNT[k] + "</b>";
-    const rowsOf = (id) => cntRows().filter((r) => r.it.id === id);
+    const rowsOf = (id) => cntRows().filter((r3) => r3.it.id === id);
     const card = (it) => {
       const ph = d.photosOf(it)[0], sub = [it.code ? "كود " + it.code : "", it.loc ? "قسم " + it.loc : ""].filter(Boolean).join(" • ");
       return `<div class="ccard" data-it="${it.id}">
       <div class="chd">${ph ? `<img class="cth" src="${d.esc(ph)}" alt="" loading="lazy" decoding="async">` : `<div class="cth cthp">${d.tot(it)}</div>`}
         <div class="grow" style="min-width:0"><div class="nm" style="font-size:14px">${d.esc(it.name)}</div>
         <div class="sub" style="font-size:12px">${d.esc(sub)}</div></div></div>
-      <div class="crows">${rowsOf(it.id).map((r) => `<div class="cr" data-k="${d.esc(r.k)}" data-r="${r.rec}">
-        <span class="grow" style="min-width:0">${d.esc(r.c ? d.szT(r.it.sizes[r.i]) + " • " + r.c : d.szT(r.it.sizes[r.i]))}</span>
-        <span class="crec">مسجل ${r.rec}</span><span class="cval">${valHTML(r.k)}</span><span class="cd" data-k="${d.esc(r.k)}"></span></div>`).join("") || '<div class="sub" style="margin-top:6px">مفيش مقاسات مسجلة</div>'}</div></div>`;
+      <div class="crows">${rowsOf(it.id).map((r3) => `<div class="cr" data-k="${d.esc(r3.k)}" data-r="${r3.rec}">
+        <span class="grow" style="min-width:0">${d.esc(r3.c ? d.szT(r3.it.sizes[r3.i]) + " • " + r3.c : d.szT(r3.it.sizes[r3.i]))}</span>
+        <span class="crec">مسجل ${r3.rec}</span><span class="cval">${valHTML(r3.k)}</span><span class="cd" data-k="${d.esc(r3.k)}"></span></div>`).join("") || '<div class="sub" style="margin-top:6px">مفيش مقاسات مسجلة</div>'}</div></div>`;
     };
     const openEd = (row) => {
-      const k = row.dataset.k, r = +row.dataset.r, h = row.querySelector(".cval");
-      if (!h) return;
-      const cur = h.querySelector("input");
+      const k = row.dataset.k, r3 = +row.dataset.r, h2 = row.querySelector(".cval");
+      if (!h2) return;
+      const cur = h2.querySelector("input");
       if (cur) {
         cur.focus();
         try {
@@ -1881,8 +2083,8 @@ function createCountScreen(d) {
         }
         return;
       }
-      h.innerHTML = `<input class="cin" data-k="${d.esc(k)}" data-r="${r}" type="number" inputmode="numeric" min="0" enterkeyhint="done" value="${CNT[k] == null ? "" : CNT[k]}">`;
-      const inp = h.querySelector("input");
+      h2.innerHTML = `<input class="cin" data-k="${d.esc(k)}" data-r="${r3}" type="number" inputmode="numeric" min="0" enterkeyhint="done" value="${CNT[k] == null ? "" : CNT[k]}">`;
+      const inp = h2.querySelector("input");
       const commit = () => {
         if (inp.value === "") delete CNT[k];
         else CNT[k] = Math.max(0, Math.floor(+inp.value) || 0);
@@ -1893,8 +2095,8 @@ function createCountScreen(d) {
       inp.onblur = () => {
         commit();
         setTimeout(() => {
-          if (!h.isConnected) return;
-          h.innerHTML = valHTML(k);
+          if (!h2.isConnected) return;
+          h2.innerHTML = valHTML(k);
           diffOf(k);
         }, 0);
       };
@@ -1913,7 +2115,7 @@ function createCountScreen(d) {
       }, 30);
     };
     const fill = () => {
-      const t = d.norm(d.$("#cq").value), l = d.items().filter((i) => !t || d.norm([i.name, i.color, i.code, i.cat].join(" ")).includes(t));
+      const t3 = d.norm(d.$("#cq").value), l = d.items().filter((i3) => !t3 || d.norm([i3.name, i3.color, i3.code, i3.cat].join(" ")).includes(t3));
       d.$("#cl").innerHTML = l.map(card).join("") || '<div class="empty">مفيش نتائج</div>';
       document.querySelectorAll("#cl .cr").forEach((row) => {
         row.onclick = () => openEd(row);
@@ -1930,16 +2132,16 @@ function createCountScreen(d) {
       if (!dif.length) return d.toast("مفيش فروق");
       d.ask("هتحدّث " + dif.length + " خانة فيها فروق في المخزون؟", "أيوه، طبّق", async () => {
         const by = /* @__PURE__ */ new Map();
-        dif.forEach((r) => {
-          if (!by.has(r.it.id)) by.set(r.it.id, { it: r.it, sz: r.it.sizes.map(cpS) });
-          const x = by.get(r.it.id).sz[r.i], v = CNT[r.k];
-          if (r.c) {
-            const e = (x.cq || []).find((e2) => e2.c === r.c);
+        dif.forEach((r3) => {
+          if (!by.has(r3.it.id)) by.set(r3.it.id, { it: r3.it, sz: r3.it.sizes.map(cpS) });
+          const x = by.get(r3.it.id).sz[r3.i], v = CNT[r3.k];
+          if (r3.c) {
+            const e = (x.cq || []).find((e2) => e2.c === r3.c);
             if (e) e.q = v;
             x.q = x.cq.reduce((a, e2) => a + e2.q, 0);
           } else x.q = v;
         });
-        await Promise.all([...by.values()].map((o) => d.db().collection("d.items()").doc(o.it.id).update({ sizes: o.sz })));
+        await Promise.all([...by.values()].map((o2) => d.db().collection("d.items()").doc(o2.it.id).update({ sizes: o2.sz })));
         d.toast("اتحدّث المخزون");
       });
     };
@@ -1994,12 +2196,12 @@ function createSheets(d) {
   }, set v(x) {
     d.setCfg(x);
   } };
-  function sheet2(h, b, lg) {
+  function sheet2(h2, b, lg) {
     const fresh = !$2("#modal").firstChild;
     lockS2(1);
     const f = b || close2;
     navPush2(b);
-    $2("#modal").innerHTML = `<div class="ov${fresh ? " ovin" : ""}"><div class="sh${lg ? " lg" : ""}${fresh ? " shin" : ""}"><div class="bkbar"><button class="btn g" id="sback">${ic2("arrow")}رجوع</button></div>${h}</div></div>`;
+    $2("#modal").innerHTML = `<div class="ov${fresh ? " ovin" : ""}"><div class="sh${lg ? " lg" : ""}${fresh ? " shin" : ""}"><div class="bkbar"><button class="btn g" id="sback">${ic2("arrow")}رجوع</button></div>${h2}</div></div>`;
     $2("#sback").onclick = () => {
       if (typeof stepBack2 === "function" && stepBack2()) return;
       try {
@@ -2062,7 +2264,7 @@ function createSheets(d) {
     if (typeof consumeGuard2 === "function") consumeGuard2();
   }
   function show2(id) {
-    const it = d.items().find((i) => i.id === id);
+    const it = d.items().find((i3) => i3.id === id);
     if (!it) {
       close2();
       return;
@@ -2079,7 +2281,7 @@ function createSheets(d) {
     sheet2(`${gal2(it)}
   <div class="row"><div class="grow"><div class="nm" style="font-size:18px">${esc3(it.name)}</div><div class="sub">${esc3([it.cat, it.color, it.code && "كود " + it.code].filter(Boolean).join(" • "))}</div></div><div class="pr" style="font-size:18px">${N3(it.price)} ج</div></div>
   ${it.loc || it.grp ? `<div class="sub" style="margin:6px 0;font-weight:600">${[it.loc && "القسم " + it.loc, it.grp && grpName2(it.grp)].filter(Boolean).join(" • ")}</div>` : ""}
-  ${(it.sizes || []).map((x, i) => `<div class="row"><div class="grow">${szH2(x)}${szPr2(it, x)}${x.cq ? `<div class="sub">${x.cq.map((e) => esc3(e.c) + " " + e.q).join(" • ")}</div>` : ""}</div><span class="q ${x.q < 1 ? "z" : x.q <= 1 ? "l" : ""}" style="min-width:64px;white-space:nowrap">${x.q} <small style="font-weight:400">قطعة</small></span><button class="btn" data-i="${i}" ${x.q < 1 ? "disabled" : ""}>بيع</button></div>`).join("") || '<div class="empty">مفيش مقاسات</div>'}
+  ${(it.sizes || []).map((x, i3) => `<div class="row"><div class="grow">${szH2(x)}${szPr2(it, x)}${x.cq ? `<div class="sub">${x.cq.map((e) => esc3(e.c) + " " + e.q).join(" • ")}</div>` : ""}</div><span class="q ${x.q < 1 ? "z" : x.q <= 1 ? "l" : ""}" style="min-width:64px;white-space:nowrap">${x.q} <small style="font-weight:400">قطعة</small></span><button class="btn" data-i="${i3}" ${x.q < 1 ? "disabled" : ""}>بيع</button></div>`).join("") || '<div class="empty">مفيش مقاسات</div>'}
   ${bcBlock2(it)}
   <div style="display:flex;gap:8px;margin-top:14px"><button class="btn g grow" id="ed" style="font-size:13px;padding:7px 10px">تعديل</button><button class="btn g grow" id="cl" style="font-size:13px;padding:7px 10px">إغلاق</button></div>
   <div style="display:flex;gap:8px;margin-top:8px"><button class="btn g grow" id="tk" style="font-size:13px;padding:7px 10px">إرسال للمخزون</button><button class="btn r" id="dl2" style="font-size:13px;padding:7px 10px">حذف</button></div>`);
@@ -2092,7 +2294,7 @@ function createSheets(d) {
     $2("#dl2").onclick = () => ask2("تحذف القطعة نهائيا؟ سجل مبيعاتها هيفضل موجود.", "أيوه، احذف", () => delDoc2("items", id));
   }
   function edit2(id) {
-    const it = id ? d.items().find((i) => i.id === id) : null;
+    const it = id ? d.items().find((i3) => i3.id === id) : null;
     ed = it ? JSON.parse(JSON.stringify(it)) : { id: null, name: "", code: "", cat: "", color: "", price: "", photo: "", sizes: [{ s: "", q: 1 }] };
     drawEd2();
   }
@@ -2104,7 +2306,7 @@ function createSheets(d) {
     ed.cl = $2("#ecl").value;
     ed.price = $2("#epr").value;
     if ($2("#ecs")) ed.cost = $2("#ecs").value;
-    ed.sizes = [...document.querySelectorAll(".srow")].map((r) => rowData2(r));
+    ed.sizes = [...document.querySelectorAll(".srow")].map((r3) => rowData2(r3));
   }
   function fitIn(el) {
     el.style.width = "0px";
@@ -2116,22 +2318,22 @@ function createSheets(d) {
     if (!ed.cols) ed.cols = colorsOf2(ed);
     if (!ed.photos) ed.photos = ed.photo ? [ed.photo] : [];
     ed.sizes.forEach((x) => {
-      if (ed.cols.length && !x.cq) x.cq = ed.cols.map((c, i) => ({ c, q: i ? 0 : +x.q || 0 }));
+      if (ed.cols.length && !x.cq) x.cq = ed.cols.map((c, i3) => ({ c, q: i3 ? 0 : +x.q || 0 }));
     });
-    const cats = [...new Set(d.items().map((i) => i.cat).filter(Boolean))];
+    const cats = [...new Set(d.items().map((i3) => i3.cat).filter(Boolean))];
     sheet2(`<div class="nm" style="font-size:18px">${ed.stockId ? ed.stockNew ? "قطعة جديدة في المخزون" : "تعديل تفاصيل المخزون" : ed.id ? "تعديل القطعة" : "قطعة جديدة"}</div>
-  <div style="display:flex;gap:8px;overflow-x:auto;margin-top:10px">${ed.photos.map((u, i) => `<div style="position:relative;flex:0 0 84px"><img data-pc="${i}" src="${esc3(u)}" style="width:84px;height:84px;object-fit:cover;border-radius:10px;border:2px solid ${i ? "var(--bd)" : "var(--ac)"}" alt=""><b data-px="${i}" style="position:absolute;top:2px;right:2px;background:var(--red);color:#fff;border-radius:50%;width:22px;height:22px;text-align:center;line-height:22px;font-size:14px">×</b>${i ? "" : '<span class="tag" style="top:auto;bottom:4px;right:4px;left:auto;font-size:11px">الرئيسية</span>'}</div>`).join("")}</div>${ed.photos.length > 1 ? "" : ""}
+  <div style="display:flex;gap:8px;overflow-x:auto;margin-top:10px">${ed.photos.map((u, i3) => `<div style="position:relative;flex:0 0 84px"><img data-pc="${i3}" src="${esc3(u)}" style="width:84px;height:84px;object-fit:cover;border-radius:10px;border:2px solid ${i3 ? "var(--bd)" : "var(--ac)"}" alt=""><b data-px="${i3}" style="position:absolute;top:2px;right:2px;background:var(--red);color:#fff;border-radius:50%;width:22px;height:22px;text-align:center;line-height:22px;font-size:14px">×</b>${i3 ? "" : '<span class="tag" style="top:auto;bottom:4px;right:4px;left:auto;font-size:11px">الرئيسية</span>'}</div>`).join("")}</div>${ed.photos.length > 1 ? "" : ""}
   <label>الصورة</label><div style="display:flex;gap:8px"><label class="btn g grow" style="position:relative;margin:0;text-align:center;font-size:16px;color:var(--tx)">${ic2("image")}من المعرض<input id="ef" type="file" accept="image/*" multiple style="position:absolute;inset:0;opacity:0;width:100%;height:100%"></label><label class="btn g grow" style="position:relative;margin:0;text-align:center;font-size:16px;color:var(--tx)">${ic2("cam")}تصوير<input id="ef2" type="file" accept="image/*" capture="environment" style="position:absolute;inset:0;opacity:0;width:100%;height:100%"></label></div>
   <div style="display:flex;gap:8px"><div style="flex:1 1 0;min-width:0"><label>الاسم</label><input id="ec" value="${esc3(ed.cat || ed.name)}" placeholder="بناطيل، تيشيرتات…"></div><div style="flex:1 1 0;min-width:0"><label>الكود</label><div style="display:flex;gap:6px"><input id="ecd" value="${esc3(ed.code || "")}" style="flex:1 1 0;min-width:0"><button type="button" class="btn g" id="escd" aria-label="مسح كود" style="padding:8px 10px">📷</button></div></div></div>
-  <label style="display:flex;justify-content:space-between;align-items:center;gap:8px">الألوان <button type="button" class="chip" id="ecqp" style="font-size:12px">${ed.cqP ? "أسعار لكل لون ✓" : "سعر لكل لون"}</button></label><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px">${ed.cols.map((c, i) => `<span class="chip on">${esc3(c)} <b data-rc="${i}" style="padding:0 4px">×</b></span>`).join("")}</div>${ed.cols.length === 1 && /\s/.test(ed.cols[0]) ? `<div class="dis" style="margin-bottom:6px">لو "${esc3(ed.cols[0])}" لونين، امسحها (×) وضيف كل لون لوحده.</div>` : ""}<div style="display:flex;gap:8px"><input id="ecl" value="${esc3(ed.cl || "")}" style="flex:0 0 150px;width:150px;min-width:0"><button class="btn g" id="acl" style="white-space:nowrap">+ لون</button></div>
+  <label style="display:flex;justify-content:space-between;align-items:center;gap:8px">الألوان <button type="button" class="chip" id="ecqp" style="font-size:12px">${ed.cqP ? "أسعار لكل لون ✓" : "سعر لكل لون"}</button></label><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px">${ed.cols.map((c, i3) => `<span class="chip on">${esc3(c)} <b data-rc="${i3}" style="padding:0 4px">×</b></span>`).join("")}</div>${ed.cols.length === 1 && /\s/.test(ed.cols[0]) ? `<div class="dis" style="margin-bottom:6px">لو "${esc3(ed.cols[0])}" لونين، امسحها (×) وضيف كل لون لوحده.</div>` : ""}<div style="display:flex;gap:8px"><input id="ecl" value="${esc3(ed.cl || "")}" style="flex:0 0 150px;width:150px;min-width:0"><button class="btn g" id="acl" style="white-space:nowrap">+ لون</button></div>
   <div style="display:flex;gap:8px"><div style="flex:1 1 0;min-width:0"><label>سعر البيع (ج)</label><input id="epr" type="number" inputmode="decimal" value="${esc3(ed.price)}"></div><div style="flex:1 1 0;min-width:0"><label>سعر الشراء (ج)</label><input id="ecs" type="number" inputmode="decimal" value="${esc3(ed.cost == null ? "" : ed.cost)}"></div></div><div id="epf" class="sub" style="margin:6px 0 2px;min-height:18px"></div>
-  <div style="display:flex;justify-content:space-between;align-items:center"><label>القسم (مكان القطعة في المحل)</label><span style="display:flex;gap:6px"><button class="chip" data-rl="1">✎</button><button class="chip" data-dl="1" style="color:var(--red)">×</button></span></div><div class="chips" style="flex-wrap:wrap">${allLocs2().map((l) => `<button class="chip ${ed.loc === l ? "on" : ""}" data-el="${l}">${l}</button>`).join("")}<button class="chip" data-add="l">+ مكان</button></div>${ed.addMode === "l" ? addRow2() : ""}${ed.renL ? renLRow2() : ""}<div style="display:flex;justify-content:space-between;align-items:center"><label>التبويب</label><span style="display:flex;gap:6px"><button class="chip" data-rg="1">✎</button><button class="chip" data-dg="1" style="color:var(--red)">×</button></span></div><div class="chips" style="flex-wrap:wrap">${allGrps2().map(([k, n]) => `<button class="chip ${ed.grp === k ? "on" : ""}" data-eg="${k}">${n}</button>`).join("")}<button class="chip" data-add="g">+ قسم</button></div>${ed.addMode === "g" ? addRow2() : ""}${ed.renK ? renRow2() : ""}
+  <div style="display:flex;justify-content:space-between;align-items:center"><label>القسم (مكان القطعة في المحل)</label><span style="display:flex;gap:6px"><button class="chip" data-rl="1">✎</button><button class="chip" data-dl="1" style="color:var(--red)">×</button></span></div><div class="chips" style="flex-wrap:wrap">${allLocs2().map((l) => `<button class="chip ${ed.loc === l ? "on" : ""}" data-el="${l}">${l}</button>`).join("")}<button class="chip" data-add="l">+ مكان</button></div>${ed.addMode === "l" ? addRow2() : ""}${ed.renL ? renLRow2() : ""}<div style="display:flex;justify-content:space-between;align-items:center"><label>التبويب</label><span style="display:flex;gap:6px"><button class="chip" data-rg="1">✎</button><button class="chip" data-dg="1" style="color:var(--red)">×</button></span></div><div class="chips" style="flex-wrap:wrap">${allGrps2().map(([k, n2]) => `<button class="chip ${ed.grp === k ? "on" : ""}" data-eg="${k}">${n2}</button>`).join("")}<button class="chip" data-add="g">+ قسم</button></div>${ed.addMode === "g" ? addRow2() : ""}${ed.renK ? renRow2() : ""}
   <label style="display:flex;justify-content:space-between;align-items:center;gap:8px">المقاس والعدد والسعر <button type="button" class="chip" id="esz" style="font-size:12px">المقاسات الجاهزة ✎</button></label><style>.srow input::placeholder{font-size:11px;opacity:.7}</style>
-  ${ed.sizes.map((x, i) => {
+  ${ed.sizes.map((x, i3) => {
       const bt = x.t === "both", pa = bt ? x.a != null ? x.a : String(x.s).split(" / ")[0] : "", pb = bt ? x.b != null ? x.b : String(x.s).split(" / ")[1] || "" : "";
-      return `<div class="srow" style="padding:10px 0;border-bottom:1px solid var(--bd)"><div class="row" style="border:0;padding:0;flex-wrap:nowrap;gap:5px"><select class="st" style="flex:${bt ? "1 1 0;min-width:96px" : "0 0 72px"};padding:11px 2px;font-size:14px"><option value="size" ${x.t !== "age" && !bt ? "selected" : ""}>مقاس</option><option value="age" ${x.t === "age" ? "selected" : ""}>عمر</option><option value="both" ${bt ? "selected" : ""}>مقاس وعمر</option></select>${bt ? "" : `<input class="ss" value="${esc3(x.s)}" placeholder="${x.t === "age" ? "مثلاً: 10 سنين" : "مثلاً: 42 / L"}" style="flex:1 1 0;min-width:0;width:auto;padding:11px 6px">`}${ed.cols.length ? "" : `<input class="sq" type="number" inputmode="numeric" style="flex:0 0 44px;min-width:0;width:auto;text-align:center;padding:11px 2px" value="${x.q}">`}<input class="spr" type="number" inputmode="decimal" placeholder="سعر ${esc3(ed.price)}" value="${x.pr != null && x.pr !== "" ? esc3(x.pr) : ""}" style="flex:0 0 66px;min-width:0;width:auto;text-align:center;padding:11px 2px;font-size:14px;border-color:var(--ac);background:var(--ac2)"><button class="btn r" data-d="${i}" style="padding:10px 9px">×</button></div>${bt ? `<div style="display:flex;flex-direction:column;gap:6px;margin-top:6px"><label style="margin:0;font-size:12px">المقاس<input class="sa" value="${esc3(pa)}" placeholder="مثلاً: L / 42"></label><label style="margin:0;font-size:12px">العمر<input class="sb" value="${esc3(pb)}" placeholder="مثلاً: 10 سنين"></label></div>` : ""}${ed.cols.length ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${ed.cols.map((c) => `<label style="flex:1 1 28%;margin:0">${esc3(c)}<input class="cqi" data-c="${esc3(c)}" type="number" inputmode="numeric" value="${cqGet2(x, c)}">${ed.cqP ? `<input class="cqp" data-c="${esc3(c)}" type="number" inputmode="decimal" placeholder="سعر" value="${esc3(cqPrGet2(x, c))}" style="margin-top:2px;font-size:12px;padding:4px">` : ""}</label>`).join("")}</div>` : ""}</div>`;
+      return `<div class="srow" style="padding:10px 0;border-bottom:1px solid var(--bd)"><div class="row" style="border:0;padding:0;flex-wrap:nowrap;gap:5px"><select class="st" style="flex:${bt ? "1 1 0;min-width:96px" : "0 0 72px"};padding:11px 2px;font-size:14px"><option value="size" ${x.t !== "age" && !bt ? "selected" : ""}>مقاس</option><option value="age" ${x.t === "age" ? "selected" : ""}>عمر</option><option value="both" ${bt ? "selected" : ""}>مقاس وعمر</option></select>${bt ? "" : `<input class="ss" value="${esc3(x.s)}" placeholder="${x.t === "age" ? "مثلاً: 10 سنين" : "مثلاً: 42 / L"}" style="flex:1 1 0;min-width:0;width:auto;padding:11px 6px">`}${ed.cols.length ? "" : `<input class="sq" type="number" inputmode="numeric" style="flex:0 0 44px;min-width:0;width:auto;text-align:center;padding:11px 2px" value="${x.q}">`}<input class="spr" type="number" inputmode="decimal" placeholder="سعر ${esc3(ed.price)}" value="${x.pr != null && x.pr !== "" ? esc3(x.pr) : ""}" style="flex:0 0 66px;min-width:0;width:auto;text-align:center;padding:11px 2px;font-size:14px;border-color:var(--ac);background:var(--ac2)"><button class="btn r" data-d="${i3}" style="padding:10px 9px">×</button></div>${bt ? `<div style="display:flex;flex-direction:column;gap:6px;margin-top:6px"><label style="margin:0;font-size:12px">المقاس<input class="sa" value="${esc3(pa)}" placeholder="مثلاً: L / 42"></label><label style="margin:0;font-size:12px">العمر<input class="sb" value="${esc3(pb)}" placeholder="مثلاً: 10 سنين"></label></div>` : ""}${ed.cols.length ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${ed.cols.map((c) => `<label style="flex:1 1 28%;margin:0">${esc3(c)}<input class="cqi" data-c="${esc3(c)}" type="number" inputmode="numeric" value="${cqGet2(x, c)}">${ed.cqP ? `<input class="cqp" data-c="${esc3(c)}" type="number" inputmode="decimal" placeholder="سعر" value="${esc3(cqPrGet2(x, c))}" style="margin-top:2px;font-size:12px;padding:4px">` : ""}</label>`).join("")}</div>` : ""}</div>`;
     }).join("")}
-  <div class="chips" style="flex-wrap:wrap;overflow:visible;padding:6px 0">${szList2().map((s) => `<button type="button" class="chip" data-szq="${esc3(s)}">+ ${esc3(s)}</button>`).join("")}</div>
+  <div class="chips" style="flex-wrap:wrap;overflow:visible;padding:6px 0">${szList2().map((s3) => `<button type="button" class="chip" data-szq="${esc3(s3)}">+ ${esc3(s3)}</button>`).join("")}</div>
   <button class="btn g" id="as" style="margin-top:8px">+ مقاس</button>
   <div style="display:flex;gap:8px;margin-top:16px"><button class="btn grow" id="sv">حفظ</button><button class="btn g" id="cn">إلغاء</button></div>
   ${ed.id ? '<button class="btn r" id="dl" style="margin-top:12px;width:100%">حذف القطعة</button>' : ""}`, () => ed.id ? show2(ed.id) : ed.fromStock ? stkShow2(ed.fromStock) : ed.stockId && !ed.stockNew ? stkShow2(ed.stockId) : close2());
@@ -2146,19 +2348,19 @@ function createSheets(d) {
     });
     {
       const pf = () => {
-        const o = $2("#epf"), pe = $2("#epr"), ce = $2("#ecs");
-        if (!o || !pe || !ce) return;
+        const o2 = $2("#epf"), pe = $2("#epr"), ce = $2("#ecs");
+        if (!o2 || !pe || !ce) return;
         if (!d.PROFIT_ON()) {
-          o.innerHTML = "";
+          o2.innerHTML = "";
           return;
         }
         const a = +pe.value, c = +ce.value;
         if (pe.value === "" || ce.value === "" || isNaN(a) || isNaN(c)) {
-          o.innerHTML = "";
+          o2.innerHTML = "";
           return;
         }
         const pr = a - c;
-        o.innerHTML = 'الربح: <b style="color:' + (pr >= 0 ? "var(--ok)" : "var(--red)") + '">' + N3(pr) + " ج</b> • نسبة الربح: <b>" + (a > 0 ? Math.round(pr / a * 100) + "%" : "—") + "</b> من البيع";
+        o2.innerHTML = 'الربح: <b style="color:' + (pr >= 0 ? "var(--ok)" : "var(--red)") + '">' + N3(pr) + " ج</b> • نسبة الربح: <b>" + (a > 0 ? Math.round(pr / a * 100) + "%" : "—") + "</b> من البيع";
       };
       ["#epr", "#ecs"].forEach((q3) => {
         const e = $2(q3);
@@ -2187,9 +2389,9 @@ function createSheets(d) {
     $2("#ef").onclick = $2("#ef2").onclick = () => toast2("بيفتح الاختيار…");
     document.querySelectorAll("[data-pc]").forEach((b) => b.onclick = () => {
       sync();
-      const i = +b.dataset.pc;
-      if (i) {
-        const [u] = ed.photos.splice(i, 1);
+      const i3 = +b.dataset.pc;
+      if (i3) {
+        const [u] = ed.photos.splice(i3, 1);
         ed.photos.unshift(u);
         drawEd2();
       }
@@ -2227,7 +2429,7 @@ function createSheets(d) {
       ed.sizes.push({ s: v, q: 0, t: "size" });
       drawEd2();
     });
-    document.querySelectorAll(".st").forEach((s) => s.onchange = () => {
+    document.querySelectorAll(".st").forEach((s3) => s3.onchange = () => {
       sync();
       drawEd2();
     });
@@ -2252,26 +2454,26 @@ function createSheets(d) {
       ed.renL = null;
       ed.addMode = ed.addMode === b.dataset.add ? null : b.dataset.add;
       drawEd2();
-      const i = $2("#eai");
-      if (i) i.focus();
+      const i3 = $2("#eai");
+      if (i3) i3.focus();
     });
     {
       const eaa = $2("#eaa");
       if (eaa) {
         const go = async () => {
-          const n = $2("#eai").value.trim();
-          if (!n) return;
+          const n2 = $2("#eai").value.trim();
+          if (!n2) return;
           sync();
           const m = ed.addMode, nc = { ...CFG.v, locs: [...CFG.v.locs || []], grps: [...CFG.v.grps || []] };
           if (m === "l") {
-            if (!allLocs2().includes(n)) nc.locs.push(n);
-            ed.loc = n;
+            if (!allLocs2().includes(n2)) nc.locs.push(n2);
+            ed.loc = n2;
           } else {
-            const ex = allGrps2().find((g) => g[1] === n);
+            const ex = allGrps2().find((g) => g[1] === n2);
             if (ex) ed.grp = ex[0];
             else {
               const k = "c" + Date.now().toString(36);
-              nc.grps.push({ k, n });
+              nc.grps.push({ k, n: n2 });
               ed.grp = k;
             }
           }
@@ -2295,12 +2497,12 @@ function createSheets(d) {
     }
     document.querySelectorAll("[data-dl]").forEach((b) => b.onclick = async (e) => {
       e.stopPropagation();
-      const n = ed.loc;
-      if (!n) return toast2("اختار المكان الأول");
-      if (d.items().some((i) => i.loc === n) || d.stk().some((x) => x.item && x.item.loc === n)) return toast2("فيه قطع في المكان ده");
+      const n2 = ed.loc;
+      if (!n2) return toast2("اختار المكان الأول");
+      if (d.items().some((i3) => i3.loc === n2) || d.stk().some((x) => x.item && x.item.loc === n2)) return toast2("فيه قطع في المكان ده");
       sync();
-      if (ed.loc === n) ed.loc = "";
-      CFG.v = { ...CFG.v, locs: (CFG.v.locs || []).filter((x) => x !== n), hl: d.LOCS().includes(n) ? [...CFG.v.hl || [], n] : CFG.v.hl || [] };
+      if (ed.loc === n2) ed.loc = "";
+      CFG.v = { ...CFG.v, locs: (CFG.v.locs || []).filter((x) => x !== n2), hl: d.LOCS().includes(n2) ? [...CFG.v.hl || [], n2] : CFG.v.hl || [] };
       drawEd2();
       try {
         await d.db().collection("cfg").doc("lists").set(CFG.v);
@@ -2321,21 +2523,21 @@ function createSheets(d) {
       const eb = $2("#elrb");
       if (eb) {
         const go = async () => {
-          const n = $2("#elri").value.trim(), o = ed.renL;
-          if (!n) return;
-          if (n === o) {
+          const n2 = $2("#elri").value.trim(), o2 = ed.renL;
+          if (!n2) return;
+          if (n2 === o2) {
             ed.renL = null;
             return drawEd2();
           }
-          if (allLocs2().includes(n)) return toast2("الاسم ده موجود");
+          if (allLocs2().includes(n2)) return toast2("الاسم ده موجود");
           sync();
-          CFG.v = { ...CFG.v, locs: d.LOCS().includes(o) ? [...CFG.v.locs || [], n] : (CFG.v.locs || []).map((x) => x === o ? n : x), hl: d.LOCS().includes(o) ? [...CFG.v.hl || [], o] : CFG.v.hl || [] };
-          if (ed.loc === o) ed.loc = n;
+          CFG.v = { ...CFG.v, locs: d.LOCS().includes(o2) ? [...CFG.v.locs || [], n2] : (CFG.v.locs || []).map((x) => x === o2 ? n2 : x), hl: d.LOCS().includes(o2) ? [...CFG.v.hl || [], o2] : CFG.v.hl || [] };
+          if (ed.loc === o2) ed.loc = n2;
           ed.renL = null;
           drawEd2();
           try {
             await d.db().collection("cfg").doc("lists").set(CFG.v);
-            await Promise.all([...d.items().filter((i) => i.loc === o).map((i) => d.db().collection("items").doc(i.id).update({ loc: n })), ...d.stk().filter((x) => x.item && x.item.loc === o).map((x) => d.db().collection("stock").doc(x.id).update({ item: { ...x.item, loc: n } }))]);
+            await Promise.all([...d.items().filter((i3) => i3.loc === o2).map((i3) => d.db().collection("items").doc(i3.id).update({ loc: n2 })), ...d.stk().filter((x) => x.item && x.item.loc === o2).map((x) => d.db().collection("stock").doc(x.id).update({ item: { ...x.item, loc: n2 } }))]);
           } catch (x) {
             toast2("فشل، جرب تاني");
           }
@@ -2362,11 +2564,11 @@ function createSheets(d) {
       const erb = $2("#erb");
       if (erb) {
         const go = async () => {
-          const n = $2("#eri").value.trim(), k = ed.renK;
-          if (!n) return;
-          if (allGrps2().some((g) => g[1] === n && g[0] !== k)) return toast2("الاسم ده موجود");
+          const n2 = $2("#eri").value.trim(), k = ed.renK;
+          if (!n2) return;
+          if (allGrps2().some((g) => g[1] === n2 && g[0] !== k)) return toast2("الاسم ده موجود");
           sync();
-          CFG.v = d.GRPS().some((g) => g[0] === k) ? { ...CFG.v, gn: { ...CFG.v.gn || {}, [k]: n } } : { ...CFG.v, grps: (CFG.v.grps || []).map((g) => g.k === k ? { ...g, n } : g) };
+          CFG.v = d.GRPS().some((g) => g[0] === k) ? { ...CFG.v, gn: { ...CFG.v.gn || {}, [k]: n2 } } : { ...CFG.v, grps: (CFG.v.grps || []).map((g) => g.k === k ? { ...g, n: n2 } : g) };
           ed.renK = null;
           drawEd2();
           try {
@@ -2388,7 +2590,7 @@ function createSheets(d) {
       e.stopPropagation();
       const k = ed.grp;
       if (!k) return toast2("اختار التبويب الأول");
-      if (d.items().some((i) => i.grp === k) || d.stk().some((x) => x.item && x.item.grp === k)) return toast2("فيه قطع في القسم ده");
+      if (d.items().some((i3) => i3.grp === k) || d.stk().some((x) => x.item && x.item.grp === k)) return toast2("فيه قطع في القسم ده");
       sync();
       if (ed.grp === k) ed.grp = "";
       CFG.v = { ...CFG.v, grps: (CFG.v.grps || []).filter((g) => g.k !== k), hg: d.GRPS().some((g) => g[0] === k) ? [...CFG.v.hg || [], k] : CFG.v.hg || [] };
@@ -2487,8 +2689,8 @@ function createSheets(d) {
             if (!navigator.onLine) throw 0;
             const a = await window.claude.use("assets");
             if (a) {
-              const r = await a.upload(b);
-              return res(r.url);
+              const r3 = await a.upload(b);
+              return res(r3.url);
             }
           } catch (e) {
           }
@@ -2526,14 +2728,14 @@ function createSheets(d) {
             c2.getContext("2d").drawImage(c, 0, 0, c2.width, c2.height);
             return c2.toDataURL("image/jpeg", 0.7);
           };
-          const to = (ms, v) => new Promise((r, j) => setTimeout(() => v ? j(new Error("t")) : r(null), ms));
+          const to = (ms, v) => new Promise((r3, j) => setTimeout(() => v ? j(new Error("t")) : r3(null), ms));
           c.toBlob(async (b) => {
             try {
               if (!navigator.onLine) throw 0;
               const a = await Promise.race([window.claude.use("assets"), to(6e3)]);
               if (a && b) {
-                const r = await Promise.race([a.upload(b), to(12e3, 1)]);
-                if (r && r.url) return res(r.url);
+                const r3 = await Promise.race([a.upload(b), to(12e3, 1)]);
+                if (r3 && r3.url) return res(r3.url);
               }
             } catch (e) {
             }
@@ -2562,11 +2764,11 @@ function createSheets(d) {
   function initGal2() {
     const g = $2("#gal");
     if (!g) return;
-    const n = g.children.length, dir = getComputedStyle(g).direction === "rtl" ? -1 : 1;
+    const n2 = g.children.length, dir = getComputedStyle(g).direction === "rtl" ? -1 : 1;
     const cur = () => Math.round(Math.abs(g.scrollLeft) / (g.clientWidth + 8));
-    const go = (i) => g.scrollTo({ left: dir * Math.max(0, Math.min(n - 1, i)) * (g.clientWidth + 8), behavior: "smooth" });
+    const go = (i3) => g.scrollTo({ left: dir * Math.max(0, Math.min(n2 - 1, i3)) * (g.clientWidth + 8), behavior: "smooth" });
     g.onscroll = () => {
-      $2("#gcn").textContent = Math.min(n - 1, cur()) + 1 + " / " + n;
+      $2("#gcn").textContent = Math.min(n2 - 1, cur()) + 1 + " / " + n2;
     };
     $2("#gnx").onclick = () => go(cur() + 1);
     $2("#gpv").onclick = () => go(cur() - 1);
@@ -2617,9 +2819,9 @@ function createSizesSheet(d) {
   function openSizes2(back) {
     const L = szList2();
     sheet2(`<div class="nm" style="font-size:17px">قائمة المقاسات</div><div class="sub">دي المقاسات اللي بتظهر كأزرار جاهزة وقت إضافة قطعة</div>
-  <div class="chips" style="flex-wrap:wrap;overflow:visible;padding:10px 0">${L.map((s, i) => `<span class="chip on">${esc3(s)} <b data-szd="${i}" style="padding:0 4px">×</b></span>`).join("") || '<span class="sub">فاضية</span>'}</div>
+  <div class="chips" style="flex-wrap:wrap;overflow:visible;padding:10px 0">${L.map((s3, i3) => `<span class="chip on">${esc3(s3)} <b data-szd="${i3}" style="padding:0 4px">×</b></span>`).join("") || '<span class="sub">فاضية</span>'}</div>
   <div style="display:flex;gap:8px"><input id="szi" placeholder="مقاس جديد" style="flex:1 1 0;min-width:0"><button class="btn g" id="sza" style="white-space:nowrap">+ ضيف</button></div>
-  <label>قوالب جاهزة</label><div class="chips" style="flex-wrap:wrap;overflow:visible;padding:0">${SZ_PRESETS.map((p, i) => `<button class="chip" data-szp="${i}">${p[0]}</button>`).join("")}</div>
+  <label>قوالب جاهزة</label><div class="chips" style="flex-wrap:wrap;overflow:visible;padding:0">${SZ_PRESETS.map((p, i3) => `<button class="chip" data-szp="${i3}">${p[0]}</button>`).join("")}</div>
   <button class="btn" id="szok" style="width:100%;margin-top:14px;padding:14px">حفظ</button>`, () => back ? back() : close2());
     const save = async (l) => {
       await saveSzList2(l);
@@ -2683,25 +2885,25 @@ function createRender(d) {
       }
     });
     let prev = null;
-    nk.forEach((n) => {
-      const id = n.dataset[dk], h = n.outerHTML;
+    nk.forEach((n2) => {
+      const id = n2.dataset[dk], h2 = n2.outerHTML;
       let el = cur.get(id);
-      if (!el || el._h !== h) {
-        n._h = h;
-        bind(n);
-        if (el) el.replaceWith(n);
-        el = n;
+      if (!el || el._h !== h2) {
+        n2._h = h2;
+        bind(n2);
+        if (el) el.replaceWith(n2);
+        el = n2;
       }
       const nx = prev ? prev.nextSibling : g.firstChild;
       if (el !== nx) g.insertBefore(el, nx);
       prev = el;
     });
   }
-  function setH2(el, h, after) {
-    const t = document.createElement("div");
-    t.innerHTML = h;
-    if (t.innerHTML === el.innerHTML) return;
-    el.innerHTML = h;
+  function setH2(el, h2, after) {
+    const t3 = document.createElement("div");
+    t3.innerHTML = h2;
+    if (t3.innerHTML === el.innerHTML) return;
+    el.innerHTML = h2;
     if (after) after(el);
   }
   function render2() {
@@ -2776,7 +2978,7 @@ function createFilters(pg) {
   const QTYV = ["خلص", "ناقص", "متاح"];
   const qtyOf = (it) => pg.tot(it) <= 0 ? "خلص" : pg.tot(it) <= pg.LOW() ? "ناقص" : "متاح";
   function priceBuckets() {
-    const ps = pg.items().map((i) => +i.price || 0).filter((p) => p > 0);
+    const ps = pg.items().map((i3) => +i3.price || 0).filter((p) => p > 0);
     if (!ps.length) return [];
     const mn = Math.min(...ps), mx = Math.max(...ps);
     if (mx <= mn) return [{ lo: mn, hi: mx, label: pg.N(mn) + " ج" }];
@@ -2801,8 +3003,8 @@ function createFilters(pg) {
     });
     const sz = /* @__PURE__ */ new Set(), cols = /* @__PURE__ */ new Set();
     (it.sizes || []).forEach((x) => {
-      const t = pg.szT(x);
-      if (t) sz.add(t);
+      const t3 = pg.szT(x);
+      if (t3) sz.add(t3);
       (x.cq || []).forEach((e) => {
         if (e.c) cols.add(e.c);
       });
@@ -2842,8 +3044,8 @@ function createFilters(pg) {
       })) });
     });
     const ord = (k) => {
-      const i = ["__qty", "__size", "__color", "__price", "cat", "grp", "loc"].indexOf(k);
-      return i < 0 ? 99 : i;
+      const i3 = ["__qty", "__size", "__color", "__price", "cat", "grp", "loc"].indexOf(k);
+      return i3 < 0 ? 99 : i3;
     };
     out.sort((a, b) => ord(a.k) - ord(b.k));
     return out;
@@ -2853,14 +3055,14 @@ function createFilters(pg) {
     if (!ks.length) return true;
     const a = itemAttrs(it);
     for (const k of ks) {
-      const s = FQ[k];
-      if (!s || !s.size) continue;
+      const s3 = FQ[k];
+      if (!s3 || !s3.size) continue;
       const vs = a[k] || [];
-      if (!vs.some((v) => s.has(v))) return false;
+      if (!vs.some((v) => s3.has(v))) return false;
     }
     return true;
   }
-  const fm2 = (i) => matchesF2(i);
+  const fm2 = (i3) => matchesF2(i3);
   function searchBlob2(it) {
     const a = itemAttrs(it), parts = [it.name || "", it.code || "", it.cat || "", it.color || "", it.loc || "", it.grp ? pg.grpName(it.grp) : ""];
     Object.keys(a).forEach((k) => parts.push(...a[k]));
@@ -2868,9 +3070,9 @@ function createFilters(pg) {
   }
   const FQV2 = (k) => FQ[k] || /* @__PURE__ */ new Set();
   function toggleF2(k, v) {
-    const s = new Set(FQV2(k));
-    s.has(v) ? s.delete(v) : s.add(v);
-    if (s.size) FQ[k] = s;
+    const s3 = new Set(FQV2(k));
+    s3.has(v) ? s3.delete(v) : s3.add(v);
+    if (s3.size) FQ[k] = s3;
     else delete FQ[k];
   }
   function clearF2() {
@@ -2908,7 +3110,7 @@ function createFilters(pg) {
     });
   };
   function fRows2() {
-    const g = `<button class="chip ${pg.lowF() ? "on" : ""}" data-low="1" style="color:var(--amb)">الناقص (${pg.items().filter((i) => pg.tot(i) <= pg.LOW() && matchesF2(i)).length})</button><button class="chip" data-openf="1" style="border-style:dashed">＋ فلتر</button><button class="chip ${!FQV2("grp").size ? "on" : ""}" data-fk="grp" data-fv="">الكل</button>` + (facetDefs2().find((f) => f.k === "grp") || { vals: [] }).vals.map((v) => `<button class="chip ${FQV2("grp").has(v.v) ? "on" : ""}" data-fk="grp" data-fv="${pg.esc(v.v)}">${pg.esc(v.label)} (${v.n})</button>`).join("");
+    const g = `<button class="chip ${pg.lowF() ? "on" : ""}" data-low="1" style="color:var(--amb)">الناقص (${pg.items().filter((i3) => pg.tot(i3) <= pg.LOW() && matchesF2(i3)).length})</button><button class="chip" data-openf="1" style="border-style:dashed">＋ فلتر</button><button class="chip ${!FQV2("grp").size ? "on" : ""}" data-fk="grp" data-fv="">الكل</button>` + (facetDefs2().find((f) => f.k === "grp") || { vals: [] }).vals.map((v) => `<button class="chip ${FQV2("grp").has(v.v) ? "on" : ""}" data-fk="grp" data-fv="${pg.esc(v.v)}">${pg.esc(v.label)} (${v.n})</button>`).join("");
     const l = facetDefs2().find((f) => f.k === "loc");
     const lrow = pg.lOpen() && l ? `<button class="chip ${!FQV2("loc").size ? "on" : ""}" data-fk="loc" data-fv="">كل الأقسام</button>` + l.vals.map((v) => `<button class="chip ${FQV2("loc").has(v.v) ? "on" : ""}" data-fk="loc" data-fv="${pg.esc(v.v)}">${pg.esc(v.label)} (${v.n})</button>`).join("") : "";
     return [g, lrow];
@@ -2949,10 +3151,10 @@ function createFilters(pg) {
   <div style="display:flex;gap:8px;margin-top:16px"><button class="btn grow" id="fok">تمام</button><button class="btn g" id="fclr">مسح الكل</button></div>`, pg.close, 1);
     document.querySelectorAll("#fl [data-fk]").forEach((b) => b.onclick = () => {
       toggleF2(b.dataset.fk, b.dataset.fv);
-      const s = pg.$(".sh") ? pg.$(".sh").scrollTop : 0;
+      const s3 = pg.$(".sh") ? pg.$(".sh").scrollTop : 0;
       openFilters2();
-      const s2 = pg.$(".sh");
-      if (s2) s2.scrollTop = s;
+      const s22 = pg.$(".sh");
+      if (s22) s22.scrollTop = s3;
     });
     pg.$("#fok").onclick = () => {
       pg.close();
@@ -2960,10 +3162,10 @@ function createFilters(pg) {
     };
     pg.$("#fclr").onclick = () => {
       clearF2();
-      const s = pg.$(".sh") ? pg.$(".sh").scrollTop : 0;
+      const s3 = pg.$(".sh") ? pg.$(".sh").scrollTop : 0;
       openFilters2();
-      const s2 = pg.$(".sh");
-      if (s2) s2.scrollTop = s;
+      const s22 = pg.$(".sh");
+      if (s22) s22.scrollTop = s3;
     };
   }
   return {
@@ -3026,29 +3228,29 @@ function createCsv(pg) {
     pg.downloadCSV("jard-items-" + csvDay2(Date.now()) + ".csv", rows);
   }
   function csvSales2() {
-    const { from, to } = csvRange(), inR = (t) => t >= from && t < to;
+    const { from, to } = csvRange(), inR = (t3) => t3 >= from && t3 < to;
     const rows = [["رقم الأوردر", "التاريخ", "القطعة", "الكود", "المقاس", "اللون", "السعر الأصلي", "سعر البيع", "سعر الشراء", "طريقة الدفع", "العميل", "الهاتف", "مرتجع", "المبلغ المرتجع", "استبدال"]];
-    pg.sales().filter((s) => inR(s.ts)).sort((a, b) => a.ts - b.ts).forEach((s) => rows.push([
-      pg.NUMS().get(pg.okey(s)) || "",
-      csvDate(s.ts),
-      s.name || "",
-      s.code || "",
-      s.size || "",
-      s.color || "",
-      s.list || 0,
-      s.price || 0,
-      pg.costOf(s) == null ? "" : pg.costOf(s),
-      s.pay === "wallet" ? "محفظة" : s.pay === "split" ? "مقسّم" : "كاش",
-      s.cname || "",
-      s.cphone || "",
-      s.ret ? "نعم" : "",
-      s.ret ? s.refund || 0 : "",
-      s.exch ? "نعم" : ""
+    pg.sales().filter((s3) => inR(s3.ts)).sort((a, b) => a.ts - b.ts).forEach((s3) => rows.push([
+      pg.NUMS().get(pg.okey(s3)) || "",
+      csvDate(s3.ts),
+      s3.name || "",
+      s3.code || "",
+      s3.size || "",
+      s3.color || "",
+      s3.list || 0,
+      s3.price || 0,
+      pg.costOf(s3) == null ? "" : pg.costOf(s3),
+      s3.pay === "wallet" ? "محفظة" : s3.pay === "split" ? "مقسّم" : "كاش",
+      s3.cname || "",
+      s3.cphone || "",
+      s3.ret ? "نعم" : "",
+      s3.ret ? s3.refund || 0 : "",
+      s3.exch ? "نعم" : ""
     ]));
     pg.downloadCSV("jard-sales-" + csvDay2(Date.now()) + ".csv", rows);
   }
   function csvExpenses2() {
-    const { from, to } = csvRange(), inR = (t) => t >= from && t < to;
+    const { from, to } = csvRange(), inR = (t3) => t3 >= from && t3 < to;
     const rows = [["التاريخ", "النوع", "البيان", "ملاحظات", "المبلغ"]];
     pg.expenses().filter((e) => inR(e.ts)).sort((a, b) => a.ts - b.ts).forEach((e) => rows.push([csvDate(e.ts), e.cat || "", e.title || "", e.note || "", +e.amount || 0]));
     pg.downloadCSV("jard-expenses-" + csvDay2(Date.now()) + ".csv", rows);
@@ -3070,7 +3272,7 @@ function createCsv(pg) {
     pg.$("#cvx").onclick = csvExpenses2;
     pg.$("#cvl").onclick = () => pg.downloadCSV(
       "jard-low-stock-" + csvDay2(Date.now()) + ".csv",
-      [["القطعة", "الكود", "القسم", "المقاس", "اللون", "المتاح"]].concat(pg.lowRows().map((r) => [r.it.name, r.it.code || "", r.it.loc || "", pg.szT(r.x), r.c || "", r.q]))
+      [["القطعة", "الكود", "القسم", "المقاس", "اللون", "المتاح"]].concat(pg.lowRows().map((r3) => [r3.it.name, r3.it.code || "", r3.it.loc || "", pg.szT(r3.x), r3.c || "", r3.q]))
     );
   }
   return { csvItems: csvItems2, csvSales: csvSales2, csvExpenses: csvExpenses2, openCsv: openCsv2 };
@@ -3083,17 +3285,17 @@ function createShortages(pg) {
   const close2 = pg.close;
   function lowRows2() {
     const out = [];
-    pg.items().forEach((it) => (it.sizes || []).forEach((x, i) => {
+    pg.items().forEach((it) => (it.sizes || []).forEach((x, i3) => {
       const cols = x.cq && x.cq.length ? x.cq.map((e) => e.c) : [""];
       cols.forEach((c) => {
         const q3 = c ? pg.cqGet(x, c) : +x.q || 0;
-        if (q3 <= 1) out.push({ it, i, x, c, q: q3, label: pg.szT(x) + (c ? " • " + c : "") });
+        if (q3 <= 1) out.push({ it, i: i3, x, c, q: q3, label: pg.szT(x) + (c ? " • " + c : "") });
       });
     }));
     return out.sort((a, b) => a.q - b.q || pg.norm(a.it.name).localeCompare(pg.norm(b.it.name)));
   }
   function lowBanH2() {
-    const L = lowRows2(), out = L.filter((r) => r.q <= 0).length, low = L.filter((r) => r.q > 0).length;
+    const L = lowRows2(), out = L.filter((r3) => r3.q <= 0).length, low = L.filter((r3) => r3.q > 0).length;
     if (!L.length) return "";
     return `<div onclick="openReorder()" style="display:flex;align-items:center;gap:10px;padding:10px 12px;margin:0 0 10px;border:1px solid var(--amb);border-radius:14px;background:var(--card);cursor:pointer">
     <div class="grow" style="min-width:0"><b style="color:var(--amb);font-size:14px">${out ? "خلص " + out + " مقاس" : "فيه " + low + " مقاس ناقص"}</b>
@@ -3105,18 +3307,18 @@ function createShortages(pg) {
   function openReorder2() {
     const L = lowRows2();
     const groups = /* @__PURE__ */ new Map();
-    L.forEach((r) => {
-      if (!groups.has(r.it.id)) groups.set(r.it.id, { it: r.it, rows: [] });
-      groups.get(r.it.id).rows.push(r);
+    L.forEach((r3) => {
+      if (!groups.has(r3.it.id)) groups.set(r3.it.id, { it: r3.it, rows: [] });
+      groups.get(r3.it.id).rows.push(r3);
     });
     const body = [...groups.values()].map((g) => `<div style="border:1px solid var(--bd);border-radius:12px;padding:10px;margin-top:10px;background:var(--card)">
     <div style="display:flex;gap:8px;align-items:center">${pg.photosOf(g.it)[0] ? `<img src="${pg.esc(pg.photosOf(g.it)[0])}" style="width:44px;height:44px;border-radius:8px;object-fit:cover" alt="">` : ""}
     <div class="grow" style="min-width:0"><div class="nm" style="font-size:14px">${pg.esc(g.it.name)}</div><div class="sub">${pg.esc([g.it.code && "كود " + g.it.code, g.it.loc && "قسم " + g.it.loc].filter(Boolean).join(" • "))}</div></div>
     <b class="pr" style="font-size:12px;color:var(--amb)">${g.rows.length} مقاس</b></div>
-    <div style="margin-top:6px">${g.rows.map((r) => `<div style="display:flex;gap:8px;align-items:center;padding:5px 0;border-top:1px solid var(--bd);font-size:13px">
-      <span class="grow" style="min-width:0">${pg.esc(r.label)}</span>
-      <span class="${r.q <= 0 ? "q z" : "q l"}" style="min-width:52px">${r.q}</span></div>`).join("")}</div></div>`).join("") || '<div class="empty">مفيش نواقص — كل المقاسات فيها قطعتين أو أكتر</div>';
-    const zeros = L.filter((r) => r.q <= 0).length, ones = L.length - zeros;
+    <div style="margin-top:6px">${g.rows.map((r3) => `<div style="display:flex;gap:8px;align-items:center;padding:5px 0;border-top:1px solid var(--bd);font-size:13px">
+      <span class="grow" style="min-width:0">${pg.esc(r3.label)}</span>
+      <span class="${r3.q <= 0 ? "q z" : "q l"}" style="min-width:52px">${r3.q}</span></div>`).join("")}</div></div>`).join("") || '<div class="empty">مفيش نواقص — كل المقاسات فيها قطعتين أو أكتر</div>';
+    const zeros = L.filter((r3) => r3.q <= 0).length, ones = L.length - zeros;
     pg.sheet(`<div class="nm" style="font-size:18px">النواقص</div>
   <div class="sub">المقاسات اللي خلصت (${zeros}) أو فاضل منها واحد (${ones}) — ${L.length} مقاس في ${groups.size} قطعة</div>
   <div style="display:flex;gap:8px;margin-top:10px">
@@ -3124,12 +3326,12 @@ function createShortages(pg) {
   <button class="btn g" id="rocsv" style="padding:10px 12px;font-size:13px">CSV</button></div>
   <div id="rolist">${body}</div>`, pg.close, 1);
     pg.$("#rocopy").onclick = () => {
-      const txt = "النواقص (" + L.length + "):\n" + [...groups.values()].map((g) => "• " + g.it.name + " — " + g.rows.map((r) => r.label + " (فاضل " + r.q + ")").join(" / ")).join("\n");
+      const txt = "النواقص (" + L.length + "):\n" + [...groups.values()].map((g) => "• " + g.it.name + " — " + g.rows.map((r3) => r3.label + " (فاضل " + r3.q + ")").join(" / ")).join("\n");
       pg.copyTxt(txt);
     };
     pg.$("#rocsv").onclick = () => pg.downloadCSV(
       "jard-low-stock-" + csvDay2(Date.now()) + ".csv",
-      [["القطعة", "الكود", "القسم", "المقاس", "اللون", "الفاضل"]].concat(L.map((r) => [r.it.name, r.it.code || "", r.it.loc || "", pg.szT(r.x), r.c || "", r.q]))
+      [["القطعة", "الكود", "القسم", "المقاس", "اللون", "الفاضل"]].concat(L.map((r3) => [r3.it.name, r3.it.code || "", r3.it.loc || "", pg.szT(r3.x), r3.c || "", r3.q]))
     );
   }
   return { lowRows: lowRows2, lowBanH: lowBanH2, lowBanBind: lowBanBind2, openReorder: openReorder2 };
@@ -3139,7 +3341,7 @@ function createShortages(pg) {
 function createUsers(pg) {
   const $2 = pg.$;
   const sheet2 = pg.sheet;
-  const ROLELBL2 = (r) => r === "admin" ? "مسؤول" : r === "staff" ? "موظف" : r === "pending" ? "بانتظار التفعيل" : "بدون صلاحية";
+  const ROLELBL2 = (r3) => r3 === "admin" ? "مسؤول" : r3 === "staff" ? "موظف" : r3 === "pending" ? "بانتظار التفعيل" : "بدون صلاحية";
   function openUsers2() {
     const fs = window.__rawFs && window.__rawFs();
     if (!fs) return pg.toast("مفيش اتصال بقاعدة البيانات");
@@ -3155,9 +3357,9 @@ function createUsers(pg) {
     pg.$("#ucopy").onclick = () => pg.copyTxt(window.__myUid || "");
     const load = () => {
       pg.$("#ul").innerHTML = '<div class="empty">جاري التحميل…</div>';
-      fs.collection("users").get().then((s) => {
-        const rk = (r) => r === "pending" ? 0 : r === "admin" ? 1 : 2;
-        const list = s.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => rk(a.role) - rk(b.role));
+      fs.collection("users").get().then((s3) => {
+        const rk = (r3) => r3 === "pending" ? 0 : r3 === "admin" ? 1 : 2;
+        const list = s3.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => rk(a.role) - rk(b.role));
         if (!list.length) {
           pg.$("#ul").innerHTML = '<div class="empty">مفيش مستخدمين</div>';
           return;
@@ -3165,7 +3367,7 @@ function createUsers(pg) {
         pg.$("#ul").innerHTML = list.map((u) => {
           const me = u.id === window.__myUid;
           const mail = me ? window.USEREMAIL || u.email || "" : u.email || "";
-          const bt = (r, l, cls) => `<button class="chip ${u.role === r ? "on" : ""}" data-ur="${pg.esc(u.id)}|${r}" ${me ? 'disabled style="opacity:.4"' : ""}>${l}</button>`;
+          const bt = (r3, l, cls) => `<button class="chip ${u.role === r3 ? "on" : ""}" data-ur="${pg.esc(u.id)}|${r3}" ${me ? 'disabled style="opacity:.4"' : ""}>${l}</button>`;
           return `<div style="border:1px solid var(--bd);border-radius:12px;padding:10px;margin-top:10px;background:var(--card)">
           <div class="nm" style="font-size:14px">${pg.esc(mail || "بدون إيميل")}${me ? ' <span class="mut" style="font-size:12px">(أنت)</span>' : ""}</div>
           <div class="sub" style="direction:ltr;text-align:start;unicode-bidi:isolate;font-size:11px;word-break:break-all">${pg.esc(u.id)}</div>
@@ -3173,12 +3375,12 @@ function createUsers(pg) {
           <div class="chips" style="flex-wrap:wrap;overflow:visible;padding:6px 0 0">${u.role === "pending" ? bt("staff", "فعّله موظف") : bt("staff", "موظف")}${bt("admin", "مسؤول")}${bt("pending", "إيقاف")}</div></div>`;
         }).join("");
         document.querySelectorAll("[data-ur]").forEach((b) => b.onclick = async () => {
-          const [uid2, r] = b.dataset.ur.split("|");
+          const [uid2, r3] = b.dataset.ur.split("|");
           if (uid2 === window.__myUid) return pg.toast("مش تقدر تغيّر صلاحيتك بنفسك");
           b.disabled = true;
           try {
-            await fs.collection("users").doc(uid2).update({ role: r });
-            pg.toast("اتغيّرت لـ " + ROLELBL2(r));
+            await fs.collection("users").doc(uid2).update({ role: r3 });
+            pg.toast("اتغيّرت لـ " + ROLELBL2(r3));
             load();
           } catch (e) {
             pg.toast("فشل: " + (e && e.code || ""));
@@ -3353,12 +3555,12 @@ function createOrder(pg) {
   function addLine2(id, i0, c0) {
     const it = pg.items().find((x) => x.id === id);
     if (!it) return;
-    const i = i0 != null ? i0 : it.sizes.findIndex((x) => x.q > 0);
-    if (i < 0) return pg.toast("القطعة دي خلصت");
-    const cols = pg.colorsOf(it), c = c0 != null ? c0 : cols.find((c2) => pg.avail(it, i, c2) > 0) || cols[0] || "";
-    const ex = ord.find((l) => l.id === id && l.i === i && l.c === c && l.p === "");
-    if (!ex) ord.push({ id, i, c, n: 1, p: "" });
-    else if (ex.n < pg.avail(it, i, c)) ex.n++;
+    const i3 = i0 != null ? i0 : it.sizes.findIndex((x) => x.q > 0);
+    if (i3 < 0) return pg.toast("القطعة دي خلصت");
+    const cols = pg.colorsOf(it), c = c0 != null ? c0 : cols.find((c2) => pg.avail(it, i3, c2) > 0) || cols[0] || "";
+    const ex = ord.find((l) => l.id === id && l.i === i3 && l.c === c && l.p === "");
+    if (!ex) ord.push({ id, i: i3, c, n: 1, p: "" });
+    else if (ex.n < pg.avail(it, i3, c)) ex.n++;
     else pg.toast("ده كل المتاح");
   }
   function sellForm22(id, i0) {
@@ -3373,15 +3575,15 @@ function createOrder(pg) {
   function chooseVar2(id, i0, back, st, noAuto) {
     const it = pg.items().find((x) => x.id === id);
     if (!it) return;
-    const sz = it.sizes.map((x, i) => i).filter((i) => it.sizes[i].q > 0), cols = pg.colorsOf(it);
+    const sz = it.sizes.map((x, i3) => i3).filter((i3) => it.sizes[i3].q > 0), cols = pg.colorsOf(it);
     if (!sz.length) return pg.toast("القطعة دي خلصت");
     st = st || { si: i0 != null && sz.includes(i0) ? i0 : sz.length === 1 ? sz[0] : null, ci: cols.length < 2 ? cols[0] || "" : null };
     if (!noAuto && st.si != null && st.ci != null && sz.length === 1 && cols.length < 2) return addLine2(id, st.si, st.ci), drawOrder2();
-    const av = (c) => st.si != null ? pg.avail(it, st.si, c) : sz.reduce((a, i) => a + pg.avail(it, i, c), 0);
+    const av = (c) => st.si != null ? pg.avail(it, st.si, c) : sz.reduce((a, i3) => a + pg.avail(it, i3, c), 0);
     if (st.ci != null && cols.length > 1 && av(st.ci) < 1) st.ci = null;
     const big = "padding:14px 18px;font-size:17px;border-radius:14px";
     pg.sheet(`<div class="nm" style="font-size:18px">${esc2(it.name)}${it.code ? ` <span class="mut" style="font-weight:400">كود ${esc2(it.code)}</span>` : ""}</div><div class="sub">${N2(it.price)} ج</div>
-  <label>اختار المقاس أو العمر</label><div class="chips" style="flex-wrap:wrap;gap:8px;overflow:visible">${sz.map((i) => `<button class="chip ${st.si === i ? "on" : ""}" data-cs="${i}" style="${big}">${esc2(pg.szT(it.sizes[i]))} <small>(${it.sizes[i].q})</small>${spOf(it, it.sizes[i]) !== +it.price ? ` <small>• ${N2(spOf(it, it.sizes[i]))} ج</small>` : ""}</button>`).join("")}</div>
+  <label>اختار المقاس أو العمر</label><div class="chips" style="flex-wrap:wrap;gap:8px;overflow:visible">${sz.map((i3) => `<button class="chip ${st.si === i3 ? "on" : ""}" data-cs="${i3}" style="${big}">${esc2(pg.szT(it.sizes[i3]))} <small>(${it.sizes[i3].q})</small>${spOf(it, it.sizes[i3]) !== +it.price ? ` <small>• ${N2(spOf(it, it.sizes[i3]))} ج</small>` : ""}</button>`).join("")}</div>
   ${cols.length > 1 ? `<label>اختار اللون</label><div class="chips" style="flex-wrap:wrap;gap:8px;overflow:visible">${cols.map((c) => `<button class="chip ${st.ci === c ? "on" : ""}" data-cc="${esc2(c)}" ${av(c) < 1 ? 'disabled style="opacity:.35;' + big + '"' : 'style="' + big + '"'}>${esc2(c)} <small>(${av(c)})</small></button>`).join("")}</div>` : ""}
   <button class="btn" id="cvo" style="margin-top:18px;width:100%;padding:16px;font-size:18px" ${st.si == null || st.ci == null ? "disabled" : ""}>إضافة للأوردر</button>`, back, 1);
     document.querySelectorAll("[data-cs]").forEach((b) => b.onclick = () => {
@@ -3409,10 +3611,10 @@ function createOrder(pg) {
     pg.sheet(`<div class="nm" style="font-size:16px">اختار قطعة للأوردر</div><div style="display:flex;gap:8px;margin-top:8px"><input id="pq" placeholder="ابحث بالاسم أو الكود أو اللون…" style="flex:1 1 0;min-width:0"><button class="btn g" id="psc" aria-label="مسح باركود" style="padding:10px 12px">📷</button></div><div id="pl"></div>`, () => ord.length ? drawOrder2() : pg.close(), 1);
     pg.$("#psc").onclick = pg.scanForOrder;
     const fill = () => {
-      const t = norm(pg.$("#pq").value), l = pg.items().filter((i) => !t || norm([i.name, i.color, i.code, i.cat].join(" ")).includes(t));
-      pg.$("#pl").innerHTML = l.map((i) => `<div class="row" data-pk="${i.id}" style="cursor:pointer;opacity:${tot(i) ? 1 : 0.4}">${pg.photosOf(i)[0] ? `<img src="${esc2(pg.photosOf(i)[0])}" style="width:44px;height:44px;object-fit:cover;border-radius:8px" alt="">` : ""}<div class="grow"><div class="nm" style="font-size:14px">${esc2(i.name)}</div><div class="sub">${esc2([i.color, i.code && "كود " + i.code].filter(Boolean).join(" • "))}</div></div><div class="pr">${N2(i.price)}</div><span class="mut">${tot(i)}</span></div>`).join("") || '<div class="empty">مفيش نتائج</div>';
-      document.querySelectorAll("#pl [data-pk]").forEach((r) => r.onclick = () => {
-        const it = pg.items().find((x) => x.id === r.dataset.pk);
+      const t3 = norm(pg.$("#pq").value), l = pg.items().filter((i3) => !t3 || norm([i3.name, i3.color, i3.code, i3.cat].join(" ")).includes(t3));
+      pg.$("#pl").innerHTML = l.map((i3) => `<div class="row" data-pk="${i3.id}" style="cursor:pointer;opacity:${tot(i3) ? 1 : 0.4}">${pg.photosOf(i3)[0] ? `<img src="${esc2(pg.photosOf(i3)[0])}" style="width:44px;height:44px;object-fit:cover;border-radius:8px" alt="">` : ""}<div class="grow"><div class="nm" style="font-size:14px">${esc2(i3.name)}</div><div class="sub">${esc2([i3.color, i3.code && "كود " + i3.code].filter(Boolean).join(" • "))}</div></div><div class="pr">${N2(i3.price)}</div><span class="mut">${tot(i3)}</span></div>`).join("") || '<div class="empty">مفيش نتائج</div>';
+      document.querySelectorAll("#pl [data-pk]").forEach((r3) => r3.onclick = () => {
+        const it = pg.items().find((x) => x.id === r3.dataset.pk);
         if (!it || !tot(it)) return pg.toast("القطعة دي خلصت");
         chooseVar2(it.id, null, pickItem2);
       });
@@ -3421,11 +3623,11 @@ function createOrder(pg) {
     fill();
   }
   function calc2() {
-    const L = ord.map((l) => ({ l, it: itOf(l) })).filter((o) => o.it), isF = (l) => l.p !== "" && +l.p >= 0;
-    const fixedSum = L.filter((o) => isF(o.l)).reduce((a, o) => a + +o.l.p * o.l.n, 0), free = L.filter((o) => !isF(o.l));
-    const freeOrig = free.reduce((a, o) => a + lpOf(o.it, o.l) * o.l.n, 0), orig = L.reduce((a, o) => a + lpOf(o.it, o.l) * o.l.n, 0);
+    const L = ord.map((l) => ({ l, it: itOf(l) })).filter((o2) => o2.it), isF = (l) => l.p !== "" && +l.p >= 0;
+    const fixedSum = L.filter((o2) => isF(o2.l)).reduce((a, o2) => a + +o2.l.p * o2.l.n, 0), free = L.filter((o2) => !isF(o2.l));
+    const freeOrig = free.reduce((a, o2) => a + lpOf(o2.it, o2.l) * o2.l.n, 0), orig = L.reduce((a, o2) => a + lpOf(o2.it, o2.l) * o2.l.n, 0);
     const T = !free.length ? fixedSum : ordAuto ? fixedSum + freeOrig : +ordT || 0;
-    return { L, isF, fixedSum, free, freeOrig, orig, T, pieces: L.reduce((a, o) => a + o.l.n, 0) };
+    return { L, isF, fixedSum, free, freeOrig, orig, T, pieces: L.reduce((a, o2) => a + o2.l.n, 0) };
   }
   function lineHtml2(l, k) {
     const it = itOf(l), cols = pg.colorsOf(it);
@@ -3441,11 +3643,11 @@ function createOrder(pg) {
       const k = ord.indexOf(e.l);
       if (k >= 0) lt[k] += e.cents;
     });
-    document.querySelectorAll(".lt").forEach((s) => {
-      const k = +s.dataset.k, l = ord[k], it = itOf(l);
+    document.querySelectorAll(".lt").forEach((s3) => {
+      const k = +s3.dataset.k, l = ord[k], it = itOf(l);
       if (!it) return;
-      const t = lt[k] / 100, d2 = lpOf(it, l) * l.n - t;
-      s.innerHTML = `<b>${N2(t)} ج</b>${d2 > 4e-3 ? `<div class="dis" style="font-size:11px">خصم ${N2(d2)} ج</div>` : d2 < -4e-3 ? `<div class="dis" style="font-size:11px">زيادة ${N2(-d2)} ج</div>` : ""}`;
+      const t3 = lt[k] / 100, d2 = lpOf(it, l) * l.n - t3;
+      s3.innerHTML = `<b>${N2(t3)} ج</b>${d2 > 4e-3 ? `<div class="dis" style="font-size:11px">خصم ${N2(d2)} ج</div>` : d2 < -4e-3 ? `<div class="dis" style="font-size:11px">زيادة ${N2(-d2)} ج</div>` : ""}`;
     });
     const sp = pg.$("#sp");
     if (ordAuto || !c.free.length) {
@@ -3460,9 +3662,9 @@ function createOrder(pg) {
     }
     const bad = c.free.length && c.T - c.fixedSum < 0, d = c.orig - c.T;
     if (ordPay === "split" && pg.$("#spc")) {
-      const w = Math.max(0, +ordSW || 0), cs = r2(c.T - w), a = pg.$("#spc"), n = pg.$("#spn");
+      const w = Math.max(0, +ordSW || 0), cs = r2(c.T - w), a = pg.$("#spc"), n2 = pg.$("#spn");
       if (document.activeElement !== a) a.value = ordSW === "" ? "" : cs;
-      if (n) n.innerHTML = w > c.T + 4e-3 ? '<span style="color:var(--red)">مبلغ المحفظة أكبر من إجمالي الأوردر</span>' : "المجموع " + N2(c.T) + " ج • كاش " + N2(cs) + " + محفظة " + N2(w);
+      if (n2) n2.innerHTML = w > c.T + 4e-3 ? '<span style="color:var(--red)">مبلغ المحفظة أكبر من إجمالي الأوردر</span>' : "المجموع " + N2(c.T) + " ج • كاش " + N2(cs) + " + محفظة " + N2(w);
     }
     pg.$("#pcn").textContent = "• " + c.pieces + " قطعة";
     pg.$("#df").innerHTML = `<div>الأصلي: <b>${N2(c.orig)} ج</b></div><div>${d >= 0 ? "الخصم" : "زيادة"}: <b class="dis">${N2(Math.abs(d))} ج</b></div>`;
@@ -3483,33 +3685,33 @@ function createOrder(pg) {
   <div style="display:flex;gap:8px;margin-top:4px"><label style="flex:1 1 0;min-width:0;margin:0;font-size:13px">اسم العميل<input id="cn" value="${esc2(ordCust.n)}" style="margin-top:4px"></label><label style="flex:1 1 0;min-width:0;margin:0;font-size:13px">رقم العميل<input id="cp" type="text" inputmode="numeric" maxlength="11" pattern="[0-9]*" value="${esc2(ordCust.p)}" style="margin-top:4px"></label></div>
   <button class="btn" id="ok" style="margin-top:14px;width:100%">تأكيد البيع</button>`, () => pg.close(), 1);
     pg.anch(y0, "#oa");
-    document.querySelectorAll(".sz").forEach((s) => s.onchange = () => {
-      const l = ord[+s.dataset.k], it = itOf(l), j = +s.value, cols = pg.colorsOf(it);
+    document.querySelectorAll(".sz").forEach((s3) => s3.onchange = () => {
+      const l = ord[+s3.dataset.k], it = itOf(l), j = +s3.value, cols = pg.colorsOf(it);
       l.i = j;
       const cc = cols.find((c) => pg.avail(it, j, c) > 0);
       if (cols.length && pg.avail(it, j, l.c) < 1 && cc) l.c = cc;
       l.n = Math.min(l.n, pg.avail(it, j, l.c)) || 1;
       drawOrder2();
     });
-    document.querySelectorAll(".cs").forEach((s) => s.onchange = () => {
-      const l = ord[+s.dataset.k], it = itOf(l);
-      l.c = s.value;
+    document.querySelectorAll(".cs").forEach((s3) => s3.onchange = () => {
+      const l = ord[+s3.dataset.k], it = itOf(l);
+      l.c = s3.value;
       l.n = Math.min(l.n, pg.avail(it, l.i, l.c)) || 1;
       drawOrder2();
     });
-    document.querySelectorAll(".qn").forEach((i) => {
-      i.oninput = () => {
-        const l = ord[+i.dataset.k];
-        l.n = Math.max(1, Math.floor(+i.value) || 1);
+    document.querySelectorAll(".qn").forEach((i3) => {
+      i3.oninput = () => {
+        const l = ord[+i3.dataset.k];
+        l.n = Math.max(1, Math.floor(+i3.value) || 1);
         refresh2();
       };
-      i.onchange = () => {
-        const l = ord[+i.dataset.k], mx = pg.avail(itOf(l), l.i, l.c);
+      i3.onchange = () => {
+        const l = ord[+i3.dataset.k], mx = pg.avail(itOf(l), l.i, l.c);
         if (l.n > mx) {
           pg.toast("المتاح " + mx + " بس");
           l.n = Math.max(1, mx);
         }
-        i.value = l.n;
+        i3.value = l.n;
         refresh2();
       };
     });
@@ -3525,23 +3727,23 @@ function createOrder(pg) {
       fillD(k);
       refresh2();
     };
-    document.querySelectorAll(".lp").forEach((i) => i.oninput = () => {
-      const k = +i.dataset.k;
-      ord[k].p = i.value;
+    document.querySelectorAll(".lp").forEach((i3) => i3.oninput = () => {
+      const k = +i3.dataset.k;
+      ord[k].p = i3.value;
       fillD(k);
       refresh2();
     });
-    document.querySelectorAll(".ldp").forEach((i) => i.oninput = () => {
-      const k = +i.dataset.k, o = lpOf(itOf(ord[k]), ord[k]);
-      if (i.value === "") return setP(k, "");
-      const pc = Math.min(100, Math.max(0, +i.value || 0));
-      setP(k, o * (1 - pc / 100));
+    document.querySelectorAll(".ldp").forEach((i3) => i3.oninput = () => {
+      const k = +i3.dataset.k, o2 = lpOf(itOf(ord[k]), ord[k]);
+      if (i3.value === "") return setP(k, "");
+      const pc = Math.min(100, Math.max(0, +i3.value || 0));
+      setP(k, o2 * (1 - pc / 100));
     });
-    document.querySelectorAll(".lda").forEach((i) => i.oninput = () => {
-      const k = +i.dataset.k, o = lpOf(itOf(ord[k]), ord[k]);
-      if (i.value === "") return setP(k, "");
-      const am = Math.min(o, Math.max(0, +i.value || 0));
-      setP(k, o - am);
+    document.querySelectorAll(".lda").forEach((i3) => i3.oninput = () => {
+      const k = +i3.dataset.k, o2 = lpOf(itOf(ord[k]), ord[k]);
+      if (i3.value === "") return setP(k, "");
+      const am = Math.min(o2, Math.max(0, +i3.value || 0));
+      setP(k, o2 - am);
     });
     document.querySelectorAll("[data-x]").forEach((b) => b.onclick = () => {
       ord.splice(+b.dataset.x, 1);
@@ -3646,11 +3848,11 @@ function createOrder(pg) {
       const x = itOf(l).sizes[l.i];
       return { itemId: l.id, size: x.s, st: x.t, color: l.c, d: -l.n };
     });
-    const totC = al.reduce((t, e) => t + e.cents, 0);
+    const totC = al.reduce((t3, e) => t3 + e.cents, 0);
     let remC = Math.round(W * 100);
-    const walA = al.map((e, n) => {
+    const walA = al.map((e, n2) => {
       if (!W) return 0;
-      const v = n === al.length - 1 ? remC : Math.min(remC, Math.round(Math.round(W * 100) * e.cents / (totC || 1)));
+      const v = n2 === al.length - 1 ? remC : Math.min(remC, Math.round(Math.round(W * 100) * e.cents / (totC || 1)));
       remC -= v;
       return v / 100;
     });
@@ -3663,9 +3865,9 @@ function createOrder(pg) {
     pg.close();
     pg.toast("جاري حفظ الأوردر…");
     try {
-      const writes = al.map((e, n) => {
+      const writes = al.map((e, n2) => {
         const x = e.it.sizes[e.l.i];
-        return pg.db().collection("sales").doc(uid("s")).set({ itemId: e.it.id, name: e.it.name, color: e.l.c || e.it.color || "", code: e.it.code || "", size: x.s, st: x.t || "size", list: lpOf(e.it, e.l), price: e.cents / 100, ...cstO(e.it), oid, ts: ts + n, ...px, ...px.pay === "split" ? { wal: walA[n] } : {} });
+        return pg.db().collection("sales").doc(uid("s")).set({ itemId: e.it.id, name: e.it.name, color: e.l.c || e.it.color || "", code: e.it.code || "", size: x.s, st: x.t || "size", list: lpOf(e.it, e.l), price: e.cents / 100, ...cstO(e.it), oid, ts: ts + n2, ...px, ...px.pay === "split" ? { wal: walA[n2] } : {} });
       });
       await Promise.all([...writes, pg.restock(rs)]);
       pg.toast("اتباع " + al.length + " قطعة بإجمالي " + N2(c.T) + " ج");
@@ -3718,7 +3920,7 @@ function createGallery(pg) {
   function invLive2() {
     const cats = (pg.facetDefs().find((f) => f.k === "cat") || { vals: [] }).vals;
     const sel = pg.FQV("cat");
-    const ch = `<button class="chip ${!sel.size ? "on" : ""}" data-fk="cat" data-fv="">الكل (${pg.items().filter(pg.matchesF).reduce((a, i) => a + pg.tot(i), 0)})</button>` + cats.map((c) => `<button class="chip ${sel.has(c.v) ? "on" : ""}" data-fk="cat" data-fv="${pg.esc(c.v)}">${pg.esc(c.label)} (${c.n})</button>`).join("");
+    const ch = `<button class="chip ${!sel.size ? "on" : ""}" data-fk="cat" data-fv="">الكل (${pg.items().filter(pg.matchesF).reduce((a, i3) => a + pg.tot(i3), 0)})</button>` + cats.map((c) => `<button class="chip ${sel.has(c.v) ? "on" : ""}" data-fk="cat" data-fv="${pg.esc(c.v)}">${pg.esc(c.label)} (${c.n})</button>`).join("");
     pg.setH(pg.$("#chipsw"), ch, (el) => el.querySelectorAll(".chip").forEach((b) => b.onclick = () => {
       const k = b.dataset.fk;
       if (b.dataset.fv === "") pg.dropF(k);
@@ -3757,14 +3959,14 @@ function createGallery(pg) {
       const hit = pg.findByCode(code);
       if (hit) {
         pg.setQ(hit.it.code || hit.it.name);
-        const s = pg.$("#sq");
-        if (s) s.value = pg.q();
+        const s3 = pg.$("#sq");
+        if (s3) s3.value = pg.q();
         grid2();
         pg.toast("لقيت: " + hit.it.name + (hit.si >= 0 ? " — " + pg.szT(hit.it.sizes[hit.si]) : ""));
       } else {
         pg.setQ(code);
-        const s = pg.$("#sq");
-        if (s) s.value = pg.q();
+        const s3 = pg.$("#sq");
+        if (s3) s3.value = pg.q();
         grid2();
         pg.toast("مفيش قطعة بالكود ده");
       }
@@ -3780,16 +3982,16 @@ function createGallery(pg) {
   function grid2() {
     const g = pg.$("#grid");
     if (!g) return;
-    const t = pg.norm(pg.q());
-    const l = pg.items().filter((i) => pg.matchesF(i) && (!pg.lowF() || pg.tot(i) <= pg.LOW()) && (!t || pg.norm(searchBlob2(i)).includes(t)));
+    const t3 = pg.norm(pg.q());
+    const l = pg.items().filter((i3) => pg.matchesF(i3) && (!pg.lowF() || pg.tot(i3) <= pg.LOW()) && (!t3 || pg.norm(searchBlob2(i3)).includes(t3)));
     if (pg.lowF()) l.sort((a, b) => pg.tot(a) - pg.tot(b));
     const tmp = document.createElement("div");
-    tmp.innerHTML = l.length ? l.map((i) => {
-      const t2 = pg.tot(i);
-      return `<div class="card" data-id="${i.id}" style="display:flex;flex-direction:column">
-   ${pg.coverH(pg.photosOf(i))}
-   <span class="tag ${t2 === 0 ? "z" : t2 <= 2 ? "l" : ""}">${t2 === 0 ? "خلصت" : t2 + " متاح"}</span>
-   <div class="b" style="flex:1;display:flex;flex-direction:column"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px"><div class="nm">${pg.esc(i.name)}</div>${i.code ? `<span class="sub" style="font-size:12px;unicode-bidi:isolate;margin:0">${pg.esc(i.code)}</span>` : ""}</div><div class="sub" style="display:grid;grid-template-rows:repeat(3,auto);grid-auto-flow:column;justify-content:start;column-gap:16px;row-gap:1px">${colorsOf2(i).map((c) => `<span>${pg.esc(c)}</span>`).join("")}</div>${i.loc ? `<div class="sub" style="margin-top:4px;font-weight:600">القسم ${pg.esc(i.loc)}</div>` : ""}<div class="pr" style="white-space:nowrap;margin-top:auto;padding-top:8px;text-align:left">${N(i.price)} ج</div></div></div>`;
+    tmp.innerHTML = l.length ? l.map((i3) => {
+      const t22 = pg.tot(i3);
+      return `<div class="card" data-id="${i3.id}" style="display:flex;flex-direction:column">
+   ${pg.coverH(pg.photosOf(i3))}
+   <span class="tag ${t22 === 0 ? "z" : t22 <= 2 ? "l" : ""}">${t22 === 0 ? "خلصت" : t22 + " متاح"}</span>
+   <div class="b" style="flex:1;display:flex;flex-direction:column"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px"><div class="nm">${pg.esc(i3.name)}</div>${i3.code ? `<span class="sub" style="font-size:12px;unicode-bidi:isolate;margin:0">${pg.esc(i3.code)}</span>` : ""}</div><div class="sub" style="display:grid;grid-template-rows:repeat(3,auto);grid-auto-flow:column;justify-content:start;column-gap:16px;row-gap:1px">${colorsOf2(i3).map((c) => `<span>${pg.esc(c)}</span>`).join("")}</div>${i3.loc ? `<div class="sub" style="margin-top:4px;font-weight:600">القسم ${pg.esc(i3.loc)}</div>` : ""}<div class="pr" style="white-space:nowrap;margin-top:auto;padding-top:8px;text-align:left">${N(i3.price)} ج</div></div></div>`;
     }).join("") : `<div class="empty" style="grid-column:1/-1">${pg.ready() ? pg.items().length ? "مفيش نتائج" : 'لسه مفيش قطع. دوس "قطعة جديدة".' : "جاري التحميل…"}</div>`;
     pg.morphGrid(g, tmp, "id", (c) => {
       c.onclick = () => pg.show(c.dataset.id);
@@ -3803,14 +4005,14 @@ function createReturns(pg) {
   const sheet2 = pg.sheet;
   const close2 = pg.close;
   const $2 = pg.$;
-  function colSel2(s) {
-    const it = pg.items().find((x) => x.id === s.itemId);
+  function colSel2(s3) {
+    const it = pg.items().find((x) => x.id === s3.itemId);
     let cols = colorsOf(it);
-    const own = colorsOf(s);
+    const own = colorsOf(s3);
     if (own.length === 1 && !cols.includes(own[0])) cols.push(own[0]);
     if (!cols.length) cols = own;
-    if (cols.length < 2 && cols[0] === s.color) return "";
-    return `<label>لون القطعة اللي اترجعت</label><select id="rc">${cols.includes(s.color) ? "" : '<option value="">اختار اللون</option>'}${cols.map((c) => `<option ${c === s.color ? "selected" : ""}>${esc2(c)}</option>`).join("")}</select>`;
+    if (cols.length < 2 && cols[0] === s3.color) return "";
+    return `<label>لون القطعة اللي اترجعت</label><select id="rc">${cols.includes(s3.color) ? "" : '<option value="">اختار اللون</option>'}${cols.map((c) => `<option ${c === s3.color ? "selected" : ""}>${esc2(c)}</option>`).join("")}</select>`;
   }
   async function restock2(adjs) {
     const ps = [], by = /* @__PURE__ */ new Map();
@@ -3837,56 +4039,56 @@ function createReturns(pg) {
     const units = pg.sales().filter((x) => pg.okey(x) === key && !x.ret).sort((a, b) => a.ts - b.ts);
     if (!units.length) return pg.toast("مفيش قطع للمرتجع");
     const lines = lineGroups(units);
-    lines.forEach((o) => {
-      o.n = 0;
-      o.auto = true;
-      o.ref = 0;
+    lines.forEach((o2) => {
+      o2.n = 0;
+      o2.auto = true;
+      o2.ref = 0;
     });
     if (lines.length === 1) lines[0].n = 1;
-    pg.sheet(`<div class="nm" style="font-size:17px">مرتجع أوردر ${pg.NUMS().get(key) || ""}</div>${lines.map((o, i) => `<div style="border:1px solid var(--bd);border-radius:12px;padding:8px;margin-top:8px;background:var(--card)"><div class="nm" style="font-size:14px">${esc2(o.units[0].name)}</div><div class="sub">${lineLabel(o.units[0])} • متاح للمرتجع ${o.units.length}</div>
-   <div style="display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px"><span class="mut">العدد</span><input class="rn" data-i="${i}" type="number" inputmode="numeric" min="0" value="${o.n}" style="width:60px;padding:6px;text-align:center"><span class="mut">المبلغ</span><input class="rr" data-i="${i}" type="number" inputmode="decimal" readonly tabindex="-1" style="width:100px;padding:6px"></div></div>`).join("")}
+    pg.sheet(`<div class="nm" style="font-size:17px">مرتجع أوردر ${pg.NUMS().get(key) || ""}</div>${lines.map((o2, i3) => `<div style="border:1px solid var(--bd);border-radius:12px;padding:8px;margin-top:8px;background:var(--card)"><div class="nm" style="font-size:14px">${esc2(o2.units[0].name)}</div><div class="sub">${lineLabel(o2.units[0])} • متاح للمرتجع ${o2.units.length}</div>
+   <div style="display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px"><span class="mut">العدد</span><input class="rn" data-i="${i3}" type="number" inputmode="numeric" min="0" value="${o2.n}" style="width:60px;padding:6px;text-align:center"><span class="mut">المبلغ</span><input class="rr" data-i="${i3}" type="number" inputmode="decimal" readonly tabindex="-1" style="width:100px;padding:6px"></div></div>`).join("")}
   <div id="rtt" style="margin-top:10px;font-weight:700"></div>
   <button class="btn" id="rok" style="margin-top:12px;width:100%">تأكيد المرتجع</button>`);
     const upd2 = () => {
       let T = 0;
-      lines.forEach((o, i) => {
-        if (o.auto) o.ref = o.units.slice(0, o.n).reduce((a, x) => a + x.price, 0);
-        const r = document.querySelector('.rr[data-i="' + i + '"]');
-        if (r && document.activeElement !== r) r.value = o.n ? Math.round(o.ref * 100) / 100 : "";
-        T += o.n ? +o.ref || 0 : 0;
+      lines.forEach((o2, i3) => {
+        if (o2.auto) o2.ref = o2.units.slice(0, o2.n).reduce((a, x) => a + x.price, 0);
+        const r3 = document.querySelector('.rr[data-i="' + i3 + '"]');
+        if (r3 && document.activeElement !== r3) r3.value = o2.n ? Math.round(o2.ref * 100) / 100 : "";
+        T += o2.n ? +o2.ref || 0 : 0;
       });
       $2("#rtt").textContent = "إجمالي المرتجع: " + N(T) + " ج";
     };
-    document.querySelectorAll(".rn").forEach((i) => {
-      i.oninput = () => {
-        const o = lines[+i.dataset.i];
-        o.n = Math.max(0, Math.min(o.units.length, Math.floor(+i.value) || 0));
+    document.querySelectorAll(".rn").forEach((i3) => {
+      i3.oninput = () => {
+        const o2 = lines[+i3.dataset.i];
+        o2.n = Math.max(0, Math.min(o2.units.length, Math.floor(+i3.value) || 0));
         upd2();
       };
-      i.onchange = () => {
-        i.value = lines[+i.dataset.i].n;
+      i3.onchange = () => {
+        i3.value = lines[+i3.dataset.i].n;
         upd2();
       };
     });
-    document.querySelectorAll(".rr").forEach((i) => i.oninput = () => {
-      const o = lines[+i.dataset.i];
-      o.auto = false;
-      o.ref = +i.value || 0;
+    document.querySelectorAll(".rr").forEach((i3) => i3.oninput = () => {
+      const o2 = lines[+i3.dataset.i];
+      o2.auto = false;
+      o2.ref = +i3.value || 0;
       upd2();
     });
     upd2();
     $2("#rok").onclick = async () => {
-      const sel = lines.filter((o) => o.n > 0);
+      const sel = lines.filter((o2) => o2.n > 0);
       if (!sel.length) return pg.toast("اختار عدد القطع");
       $2("#rok").disabled = true;
       try {
         const ts = Date.now(), ws = [], adj = [];
         let T = 0;
-        sel.forEach((o) => {
-          const us = o.units.slice(0, o.n), rf = splitC(o.ref, us.length);
-          T += o.ref;
+        sel.forEach((o2) => {
+          const us = o2.units.slice(0, o2.n), rf = splitC(o2.ref, us.length);
+          T += o2.ref;
           us.forEach((x, k) => ws.push(pg.db().collection("sales").doc(x.id).update({ ret: ts, refund: rf[k] })));
-          adj.push({ itemId: o.units[0].itemId, size: o.units[0].size, st: o.units[0].st, color: o.units[0].color, d: o.n });
+          adj.push({ itemId: o2.units[0].itemId, size: o2.units[0].size, st: o2.units[0].st, color: o2.units[0].color, d: o2.n });
         });
         await Promise.all(ws);
         await restock2(adj);
@@ -3900,22 +4102,22 @@ function createReturns(pg) {
     };
   }
   let EX = null;
-  const exPrice = (o, it) => o.np !== "" && +o.np >= 0 ? +o.np : lpOf(it, { i: o.ni });
-  const exOk = (o) => o.mode === "same" || o.picked;
-  function exDef(o) {
-    const it = pg.items().find((x) => x.id === o.nid);
+  const exPrice = (o2, it) => o2.np !== "" && +o2.np >= 0 ? +o2.np : lpOf(it, { i: o2.ni });
+  const exOk = (o2) => o2.mode === "same" || o2.picked;
+  function exDef(o2) {
+    const it = pg.items().find((x) => x.id === o2.nid);
     if (!it) {
-      o.ni = -1;
+      o2.ni = -1;
       return;
     }
-    if (o.ni < 0 || !it.sizes[o.ni] || it.sizes[o.ni].q < 1) o.ni = it.sizes.findIndex((x) => x.q > 0);
-    if (o.ni < 0) {
-      o.nc = "";
+    if (o2.ni < 0 || !it.sizes[o2.ni] || it.sizes[o2.ni].q < 1) o2.ni = it.sizes.findIndex((x) => x.q > 0);
+    if (o2.ni < 0) {
+      o2.nc = "";
       return;
     }
     const cols = colorsOf(it);
-    if (!cols.length) o.nc = "";
-    else if (!(cols.includes(o.nc) && avail(it, o.ni, o.nc) > 0)) o.nc = cols.find((c) => avail(it, o.ni, c) > 0) || cols[0];
+    if (!cols.length) o2.nc = "";
+    else if (!(cols.includes(o2.nc) && avail(it, o2.ni, o2.nc) > 0)) o2.nc = cols.find((c) => avail(it, o2.ni, c) > 0) || cols[0];
   }
   function exOrder2(key) {
     if (!pg.openDay()) {
@@ -3925,14 +4127,14 @@ function createReturns(pg) {
     const units = pg.sales().filter((x) => pg.okey(x) === key && !x.ret).sort((a, b) => a.ts - b.ts);
     if (!units.length) return pg.toast("مفيش قطع للاستبدال");
     const lines = lineGroups(units);
-    lines.forEach((o) => {
-      o.n = 0;
-      o.nid = o.units[0].itemId;
-      o.ni = -1;
-      o.nc = "";
-      o.np = "";
-      o.mode = "same";
-      o.picked = false;
+    lines.forEach((o2) => {
+      o2.n = 0;
+      o2.nid = o2.units[0].itemId;
+      o2.ni = -1;
+      o2.nc = "";
+      o2.np = "";
+      o2.mode = "same";
+      o2.picked = false;
     });
     if (lines.length === 1 && lines[0].units.length === 1) lines[0].n = 1;
     EX = { key, lines };
@@ -3940,11 +4142,11 @@ function createReturns(pg) {
   }
   function exCalc() {
     let back = 0, add = 0;
-    EX.lines.forEach((o) => {
-      if (!o.n) return;
-      back += o.units.slice(0, o.n).reduce((a, x) => a + x.price, 0);
-      const it = pg.items().find((x) => x.id === o.nid);
-      if (it && o.ni >= 0 && exOk(o)) add += exPrice(o, it) * o.n;
+    EX.lines.forEach((o2) => {
+      if (!o2.n) return;
+      back += o2.units.slice(0, o2.n).reduce((a, x) => a + x.price, 0);
+      const it = pg.items().find((x) => x.id === o2.nid);
+      if (it && o2.ni >= 0 && exOk(o2)) add += exPrice(o2, it) * o2.n;
     });
     return { back, add, d: add - back };
   }
@@ -3953,64 +4155,64 @@ function createReturns(pg) {
     if (!el) return;
     el.innerHTML = `<div class="sum" style="margin-top:12px"><div class="sc ro">مرتجع<b>${N(c.back)} ج</b></div><div class="sc bl">الجديد<b>${N(c.add)} ج</b></div></div><div style="margin-top:10px;font-weight:800;font-size:16px;color:${c.d > 0 ? "var(--amb)" : c.d < 0 ? "var(--ok)" : "var(--tx)"}">${c.d > 0 ? "العميل يدفع " + N(c.d) + " ج" : c.d < 0 ? "ترجّع للعميل " + N(-c.d) + " ج" : "مفيش فرق في السعر"}</div>`;
   }
-  function exLine(o, i) {
-    const u = o.units[0], it = pg.items().find((x) => x.id === o.nid), cols = it ? colorsOf(it) : [];
-    let h = `<div style="border:1px solid var(--bd);border-radius:12px;padding:8px;margin-top:8px;background:var(--card)"><div class="nm" style="font-size:14px">${esc2(u.name)}</div><div class="sub">${lineLabel(u)} • متاح ${o.units.length} • ${N(u.price)} ج</div>
-  <div style="display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px"><span class="mut">العدد</span><input class="xn" data-i="${i}" type="number" inputmode="numeric" min="0" value="${o.n}" style="width:60px;padding:6px;text-align:center"><button class="btn g" data-xall="${i}" style="font-size:12px;padding:5px 10px">الكل</button></div>`;
-    if (o.n > 0) {
-      h += `<div class="chips" style="gap:8px;overflow:visible;margin-top:8px"><button class="chip ${o.mode === "same" ? "on" : ""}" data-xm="${i}|same">نفس القطعة</button><button class="chip ${o.mode === "other" ? "on" : ""}" data-xm="${i}|other">قطعة تانية من المحل</button></div>`;
-      if (o.mode === "other") h += `<button class="btn g" data-xp="${i}" style="width:100%;margin-top:8px;font-size:13px">${o.picked && it ? esc2(it.name) : "اختار قطعة من المحل"}</button>`;
-      if (exOk(o) && it) {
-        if (o.ni < 0) h += '<div class="sub" style="color:var(--red);margin-top:8px">القطعة دي خلصت</div>';
-        else h += `<div class="row" style="gap:6px;padding:8px 0 4px;border:0"><select class="xs" data-i="${i}" style="flex:1 1 0;min-width:0;font-size:13px;padding:6px 4px">${it.sizes.map((x, j) => x.q > 0 ? `<option value="${j}" ${j === o.ni ? "selected" : ""}>${esc2(szT(x))} (${x.q})</option>` : "").join("")}</select>${cols.length > 1 ? `<select class="xc" data-i="${i}" style="flex:1 1 0;min-width:0;font-size:13px;padding:6px 4px">${cols.map((c) => `<option value="${esc2(c)}" ${c === o.nc ? "selected" : ""} ${avail(it, o.ni, c) < 1 ? "disabled" : ""}>${esc2(c)}</option>`).join("")}</select>` : ""}</div>
-      <label style="margin:0;font-size:12px">سعر القطعة الجديدة (الأصلي ${N(lpOf(it, { i: o.ni }))} ج)<input class="xpr" data-i="${i}" type="number" inputmode="decimal" placeholder="${lpOf(it, { i: o.ni })}" value="${esc2(o.np)}" style="margin-top:4px"></label>`;
+  function exLine(o2, i3) {
+    const u = o2.units[0], it = pg.items().find((x) => x.id === o2.nid), cols = it ? colorsOf(it) : [];
+    let h2 = `<div style="border:1px solid var(--bd);border-radius:12px;padding:8px;margin-top:8px;background:var(--card)"><div class="nm" style="font-size:14px">${esc2(u.name)}</div><div class="sub">${lineLabel(u)} • متاح ${o2.units.length} • ${N(u.price)} ج</div>
+  <div style="display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px"><span class="mut">العدد</span><input class="xn" data-i="${i3}" type="number" inputmode="numeric" min="0" value="${o2.n}" style="width:60px;padding:6px;text-align:center"><button class="btn g" data-xall="${i3}" style="font-size:12px;padding:5px 10px">الكل</button></div>`;
+    if (o2.n > 0) {
+      h2 += `<div class="chips" style="gap:8px;overflow:visible;margin-top:8px"><button class="chip ${o2.mode === "same" ? "on" : ""}" data-xm="${i3}|same">نفس القطعة</button><button class="chip ${o2.mode === "other" ? "on" : ""}" data-xm="${i3}|other">قطعة تانية من المحل</button></div>`;
+      if (o2.mode === "other") h2 += `<button class="btn g" data-xp="${i3}" style="width:100%;margin-top:8px;font-size:13px">${o2.picked && it ? esc2(it.name) : "اختار قطعة من المحل"}</button>`;
+      if (exOk(o2) && it) {
+        if (o2.ni < 0) h2 += '<div class="sub" style="color:var(--red);margin-top:8px">القطعة دي خلصت</div>';
+        else h2 += `<div class="row" style="gap:6px;padding:8px 0 4px;border:0"><select class="xs" data-i="${i3}" style="flex:1 1 0;min-width:0;font-size:13px;padding:6px 4px">${it.sizes.map((x, j) => x.q > 0 ? `<option value="${j}" ${j === o2.ni ? "selected" : ""}>${esc2(szT(x))} (${x.q})</option>` : "").join("")}</select>${cols.length > 1 ? `<select class="xc" data-i="${i3}" style="flex:1 1 0;min-width:0;font-size:13px;padding:6px 4px">${cols.map((c) => `<option value="${esc2(c)}" ${c === o2.nc ? "selected" : ""} ${avail(it, o2.ni, c) < 1 ? "disabled" : ""}>${esc2(c)}</option>`).join("")}</select>` : ""}</div>
+      <label style="margin:0;font-size:12px">سعر القطعة الجديدة (الأصلي ${N(lpOf(it, { i: o2.ni }))} ج)<input class="xpr" data-i="${i3}" type="number" inputmode="decimal" placeholder="${lpOf(it, { i: o2.ni })}" value="${esc2(o2.np)}" style="margin-top:4px"></label>`;
       }
     }
-    return h + "</div>";
+    return h2 + "</div>";
   }
   function drawEx() {
     const s0 = $2(".sh") ? $2(".sh").scrollTop : 0;
-    EX.lines.forEach((o) => {
-      if (o.n > 0 && exOk(o)) exDef(o);
+    EX.lines.forEach((o2) => {
+      if (o2.n > 0 && exOk(o2)) exDef(o2);
     });
     pg.sheet(`<div class="nm" style="font-size:17px">استبدال أوردر ${pg.NUMS().get(EX.key) || ""}</div><div class="sub">اختار القطع اللي هتتبدل، وبعدين القطعة الجديدة لكل واحدة</div>
-  ${EX.lines.map((o, i) => exLine(o, i)).join("")}<div id="exs"></div>
+  ${EX.lines.map((o2, i3) => exLine(o2, i3)).join("")}<div id="exs"></div>
   <button class="btn" id="exok" style="margin-top:12px;width:100%">تأكيد الاستبدال</button>`, pg.close, 1);
-    const L = (i) => EX.lines[+i];
+    const L = (i3) => EX.lines[+i3];
     document.querySelectorAll(".xn").forEach((e) => {
       e.onchange = () => {
-        const o = L(e.dataset.i);
-        o.n = Math.max(0, Math.min(o.units.length, Math.floor(+e.value) || 0));
+        const o2 = L(e.dataset.i);
+        o2.n = Math.max(0, Math.min(o2.units.length, Math.floor(+e.value) || 0));
         drawEx();
       };
     });
     document.querySelectorAll("[data-xall]").forEach((b) => b.onclick = () => {
-      const o = L(b.dataset.xall);
-      o.n = o.units.length;
+      const o2 = L(b.dataset.xall);
+      o2.n = o2.units.length;
       drawEx();
     });
     document.querySelectorAll("[data-xm]").forEach((b) => b.onclick = () => {
-      const [i, m] = b.dataset.xm.split("|"), o = L(i);
-      if (o.mode === m) return;
-      o.mode = m;
-      o.picked = false;
-      o.nid = o.units[0].itemId;
-      o.ni = -1;
-      o.nc = "";
-      o.np = "";
+      const [i3, m] = b.dataset.xm.split("|"), o2 = L(i3);
+      if (o2.mode === m) return;
+      o2.mode = m;
+      o2.picked = false;
+      o2.nid = o2.units[0].itemId;
+      o2.ni = -1;
+      o2.nc = "";
+      o2.np = "";
       drawEx();
     });
     document.querySelectorAll("[data-xp]").forEach((b) => b.onclick = () => exPick(+b.dataset.xp));
     document.querySelectorAll(".xs").forEach((e) => e.onchange = () => {
-      const o = L(e.dataset.i);
-      o.ni = +e.value;
-      o.nc = "";
-      o.np = "";
+      const o2 = L(e.dataset.i);
+      o2.ni = +e.value;
+      o2.nc = "";
+      o2.np = "";
       drawEx();
     });
     document.querySelectorAll(".xc").forEach((e) => e.onchange = () => {
-      const o = L(e.dataset.i);
-      o.nc = e.value;
+      const o2 = L(e.dataset.i);
+      o2.nc = e.value;
       drawEx();
     });
     document.querySelectorAll(".xpr").forEach((e) => e.oninput = () => {
@@ -4022,33 +4224,33 @@ function createReturns(pg) {
     const sh = $2(".sh");
     if (sh) sh.scrollTop = s0;
   }
-  function exPick(i) {
-    const o = EX.lines[i];
+  function exPick(i3) {
+    const o2 = EX.lines[i3];
     pg.sheet(`<div class="nm" style="font-size:16px">اختار القطعة الجديدة</div><div style="display:flex;gap:8px;margin-top:8px"><input id="pq" placeholder="ابحث بالاسم أو الكود أو اللون…" style="flex:1 1 0;min-width:0"><button class="btn g" id="psc2" aria-label="مسح باركود" style="padding:10px 12px">📷</button></div><div id="pl"></div>`, () => drawEx(), 1);
     $2("#psc2").onclick = () => pg.scanSheet((code) => {
       const it = pg.items().find((x) => normCode(x.code).toLowerCase() === normCode(code).toLowerCase());
       if (!it) return pg.toast("مفيش قطعة بالكود ده");
       if (!tot(it)) return pg.toast("القطعة دي خلصت");
-      o.nid = it.id;
-      o.ni = -1;
-      o.nc = "";
-      o.np = "";
-      o.picked = true;
-      o.mode = "other";
+      o2.nid = it.id;
+      o2.ni = -1;
+      o2.nc = "";
+      o2.np = "";
+      o2.picked = true;
+      o2.mode = "other";
       drawEx();
     }, "مسح قطعة الاستبدال");
     const fill = () => {
-      const t = norm($2("#pq").value), l = pg.items().filter((x) => !t || norm([x.name, x.color, x.code, x.cat].join(" ")).includes(t));
+      const t3 = norm($2("#pq").value), l = pg.items().filter((x) => !t3 || norm([x.name, x.color, x.code, x.cat].join(" ")).includes(t3));
       $2("#pl").innerHTML = l.map((x) => `<div class="row" data-pk="${x.id}" style="cursor:pointer;opacity:${tot(x) ? 1 : 0.4}">${photosOf(x)[0] ? `<img src="${esc2(photosOf(x)[0])}" style="width:44px;height:44px;object-fit:cover;border-radius:8px" alt="">` : ""}<div class="grow"><div class="nm" style="font-size:14px">${esc2(x.name)}</div><div class="sub">${esc2([x.color, x.code && "كود " + x.code].filter(Boolean).join(" • "))}</div></div><div class="pr">${N(x.price)}</div><span class="mut">${tot(x)}</span></div>`).join("") || '<div class="empty">مفيش نتائج</div>';
-      document.querySelectorAll("#pl [data-pk]").forEach((r) => r.onclick = () => {
-        const it = pg.items().find((x) => x.id === r.dataset.pk);
+      document.querySelectorAll("#pl [data-pk]").forEach((r3) => r3.onclick = () => {
+        const it = pg.items().find((x) => x.id === r3.dataset.pk);
         if (!it || !tot(it)) return pg.toast("القطعة دي خلصت");
-        o.nid = it.id;
-        o.ni = -1;
-        o.nc = "";
-        o.np = "";
-        o.picked = true;
-        o.mode = "other";
+        o2.nid = it.id;
+        o2.ni = -1;
+        o2.nc = "";
+        o2.np = "";
+        o2.picked = true;
+        o2.mode = "other";
         drawEx();
       });
     };
@@ -4060,47 +4262,47 @@ function createReturns(pg) {
       pg.autoClose();
       return pg.toast("اليوم مقفول، افتح يوم جديد");
     }
-    const sel = EX.lines.filter((o) => o.n > 0);
+    const sel = EX.lines.filter((o2) => o2.n > 0);
     if (!sel.length) return pg.toast("اختار القطع اللي هتتبدل");
     const need = /* @__PURE__ */ new Map();
-    for (const o of sel) {
-      if (!exOk(o)) return pg.toast("اختار القطعة الجديدة");
-      const it = pg.items().find((x2) => x2.id === o.nid);
-      if (!it || o.ni < 0) return pg.toast("القطعة الجديدة خلصت");
-      const x = it.sizes[o.ni], u = o.units[0];
-      if (it.id === u.itemId && x.s === u.size && (o.nc || "") === (u.color || "")) return pg.toast("اختار مقاس أو لون مختلف عن القطعة القديمة");
-      if (!(exPrice(o, it) >= 0)) return pg.toast("اكتب السعر");
-      const k = it.id + "|" + o.ni + "|" + o.nc;
-      need.set(k, (need.get(k) || 0) + o.n);
+    for (const o2 of sel) {
+      if (!exOk(o2)) return pg.toast("اختار القطعة الجديدة");
+      const it = pg.items().find((x2) => x2.id === o2.nid);
+      if (!it || o2.ni < 0) return pg.toast("القطعة الجديدة خلصت");
+      const x = it.sizes[o2.ni], u = o2.units[0];
+      if (it.id === u.itemId && x.s === u.size && (o2.nc || "") === (u.color || "")) return pg.toast("اختار مقاس أو لون مختلف عن القطعة القديمة");
+      if (!(exPrice(o2, it) >= 0)) return pg.toast("اكتب السعر");
+      const k = it.id + "|" + o2.ni + "|" + o2.nc;
+      need.set(k, (need.get(k) || 0) + o2.n);
     }
-    for (const [k, n] of need) {
-      const [id, i, c2] = k.split("|"), it = pg.items().find((x) => x.id === id);
-      if (n > avail(it, +i, c2)) return pg.toast("العدد أكبر من المتاح: " + it.name);
+    for (const [k, n2] of need) {
+      const [id, i3, c2] = k.split("|"), it = pg.items().find((x) => x.id === id);
+      if (n2 > avail(it, +i3, c2)) return pg.toast("العدد أكبر من المتاح: " + it.name);
     }
     const c = exCalc();
     $2("#exok").disabled = true;
     try {
       const ts = Date.now(), u0 = sel[0].units[0], oid = u0.oid || uid("o"), px = { pay: u0.pay || "cash", ...u0.cname ? { cname: u0.cname } : {}, ...u0.cphone ? { cphone: u0.cphone } : {} }, olds = [], news = [], adj = [];
       let k = 0;
-      sel.forEach((o) => {
-        const it = pg.items().find((x2) => x2.id === o.nid), x = it.sizes[o.ni], p = exPrice(o, it), u = o.units[0];
-        o.units.slice(0, o.n).forEach((y) => olds.push(y));
-        adj.push({ itemId: u.itemId, size: u.size, st: u.st, color: u.color, d: o.n }, { itemId: it.id, size: x.s, st: x.t, color: o.nc, d: -o.n });
-        for (let j = 0; j < o.n; j++) news.push({ id: uid("s"), data: { itemId: it.id, name: it.name, color: o.nc || it.color || "", code: it.code || "", size: x.s, st: x.t || "size", list: lpOf(it, { i: o.ni }), price: p, ...cstO(it), oid, ts: ts + ++k, exch: 1, ...px } });
+      sel.forEach((o2) => {
+        const it = pg.items().find((x2) => x2.id === o2.nid), x = it.sizes[o2.ni], p = exPrice(o2, it), u = o2.units[0];
+        o2.units.slice(0, o2.n).forEach((y) => olds.push(y));
+        adj.push({ itemId: u.itemId, size: u.size, st: u.st, color: u.color, d: o2.n }, { itemId: it.id, size: x.s, st: x.t, color: o2.nc, d: -o2.n });
+        for (let j = 0; j < o2.n; j++) news.push({ id: uid("s"), data: { itemId: it.id, name: it.name, color: o2.nc || it.color || "", code: it.code || "", size: x.s, st: x.t || "size", list: lpOf(it, { i: o2.ni }), price: p, ...cstO(it), oid, ts: ts + ++k, exch: 1, ...px } });
       });
       if (px.pay === "split") {
-        const sp = olds.reduce((t, y) => t + (+y.price || 0), 0), sw = olds.reduce((t, y) => t + (+y.wal || 0), 0), rt = sp > 0 ? sw / sp : 0;
-        news.forEach((n) => {
-          n.data.wal = Math.round(n.data.price * rt * 100) / 100;
+        const sp = olds.reduce((t3, y) => t3 + (+y.price || 0), 0), sw = olds.reduce((t3, y) => t3 + (+y.wal || 0), 0), rt = sp > 0 ? sw / sp : 0;
+        news.forEach((n2) => {
+          n2.data.wal = Math.round(n2.data.price * rt * 100) / 100;
         });
       }
-      await Promise.all([...olds.map((y) => pg.db().collection("sales").doc(y.id).update({ ret: ts, refund: y.price, exch: 1 })), ...news.map((n) => pg.db().collection("sales").doc(n.id).set(n.data))]);
+      await Promise.all([...olds.map((y) => pg.db().collection("sales").doc(y.id).update({ ret: ts, refund: y.price, exch: 1 })), ...news.map((n2) => pg.db().collection("sales").doc(n2.id).set(n2.data))]);
       await restock2(adj);
       pg.setEditSales(false);
       pg.close();
       pg.toast(c.d > 0 ? "اتسجل الاستبدال • العميل يدفع " + N(c.d) + " ج" : c.d < 0 ? "اتسجل الاستبدال • ترجّع للعميل " + N(-c.d) + " ج" : "اتسجل الاستبدال بدون فرق سعر", async () => {
         await restock2(adj.map((a) => ({ ...a, d: -a.d })));
-        await Promise.all([...news.map((n) => pg.db().collection("sales").doc(n.id).delete()), ...olds.map((y) => pg.db().collection("sales").doc(y.id).update({ ret: 0, refund: 0, exch: 0 }))]);
+        await Promise.all([...news.map((n2) => pg.db().collection("sales").doc(n2.id).delete()), ...olds.map((y) => pg.db().collection("sales").doc(y.id).update({ ret: 0, refund: 0, exch: 0 }))]);
       });
     } catch (e) {
       pg.toast("فشل، جرب تاني");
@@ -4113,17 +4315,17 @@ function createReturns(pg) {
     if (!units.length) return pg.close();
     const lines = lineGroups(units);
     pg.sheet(`<div class="nm" style="font-size:17px">تعديل مرتجع أوردر ${pg.NUMS().get(key) || ""}</div>
-  ${lines.map((o, i) => `<div style="border:1px solid var(--bd);border-radius:12px;padding:8px;margin-top:8px;background:var(--card)"><div class="nm" style="font-size:14px">${esc2(o.units[0].name)} <span class="pr">×${o.units.length}</span></div><div class="sub">${lineLabel(o.units[0])} • ${pg.dy(o.units[0].ret)}</div>
-   <div style="display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px"><span class="mut">المبلغ الكلي</span><input class="rr" data-i="${i}" type="number" inputmode="decimal" readonly tabindex="-1" value="${Math.round(o.units.reduce((a, x) => a + (+x.refund || 0), 0) * 100) / 100}" style="width:100px;padding:6px"><span class="grow"></span><button class="btn r" data-cu="${i}" style="font-size:12px;padding:6px 10px">إلغاء المرتجع</button></div></div>`).join("")}
+  ${lines.map((o2, i3) => `<div style="border:1px solid var(--bd);border-radius:12px;padding:8px;margin-top:8px;background:var(--card)"><div class="nm" style="font-size:14px">${esc2(o2.units[0].name)} <span class="pr">×${o2.units.length}</span></div><div class="sub">${lineLabel(o2.units[0])} • ${pg.dy(o2.units[0].ret)}</div>
+   <div style="display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px"><span class="mut">المبلغ الكلي</span><input class="rr" data-i="${i3}" type="number" inputmode="decimal" readonly tabindex="-1" value="${Math.round(o2.units.reduce((a, x) => a + (+x.refund || 0), 0) * 100) / 100}" style="width:100px;padding:6px"><span class="grow"></span><button class="btn r" data-cu="${i3}" style="font-size:12px;padding:6px 10px">إلغاء المرتجع</button></div></div>`).join("")}
   <button class="btn" id="rs" style="display:none">حفظ المبالغ</button>`);
     $2("#rs").onclick = async () => {
       try {
         const ws = [];
-        lines.forEach((o, i) => {
-          const v = document.querySelector('.rr[data-i="' + i + '"]').value;
+        lines.forEach((o2, i3) => {
+          const v = document.querySelector('.rr[data-i="' + i3 + '"]').value;
           if (v === "" || !(+v >= 0)) throw new Error("x");
-          const rf = splitC(+v, o.units.length);
-          o.units.forEach((x, k) => ws.push(pg.db().collection("sales").doc(x.id).update({ refund: rf[k] })));
+          const rf = splitC(+v, o2.units.length);
+          o2.units.forEach((x, k) => ws.push(pg.db().collection("sales").doc(x.id).update({ refund: rf[k] })));
         });
         await Promise.all(ws);
         pg.setEditSales(false);
@@ -4134,10 +4336,10 @@ function createReturns(pg) {
       }
     };
     document.querySelectorAll("[data-cu]").forEach((b) => b.onclick = () => {
-      const o = lines[+b.dataset.cu];
+      const o2 = lines[+b.dataset.cu];
       pg.ask("تلغي مرتجع الصنف ده؟ القطع هتتخصم من المخزن تاني.", "أيوه، إلغاء المرتجع", async () => {
-        await restock2([{ itemId: o.units[0].itemId, size: o.units[0].size, st: o.units[0].st, color: o.units[0].color, d: -o.units.length }]);
-        await Promise.all(o.units.map((x) => pg.db().collection("sales").doc(x.id).update({ ret: 0, refund: 0 })));
+        await restock2([{ itemId: o2.units[0].itemId, size: o2.units[0].size, st: o2.units[0].st, color: o2.units[0].color, d: -o2.units.length }]);
+        await Promise.all(o2.units.map((x) => pg.db().collection("sales").doc(x.id).update({ ret: 0, refund: 0 })));
         pg.setEditSales(false);
         pg.toast("اتلغى المرتجع");
       });
@@ -4149,15 +4351,15 @@ function createReturns(pg) {
     if (!mem.length) return;
     pg.ask("تلغي الأوردر كله وترجع القطع للمخزن؟ (القطع اللي اترجعت منه هتتمسح من السجل كمان)", "أيوه، إلغاء الأوردر", async () => {
       const snap = mem.map((x) => {
-        const { id, ...r } = x;
-        return [id, r];
+        const { id, ...r3 } = x;
+        return [id, r3];
       }), adj = mem.filter((x) => !x.ret).map((x) => ({ itemId: x.itemId, size: x.size, st: x.st, color: x.color, d: 1 }));
       await restock2(adj);
       await Promise.all(snap.map(([id]) => pg.db().collection("sales").doc(id).delete()));
       pg.setEditSales(false);
       pg.toast("اتلغى الأوردر", async () => {
         await restock2(adj.map((a) => ({ ...a, d: -1 })));
-        await Promise.all(snap.map(([id, r]) => pg.db().collection("sales").doc(id).set(r)));
+        await Promise.all(snap.map(([id, r3]) => pg.db().collection("sales").doc(id).set(r3)));
       });
     });
   }
@@ -4166,14 +4368,14 @@ function createReturns(pg) {
 
 // <stdin>
 var SHEETS = createSheets({
-  $: (s) => $(s),
-  esc: (s) => esc2(s),
-  N: (n) => N2(n),
-  ic: (n) => ic(n),
-  hap: (n) => hap(n),
+  $: (s3) => $(s3),
+  esc: (s3) => esc2(s3),
+  N: (n2) => N2(n2),
+  ic: (n2) => ic(n2),
+  hap: (n2) => hap(n2),
   toast: (m, u) => toast(m, u),
   uid: (p) => uid(p),
-  norm: (s) => norm(s),
+  norm: (s3) => norm(s3),
   db: () => db,
   items: () => items,
   stk: () => stk,
@@ -4196,7 +4398,7 @@ var SHEETS = createSheets({
   szList: () => szList(),
   saveSz: (x, sc) => saveSz(x, sc),
   openSizes: (b) => openSizes(b),
-  rowData: (r) => rowData(r),
+  rowData: (r3) => rowData(r3),
   anch: (y0, id) => anch(y0, id),
   ytop: (id) => ytop(id),
   lockS: (on) => lockS(on),
@@ -4206,12 +4408,12 @@ var SHEETS = createSheets({
   consumeGuard: () => consumeGuard(),
   delDoc: (c, id) => delDoc(c, id),
   toStock: (it) => toStock(it),
-  sellForm2: (id, i) => sellForm2(id, i),
+  sellForm2: (id, i3) => sellForm2(id, i3),
   ensureCodes: (it) => ensureCodes(it),
   bcBlock: (it) => bcBlock(it),
   bcBind: (it) => bcBind(it),
   gal: (it) => gal(it),
-  scanSheet: (cb, t) => scanSheet(cb, t),
+  scanSheet: (cb, t3) => scanSheet(cb, t3),
   stkShow: (id) => stkShow(id),
   addRow: () => addRow(),
   renLRow: () => renLRow(),
@@ -4229,23 +4431,23 @@ var initGal = SHEETS.initGal;
 var getEd = SHEETS.getEd;
 var setEd = SHEETS.setEd;
 var SIZES = createSizesSheet({
-  $: (s) => $(s),
-  esc: (s) => esc2(s),
-  norm: (s) => norm(s),
+  $: (s3) => $(s3),
+  esc: (s3) => esc2(s3),
+  norm: (s3) => norm(s3),
   toast: (m, u) => toast(m, u),
   db: () => db,
   cfg: () => cfg,
   setCfg: (v) => {
     cfg = v;
   },
-  sheet: (h, b, lg) => sheet(h, b, lg),
+  sheet: (h2, b, lg) => sheet(h2, b, lg),
   close: () => close()
 });
 var szList = SIZES.szList;
 var saveSzList = SIZES.saveSzList;
 var openSizes = SIZES.openSizes;
 var RENDER = createRender({
-  $: (s) => $(s),
+  $: (s3) => $(s3),
   ready: () => ready,
   RELV: () => RELV,
   tab: () => tab,
@@ -4270,18 +4472,18 @@ var ytop = RENDER.ytop;
 var anch = RENDER.anch;
 var lockS = RENDER.lockS;
 var FILTERS = createFilters({
-  $: (s) => $(s),
+  $: (s3) => $(s3),
   items: () => items,
   LOW: () => LOW,
   tot: (it) => tot(it),
   szT: (x) => szT(x),
   colorsOf: (it) => colorsOf(it),
   grpName: (k) => grpName(k),
-  N: (n) => N2(n),
-  esc: (s) => esc2(s),
-  setH: (el, h, after) => setH(el, h, after),
+  N: (n2) => N2(n2),
+  esc: (s3) => esc2(s3),
+  setH: (el, h2, after) => setH(el, h2, after),
   renderInv: () => renderInv(),
-  sheet: (h, b, lg) => sheet(h, b, lg),
+  sheet: (h2, b, lg) => sheet(h2, b, lg),
   close: () => close(),
   lowF: () => lowF,
   setLowF: (v) => {
@@ -4305,19 +4507,19 @@ var FQV = FILTERS.FQV;
 var dropF = FILTERS.dropF;
 var setFQ = FILTERS.setFQ;
 var CSV = createCsv({
-  $: (s) => $(s),
+  $: (s3) => $(s3),
   items: () => items,
   sales: () => sales,
   expenses: () => expenses,
   NUMS: () => NUMS,
-  okey: (s) => okey(s),
+  okey: (s3) => okey(s3),
   grpName: (k) => grpName(k),
   colorsOf: (it) => colorsOf(it),
   szT: (x) => szT(x),
-  costOf: (s) => costOf(s),
+  costOf: (s3) => costOf(s3),
   lowRows: () => lowRows(),
-  downloadCSV: (n, r) => downloadCSV2(n, r),
-  sheet: (h, b, lg) => sheet(h, b, lg),
+  downloadCSV: (n2, r3) => downloadCSV2(n2, r3),
+  sheet: (h2, b, lg) => sheet(h2, b, lg),
   toolsSheet: () => toolsSheet2()
 });
 var csvItems = CSV.csvItems;
@@ -4325,36 +4527,36 @@ var csvSales = CSV.csvSales;
 var csvExpenses = CSV.csvExpenses;
 var openCsv = CSV.openCsv;
 var SHORT = createShortages({
-  $: (s) => $(s),
+  $: (s3) => $(s3),
   items: () => items,
   cqGet: (x, c) => cqGet(x, c),
   szT: (x) => szT(x),
-  norm: (s) => norm(s),
+  norm: (s3) => norm(s3),
   photosOf: (x) => photosOf(x),
-  esc: (s) => esc2(s),
-  sheet: (h, b, lg) => sheet(h, b, lg),
+  esc: (s3) => esc2(s3),
+  sheet: (h2, b, lg) => sheet(h2, b, lg),
   close: () => close(),
-  copyTxt: (t) => copyTxt(t),
-  downloadCSV: (n, r) => downloadCSV2(n, r)
+  copyTxt: (t3) => copyTxt(t3),
+  downloadCSV: (n2, r3) => downloadCSV2(n2, r3)
 });
 var lowRows = SHORT.lowRows;
 var lowBanH = SHORT.lowBanH;
 var lowBanBind = SHORT.lowBanBind;
 var openReorder = SHORT.openReorder;
 var USERS = createUsers({
-  $: (s) => $(s),
+  $: (s3) => $(s3),
   toast: (m, u) => toast(m, u),
-  esc: (s) => esc2(s),
-  copyTxt: (t) => copyTxt(t),
-  sheet: (h, b, lg) => sheet(h, b, lg),
+  esc: (s3) => esc2(s3),
+  copyTxt: (t3) => copyTxt(t3),
+  sheet: (h2, b, lg) => sheet(h2, b, lg),
   openAdvanced: () => openAdvanced2()
 });
 var openUsers = USERS.openUsers;
 var ROLELBL = USERS.ROLELBL;
 var ADV = createAdvanced({
-  $: (s) => $(s),
+  $: (s3) => $(s3),
   ROLE: () => ROLE,
-  sheet: (h, b, lg) => sheet(h, b, lg),
+  sheet: (h2, b, lg) => sheet(h2, b, lg),
   toolsSheet: () => toolsSheet2(),
   openUsers: () => openUsers(),
   openRules: () => openRules(),
@@ -4362,15 +4564,15 @@ var ADV = createAdvanced({
   seedClear: () => seedClear()
 });
 var openAdvanced2 = ADV.openAdvanced;
-var RULES = createRules({ $: (s) => $(s), sheet: (h, b, lg) => sheet(h, b, lg), copyTxt: (t) => copyTxt(t) });
+var RULES = createRules({ $: (s3) => $(s3), sheet: (h2, b, lg) => sheet(h2, b, lg), copyTxt: (t3) => copyTxt(t3) });
 var openRules = RULES.openRules;
 var RULES_TXT = RULES.RULES_TXT;
 var ORDER = createOrder({
-  $: (s) => $(s),
+  $: (s3) => $(s3),
   items: () => items,
   db: () => db,
   toast: (m, u) => toast(m, u),
-  sheet: (h, b, lg) => sheet(h, b, lg),
+  sheet: (h2, b, lg) => sheet(h2, b, lg),
   close: () => close(),
   show: (id) => show(id),
   render: () => render(),
@@ -4378,7 +4580,7 @@ var ORDER = createOrder({
   anch: (y0, id) => anch(y0, id),
   colorsOf: (it) => colorsOf(it),
   szT: (x) => szT(x),
-  avail: (it, i, c) => avail(it, i, c),
+  avail: (it, i3, c) => avail(it, i3, c),
   cqGet: (x, c) => cqGet(x, c),
   restock: (rows) => restock(rows),
   photosOf: (x) => photosOf(x),
@@ -4406,7 +4608,7 @@ var setOrdAuto = ORDER.setOrdAuto;
 var getOrdPay = ORDER.getOrdPay;
 var setOrdPay = ORDER.setOrdPay;
 var GALLERY = createGallery({
-  $: (s) => $(s),
+  $: (s3) => $(s3),
   items: () => items,
   ready: () => ready,
   LOW: () => LOW,
@@ -4418,16 +4620,16 @@ var GALLERY = createGallery({
   lOpen: () => lOpen,
   getOrd: () => getOrd(),
   tot: (it) => tot(it),
-  norm: (s) => norm(s),
-  esc: (s) => esc2(s),
+  norm: (s3) => norm(s3),
+  esc: (s3) => esc2(s3),
   szT: (x) => szT(x),
   colorsOf: (it) => colorsOf(it),
   coverH: (ph) => coverH(ph),
   photosOf: (x) => photosOf(x),
-  ic: (n) => ic(n),
+  ic: (n2) => ic(n2),
   toast: (m, u) => toast(m, u),
-  setH: (el, h, after) => setH(el, h, after),
-  morphGrid: (g, t, k, b) => morphGrid(g, t, k, b),
+  setH: (el, h2, after) => setH(el, h2, after),
+  morphGrid: (g, t3, k, b) => morphGrid(g, t3, k, b),
   facetDefs: () => facetDefs(),
   FQV: (k) => FQV(k),
   matchesF: (it) => matchesF(it),
@@ -4443,30 +4645,30 @@ var GALLERY = createGallery({
   show: (id) => show(id),
   edit: (id) => edit(id),
   openOrder: () => openOrder(),
-  scanSheet: (cb, t) => scanSheet(cb, t),
+  scanSheet: (cb, t3) => scanSheet(cb, t3),
   findByCode: (c) => findByCode(c)
 });
 var invLive = GALLERY.invLive;
 var renderInv = GALLERY.renderInv;
 var grid = GALLERY.grid;
 var RETURNS = createReturns({
-  $: (s) => $(s),
+  $: (s3) => $(s3),
   ROLE: () => ROLE,
   items: () => items,
   db: () => db,
   NUMS: () => NUMS,
-  okey: (s) => okey(s),
-  dy: (t) => dy(t),
+  okey: (s3) => okey(s3),
+  dy: (t3) => dy(t3),
   sales: () => sales,
-  normCode: (s) => normCode2(s),
+  normCode: (s3) => normCode2(s3),
   setEditSales: (v) => {
     editSales = v;
   },
-  ask: (m, o, f) => ask(m, o, f),
-  sheet: (h, b, lg) => sheet(h, b, lg),
+  ask: (m, o2, f) => ask(m, o2, f),
+  sheet: (h2, b, lg) => sheet(h2, b, lg),
   close: () => close(),
   toast: (m, u) => toast(m, u),
-  scanSheet: (cb, t) => scanSheet(cb, t),
+  scanSheet: (cb, t3) => scanSheet(cb, t3),
   openDay: () => openDay(),
   autoClose: () => autoClose(),
   noDay: () => noDay()
@@ -4478,16 +4680,16 @@ var cancelOrder = RETURNS.cancelOrder;
 var restock = RETURNS.restock;
 var colSel = RETURNS.colSel;
 var TOOLS = createTools({
-  $: (s) => $(s),
+  $: (s3) => $(s3),
   ROLE: () => ROLE,
   APP_VER: () => APP_VER,
   days: () => days,
-  sheet: (h, b, lg) => sheet(h, b, lg),
-  esc: (s) => esc2(s),
-  ic: (n) => ic(n),
+  sheet: (h2, b, lg) => sheet(h2, b, lg),
+  esc: (s3) => esc2(s3),
+  ic: (n2) => ic(n2),
   dayBar: () => dayBar(),
   THM: () => THM(),
-  setTheme: (t) => setTheme(t),
+  setTheme: (t3) => setTheme(t3),
   dayEnd: () => dayEnd(),
   dayStart: () => dayStart(),
   countSheet: () => countSheet(),
@@ -4502,7 +4704,7 @@ var TOOLS = createTools({
 });
 var toolsSheet2 = TOOLS.toolsSheet;
 var BACKUP = createBackup({
-  $: (s) => $(s),
+  $: (s3) => $(s3),
   items: () => items,
   sales: () => sales,
   stk: () => stk,
@@ -4515,13 +4717,13 @@ var BACKUP = createBackup({
   },
   cfg: () => cfg,
   db: () => db,
-  sheet: (h, b, lg) => sheet(h, b, lg),
-  setH: (el, h, after) => setH(el, h, after),
+  sheet: (h2, b, lg) => sheet(h2, b, lg),
+  setH: (el, h2, after) => setH(el, h2, after),
   toast: (m, u) => toast(m, u),
-  ask: (m, o, f) => ask(m, o, f),
+  ask: (m, o2, f) => ask(m, o2, f),
   dayLog: () => dayLog(),
-  dayShifts: (n) => dayShifts(n),
-  dy: (t) => dy(t)
+  dayShifts: (n2) => dayShifts(n2),
+  dy: (t3) => dy(t3)
 });
 var daysSheet = BACKUP.daysSheet;
 var bkBan = BACKUP.bkBan;
@@ -4532,20 +4734,20 @@ var SEED = createSeed({ ROLE: () => ROLE, toast: (m, u) => toast(m, u) });
 var seedCreate = SEED.seedCreate;
 var seedClear = SEED.seedClear;
 var REPORTS = createReports({
-  $: (s) => $(s),
+  $: (s3) => $(s3),
   sales: () => sales,
   expenses: () => expenses,
   days: () => days,
   items: () => items,
   PROFIT_ON: () => PROFIT_ON,
-  okey: (s) => okey(s),
-  costOf: (s) => costOf(s),
-  copyTxt: (t) => copyTxt(t),
-  downloadCSV: (n, r) => downloadCSV2(n, r),
+  okey: (s3) => okey(s3),
+  costOf: (s3) => costOf(s3),
+  copyTxt: (t3) => copyTxt(t3),
+  downloadCSV: (n2, r3) => downloadCSV2(n2, r3),
   toolsSheet: () => toolsSheet2(),
-  sheet: (h, b, lg) => sheet(h, b, lg),
-  esc: (s) => esc2(s),
-  szS: (t, s) => szS(t, s)
+  sheet: (h2, b, lg) => sheet(h2, b, lg),
+  esc: (s3) => esc2(s3),
+  szS: (t3, s3) => szS(t3, s3)
 });
 var openReports = REPORTS.openReports;
 var repCalc = REPORTS.repCalc;
@@ -4553,17 +4755,17 @@ var repBuckets = REPORTS.repBuckets;
 var repBar = REPORTS.repBar;
 var repRange = REPORTS.repRange;
 var BARCODE = createBarcode({
-  $: (s) => $(s),
+  $: (s3) => $(s3),
   db: () => db,
   items: () => items,
   lowRows: () => lowRows(),
   matchesF: (it) => matchesF(it),
   searchBlob: (it) => searchBlob(it),
-  norm: (s) => norm(s),
-  normCode: (s) => normCode2(s),
-  sheet: (h, b, lg) => sheet(h, b, lg),
+  norm: (s3) => norm(s3),
+  normCode: (s3) => normCode2(s3),
+  sheet: (h2, b, lg) => sheet(h2, b, lg),
   toolsSheet: () => toolsSheet2(),
-  esc: (s) => esc2(s),
+  esc: (s3) => esc2(s3),
   szT: (x) => szT(x)
 });
 var code128 = BARCODE.code128;
@@ -4589,11 +4791,11 @@ var STOCK = createStockScreen({
   stkCover: (x) => stkCover(x),
   stkBody: (x) => stkBody(x),
   szT: (x) => szT(x),
-  morphGrid: (g, t, k, b) => morphGrid(g, t, k, b),
-  norm: (s) => norm(s),
-  esc: (s) => esc2(s),
-  $: (s) => $(s),
-  dragTile: (t, f) => dragTile(t, f),
+  morphGrid: (g, t3, k, b) => morphGrid(g, t3, k, b),
+  norm: (s3) => norm(s3),
+  esc: (s3) => esc2(s3),
+  $: (s3) => $(s3),
+  dragTile: (t3, f) => dragTile(t3, f),
   stkMerge: (a, b) => stkMerge(a, b),
   boxOpen: (id) => boxOpen(id),
   stkShow: (id) => stkShow(id),
@@ -4604,28 +4806,28 @@ var STOCK = createStockScreen({
 });
 var renderStock = STOCK.render;
 var SCANNER = createScanner({
-  $: (s) => $(s),
-  esc: (s) => esc2(s),
-  normCode: (s) => normCode2(s),
-  sheet: (h, b, lg) => sheet(h, b, lg),
+  $: (s3) => $(s3),
+  esc: (s3) => esc2(s3),
+  normCode: (s3) => normCode2(s3),
+  sheet: (h2, b, lg) => sheet(h2, b, lg),
   close: () => close(),
-  hap: (n) => hap(n)
+  hap: (n2) => hap(n2)
 });
 var scanSheet = SCANNER.scanSheet;
 var COUNT = createCountScreen({
   items: () => items,
   db: () => db,
-  $: (s) => $(s),
-  sheet: (h, b, lg) => sheet(h, b, lg),
-  esc: (s) => esc2(s),
-  norm: (s) => norm(s),
+  $: (s3) => $(s3),
+  sheet: (h2, b, lg) => sheet(h2, b, lg),
+  esc: (s3) => esc2(s3),
+  norm: (s3) => norm(s3),
   photosOf: (x) => photosOf(x),
   tot: (x) => tot(x),
   szT: (x) => szT(x),
   cqGet: (x, c) => cqGet(x, c),
   cpS: (x) => cpS2(x),
   toast: (m, u) => toast(m, u),
-  ask: (m, o, f) => ask(m, o, f),
+  ask: (m, o2, f) => ask(m, o2, f),
   toolsSheet: () => toolsSheet2()
 });
 var countSheet = COUNT.countSheet;
@@ -4839,8 +5041,8 @@ window.USEREMAIL = "";
   st.textContent = "body.staff #tbk,body.staff #trl,body.staff #tdl,body.staff #dl,body.staff #dl2,body.staff #sd,body.staff #m2,body.staff #m3,body.staff #sdelsel,body.staff #clrs,body.staff #clrd,body.staff #xdl,body.staff #tusr,body.staff #trule,body.staff #trep{display:none!important}";
   document.head.appendChild(st);
 })();
-window.setRole = (r) => {
-  window.ROLE = r === "admin" ? "admin" : r === "staff" ? "staff" : r === "pending" ? "pending" : "none";
+window.setRole = (r3) => {
+  window.ROLE = r3 === "admin" ? "admin" : r3 === "staff" ? "staff" : r3 === "pending" ? "pending" : "none";
   document.body.classList.toggle("staff", ROLE !== "admin");
   try {
     if (typeof render === "function") render();
@@ -4868,15 +5070,15 @@ window.setRole = (r) => {
       if (!firebase.auth) await loadScript(FB_URLS[2]);
       if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
       return true;
-    })(), new Promise((r) => setTimeout(() => r(null), 15e3))]).catch((e) => {
+    })(), new Promise((r3) => setTimeout(() => r3(null), 15e3))]).catch((e) => {
       console.error("Firebase load failed", e);
       return null;
-    }).then((r) => {
-      if (!r) {
+    }).then((r3) => {
+      if (!r3) {
         sdkP = null;
         window.__diag("sdk");
       } else window.__diagOk("sdk");
-      return r;
+      return r3;
     });
     return sdkP;
   };
@@ -4918,9 +5120,9 @@ window.setRole = (r) => {
       const t1 = document.createElement("div");
       t1.style.cssText = "font-size:26px;font-weight:800";
       t1.textContent = "إدارة المتجر";
-      const t2 = document.createElement("div");
-      t2.style.cssText = "color:#8f8ea8;font-size:13px;line-height:1.6";
-      t2.textContent = "سجّل دخول بحسابك. الصلاحية (مسؤول / موظف) بتتحدد من قاعدة البيانات.";
+      const t22 = document.createElement("div");
+      t22.style.cssText = "color:#8f8ea8;font-size:13px;line-height:1.6";
+      t22.textContent = "سجّل دخول بحسابك. الصلاحية (مسؤول / موظف) بتتحدد من قاعدة البيانات.";
       const em = document.createElement("input");
       em.type = "email";
       em.id = "lkem";
@@ -4946,7 +5148,7 @@ window.setRole = (r) => {
       ms.id = "lkms";
       ms.style.cssText = "min-height:20px;color:#ff6b7d;font-size:14px";
       f.appendChild(t1);
-      f.appendChild(t2);
+      f.appendChild(t22);
       f.appendChild(em);
       f.appendChild(pw);
       f.appendChild(bt);
@@ -4986,10 +5188,10 @@ window.setRole = (r) => {
         bt.textContent = "...";
         ms.textContent = "";
         try {
-          const r = await auth.signInWithEmailAndPassword(mail, pw.value);
-          window.UID = r && r.user && r.user.uid || "";
+          const r3 = await auth.signInWithEmailAndPassword(mail, pw.value);
+          window.UID = r3 && r3.user && r3.user.uid || "";
           window.__myUid = window.UID;
-          window.USEREMAIL = r && r.user && r.user.email || mail;
+          window.USEREMAIL = r3 && r3.user && r3.user.email || mail;
           ov.remove();
           done();
         } catch (e) {
@@ -5071,10 +5273,10 @@ window.setRole = (r) => {
     return false;
   };
   function showGate(role, missing, isOwner) {
-    const RL = (r) => r === "admin" ? "مسؤول" : r === "staff" ? "موظف" : r === "pending" ? "بانتظار التفعيل" : "مش محددة";
+    const RL = (r3) => r3 === "admin" ? "مسؤول" : r3 === "staff" ? "موظف" : r3 === "pending" ? "بانتظار التفعيل" : "مش محددة";
     try {
-      const o = document.getElementById("gate");
-      if (o) o.remove();
+      const o2 = document.getElementById("gate");
+      if (o2) o2.remove();
     } catch (e) {
     }
     const ov = document.createElement("div");
@@ -5082,9 +5284,9 @@ window.setRole = (r) => {
     ov.style.cssText = "position:fixed;inset:0;z-index:1001;background:#07070c;color:#efeef8;display:flex;align-items:flex-start;justify-content:center;padding:24px 18px;direction:rtl;font-family:inherit;overflow:auto";
     const wrap = document.createElement("div");
     wrap.style.cssText = "width:100%;max-width:360px;display:flex;flex-direction:column;gap:12px;text-align:center";
-    const h = document.createElement("div");
-    h.style.cssText = "font-size:21px;font-weight:800";
-    h.textContent = "الصلاحية لسه مش متفعّلة";
+    const h2 = document.createElement("div");
+    h2.style.cssText = "font-size:21px;font-weight:800";
+    h2.textContent = "الصلاحية لسه مش متفعّلة";
     const p = document.createElement("div");
     p.style.cssText = "color:#8f8ea8;font-size:13px;line-height:1.8";
     p.textContent = isOwner ? missing ? "دخلت بحساب صاحب المحل (" + (window.USEREMAIL || "") + ") — لسه مفيش مستند صلاحية للحساب ده في القاعدة." : "دخلت بحساب صاحب المحل (" + (window.USEREMAIL || "") + ") — الصلاحية المتسجلة " + RL(role) + "." : missing ? "دخلت بحساب " + (window.USEREMAIL || "") + " — اتسجل حسابك، بس لسه محتاج تفعيل من صاحب المحل." : "دخلت بحساب " + (window.USEREMAIL || "") + " — الحساب ده متسجل بصلاحية " + RL(role) + "، والتفعيل بيتم من صاحب المحل من شاشة المستخدمين والصلاحيات.";
@@ -5129,7 +5331,7 @@ window.setRole = (r) => {
     lo.textContent = "تسجيل خروج";
     lo.style.cssText = "border:1px solid #252437;background:none;color:#8f8ea8;border-radius:12px;padding:12px;font:inherit";
     lo.onclick = () => window.__logout && window.__logout();
-    wrap.appendChild(h);
+    wrap.appendChild(h2);
     wrap.appendChild(p);
     if (isOwner) {
       const bs = document.createElement("button");
@@ -5203,7 +5405,7 @@ window.setRole = (r) => {
     });
     return tryP;
   };
-  window.claude = { use: async (n) => n === "downloads" ? { save: async ({ filename, data }) => {
+  window.claude = { use: async (n2) => n2 === "downloads" ? { save: async ({ filename, data }) => {
     const b = new Blob([data], { type: "application/json" }), u = URL.createObjectURL(b), a = document.createElement("a");
     a.href = u;
     a.download = filename;
@@ -5235,7 +5437,7 @@ var lowF = false;
 var lastBk = null;
 var payF = "all";
 var LOW = 2;
-var $ = (s) => document.querySelector(s);
+var $ = (s3) => document.querySelector(s3);
 var IC = {
   gear: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
   rcpt: '<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/>',
@@ -5246,7 +5448,7 @@ var IC = {
   auto: '<circle cx="12" cy="12" r="9"/><path style="fill:currentColor" d="M12 3v18a9 9 0 0 0 0-18Z"/>',
   arrow: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>'
 };
-var ic = (n) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+var ic = (n2) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n2]}</svg>`;
 var LOCS = ["أ", "ب", "ت", "ث", "ج"];
 var GRPS = [["kg", "أطفال بناتي"], ["kb", "أطفال أولادي"], ["ab", "كبار أولادي"], ["ag", "كبار بناتي"]];
 var allLocs = () => [...LOCS.filter((l) => !(cfg.hl || []).includes(l)), ...cfg.locs || []];
@@ -5256,19 +5458,19 @@ var addRow = () => `<div style="display:flex;gap:8px;margin:6px 0"><input id="ea
 var renLRow = () => `<div style="display:flex;gap:8px;margin:6px 0"><input id="elri" value="${esc2(getEd().renL)}" style="flex:1 1 0;min-width:0"><button class="btn g" id="elrb">حفظ</button></div>`;
 var renRow = () => `<div style="display:flex;gap:8px;margin:6px 0"><input id="eri" value="${esc2(grpName(getEd().renK))}" style="flex:1 1 0;min-width:0"><button class="btn g" id="erb">حفظ</button></div>`;
 var szPr = (it, x) => spOf(it, x) !== +it.price ? `<div class="sub" style="font-weight:600">${N2(spOf(it, x))} ج</div>` : "";
-var hap = (n) => {
+var hap = (n2) => {
   try {
-    navigator.vibrate && navigator.vibrate(n);
+    navigator.vibrate && navigator.vibrate(n2);
   } catch (e) {
   }
 };
 function toast(m, undo) {
-  const t = $("#toast");
-  t.textContent = m;
-  t.classList.remove("in");
-  void t.offsetWidth;
-  t.style.display = "flex";
-  t.classList.add("in");
+  const t3 = $("#toast");
+  t3.textContent = m;
+  t3.classList.remove("in");
+  void t3.offsetWidth;
+  t3.style.display = "flex";
+  t3.classList.add("in");
   hap(undo ? [14, 40, 14] : 12);
   if (undo) {
     const b = document.createElement("button");
@@ -5279,23 +5481,23 @@ function toast(m, undo) {
       clearTimeout(toast.h);
       try {
         await undo();
-        t.textContent = "اتراجع عن الحذف";
+        t3.textContent = "اتراجع عن الحذف";
         hap(18);
       } catch (e) {
-        t.textContent = "التراجع فشل";
+        t3.textContent = "التراجع فشل";
       }
-      toast.h = setTimeout(() => t.style.display = "none", 1800);
+      toast.h = setTimeout(() => t3.style.display = "none", 1800);
     };
-    t.appendChild(b);
+    t3.appendChild(b);
   }
   clearTimeout(toast.h);
-  toast.h = setTimeout(() => t.style.display = "none", undo ? 2500 : 2600);
+  toast.h = setTimeout(() => t3.style.display = "none", undo ? 2500 : 2600);
 }
 async function delDoc(c, id) {
   if (ROLE === "staff" && (c === "items" || c === "expenses" || c === "stock")) return toast("مش مسموح للموظف");
-  const arr = { items, stock: stk, expenses }[c], o = arr.find((x) => x.id === id);
-  if (!o) return;
-  const { id: _, ...data } = o;
+  const arr = { items, stock: stk, expenses }[c], o2 = arr.find((x) => x.id === id);
+  if (!o2) return;
+  const { id: _, ...data } = o2;
   await db.collection(c).doc(id).delete();
   toast("اتحذفت", () => db.collection(c).doc(id).set(data));
 }
@@ -5317,20 +5519,20 @@ function applyTheme() {
   document.documentElement.dataset.jt = m === "auto" ? MM && !MM.matches ? "light" : "dark" : m;
   try {
     const c = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
-    const t = document.querySelector("meta[name=theme-color]");
-    if (t && c) t.setAttribute("content", c);
+    const t3 = document.querySelector("meta[name=theme-color]");
+    if (t3 && c) t3.setAttribute("content", c);
   } catch (e) {
   }
 }
-function setTheme(t) {
-  thmMem = t;
+function setTheme(t3) {
+  thmMem = t3;
   try {
-    localStorage.setItem("jard-theme", t);
+    localStorage.setItem("jard-theme", t3);
   } catch (e) {
   }
   applyTheme();
   try {
-    if (db && ROLE === "admin") db.collection("cfg").doc("theme").set({ m: t });
+    if (db && ROLE === "admin") db.collection("cfg").doc("theme").set({ m: t3 });
   } catch (e) {
   }
 }
@@ -5338,19 +5540,19 @@ applyTheme();
 if (MM && MM.addEventListener) MM.addEventListener("change", applyTheme);
 {
   const inField = (e) => e.target && e.target.closest && e.target.closest("input,textarea,select");
-  ["contextmenu", "selectstart", "dragstart"].forEach((t) => document.addEventListener(t, (e) => {
+  ["contextmenu", "selectstart", "dragstart"].forEach((t3) => document.addEventListener(t3, (e) => {
     if (!inField(e)) e.preventDefault();
   }));
 }
 var tabAnim = false;
-function goTab(t) {
-  if (t === tab) {
+function goTab(t3) {
+  if (t3 === tab) {
     render();
     return;
   }
   const pv = viewState();
   tabAnim = true;
-  tab = t;
+  tab = t3;
   editSales = false;
   render();
   if (viewState().tab !== pv.tab) viewPush(pv);
@@ -5385,7 +5587,7 @@ window.addEventListener("resize", () => {
   }
 });
 (async () => {
-  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const sleep = (ms) => new Promise((r3) => setTimeout(r3, ms));
   await Promise.race([LF.init(), sleep(4e3)]);
   const getReal = async () => {
     try {
@@ -5395,13 +5597,13 @@ window.addEventListener("resize", () => {
     }
   };
   (async () => {
-    let r = null;
-    while (!r) {
-      r = await getReal();
-      if (!r) await sleep(8e3);
+    let r3 = null;
+    while (!r3) {
+      r3 = await getReal();
+      if (!r3) await sleep(8e3);
     }
     const ok = await window.__roleGate();
-    if (ok) LF.attach(r);
+    if (ok) LF.attach(r3);
   })();
   if (!LF.hasCache()) setTimeout(() => {
     if (!ready && !document.getElementById("diag")) $("#view").innerHTML = '<div class="empty">مش قادر أوصل لقاعدة البيانات. اتأكد من النت ومن قواعد Firestore.</div>';
@@ -5409,35 +5611,35 @@ window.addEventListener("resize", () => {
   db = LF.db;
   const er = () => {
   };
-  db.collection("items").onSnapshot((s) => {
-    items = s.docs.map((d) => ({ id: d.id, ...d.data() }));
+  db.collection("items").onSnapshot((s3) => {
+    items = s3.docs.map((d) => ({ id: d.id, ...d.data() }));
     ready = true;
     rnc("items");
   }, er);
-  db.collection("sales").onSnapshot((s) => {
-    sales = s.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => b.ts - a.ts);
+  db.collection("sales").onSnapshot((s3) => {
+    sales = s3.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => b.ts - a.ts);
     salesLoaded = true;
     rnc("sales");
     autoClose();
   }, er);
-  db.collection("stock").onSnapshot((s) => {
-    stk = s.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => b.ts - a.ts);
+  db.collection("stock").onSnapshot((s3) => {
+    stk = s3.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => b.ts - a.ts);
     rnc("stock");
   }, er);
-  db.collection("days").onSnapshot((s) => {
-    days = s.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => b.open - a.open);
+  db.collection("days").onSnapshot((s3) => {
+    days = s3.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => b.open - a.open);
     rnc("days");
     autoClose();
   }, er);
-  db.collection("expenses").onSnapshot((s) => {
-    expenses = s.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => b.ts - a.ts);
+  db.collection("expenses").onSnapshot((s3) => {
+    expenses = s3.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => b.ts - a.ts);
     rnc("expenses");
   }, er);
-  db.collection("cfg").onSnapshot((s) => {
-    const d = s.docs.find((x) => x.id === "lists"), v = d ? d.data() : {};
+  db.collection("cfg").onSnapshot((s3) => {
+    const d = s3.docs.find((x) => x.id === "lists"), v = d ? d.data() : {};
     cfg = { locs: v.locs || [], grps: v.grps || [], hg: v.hg || [], hl: v.hl || [], gn: v.gn || {}, sz: v.sz || [] };
     {
-      const th = s.docs.find((x) => x.id === "theme"), tm = th && th.data().m;
+      const th = s3.docs.find((x) => x.id === "theme"), tm = th && th.data().m;
       if (tm && tm !== THM()) {
         thmMem = tm;
         try {
@@ -5448,7 +5650,7 @@ window.addEventListener("resize", () => {
       }
     }
     {
-      const bk = s.docs.find((x) => x.id === "backup");
+      const bk = s3.docs.find((x) => x.id === "backup");
       lastBk = bk ? +bk.data().ts || 0 : 0;
     }
     bkBan();
@@ -5457,7 +5659,7 @@ window.addEventListener("resize", () => {
   setInterval(autoClose, 3e4);
 })();
 var RELV = { inv: ["items", "cfg"], stk: ["stock"], sales: ["sales", "days", "expenses"] };
-function dragTile(t, onDrop) {
+function dragTile(t3, onDrop) {
   let timer = null, sx = 0, sy = 0, act = false, cl = null, over = null, cw = 0, chh = 0;
   const clean = () => {
     clearTimeout(timer);
@@ -5469,11 +5671,11 @@ function dragTile(t, onDrop) {
       over.style.outline = "";
       over = null;
     }
-    t.style.opacity = "";
+    t3.style.opacity = "";
     act = false;
     window.__drag = 0;
   };
-  t.addEventListener("touchstart", (e) => {
+  t3.addEventListener("touchstart", (e) => {
     if (e.touches.length !== 1) return;
     sx = e.touches[0].clientX;
     sy = e.touches[0].clientY;
@@ -5483,16 +5685,16 @@ function dragTile(t, onDrop) {
       act = true;
       window.__drag = 1;
       hap(15);
-      const r = t.getBoundingClientRect();
-      cw = r.width;
-      chh = r.height;
-      cl = t.cloneNode(true);
-      cl.style.cssText = "position:fixed;z-index:60;pointer-events:none;margin:0;width:" + cw + "px;left:" + r.left + "px;top:" + r.top + "px;opacity:.93;transform:scale(1.06);box-shadow:0 14px 32px rgba(0,0,0,.5)";
+      const r3 = t3.getBoundingClientRect();
+      cw = r3.width;
+      chh = r3.height;
+      cl = t3.cloneNode(true);
+      cl.style.cssText = "position:fixed;z-index:60;pointer-events:none;margin:0;width:" + cw + "px;left:" + r3.left + "px;top:" + r3.top + "px;opacity:.93;transform:scale(1.06);box-shadow:0 14px 32px rgba(0,0,0,.5)";
       document.body.appendChild(cl);
-      t.style.opacity = ".3";
+      t3.style.opacity = ".3";
     }, 220);
   }, { passive: true });
-  t.addEventListener("touchmove", (e) => {
+  t3.addEventListener("touchmove", (e) => {
     const p = e.touches[0];
     if (!act) {
       if (Math.hypot(p.clientX - sx, p.clientY - sy) > 9) clearTimeout(timer);
@@ -5503,7 +5705,7 @@ function dragTile(t, onDrop) {
     cl.style.top = p.clientY - chh / 2 + "px";
     if (p.clientY < 150) window.scrollBy(0, -12);
     else if (p.clientY > innerHeight - 90) window.scrollBy(0, 12);
-    const el = document.elementFromPoint(p.clientX, p.clientY), tg = el && el.closest ? el.closest("[data-s]") : null, nt = tg && tg !== t ? tg : null;
+    const el = document.elementFromPoint(p.clientX, p.clientY), tg = el && el.closest ? el.closest("[data-s]") : null, nt = tg && tg !== t3 ? tg : null;
     if (nt !== over) {
       if (over) over.style.outline = "";
       over = nt;
@@ -5514,7 +5716,7 @@ function dragTile(t, onDrop) {
       }
     }
   }, { passive: false });
-  t.addEventListener("touchend", (e) => {
+  t3.addEventListener("touchend", (e) => {
     if (!act) {
       clean();
       return;
@@ -5522,16 +5724,16 @@ function dragTile(t, onDrop) {
     if (e.cancelable) e.preventDefault();
     const tg = over;
     clean();
-    if (tg) onDrop(t.dataset.s, tg.dataset.s);
+    if (tg) onDrop(t3.dataset.s, tg.dataset.s);
   }, { passive: false });
-  t.addEventListener("touchcancel", clean);
+  t3.addEventListener("touchcancel", clean);
 }
 async function stkMerge(a, b) {
-  const s = stk.find((x) => x.id === a), t = stk.find((x) => x.id === b);
-  if (!s || !t || a === b) return;
-  if (s.item) return toast("القطعة دي ليها تفاصيل، افتحها وانقلها للمعرض الأول");
-  if (s.code) return toast("القطعة دي ليها كود وعدد، مينفعش تتجمع");
-  const old = photosOf(t), np = [...old, ...photosOf(s)], { id: _, ...sd } = s;
+  const s3 = stk.find((x) => x.id === a), t3 = stk.find((x) => x.id === b);
+  if (!s3 || !t3 || a === b) return;
+  if (s3.item) return toast("القطعة دي ليها تفاصيل، افتحها وانقلها للمعرض الأول");
+  if (s3.code) return toast("القطعة دي ليها كود وعدد، مينفعش تتجمع");
+  const old = photosOf(t3), np = [...old, ...photosOf(s3)], { id: _, ...sd } = s3;
   try {
     await db.collection("stock").doc(b).update({ photo: np[0], photos: np });
     await db.collection("stock").doc(a).delete();
@@ -5573,22 +5775,22 @@ function stkEditMenu() {
   $("#m3").onclick = () => ask("تمسح كل المخزن (" + stk.length + " مربع)؟ هيظهر زر تراجع لثواني بعد المسح.", "أيوه، امسح الكل", () => stkDelIds(stk.map((x) => x.id)));
 }
 async function boxMove(x, idxs, mode, tg) {
-  const ph = photosOf(x), picked = idxs.map((i) => ph[i]), rest = ph.filter((_, i) => !idxs.includes(i));
+  const ph = photosOf(x), picked = idxs.map((i3) => ph[i3]), rest = ph.filter((_, i3) => !idxs.includes(i3));
   if (!rest.length && x.item) {
     toast("القطعة دي ليها تفاصيل، سيب فيها صورة واحدة على الأقل");
     return false;
   }
-  const { id: xid, ...xd } = x, created = [], t = Date.now();
+  const { id: xid, ...xd } = x, created = [], t3 = Date.now();
   let tOld = null;
   try {
     if (mode === "new") {
       const k = uid("k");
       created.push(k);
-      await db.collection("stock").doc(k).set({ photo: picked[0], photos: picked, note: "", ts: t });
+      await db.collection("stock").doc(k).set({ photo: picked[0], photos: picked, note: "", ts: t3 });
     } else if (mode === "each") await Promise.all(picked.map((p, j) => {
       const k = uid("k");
       created.push(k);
-      return db.collection("stock").doc(k).set({ photo: p, photos: [p], note: "", ts: t + j });
+      return db.collection("stock").doc(k).set({ photo: p, photos: [p], note: "", ts: t3 + j });
     }));
     else if (mode === "to") {
       tOld = photosOf(tg);
@@ -5609,21 +5811,21 @@ async function boxMove(x, idxs, mode, tg) {
   }
 }
 function boxOpen(id, sel) {
-  const x = stk.find((i) => i.id === id);
+  const x = stk.find((i3) => i3.id === id);
   if (!x) return close();
   const ph = photosOf(x);
   sel = sel || /* @__PURE__ */ new Set();
   const ns = sel.size;
   sheet(`<div class="nm" style="font-size:18px">${esc2(x.item && x.item.name || x.note || "مربع")} (${ph.length} ${ph.length === 1 ? "صورة" : "صور"})</div><div class="sub" style="margin-top:2px">اضغط على الصور اللي عايزها وبعدين اختار</div>
-  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px">${ph.map((u, i) => `<div data-bi="${i}" style="position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;outline:${sel.has(i) ? "3px solid var(--ac)" : "0"};outline-offset:-3px"><img src="${esc2(u)}" alt="" draggable="false" style="width:100%;height:100%;object-fit:cover;display:block;${sel.has(i) ? "opacity:.65" : ""}">${sel.has(i) ? '<span style="position:absolute;top:6px;inset-inline-start:6px;width:24px;height:24px;border-radius:50%;background:var(--ac);color:var(--acx);display:flex;align-items:center;justify-content:center;font-weight:700">✓</span>' : ""}</div>`).join("")}</div>
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px">${ph.map((u, i3) => `<div data-bi="${i3}" style="position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;outline:${sel.has(i3) ? "3px solid var(--ac)" : "0"};outline-offset:-3px"><img src="${esc2(u)}" alt="" draggable="false" style="width:100%;height:100%;object-fit:cover;display:block;${sel.has(i3) ? "opacity:.65" : ""}">${sel.has(i3) ? '<span style="position:absolute;top:6px;inset-inline-start:6px;width:24px;height:24px;border-radius:50%;background:var(--ac);color:var(--acx);display:flex;align-items:center;justify-content:center;font-weight:700">✓</span>' : ""}</div>`).join("")}</div>
   <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px">
   ${ph.length > 1 ? `<button class="btn g" id="bnw" ${ns ? "" : "disabled"}>مربع جديد بالصور المختارة${ns ? " (" + ns + ")" : ""}</button>` : ""}
   ${ns > 1 && ph.length > 1 ? `<button class="btn g" id="beh">كل صورة في مربع لوحدها</button>` : ""}
   <button class="btn g" id="bmv" ${ns ? "" : "disabled"}>نقل لمربع تاني…</button>
   <button class="btn r" id="bdl" ${ns ? "" : "disabled"}>حذف الصور المختارة</button></div>`);
   document.querySelectorAll("[data-bi]").forEach((d) => d.onclick = () => {
-    const i = +d.dataset.bi;
-    sel.has(i) ? sel.delete(i) : sel.add(i);
+    const i3 = +d.dataset.bi;
+    sel.has(i3) ? sel.delete(i3) : sel.add(i3);
     boxOpen(id, sel);
   });
   const run = async (mode, tg) => {
@@ -5636,17 +5838,17 @@ function boxOpen(id, sel) {
   $("#bmv").onclick = () => boxPick(x, sel);
 }
 function boxPick(x, sel) {
-  const others = stk.filter((o) => o.id !== x.id);
+  const others = stk.filter((o2) => o2.id !== x.id);
   sheet(`<div class="nm" style="font-size:18px">انقل ${sel.size} ${sel.size === 1 ? "صورة" : "صور"} لأنهي مربع؟</div>
-  ${others.length ? `<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px">${others.map((o) => `<div class="card" data-tg="${o.id}">${coverH(photosOf(o))}</div>`).join("")}</div>` : '<div class="empty">مفيش مربعات تانية. استخدم "مربع جديد بالصور المختارة".</div>'}`, () => boxOpen(x.id, sel));
+  ${others.length ? `<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px">${others.map((o2) => `<div class="card" data-tg="${o2.id}">${coverH(photosOf(o2))}</div>`).join("")}</div>` : '<div class="empty">مفيش مربعات تانية. استخدم "مربع جديد بالصور المختارة".</div>'}`, () => boxOpen(x.id, sel));
   document.querySelectorAll("[data-tg]").forEach((c) => c.onclick = async () => {
-    const tg = stk.find((o) => o.id === c.dataset.tg);
+    const tg = stk.find((o2) => o2.id === c.dataset.tg);
     if (!tg) return;
     const ok = await boxMove(x, [...sel].sort((a, b) => a - b), "to", tg);
     if (ok) close();
   });
 }
-var normCode2 = (s) => String(s || "").replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/\s+/g, " ").trim();
+var normCode2 = (s3) => String(s3 || "").replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/\s+/g, " ").trim();
 function stkCover(x) {
   const ph = photosOf(x);
   if (!ph.length && x.code && !x.item) return `<div class="ph" style="aspect-ratio:3/2;flex-direction:column;line-height:1.15"><b style="font-size:34px;color:var(--ac);font-variant-numeric:tabular-nums">${+x.qty || 1}</b><span>قطعة</span></div>`;
@@ -5670,17 +5872,17 @@ function kcBind() {
     inp.value = "";
     kq.value = "";
     inp.focus();
-    const k = code.toLowerCase(), ex = stk.find((s) => s.code && String(s.code).toLowerCase() === k);
+    const k = code.toLowerCase(), ex = stk.find((s3) => s3.code && String(s3.code).toLowerCase() === k);
     try {
-      let n = add;
+      let n2 = add;
       if (ex) {
-        n = (+ex.qty || 1) + add;
-        await db.collection("stock").doc(ex.id).update({ qty: n });
+        n2 = (+ex.qty || 1) + add;
+        await db.collection("stock").doc(ex.id).update({ qty: n2 });
       } else await db.collection("stock").doc(uid("k")).set({ code, qty: add, photo: "", photos: [], note: "", ts: Date.now() });
       cnt += add;
       hap(10);
       st.style.color = ex ? "var(--amb)" : "var(--ac)";
-      st.textContent = (ex ? "اتكرر الكود " : "كود جديد ") + (ex ? ex.code : code) + " • العدد " + n + " • اتسجل " + cnt + " قطعة";
+      st.textContent = (ex ? "اتكرر الكود " : "كود جديد ") + (ex ? ex.code : code) + " • العدد " + n2 + " • اتسجل " + cnt + " قطعة";
     } catch (e) {
       st.style.color = "var(--red)";
       st.textContent = "الحفظ فشل، جرب تاني";
@@ -5701,13 +5903,13 @@ function kcShowBind(id) {
   const up = $("#kup"), dn = $("#kdn");
   if (!up || !dn) return;
   const set = async (d) => {
-    const x = stk.find((i) => i.id === id);
+    const x = stk.find((i3) => i3.id === id);
     if (!x) return;
-    const c = +x.qty || 1, n = Math.max(1, c + d);
-    if (n === c) return;
+    const c = +x.qty || 1, n2 = Math.max(1, c + d);
+    if (n2 === c) return;
     hap(8);
     try {
-      await db.collection("stock").doc(id).update({ qty: n });
+      await db.collection("stock").doc(id).update({ qty: n2 });
       stkShow(id);
     } catch (e) {
       toast("فشل، جرب تاني");
@@ -5716,16 +5918,16 @@ function kcShowBind(id) {
   const qi = $("#kq");
   if (qi) {
     const go = async () => {
-      const x = stk.find((i) => i.id === id);
+      const x = stk.find((i3) => i3.id === id);
       if (!x) return;
-      const c = +x.qty || 1, n = Math.max(1, Math.floor(+qi.value) || c);
-      if (n === c) {
+      const c = +x.qty || 1, n2 = Math.max(1, Math.floor(+qi.value) || c);
+      if (n2 === c) {
         qi.value = c;
         return;
       }
       hap(8);
       try {
-        await db.collection("stock").doc(id).update({ qty: n });
+        await db.collection("stock").doc(id).update({ qty: n2 });
         stkShow(id);
       } catch (e) {
         toast("فشل، جرب تاني");
@@ -5754,22 +5956,22 @@ async function toStock(it) {
 var stkDraft = null;
 var stkQ = Promise.resolve();
 var dSrc = (e) => e.d || e.u;
-function normG(G, n) {
+function normG(G, n2) {
   const seen = /* @__PURE__ */ new Set(), out = [];
   (G || []).forEach((l) => {
-    const m = l.filter((i) => i < n && !seen.has(i));
-    m.forEach((i) => seen.add(i));
+    const m = l.filter((i3) => i3 < n2 && !seen.has(i3));
+    m.forEach((i3) => seen.add(i3));
     if (m.length) out.push(m);
   });
-  for (let i = 0; i < n; i++) if (!seen.has(i)) out.push([i]);
+  for (let i3 = 0; i3 < n2; i3++) if (!seen.has(i3)) out.push([i3]);
   return out;
 }
 function dProg() {
   const D = stkDraft;
   if (!D) return;
-  const n = D.items.length, dn = D.items.filter((e) => e.d || e.err).length;
+  const n2 = D.items.length, dn = D.items.filter((e) => e.d || e.err).length;
   document.querySelectorAll(".dprog").forEach((el) => {
-    el.textContent = dn < n ? "جاري تجهيز الصور في الخلفية (" + dn + " من " + n + ")…" : "الصور جاهزة ✓";
+    el.textContent = dn < n2 ? "جاري تجهيز الصور في الخلفية (" + dn + " من " + n2 + ")…" : "الصور جاهزة ✓";
   });
 }
 function draftAdd(files) {
@@ -5796,31 +5998,31 @@ function draftClear() {
 async function draftSave(groups) {
   const items2 = stkDraft.items;
   await Promise.all(items2.map((e) => e.p));
-  const docs = groups.map((l) => l.map((i) => items2[i]).filter((e) => e && e.d)).filter((l) => l.length), total = groups.reduce((a, l) => a + l.length, 0), ok = docs.reduce((a, l) => a + l.length, 0), t = Date.now();
-  await Promise.all(docs.map((l, j) => db.collection("stock").doc(uid("k")).set({ photo: l[0].d, photos: l.map((e) => e.d), note: "", ts: t + j })));
+  const docs = groups.map((l) => l.map((i3) => items2[i3]).filter((e) => e && e.d)).filter((l) => l.length), total = groups.reduce((a, l) => a + l.length, 0), ok = docs.reduce((a, l) => a + l.length, 0), t3 = Date.now();
+  await Promise.all(docs.map((l, j) => db.collection("stock").doc(uid("k")).set({ photo: l[0].d, photos: l.map((e) => e.d), note: "", ts: t3 + j })));
   return { boxes: docs.length, photos: ok, bad: total - ok };
 }
 function draftSingle() {
   close();
   toast("جاري حفظ الصورة…");
-  draftSave([[0]]).then((r) => {
+  draftSave([[0]]).then((r3) => {
     draftClear();
-    toast(r.photos ? "اتضافت صورة" : "الصورة فشلت");
+    toast(r3.photos ? "اتضافت صورة" : "الصورة فشلت");
   }).catch(() => toast("الحفظ فشل، افتح إضافة وكمّل"));
 }
 function stkAdd() {
-  const D = stkDraft, n = D ? D.items.length : 0, ls = "position:relative;margin:0;text-align:center;font-size:16px;color:var(--tx)", is = "position:absolute;inset:0;opacity:0;width:100%;height:100%";
+  const D = stkDraft, n2 = D ? D.items.length : 0, ls = "position:relative;margin:0;text-align:center;font-size:16px;color:var(--tx)", is = "position:absolute;inset:0;opacity:0;width:100%;height:100%";
   sheet(`<div class="nm" style="font-size:18px">إضافة للمخزون</div>
   <label>إضافة بالكود</label><div style="display:flex;gap:8px"><input id="kc" placeholder="اكتب الكود واضغط إضافة" autocomplete="off" autocapitalize="off" style="flex:1 1 0;min-width:0;width:auto"><input id="kq" type="text" inputmode="numeric" placeholder="العدد" aria-label="العدد (اختياري)" autocomplete="off" style="flex:0 0 68px;width:68px;min-width:0;text-align:center;padding:6px 4px"><button class="btn g" id="ksc" aria-label="مسح كود" style="padding:10px 12px">📷</button><button class="btn" id="kca" style="padding:10px 22px;white-space:nowrap">إضافة</button></div><div id="kcs" class="sub" style="margin:6px 0 4px;min-height:20px"></div>
-  ${n ? `<div style="display:flex;gap:8px;margin-top:12px"><button class="btn grow" id="sres" style="padding:12px">كمّل الصور اللي اخترتها (${n})</button><button class="btn r" id="sdis" style="padding:12px">مسح</button></div><div class="sub dprog" style="margin-top:6px"></div>` : ""}
+  ${n2 ? `<div style="display:flex;gap:8px;margin-top:12px"><button class="btn grow" id="sres" style="padding:12px">كمّل الصور اللي اخترتها (${n2})</button><button class="btn r" id="sdis" style="padding:12px">مسح</button></div><div class="sub dprog" style="margin-top:6px"></div>` : ""}
   <div style="display:flex;gap:8px;margin-top:12px"><label class="btn g grow" style="${ls}">${ic("image")}من المعرض<input id="sf" type="file" accept="image/*" multiple style="${is}"></label><label class="btn g grow" style="${ls}">${ic("cam")}تصوير<input id="sf2" type="file" accept="image/*" capture="environment" style="${is}"></label></div>
   <button class="btn g" id="sn2" style="margin-top:10px;width:100%">+ قطعة بتفاصيلها (اسم، سعر، ألوان، مقاسات)</button><button class="btn g" id="sc" style="margin-top:14px;width:100%">إغلاق</button>`);
   dProg();
   $("#sc").onclick = close;
   kcBind();
   if ($("#ksc")) $("#ksc").onclick = () => scanSheet((c) => {
-    const i = $("#kc");
-    if (i) i.value = c;
+    const i3 = $("#kc");
+    if (i3) i3.value = c;
     const b = $("#kca");
     if (b) b.click();
   }, "مسح كود الإضافة");
@@ -5863,7 +6065,7 @@ function stkCam() {
   D.cam = true;
   const ls = "position:relative;margin:12px 0 0;text-align:center;font-size:16px;color:var(--tx);padding:14px", is = "position:absolute;inset:0;opacity:0;width:100%;height:100%";
   sheet(`<div class="nm" style="font-size:18px">صور متصوّرة (${ps.length})</div><div class="sub dprog" style="margin-top:4px"></div>
-  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px">${ps.map((e, i) => `<div style="position:relative"><img src="${esc2(dSrc(e))}" alt="" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px"><b data-cx="${i}" style="position:absolute;top:4px;inset-inline-end:4px;background:var(--red);color:#fff;border-radius:50%;width:24px;height:24px;text-align:center;line-height:24px;font-size:15px">×</b></div>`).join("")}</div>
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px">${ps.map((e, i3) => `<div style="position:relative"><img src="${esc2(dSrc(e))}" alt="" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px"><b data-cx="${i3}" style="position:absolute;top:4px;inset-inline-end:4px;background:var(--red);color:#fff;border-radius:50%;width:24px;height:24px;text-align:center;line-height:24px;font-size:15px">×</b></div>`).join("")}</div>
   <label class="btn g" style="${ls}">${ic("cam")}صورة تانية<input id="cf" type="file" accept="image/*" capture="environment" style="${is}"></label>
   <button class="btn" id="cdn" style="margin-top:10px;width:100%;padding:14px;font-size:16px">${ps.length > 1 ? "تم، كمّل" : "حفظ"}</button>`, () => stkAdd());
   dProg();
@@ -5875,9 +6077,9 @@ function stkCam() {
     stkCam();
   };
   document.querySelectorAll("[data-cx]").forEach((b) => b.onclick = () => {
-    const r = ps.splice(+b.dataset.cx, 1)[0];
+    const r3 = ps.splice(+b.dataset.cx, 1)[0];
     try {
-      URL.revokeObjectURL(r.u);
+      URL.revokeObjectURL(r3.u);
     } catch (x) {
     }
     D.G = null;
@@ -5898,16 +6100,16 @@ function stkGroup() {
   let mode = D.mode, G = normG(D.G, ps.length);
   const setMode = (m) => {
     mode = m;
-    G = m === "all" ? [ps.map((_, i) => i)] : ps.map((_, i) => [i]);
+    G = m === "all" ? [ps.map((_, i3) => i3)] : ps.map((_, i3) => [i3]);
     draw();
   };
   const tile = (l, k) => {
-    const n = l.length, wide = mode === "all" && n > 1, cols = wide ? 3 : n <= 1 ? 1 : n <= 4 ? 2 : 3, shown = l.slice(0, 9);
-    const imgs = shown.map((i) => `<img src="${esc2(dSrc(ps[i]))}" alt="" draggable="false" style="width:100%;${wide ? "aspect-ratio:1;" : "height:100%;"}object-fit:cover;display:block;min-height:0">`).join("");
-    return `<div class="gt" data-k="${k}" style="position:relative;${wide ? "grid-column:1/-1;" : "aspect-ratio:1;"}border-radius:12px;overflow:hidden;border:2px solid ${n > 1 ? "var(--ac)" : "var(--bd)"};background:var(--card)">
+    const n2 = l.length, wide = mode === "all" && n2 > 1, cols = wide ? 3 : n2 <= 1 ? 1 : n2 <= 4 ? 2 : 3, shown = l.slice(0, 9);
+    const imgs = shown.map((i3) => `<img src="${esc2(dSrc(ps[i3]))}" alt="" draggable="false" style="width:100%;${wide ? "aspect-ratio:1;" : "height:100%;"}object-fit:cover;display:block;min-height:0">`).join("");
+    return `<div class="gt" data-k="${k}" style="position:relative;${wide ? "grid-column:1/-1;" : "aspect-ratio:1;"}border-radius:12px;overflow:hidden;border:2px solid ${n2 > 1 ? "var(--ac)" : "var(--bd)"};background:var(--card)">
       <div style="${wide ? "" : "position:absolute;inset:0;"}display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));grid-auto-rows:${wide ? "auto" : "1fr"};gap:2px">${imgs}</div>
-      ${n > 1 ? `<span style="position:absolute;bottom:5px;inset-inline-start:5px;background:var(--ac);color:var(--acx);border-radius:10px;padding:1px 8px;font-size:12px;font-weight:700">${n} صور</span>` : ""}
-      ${n > 1 && mode === "custom" ? `<button class="btn r" data-sp="${k}" style="position:absolute;top:5px;inset-inline-end:5px;padding:2px 10px;font-size:12px">فك</button>` : ""}</div>`;
+      ${n2 > 1 ? `<span style="position:absolute;bottom:5px;inset-inline-start:5px;background:var(--ac);color:var(--acx);border-radius:10px;padding:1px 8px;font-size:12px;font-weight:700">${n2} صور</span>` : ""}
+      ${n2 > 1 && mode === "custom" ? `<button class="btn r" data-sp="${k}" style="position:absolute;top:5px;inset-inline-end:5px;padding:2px 10px;font-size:12px">فك</button>` : ""}</div>`;
   };
   const draw = () => {
     D.mode = mode;
@@ -5923,19 +6125,19 @@ function stkGroup() {
     ${mode === "custom" ? `<div class="sub" style="margin-top:12px">اضغط على الصورة ثانية واحدة وسيبها تتحرك، واسحبها فوق الصورة اللي عايزها معاها وسيبها. الزر «فك» بيفصل المجموعة.</div>` : ""}
     <div id="gg" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px">${G.map((l, k) => tile(l, k)).join("")}</div>
     <button class="btn" id="gok" style="margin-top:16px;width:100%;padding:14px;font-size:16px" ${mode ? "" : "disabled"}>${mode ? "حفظ (" + G.length + (G.length === 1 ? " مربع" : " مربعات") + ")" : "اختار الأول"}</button>`, () => stkAdd());
-    const s2 = $(".sh");
-    if (s2) s2.scrollTop = sc;
+    const s22 = $(".sh");
+    if (s22) s22.scrollTop = sc;
     dProg();
     document.querySelectorAll("[data-m]").forEach((b) => b.onclick = () => setMode(b.dataset.m));
     document.querySelectorAll("[data-sp]").forEach((b) => b.onclick = () => {
       const k = +b.dataset.sp;
-      G.splice(k, 1, ...G[k].map((i) => [i]));
+      G.splice(k, 1, ...G[k].map((i3) => [i3]));
       hap(10);
       draw();
     });
-    if (mode === "custom") document.querySelectorAll(".gt").forEach((t) => {
+    if (mode === "custom") document.querySelectorAll(".gt").forEach((t3) => {
       let timer = null, sx = 0, sy = 0, act = false, cl = null, over = null, cw = 0, chh = 0;
-      const k = +t.dataset.k;
+      const k = +t3.dataset.k;
       const clean = () => {
         clearTimeout(timer);
         if (cl) {
@@ -5946,10 +6148,10 @@ function stkGroup() {
           over.style.outline = "";
           over = null;
         }
-        t.style.opacity = "";
+        t3.style.opacity = "";
         act = false;
       };
-      t.addEventListener("touchstart", (e) => {
+      t3.addEventListener("touchstart", (e) => {
         if (e.target.closest("[data-sp]")) return;
         e.stopPropagation();
         if (e.touches.length !== 1) return;
@@ -5960,16 +6162,16 @@ function stkGroup() {
         timer = setTimeout(() => {
           act = true;
           hap(15);
-          const r = t.getBoundingClientRect();
-          cw = r.width;
-          chh = r.height;
-          cl = t.cloneNode(true);
-          cl.style.cssText = "position:fixed;z-index:60;pointer-events:none;margin:0;width:" + cw + "px;height:" + chh + "px;left:" + r.left + "px;top:" + r.top + "px;opacity:.93;transform:scale(1.08);box-shadow:0 14px 32px rgba(0,0,0,.5)";
+          const r3 = t3.getBoundingClientRect();
+          cw = r3.width;
+          chh = r3.height;
+          cl = t3.cloneNode(true);
+          cl.style.cssText = "position:fixed;z-index:60;pointer-events:none;margin:0;width:" + cw + "px;height:" + chh + "px;left:" + r3.left + "px;top:" + r3.top + "px;opacity:.93;transform:scale(1.08);box-shadow:0 14px 32px rgba(0,0,0,.5)";
           document.body.appendChild(cl);
-          t.style.opacity = ".3";
+          t3.style.opacity = ".3";
         }, 170);
       }, { passive: true });
-      t.addEventListener("touchmove", (e) => {
+      t3.addEventListener("touchmove", (e) => {
         const p = e.touches[0];
         if (!act) {
           if (Math.hypot(p.clientX - sx, p.clientY - sy) > 9) clearTimeout(timer);
@@ -5985,7 +6187,7 @@ function stkGroup() {
           if (p.clientY < b.top + 70) sh.scrollTop -= 10;
           else if (p.clientY > b.bottom - 70) sh.scrollTop += 10;
         }
-        const el = document.elementFromPoint(p.clientX, p.clientY), tg = el && el.closest ? el.closest(".gt") : null, nt = tg && tg !== t ? tg : null;
+        const el = document.elementFromPoint(p.clientX, p.clientY), tg = el && el.closest ? el.closest(".gt") : null, nt = tg && tg !== t3 ? tg : null;
         if (nt !== over) {
           if (over) over.style.outline = "";
           over = nt;
@@ -6014,8 +6216,8 @@ function stkGroup() {
           }
         }
       };
-      t.addEventListener("touchend", end);
-      t.addEventListener("touchcancel", clean);
+      t3.addEventListener("touchend", end);
+      t3.addEventListener("touchcancel", clean);
     });
     $("#gok").onclick = async () => {
       if (!mode) return;
@@ -6023,9 +6225,9 @@ function stkGroup() {
       b.disabled = true;
       if (D.items.some((e) => !e.d && !e.err)) b.textContent = "مستني تجهيز الصور…";
       try {
-        const r = await draftSave(G);
+        const r3 = await draftSave(G);
         draftClear();
-        toast(r.photos ? "اتضافت " + r.photos + " صور في " + r.boxes + (r.boxes === 1 ? " مربع" : " مربعات") + (r.bad ? " (فشلت " + r.bad + ")" : "") : "الصور فشلت");
+        toast(r3.photos ? "اتضافت " + r3.photos + " صور في " + r3.boxes + (r3.boxes === 1 ? " مربع" : " مربعات") + (r3.bad ? " (فشلت " + r3.bad + ")" : "") : "الصور فشلت");
         close();
       } catch (e) {
         toast("الحفظ فشل، جرب تاني");
@@ -6037,13 +6239,13 @@ function stkGroup() {
   draw();
 }
 function stkShow(id) {
-  const x = stk.find((i) => i.id === id);
+  const x = stk.find((i3) => i3.id === id);
   if (!x) return close();
   const it = x.item;
   sheet(`${gal(x)}
   ${it ? `<div class="row"><div class="grow"><div class="nm" style="font-size:18px">${esc2(it.name)}</div><div class="sub">${esc2([it.cat, it.color, it.code && "كود " + it.code].filter(Boolean).join(" • "))}</div></div><div class="pr" style="font-size:18px">${N2(it.price)} ج</div></div>
   ${it.loc || it.grp ? `<div class="sub" style="margin:6px 0;font-weight:600">${[it.loc && "القسم " + it.loc, it.grp && grpName(it.grp)].filter(Boolean).join(" • ")}</div>` : ""}
-  ${(it.sizes || []).map((s) => `<div class="row"><div class="grow">${szH(s)}${szPr(it, s)}${s.cq ? `<div class="sub">${s.cq.map((e) => esc2(e.c) + " " + e.q).join(" • ")}</div>` : ""}</div><span class="q" style="min-width:64px;white-space:nowrap">${s.q} <small style="font-weight:400">قطعة</small></span></div>`).join("")}` : `${x.code ? kcRow(x) : ""}<div class="sub" style="margin:10px 0">${esc2(x.note || (x.code ? "" : "لسه مفيش تفاصيل للقطعة دي"))}</div>`}
+  ${(it.sizes || []).map((s3) => `<div class="row"><div class="grow">${szH(s3)}${szPr(it, s3)}${s3.cq ? `<div class="sub">${s3.cq.map((e) => esc2(e.c) + " " + e.q).join(" • ")}</div>` : ""}</div><span class="q" style="min-width:64px;white-space:nowrap">${s3.q} <small style="font-weight:400">قطعة</small></span></div>`).join("")}` : `${x.code ? kcRow(x) : ""}<div class="sub" style="margin:10px 0">${esc2(x.note || (x.code ? "" : "لسه مفيش تفاصيل للقطعة دي"))}</div>`}
   <div style="display:flex;gap:8px;margin-top:14px"><button class="btn grow" id="sm">نقل للمعرض</button><button class="btn g grow" id="se">${it ? "تعديل التفاصيل" : "إضافة التفاصيل"}</button></div>
   <div style="display:flex;gap:8px;margin-top:10px"><button class="btn g grow" id="sx">إغلاق</button><button class="btn r" id="sd">حذف</button></div>`);
   initGal();
@@ -6088,8 +6290,8 @@ function renderSales() {
   const d0 = /* @__PURE__ */ new Date();
   d0.setHours(0, 0, 0, 0);
   const [from, to] = rng(), inR = (ts) => ts >= from && ts < to;
-  const l = sales.filter((s) => inR(s.ts) || s.ret && inR(s.ret)), S = l.filter((s) => inR(s.ts)), K = S.filter((s) => !s.ret), RT = sales.filter((s) => s.ret && inR(s.ret));
-  const sum = S.reduce((a, s) => a + s.price, 0), rtn = sales.filter((s) => s.ret && inR(s.ret)).reduce((a, s) => a + (+s.refund || 0), 0), disc = K.reduce((a, s) => a + s.list - s.price, 0);
+  const l = sales.filter((s3) => inR(s3.ts) || s3.ret && inR(s3.ret)), S = l.filter((s3) => inR(s3.ts)), K = S.filter((s3) => !s3.ret), RT = sales.filter((s3) => s3.ret && inR(s3.ret));
+  const sum = S.reduce((a, s3) => a + s3.price, 0), rtn = sales.filter((s3) => s3.ret && inR(s3.ret)).reduce((a, s3) => a + (+s3.refund || 0), 0), disc = K.reduce((a, s3) => a + s3.list - s3.price, 0);
   if (ROLE === "staff" && sview !== "o") sview = "o";
   const PF = profitOf(S);
   if (sview === "n" && (stab === "s" || stab === "r" || stab === "d")) stab = "e";
@@ -6097,7 +6299,7 @@ function renderSales() {
   const SV = sview, STB = { s: `<button class="chip ${stab === "s" ? "on" : ""}" data-st="s">المبيعات (${new Set(K.map(okey)).size})</button>`, r: `<button class="chip ${stab === "r" ? "on" : ""}" data-st="r">المرتجعات (${new Set(RT.map(okey)).size})</button>`, e: `<button class="chip ${stab === "e" ? "on" : ""}" data-st="e">المصاريف (${expenses.filter((e) => inR(e.ts)).length})</button>`, d: `<button class="chip ${stab === "d" ? "on" : ""}" data-st="d">سجل الأيام (${days.filter((d) => d.close).length})</button>` };
   const R = [["today", "النهارده"], ["week", "الأسبوع ده"], ["month", "الشهر ده"], ["year", "السنة دي"], ["all", "الكل"]];
   const sc0 = $("#dayc") ? $("#dayc").scrollLeft : null;
-  $("#view").innerHTML = `<div class="chips" style="padding-top:0">${R.map((r) => `<button class="chip ${range === r[0] ? "on" : ""}" data-r="${r[0]}">${r[1]}</button>`).join("")}</div>
+  $("#view").innerHTML = `<div class="chips" style="padding-top:0">${R.map((r3) => `<button class="chip ${range === r3[0] ? "on" : ""}" data-r="${r3[0]}">${r3[1]}</button>`).join("")}</div>
   <div id="wk" data-wr="${range}">${range === "week" || range === "month" || range === "year" ? dayChips() : ""}</div><div style="display:flex;gap:8px;margin:0 0 10px">${[["n", "الحسابات"], ["o", "الأوردات (" + new Set(K.map(okey)).size + ")"], ["p", "الربح"]].filter((v) => ROLE !== "staff" || v[0] === "o").map((v) => `<button class="chip ${SV === v[0] ? "on" : ""}" data-sv="${v[0]}" style="flex:1 1 0;justify-content:center;text-align:center;font-size:16px;padding:11px 8px">${v[1]}</button>`).join("")}</div>
   ${SV === "p" ? profTab(S, inR, PF) + '<div id="slist">' + (PROFIT_ON ? "" : '<div class="empty">الربح لسه متفعلش</div>') + "</div>" : SV === "n" ? `<div class="sum"><div class="sc bl">إجمالي المبيعات<b id="v1">${N2(sum)} ج</b><span class="dis" style="display:block;font-size:12px;margin-top:2px">خصم <span id="v5">${N2(disc)}</span></span></div><div class="sc ro">إجمالي المرتجعات<b id="v2">${N2(rtn)} ج</b></div>
   <div class="sc ne big"><span class="tt">إجمالي الفلوس بعد المرتجعات</span><b id="v3">${N2(sum - rtn)} ج</b><div class="cw"><div class="r"><span>كاش</span><b id="v8" class="k">${N2(payTot(S, RT).cash)}</b></div><div class="r"><span>محافظ</span><b id="v9" class="m">${N2(payTot(S, RT).wallet)}</b></div></div></div>
@@ -6133,8 +6335,8 @@ function renderSales() {
     upd();
   });
   if ($("#rpc")) $("#rpc").onclick = () => {
-    const [f, t] = rng();
-    copyTxt(repText(f, t, repLabel(f, t)), $("#rpt"));
+    const [f, t3] = rng();
+    copyTxt(repText(f, t3, repLabel(f, t3)), $("#rpt"));
   };
   if ($("#rpx")) $("#rpx").onclick = openReports;
   document.querySelectorAll("[data-sv]").forEach((b) => b.onclick = () => {
@@ -6179,26 +6381,26 @@ function fixList() {
   const [from, to] = rng(), inR = (ts) => ts >= from && ts < to, l = expenses.filter((e) => inR(e.ts) && FIXC.includes(e.cat));
   $("#slist").innerHTML = '<div class="sub" style="margin:0 2px 8px">الإيجار والمرتبات والفواتير بتتسجل مرة في الشهر، اختار نوعها من القايمة وبتتخصم من الربح.</div><button class="btn" id="ae" style="width:100%;margin-bottom:10px">+ إضافة مصروف ثابت</button>' + (l.length ? l.map((e) => `<div class="sale" data-ex="${esc2(e.id)}" style="cursor:pointer"><div class="grow"><div class="nm">${esc2(e.title || e.cat)}${e.title ? ` <span class="mut" style="font-weight:400;font-size:12px">• ${esc2(e.cat)}</span>` : ""}</div><div class="sub">${dy(e.ts)}${e.note ? " • " + esc2(e.note) : ""}</div></div><b class="xp">−${N2(e.amount)} ج</b></div>`).join("") : '<div class="empty">مفيش مصاريف ثابتة في الفترة دي</div>');
   $("#ae").onclick = () => expSheet();
-  document.querySelectorAll("[data-ex]").forEach((r) => r.onclick = () => expSheet(expenses.find((e) => e.id === r.dataset.ex)));
+  document.querySelectorAll("[data-ex]").forEach((r3) => r3.onclick = () => expSheet(expenses.find((e) => e.id === r3.dataset.ex)));
 }
-var costOf = (s) => {
-  if (s.cost != null && s.cost !== "" && !isNaN(+s.cost)) return +s.cost;
-  const it = items.find((x) => x.id === s.itemId);
+var costOf = (s3) => {
+  if (s3.cost != null && s3.cost !== "" && !isNaN(+s3.cost)) return +s3.cost;
+  const it = items.find((x) => x.id === s3.itemId);
   return it && it.cost != null && it.cost !== "" && !isNaN(+it.cost) ? +it.cost : null;
 };
 function profitOf(S) {
   let p = 0, b = 0, m = 0;
-  S.forEach((s) => {
-    const c = costOf(s);
+  S.forEach((s3) => {
+    const c = costOf(s3);
     if (c == null) {
-      if (!s.ret) m++;
+      if (!s3.ret) m++;
       return;
     }
-    if (s.ret) {
-      p += s.price - (+s.refund || 0);
+    if (s3.ret) {
+      p += s3.price - (+s3.refund || 0);
     } else {
-      p += s.price - c;
-      b += s.price;
+      p += s3.price - c;
+      b += s3.price;
     }
   });
   return { p, b, m };
@@ -6210,11 +6412,11 @@ var toLocal = (ts) => {
   return d.toISOString().slice(0, 16);
 };
 function expList() {
-  const [from, to] = rng(), inR = (ts) => ts >= from && ts < to, t = norm(sq2);
-  const l = expenses.filter((e) => inR(e.ts) && (!t || norm([e.title, e.cat, e.note, e.amount].join(" ")).includes(t)));
-  $("#slist").innerHTML = '<div style="display:flex;justify-content:flex-end;margin:0 0 10px"><button class="btn" id="ae" style="font-size:13px;padding:7px 14px">+ إضافة مصروف</button></div>' + (l.length ? l.map((e) => `<div class="sale" data-ex="${esc2(e.id)}" style="cursor:pointer"><div class="grow"><div class="nm">${esc2(e.title || e.cat || "مصروف")}${e.cat && e.title ? ` <span class="mut" style="font-weight:400;font-size:12px">• ${esc2(e.cat)}</span>` : ""}</div><div class="sub">${dy(e.ts)}${e.note ? " • " + esc2(e.note) : ""}</div></div><b class="xp">−${N2(e.amount)} ج</b></div>`).join("") : `<div class="empty">${t ? "مفيش نتائج" : "مفيش مصاريف في الفترة دي"}</div>`);
+  const [from, to] = rng(), inR = (ts) => ts >= from && ts < to, t3 = norm(sq2);
+  const l = expenses.filter((e) => inR(e.ts) && (!t3 || norm([e.title, e.cat, e.note, e.amount].join(" ")).includes(t3)));
+  $("#slist").innerHTML = '<div style="display:flex;justify-content:flex-end;margin:0 0 10px"><button class="btn" id="ae" style="font-size:13px;padding:7px 14px">+ إضافة مصروف</button></div>' + (l.length ? l.map((e) => `<div class="sale" data-ex="${esc2(e.id)}" style="cursor:pointer"><div class="grow"><div class="nm">${esc2(e.title || e.cat || "مصروف")}${e.cat && e.title ? ` <span class="mut" style="font-weight:400;font-size:12px">• ${esc2(e.cat)}</span>` : ""}</div><div class="sub">${dy(e.ts)}${e.note ? " • " + esc2(e.note) : ""}</div></div><b class="xp">−${N2(e.amount)} ج</b></div>`).join("") : `<div class="empty">${t3 ? "مفيش نتائج" : "مفيش مصاريف في الفترة دي"}</div>`);
   $("#ae").onclick = () => expSheet();
-  document.querySelectorAll("[data-ex]").forEach((r) => r.onclick = () => expSheet(expenses.find((e) => e.id === r.dataset.ex)));
+  document.querySelectorAll("[data-ex]").forEach((r3) => r3.onclick = () => expSheet(expenses.find((e) => e.id === r3.dataset.ex)));
 }
 function expSheet(e) {
   const isE = !!e;
@@ -6265,8 +6467,8 @@ function upd() {
   }
   const hasN = !!$("#v1");
   const [from, to] = rng(), inR = (ts) => ts >= from && ts < to;
-  const S = sales.filter((s) => inR(s.ts)), K = S.filter((s) => !s.ret), RT = sales.filter((s) => s.ret && inR(s.ret));
-  const sum = S.reduce((a, s) => a + s.price, 0), rtn = RT.reduce((a, s) => a + (+s.refund || 0), 0), disc = K.reduce((a, s) => a + s.list - s.price, 0);
+  const S = sales.filter((s3) => inR(s3.ts)), K = S.filter((s3) => !s3.ret), RT = sales.filter((s3) => s3.ret && inR(s3.ret));
+  const sum = S.reduce((a, s3) => a + s3.price, 0), rtn = RT.reduce((a, s3) => a + (+s3.refund || 0), 0), disc = K.reduce((a, s3) => a + s3.list - s3.price, 0);
   document.querySelectorAll("[data-r]").forEach((b) => b.classList.toggle("on", range === b.dataset.r));
   document.querySelectorAll("[data-st]").forEach((b) => b.classList.toggle("on", stab === b.dataset.st));
   const wk = $("#wk");
@@ -6319,10 +6521,10 @@ function upd() {
   sl.classList.add("sw");
 }
 function monthWeeks(y0, m0) {
-  const n = /* @__PURE__ */ new Date(), y = y0 ?? n.getFullYear(), m = m0 ?? n.getMonth(), ld = new Date(y, m + 1, 0).getDate(), st = [1];
+  const n2 = /* @__PURE__ */ new Date(), y = y0 ?? n2.getFullYear(), m = m0 ?? n2.getMonth(), ld = new Date(y, m + 1, 0).getDate(), st = [1];
   for (let d = 8; d <= ld; d += 7) st.push(d);
   const k = st.length;
-  return st.slice(0, k).map((a, i) => [a, i < k - 1 ? st[i + 1] - 1 : ld]);
+  return st.slice(0, k).map((a, i3) => [a, i3 < k - 1 ? st[i3 + 1] - 1 : ld]);
 }
 function rng() {
   const d = /* @__PURE__ */ new Date();
@@ -6365,25 +6567,25 @@ function rng() {
 var ywk = -1;
 function ywRow() {
   const W = monthWeeks((/* @__PURE__ */ new Date()).getFullYear(), wday);
-  return `<div class="chips" id="ywk" style="padding-top:0"><button class="chip ${ywk < 0 ? "on" : ""}" data-yw="-1">الشهر كله</button>${W.map((w, i) => `<button class="chip ${ywk === i ? "on" : ""}" data-yw="${i}">${i < 4 ? "أسبوع " + (i + 1) + " • " + w[0] + "-" + w[1] : Array.from({ length: w[1] - w[0] + 1 }, (_, k) => w[0] + k).join(" . ")}</button>`).join("")}</div>`;
+  return `<div class="chips" id="ywk" style="padding-top:0"><button class="chip ${ywk < 0 ? "on" : ""}" data-yw="-1">الشهر كله</button>${W.map((w, i3) => `<button class="chip ${ywk === i3 ? "on" : ""}" data-yw="${i3}">${i3 < 4 ? "أسبوع " + (i3 + 1) + " • " + w[0] + "-" + w[1] : Array.from({ length: w[1] - w[0] + 1 }, (_, k) => w[0] + k).join(" . ")}</button>`).join("")}</div>`;
 }
 function dayChips() {
   if (range === "year") {
     const MN = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"], cm = (/* @__PURE__ */ new Date()).getMonth();
-    return `<div class="chips" id="dayc" style="padding-top:0"><button class="chip ${wday < 0 ? "on" : ""}" data-wd="-1">السنة كلها</button>${MN.slice(0, cm + 1).map((n, i) => `<button class="chip ${wday === i ? "on" : ""}" data-wd="${i}">${n}</button>`).join("")}</div>${wday >= 0 ? ywRow() : ""}`;
+    return `<div class="chips" id="dayc" style="padding-top:0"><button class="chip ${wday < 0 ? "on" : ""}" data-wd="-1">السنة كلها</button>${MN.slice(0, cm + 1).map((n2, i3) => `<button class="chip ${wday === i3 ? "on" : ""}" data-wd="${i3}">${n2}</button>`).join("")}</div>${wday >= 0 ? ywRow() : ""}`;
   }
   if (range === "month") {
     const W = monthWeeks();
-    return `<div class="chips" id="dayc" style="padding-top:0"><button class="chip ${wday < 0 ? "on" : ""}" data-wd="-1">الشهر كله</button>${W.map((w, i) => `<button class="chip ${wday === i ? "on" : ""}" data-wd="${i}">${i < 4 ? "أسبوع " + (i + 1) + " • " + w[0] + "-" + w[1] : Array.from({ length: w[1] - w[0] + 1 }, (_, k) => w[0] + k).join(" . ")}</button>`).join("")}</div>`;
+    return `<div class="chips" id="dayc" style="padding-top:0"><button class="chip ${wday < 0 ? "on" : ""}" data-wd="-1">الشهر كله</button>${W.map((w, i3) => `<button class="chip ${wday === i3 ? "on" : ""}" data-wd="${i3}">${i3 < 4 ? "أسبوع " + (i3 + 1) + " • " + w[0] + "-" + w[1] : Array.from({ length: w[1] - w[0] + 1 }, (_, k) => w[0] + k).join(" . ")}</button>`).join("")}</div>`;
   }
   const d = /* @__PURE__ */ new Date();
   d.setHours(0, 0, 0, 0);
   d.setDate(d.getDate() - (d.getDay() + 1) % 7);
   const nm = ["السبت", "الأحد", "الإثنين", "التلات", "الأربع", "الخميس", "الجمعة"];
-  return `<div class="chips" id="dayc" style="padding-top:0"><button class="chip ${wday < 0 ? "on" : ""}" data-wd="-1">الأسبوع كله</button>${nm.map((n, i) => {
+  return `<div class="chips" id="dayc" style="padding-top:0"><button class="chip ${wday < 0 ? "on" : ""}" data-wd="-1">الأسبوع كله</button>${nm.map((n2, i3) => {
     const x = new Date(d);
-    x.setDate(x.getDate() + i);
-    return `<button class="chip ${wday === i ? "on" : ""}" data-wd="${i}">${n} ${x.getDate()}/${x.getMonth() + 1}</button>`;
+    x.setDate(x.getDate() + i3);
+    return `<button class="chip ${wday === i3 ? "on" : ""}" data-wd="${i3}">${n2} ${x.getDate()}/${x.getMonth() + 1}</button>`;
   }).join("")}</div>`;
 }
 var eod = (ts) => {
@@ -6399,8 +6601,8 @@ async function autoClose() {
   autoClose.b = true;
   try {
     for (const d of ex) {
-      const tc = eod(d.open), s = daySum(d.open, tc);
-      await db.collection("days").doc(d.id).update({ close: tc, closeCash: null, auto: true, sum: s.sum, rtn: s.rtn, net: s.net, orders: s.orders, pieces: s.pieces, disc: s.disc, cash: s.cash, wallet: s.wallet });
+      const tc = eod(d.open), s3 = daySum(d.open, tc);
+      await db.collection("days").doc(d.id).update({ close: tc, closeCash: null, auto: true, sum: s3.sum, rtn: s3.rtn, net: s3.net, orders: s3.orders, pieces: s3.pieces, disc: s3.disc, cash: s3.cash, wallet: s3.wallet });
     }
   } catch (e) {
   }
@@ -6418,9 +6620,9 @@ function dayKey(ts) {
   return e.getTime();
 }
 function daySum(from, to) {
-  const inR = (t) => t >= from && t <= to, S = sales.filter((s) => inR(s.ts)), K = S.filter((s) => !s.ret), RT = sales.filter((s) => s.ret && inR(s.ret));
-  const sum = S.reduce((a, s) => a + s.price, 0), rtn = RT.reduce((a, s) => a + (+s.refund || 0), 0);
-  return { orders: new Set(S.map(okey)).size, pieces: K.length, sum, rtn, net: sum - rtn, disc: K.reduce((a, s) => a + s.list - s.price, 0), ...PROFIT_ON ? { profit: profitOf(S).p } : {}, ...payTot(S, RT) };
+  const inR = (t3) => t3 >= from && t3 <= to, S = sales.filter((s3) => inR(s3.ts)), K = S.filter((s3) => !s3.ret), RT = sales.filter((s3) => s3.ret && inR(s3.ret));
+  const sum = S.reduce((a, s3) => a + s3.price, 0), rtn = RT.reduce((a, s3) => a + (+s3.refund || 0), 0);
+  return { orders: new Set(S.map(okey)).size, pieces: K.length, sum, rtn, net: sum - rtn, disc: K.reduce((a, s3) => a + s3.list - s3.price, 0), ...PROFIT_ON ? { profit: profitOf(S).p } : {}, ...payTot(S, RT) };
 }
 function dayBar() {
   const d = openDay();
@@ -6449,10 +6651,10 @@ var fd = (ts) => {
   const x = new Date(ts);
   return x.getDate() + "/" + (x.getMonth() + 1) + "/" + x.getFullYear();
 };
-var repLabel = (f, t) => range === "all" ? "كل الفترات" : range === "today" ? "النهارده " + fd(f) : t === Infinity ? "من " + fd(f) + " لحد دلوقتي" : t - f <= 9e7 ? fd(f) : "من " + fd(f) + " إلى " + fd(t - 1);
+var repLabel = (f, t3) => range === "all" ? "كل الفترات" : range === "today" ? "النهارده " + fd(f) : t3 === Infinity ? "من " + fd(f) + " لحد دلوقتي" : t3 - f <= 9e7 ? fd(f) : "من " + fd(f) + " إلى " + fd(t3 - 1);
 function repText(from, to, label, dr) {
-  const inR = (t) => t >= from && t <= to, S = sales.filter((s) => inR(s.ts)), K = S.filter((s) => !s.ret), RT = sales.filter((s) => s.ret && inR(s.ret));
-  const sum = S.reduce((a, s) => a + s.price, 0), rtn = RT.reduce((a, s) => a + (+s.refund || 0), 0), disc = K.reduce((a, s) => a + s.list - s.price, 0), pt = payTot(S, RT), ex = expenses.filter((e) => inR(e.ts)).reduce((a, e) => a + (+e.amount || 0), 0), P = profitOf(S);
+  const inR = (t3) => t3 >= from && t3 <= to, S = sales.filter((s3) => inR(s3.ts)), K = S.filter((s3) => !s3.ret), RT = sales.filter((s3) => s3.ret && inR(s3.ret));
+  const sum = S.reduce((a, s3) => a + s3.price, 0), rtn = RT.reduce((a, s3) => a + (+s3.refund || 0), 0), disc = K.reduce((a, s3) => a + s3.list - s3.price, 0), pt = payTot(S, RT), ex = expenses.filter((e) => inR(e.ts)).reduce((a, e) => a + (+e.amount || 0), 0), P = profitOf(S);
   const L = ["تقرير جرد المحل", label, "", "الأوردرات: " + new Set(K.map(okey)).size, "القطع: " + K.length, "إجمالي المبيعات: " + N2(sum) + " ج"];
   if (rtn) L.push("المرتجعات: " + N2(rtn) + " ج");
   L.push("الصافي بعد المرتجعات: " + N2(sum - rtn) + " ج", "كاش: " + N2(pt.cash) + " ج");
@@ -6466,10 +6668,10 @@ function repText(from, to, label, dr) {
   if (dr && dr.act != null) L.push("", "المتوقع في الدرج (كاش): " + N2(dr.exp) + " ج", "الفعلي في الدرج: " + N2(dr.act) + " ج", "الفرق: " + N2(dr.act - dr.exp) + " ج");
   return L.join("\n");
 }
-async function copyTxt(t, host) {
+async function copyTxt(t3, host) {
   let ok = false;
   try {
-    await navigator.clipboard.writeText(t);
+    await navigator.clipboard.writeText(t3);
     ok = true;
   } catch (e) {
   }
@@ -6481,16 +6683,16 @@ async function copyTxt(t, host) {
   if (!host) return toast("النسخ مش متاح هنا");
   host.innerHTML = '<div class="sub" style="margin:8px 0 4px">انسخ النص من هنا:</div><textarea readonly style="width:100%;height:220px;direction:rtl;font-size:14px;line-height:1.7"></textarea>';
   const ta = host.querySelector("textarea");
-  ta.value = t;
+  ta.value = t3;
   ta.focus();
   ta.select();
 }
 function dayEnd() {
   const d = openDay();
   if (!d) return;
-  const t = daySum(d.open, Date.now()), exp = (d.openCash || 0) + t.cash;
+  const t3 = daySum(d.open, Date.now()), exp = (d.openCash || 0) + t3.cash;
   sheet(`<div class="nm" style="font-size:17px">نهاية اليوم</div><div class="sub">من ${dy(d.open)} لحد دلوقتي</div>
-  <div class="sum" style="margin-top:10px"><div class="sc">عدد الأوردرات<b>${t.orders}</b></div><div class="sc">عدد القطع<b>${t.pieces}</b></div><div class="sc">إجمالي المبيعات<b>${N2(t.sum)} ج</b></div><div class="sc">المرتجعات<b style="color:var(--red)">${N2(t.rtn)} ج</b></div><div class="sc big">الصافي<b>${N2(t.net)} ج</b></div>${PROFIT_ON ? `<div class="sc">ربح البضاعة (بيع − شراء)<b>${N2(t.profit || 0)} ج</b></div>` : ""}<div class="sc">كاش<b>${N2(t.cash)} ج</b></div><div class="sc">محافظ إلكترونية<b>${N2(t.wallet)} ج</b></div><div class="sc">الخصم<b class="dis" style="font-size:20px">${N2(t.disc)} ج</b></div><div class="sc">رصيد البداية<b>${N2(d.openCash || 0)} ج</b></div></div>
+  <div class="sum" style="margin-top:10px"><div class="sc">عدد الأوردرات<b>${t3.orders}</b></div><div class="sc">عدد القطع<b>${t3.pieces}</b></div><div class="sc">إجمالي المبيعات<b>${N2(t3.sum)} ج</b></div><div class="sc">المرتجعات<b style="color:var(--red)">${N2(t3.rtn)} ج</b></div><div class="sc big">الصافي<b>${N2(t3.net)} ج</b></div>${PROFIT_ON ? `<div class="sc">ربح البضاعة (بيع − شراء)<b>${N2(t3.profit || 0)} ج</b></div>` : ""}<div class="sc">كاش<b>${N2(t3.cash)} ج</b></div><div class="sc">محافظ إلكترونية<b>${N2(t3.wallet)} ج</b></div><div class="sc">الخصم<b class="dis" style="font-size:20px">${N2(t3.disc)} ج</b></div><div class="sc">رصيد البداية<b>${N2(d.openCash || 0)} ج</b></div></div>
   <div class="sub" style="margin-top:8px">المتوقع في الدرج (كاش فقط): <b>${N2(exp)} ج</b></div>
   <label>الموجود فعليا في الدرج</label><input id="cc" type="number" inputmode="decimal"><div id="cd" style="margin-top:6px;font-weight:700"></div>
   <button class="btn g" id="cr" style="margin-top:14px;width:100%">نسخ تقرير اليوم</button><div id="crt"></div>
@@ -6506,26 +6708,26 @@ function dayEnd() {
   $("#ce").onclick = () => {
     const v = $("#cc").value;
     ask("تقفل اليوم؟ هيتحفظ ملخصه في سجل الأيام.", "أيوه، اقفله", async () => {
-      const tc = Date.now(), s = daySum(d.open, tc);
-      await db.collection("days").doc(d.id).update({ close: tc, closeCash: v === "" ? null : +v, sum: s.sum, rtn: s.rtn, net: s.net, orders: s.orders, pieces: s.pieces, disc: s.disc, cash: s.cash, wallet: s.wallet });
+      const tc = Date.now(), s3 = daySum(d.open, tc);
+      await db.collection("days").doc(d.id).update({ close: tc, closeCash: v === "" ? null : +v, sum: s3.sum, rtn: s3.rtn, net: s3.net, orders: s3.orders, pieces: s3.pieces, disc: s3.disc, cash: s3.cash, wallet: s3.wallet });
       toast("اتقفل اليوم");
     });
   };
 }
 function dRange(d) {
-  const f = (t) => new Date(t).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }), g = (t) => {
-    const x = new Date(t);
+  const f = (t3) => new Date(t3).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }), g = (t3) => {
+    const x = new Date(t3);
     return x.getDate() + "/" + (x.getMonth() + 1);
-  }, o = new Date(d.open);
-  let r = g(d.open) + " • " + f(d.open) + " ← ";
-  if (!d.close) return r + "مفتوح";
-  return r + (g(d.close) === g(d.open) ? "" : g(d.close) + " • ") + f(d.close);
+  }, o2 = new Date(d.open);
+  let r3 = g(d.open) + " • " + f(d.open) + " ← ";
+  if (!d.close) return r3 + "مفتوح";
+  return r3 + (g(d.close) === g(d.open) ? "" : g(d.close) + " • ") + f(d.close);
 }
 function dayBody(d) {
   return `${d.close ? `<div class="sub">${d.orders} أوردر • ${d.pieces} قطعة • مبيعات ${N2(d.sum)} • مرتجع ${N2(d.rtn)}</div><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div class="pr">الصافي ${N2(d.net)} ج</div>${PROFIT_ON && d.profit != null ? `<div class="sub">ربح البضاعة ${N2(d.profit)} ج</div>` : ""}${d.auto ? '<span class="mut" style="font-size:12px">قفل تلقائي</span>' : ""}</div>${d.wallet ? `<div class="sub">كاش ${N2(d.cash)} ج • محافظ ${N2(d.wallet)} ج</div>` : ""}${d.closeCash != null ? `<div class="sub">الفعلي في الدرج ${N2(d.closeCash)} • الفرق ${N2(d.closeCash - ((d.openCash || 0) + d.net))} ج</div>` : ""}` : '<div class="sub">اليوم لسه مفتوح</div>'}`;
 }
 var DG = [];
-var ordW = (i) => "الوردية " + (["الأولى", "التانية", "التالتة", "الرابعة", "الخامسة", "السادسة"][i] || i + 1);
+var ordW = (i3) => "الوردية " + (["الأولى", "التانية", "التالتة", "الرابعة", "الخامسة", "السادسة"][i3] || i3 + 1);
 function dayLog() {
   if (!days.length) return '<div class="empty">مفيش أيام مسجلة لسه</div>';
   const g = /* @__PURE__ */ new Map();
@@ -6535,35 +6737,35 @@ function dayLog() {
     g.get(k).push(d);
   });
   DG = [...g.values()].map((a) => a.sort((x, y) => x.open - y.open)).sort((a, b) => b[b.length - 1].open - a[a.length - 1].open);
-  return DG.map((a, i) => {
+  return DG.map((a, i3) => {
     if (a.length === 1) return `<div class="sale" style="display:block"><div class="nm" style="font-size:15px">${dRange(a[0])}</div>${dayBody(a[0])}</div>`;
-    const c = a.filter((d) => d.close), T = (k) => c.reduce((s, d) => s + (+d[k] || 0), 0), o = a.some((d) => !d.close), dt = new Date(a[0].open);
-    return `<div class="sale" data-dg="${i}" style="display:block;cursor:pointer"><div class="nm" style="font-size:15px;display:flex;justify-content:space-between;gap:8px"><span>${dt.getDate()}/${dt.getMonth() + 1}</span><span style="color:var(--ac)">${a.length} وردية</span></div><div class="sub">${T("orders")} أوردر • ${T("pieces")} قطعة • مبيعات ${N2(T("sum"))} • مرتجع ${N2(T("rtn"))}</div><div class="pr">الصافي ${N2(T("net"))} ج</div>${o ? '<div class="sub">فيه وردية مفتوحة</div>' : ""}</div>`;
+    const c = a.filter((d) => d.close), T = (k) => c.reduce((s3, d) => s3 + (+d[k] || 0), 0), o2 = a.some((d) => !d.close), dt = new Date(a[0].open);
+    return `<div class="sale" data-dg="${i3}" style="display:block;cursor:pointer"><div class="nm" style="font-size:15px;display:flex;justify-content:space-between;gap:8px"><span>${dt.getDate()}/${dt.getMonth() + 1}</span><span style="color:var(--ac)">${a.length} وردية</span></div><div class="sub">${T("orders")} أوردر • ${T("pieces")} قطعة • مبيعات ${N2(T("sum"))} • مرتجع ${N2(T("rtn"))}</div><div class="pr">الصافي ${N2(T("net"))} ج</div>${o2 ? '<div class="sub">فيه وردية مفتوحة</div>' : ""}</div>`;
   }).join("");
 }
-function dayShifts(i) {
-  const a = DG[i];
+function dayShifts(i3) {
+  const a = DG[i3];
   if (!a) return;
   const dt = new Date(a[0].open);
   sheet(`<div class="nm" style="font-size:17px">يوم ${dt.getDate()}/${dt.getMonth() + 1} • ${a.length} وردية</div>${a.map((d, k) => `<div style="padding:12px 0;border-bottom:1px solid var(--bd)"><div class="nm" style="font-size:15px;color:var(--ac)">${ordW(k)}</div><div class="nm" style="font-size:15px;margin-top:2px">${dRange(d)}</div>${dayBody(d)}</div>`).join("")}`, daysSheet);
 }
 var NUMS = /* @__PURE__ */ new Map();
-function okey(s) {
-  if (s.oid) return s.oid;
-  const e = new Date(s.ts);
+function okey(s3) {
+  if (s3.oid) return s3.oid;
+  const e = new Date(s3.ts);
   e.setHours(0, 0, 0, 0);
-  return [s.itemId, s.color, s.size, s.list, s.price, e.getTime()].join("|");
+  return [s3.itemId, s3.color, s3.size, s3.list, s3.price, e.getTime()].join("|");
 }
 function buildNums() {
-  const m = /* @__PURE__ */ new Map(), cnt = {}, m2 = /* @__PURE__ */ new Map(), [f, t] = rng();
+  const m = /* @__PURE__ */ new Map(), cnt = {}, m2 = /* @__PURE__ */ new Map(), [f, t3] = rng();
   let c = 0;
-  [...sales].sort((a, b) => a.ts - b.ts).forEach((s) => {
-    const k = okey(s);
+  [...sales].sort((a, b) => a.ts - b.ts).forEach((s3) => {
+    const k = okey(s3);
     if (m.has(k) || m2.has(k)) return;
-    const dk = dayKey(s.ts);
+    const dk = dayKey(s3.ts);
     cnt[dk] = (cnt[dk] || 0) + 1;
     m2.set(k, cnt[dk]);
-    if (s.ts >= f && s.ts <= t) m.set(k, ++c);
+    if (s3.ts >= f && s3.ts <= t3) m.set(k, ++c);
   });
   m2.forEach((v, k) => {
     if (!m.has(k)) m.set(k, v);
@@ -6576,23 +6778,23 @@ function saleDetail(key) {
   const lines = /* @__PURE__ */ new Map();
   mem.forEach((x) => {
     const k = [x.name, x.color, x.size, x.ret ? 1 : 0].join("|");
-    let o = lines.get(k);
-    if (!o) {
-      o = { ...x, n: 0, tp: 0, tl: 0, tr: 0 };
-      lines.set(k, o);
+    let o2 = lines.get(k);
+    if (!o2) {
+      o2 = { ...x, n: 0, tp: 0, tl: 0, tr: 0 };
+      lines.set(k, o2);
     }
-    o.n++;
-    o.tp += x.price;
-    o.tl += x.list;
-    o.tr += +x.refund || 0;
+    o2.n++;
+    o2.tp += x.price;
+    o2.tl += x.list;
+    o2.tr += +x.refund || 0;
   });
   const sum = mem.reduce((a, x) => a + x.price, 0), orig = mem.reduce((a, x) => a + x.list, 0), rt = mem.filter((x) => x.ret), rv = rt.reduce((a, x) => a + (+x.refund || 0), 0);
   sheet(`<div class="nm" style="font-size:17px">تفاصيل الأوردر ${NUMS.get(key) || buildNums().get(key) || ""}</div><div class="sub">${dy(mem[0].ts)}</div>
-  <div style="margin-top:6px">${[["طريقة الدفع", payLbl(mem)], mem[0].cname && ["اسم العميل", mem[0].cname], mem[0].cphone && ["رقم العميل", mem[0].cphone]].filter(Boolean).map((r) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:4px 0;font-size:14px"><span class="mut">${r[0]}</span><b>${esc2(r[1])}</b></div>`).join("")}</div>
+  <div style="margin-top:6px">${[["طريقة الدفع", payLbl(mem)], mem[0].cname && ["اسم العميل", mem[0].cname], mem[0].cphone && ["رقم العميل", mem[0].cphone]].filter(Boolean).map((r3) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:4px 0;font-size:14px"><span class="mut">${r3[0]}</span><b>${esc2(r3[1])}</b></div>`).join("")}</div>
   ${[...lines.values()].map((x) => {
     const kv = (a, b) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:14px"><span class="mut">${a}</span><b>${esc2(b)}</b></div>`;
     return `<div style="padding:12px 0;border-bottom:1px solid var(--bd)"><div class="nm" style="font-size:17px;margin-bottom:4px">${esc2(x.name)}</div>
-    ${kv("العدد", x.n + " " + (x.n === 1 ? "قطعة" : x.n <= 10 ? "قطع" : "قطعة"))}${szRows(x.st, x.size).map((r) => kv(r[0], r[1])).join("")}${x.color ? kv("اللون", x.color) : ""}${x.code ? kv("الكود", x.code) : ""}${lines.size > 1 ? kv("السعر", x.n > 1 ? N2(x.tp / x.n) + " ج × " + x.n + " = " + N2(x.tp) + " ج" : N2(x.tp) + " ج") + (x.tl > x.tp ? kv("الخصم", N2(x.tl - x.tp) + " ج") : "") : ""}
+    ${kv("العدد", x.n + " " + (x.n === 1 ? "قطعة" : x.n <= 10 ? "قطع" : "قطعة"))}${szRows(x.st, x.size).map((r3) => kv(r3[0], r3[1])).join("")}${x.color ? kv("اللون", x.color) : ""}${x.code ? kv("الكود", x.code) : ""}${lines.size > 1 ? kv("السعر", x.n > 1 ? N2(x.tp / x.n) + " ج × " + x.n + " = " + N2(x.tp) + " ج" : N2(x.tp) + " ج") + (x.tl > x.tp ? kv("الخصم", N2(x.tl - x.tp) + " ج") : "") : ""}
     ${x.ret ? `<div style="color:var(--red);font-size:13px;font-weight:700;margin-top:4px">مرتجع −${N2(x.tr)} ج • ${dy(x.ret)}</div>` : ""}</div>`;
   }).join("")}
   <div class="sum" style="margin-top:12px;grid-template-columns:1fr"><div class="sc" style="padding:4px 14px"><div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0"><span class="mut">عدد القطع</span><b style="font-size:20px">${mem.length}</b></div><div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid var(--bd)"><span style="font-weight:700">إجمالي الدفع</span><b style="font-size:24px;color:var(--ac)">${N2(sum)} ج</b></div>${orig - sum > 0 ? `<div style="display:flex;justify-content:space-between;align-items:center;padding:0 0 9px"><span class="mut" style="font-size:12px">الخصم</span><span class="dis" style="font-size:12px">${N2(orig - sum)} ج</span></div>` : ""}</div></div>${rt.length ? `<div class="sum"><div class="sc">المرتجع (${rt.length} قطعة)<b style="color:var(--red)">${N2(rv)} ج</b></div><div class="sc big" style="grid-column:auto">الصافي<b>${N2(sum - rv)} ج</b></div></div>` : ""}${rt.length ? '<button class="btn g" id="rdb" style="width:100%;margin-top:12px">تفاصيل المرتجع</button>' : ""}`);
@@ -6604,43 +6806,43 @@ function retDetail(key, fromOrder) {
   const lines = /* @__PURE__ */ new Map();
   mem.forEach((x) => {
     const k = [x.name, x.color, x.size].join("|");
-    let o = lines.get(k);
-    if (!o) {
-      o = { ...x, n: 0, tr: 0 };
-      lines.set(k, o);
+    let o2 = lines.get(k);
+    if (!o2) {
+      o2 = { ...x, n: 0, tr: 0 };
+      lines.set(k, o2);
     }
-    o.n++;
-    o.tr += +x.refund || 0;
+    o2.n++;
+    o2.tr += +x.refund || 0;
   });
   const tot2 = mem.length, rv = mem.reduce((a, x) => a + (+x.refund || 0), 0), kv = (a, b) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:14px"><span class="mut">${a}</span><b>${esc2(b)}</b></div>`;
   sheet(`<div class="nm" style="font-size:17px">مرتجع أوردر ${NUMS.get(key) || buildNums().get(key) || ""}</div>
-  ${[...lines.values()].map((x) => `<div style="padding:12px 0;border-bottom:1px solid var(--bd)"><div class="nm" style="font-size:17px;margin-bottom:4px">${esc2(x.name)}</div>${kv("العدد", x.n + " " + (x.n === 1 ? "قطعة" : x.n <= 10 ? "قطع" : "قطعة"))}${szRows(x.st, x.size).map((r) => kv(r[0], r[1])).join("")}${x.color ? kv("اللون", x.color) : ""}${x.code ? kv("الكود", x.code) : ""}${tot2 > 1 ? kv("سعر القطعة", x.n > 1 ? N2(x.tr / x.n) + " ج × " + x.n + " = " + N2(x.tr) + " ج" : N2(x.tr) + " ج") : ""}<div style="color:var(--red);font-size:13px;font-weight:700;margin-top:4px">مرتجع −${N2(x.tr)} ج • ${dy(x.ret)}</div></div>`).join("")}
+  ${[...lines.values()].map((x) => `<div style="padding:12px 0;border-bottom:1px solid var(--bd)"><div class="nm" style="font-size:17px;margin-bottom:4px">${esc2(x.name)}</div>${kv("العدد", x.n + " " + (x.n === 1 ? "قطعة" : x.n <= 10 ? "قطع" : "قطعة"))}${szRows(x.st, x.size).map((r3) => kv(r3[0], r3[1])).join("")}${x.color ? kv("اللون", x.color) : ""}${x.code ? kv("الكود", x.code) : ""}${tot2 > 1 ? kv("سعر القطعة", x.n > 1 ? N2(x.tr / x.n) + " ج × " + x.n + " = " + N2(x.tr) + " ج" : N2(x.tr) + " ج") : ""}<div style="color:var(--red);font-size:13px;font-weight:700;margin-top:4px">مرتجع −${N2(x.tr)} ج • ${dy(x.ret)}</div></div>`).join("")}
   ${tot2 > 1 ? `<div class="sum" style="margin-top:12px"><div class="sc big" style="grid-column:auto">إجمالي المرتجع (${tot2} ${tot2 <= 10 ? "قطع" : "قطعة"})<b style="color:var(--red)">${N2(rv)} ج</b></div></div>` : ""}`, fromOrder ? () => saleDetail(key) : close);
 }
-function szRows(t, sz) {
-  if (t !== "both") return [[t === "age" ? "العمر" : "المقاس", sz]];
+function szRows(t3, sz) {
+  if (t3 !== "both") return [[t3 === "age" ? "العمر" : "المقاس", sz]];
   const q3 = String(sz), k = q3.lastIndexOf(" / ");
   return k < 0 ? [["المقاس والعمر", q3]] : [["المقاس", q3.slice(0, k)], ["العمر", q3.slice(k + 3)]];
 }
-function dy(t) {
-  const d = new Date(t);
+function dy(t3) {
+  const d = new Date(t3);
   return ["الأحد", "الإثنين", "التلات", "الأربع", "الخميس", "الجمعة", "السبت"][d.getDay()] + " " + d.getDate() + "/" + (d.getMonth() + 1) + " • " + d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 }
 var GRP = [];
-function orderRow(g, i) {
-  const u = g.units, n = u.length, names = /* @__PURE__ */ new Map();
+function orderRow(g, i3) {
+  const u = g.units, n2 = u.length, names = /* @__PURE__ */ new Map();
   u.forEach((x) => names.set(x.name, (names.get(x.name) || 0) + 1));
   const title = [...names].map(([k, v]) => "<span>" + esc2(k) + "</span>" + (names.size > 1 ? '<span style="font-weight:400;color:var(--tx);text-align:right">(' + v + ")</span>" : "")).join("");
   const isR = stab === "r", sum = u.reduce((a, x) => a + x.price, 0), orig = u.reduce((a, x) => a + x.list, 0), ref = u.reduce((a, x) => a + (+x.refund || 0), 0), hasRet = !isR && g.all.some((x) => x.ret);
-  const tm = (t) => new Date(t).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  const tm = (t3) => new Date(t3).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
   const codes = [...new Set(u.map((x) => x.code).filter(Boolean))];
   const code = codes.map((c) => '<div class="mut" style="unicode-bidi:isolate;font-size:13px;line-height:1.35">كود ' + esc2(c) + "</div>").join("");
   const wal = u[0].pay === "wallet" ? '<span class="mut" style="font-size:12px">محفظة</span>' : u[0].pay === "split" ? '<span class="mut" style="font-size:12px">مقسّم</span>' : "";
   const price = isR ? `<div style="display:flex;justify-content:space-between;align-items:baseline;width:124px;flex:0 0 124px;white-space:nowrap"><span style="color:var(--red);font-weight:700;font-size:15px">−${N2(ref)} ج</span>${wal}</div>` : `<div style="display:flex;flex-direction:column;align-items:flex-start;text-align:right;width:124px;flex:0 0 124px;line-height:1.25;white-space:nowrap">${orig > sum ? `<span class="mut" style="font-size:11px">${N2(orig)} ج</span><span class="dis" style="font-size:11px">خصم ${N2(orig - sum)}</span>` : ""}<div style="display:flex;justify-content:space-between;align-items:baseline;width:100%"><span class="pr" style="font-size:16px">${N2(sum)} ج</span>${wal}</div></div>`;
-  return `<div class="sale" data-gi="${i}" style="cursor:pointer${editSales ? ";flex-wrap:wrap;row-gap:8px" : ""}"><div class="grow" style="min-width:0"><div class="nm" style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div style="display:flex;gap:16px;min-width:0"><span style="font-weight:900;font-size:21px;line-height:1.15;color:var(--mut);min-width:26px;text-align:center">${NUMS.get(g.key) || ""}</span><div style="min-width:0;display:grid;grid-template-columns:auto auto;column-gap:8px;justify-content:start">${title}</div></div><b class="pr" style="${editSales ? "flex:0 0 auto;" : "width:124px;flex:0 0 124px;"}text-align:right;white-space:nowrap">${n} قطعة</b></div>
+  return `<div class="sale" data-gi="${i3}" style="cursor:pointer${editSales ? ";flex-wrap:wrap;row-gap:8px" : ""}"><div class="grow" style="min-width:0"><div class="nm" style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div style="display:flex;gap:16px;min-width:0"><span style="font-weight:900;font-size:21px;line-height:1.15;color:var(--mut);min-width:26px;text-align:center">${NUMS.get(g.key) || ""}</span><div style="min-width:0;display:grid;grid-template-columns:auto auto;column-gap:8px;justify-content:start">${title}</div></div><b class="pr" style="${editSales ? "flex:0 0 auto;" : "width:124px;flex:0 0 124px;"}text-align:right;white-space:nowrap">${n2} قطعة</b></div>
   <div class="sub" style="margin-top:8px;font-size:15px">${tm(g.all[0].ts)}${isR ? " • اترجعت " + tm(Math.max(...u.map((x) => x.ret))) : ""}${hasRet ? ' • <span style="color:var(--red)">' + (g.all.some((x) => x.exch) ? "فيه استبدال" : "فيه قطع اترجعت") + "</span>" : ""}</div>${range === "all" || range === "month" || range === "year" || range === "week" && wday < 0 ? `<div class="sub" style="font-size:14px;margin-top:2px">${new Date(g.all[0].ts).getDate()}/${new Date(g.all[0].ts).getMonth() + 1}</div>` : ""}
   <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:6px;min-height:62px"><div>${code}</div>${price}</div></div>
-  ${editSales ? isR ? `<div style="align-self:flex-start;flex:none"><button class="btn g" data-er="${i}" style="padding:4px 12px;font-size:12px;border-radius:8px">تعديل مرتجع</button></div>` : `<div style="align-self:flex-start;flex:none;display:flex;flex-direction:column;gap:6px"><button class="btn g" data-rt="${i}" style="padding:4px 12px;font-size:12px;border-radius:8px">مرتجع</button><button class="btn g" data-xc="${i}" style="padding:4px 12px;font-size:12px;border-radius:8px">استبدال</button></div><div style="flex:0 0 100%;border-top:1px dashed var(--bd)"></div><div style="flex:0 0 100%;display:flex;justify-content:flex-end"><button class="btn r" data-u="${i}" style="padding:4px 12px;font-size:12px;border-radius:8px;white-space:nowrap">إلغاء الأوردر</button></div>` : ""}</div>`;
+  ${editSales ? isR ? `<div style="align-self:flex-start;flex:none"><button class="btn g" data-er="${i3}" style="padding:4px 12px;font-size:12px;border-radius:8px">تعديل مرتجع</button></div>` : `<div style="align-self:flex-start;flex:none;display:flex;flex-direction:column;gap:6px"><button class="btn g" data-rt="${i3}" style="padding:4px 12px;font-size:12px;border-radius:8px">مرتجع</button><button class="btn g" data-xc="${i3}" style="padding:4px 12px;font-size:12px;border-radius:8px">استبدال</button></div><div style="flex:0 0 100%;border-top:1px dashed var(--bd)"></div><div style="flex:0 0 100%;display:flex;justify-content:flex-end"><button class="btn r" data-u="${i3}" style="padding:4px 12px;font-size:12px;border-radius:8px;white-space:nowrap">إلغاء الأوردر</button></div>` : ""}</div>`;
 }
 function salesList() {
   NUMS = buildNums();
@@ -6650,7 +6852,7 @@ function salesList() {
   }
   if (stab === "d") {
     $("#slist").innerHTML = dayLog() + (editSales && days.some((d) => d.close) ? '<button class="btn r" id="clrd" style="margin-top:14px;width:100%">مسح سجل الأيام</button>' : "");
-    document.querySelectorAll("[data-dg]").forEach((r) => r.onclick = () => dayShifts(+r.dataset.dg));
+    document.querySelectorAll("[data-dg]").forEach((r3) => r3.onclick = () => dayShifts(+r3.dataset.dg));
     if ($("#clrd")) $("#clrd").onclick = () => ask("تمسح سجل الأيام المقفولة كله؟ مش هينفع ترجعه. (اليوم المفتوح لو فيه مش هيتمسح)", "أيوه، امسح", async () => {
       await Promise.all(days.filter((d) => d.close).map((d) => db.collection("days").doc(d.id).delete()));
       editSales = false;
@@ -6659,30 +6861,30 @@ function salesList() {
     return;
   }
   const [from, to] = rng(), inR = (ts) => ts >= from && ts < to;
-  const t = norm(sq2), m = (s) => norm([s.name, s.color, s.code, s.size, s.price, s.list, s.cname, s.cphone].join(" ")).includes(t);
-  const payOk = (s) => payF === "all" || (payF === "wallet" ? s.pay === "wallet" : payF === "split" ? s.pay === "split" : s.pay !== "wallet" && s.pay !== "split");
-  const l = (stab === "r" ? sales.filter((s) => s.ret && inR(s.ret)) : sales.filter((s) => inR(s.ts) && !s.ret)).filter(payOk);
+  const t3 = norm(sq2), m = (s3) => norm([s3.name, s3.color, s3.code, s3.size, s3.price, s3.list, s3.cname, s3.cphone].join(" ")).includes(t3);
+  const payOk = (s3) => payF === "all" || (payF === "wallet" ? s3.pay === "wallet" : payF === "split" ? s3.pay === "split" : s3.pay !== "wallet" && s3.pay !== "split");
+  const l = (stab === "r" ? sales.filter((s3) => s3.ret && inR(s3.ret)) : sales.filter((s3) => inR(s3.ts) && !s3.ret)).filter(payOk);
   const g = /* @__PURE__ */ new Map(), allBy = /* @__PURE__ */ new Map();
-  sales.forEach((s) => {
-    const k = okey(s);
+  sales.forEach((s3) => {
+    const k = okey(s3);
     if (!allBy.has(k)) allBy.set(k, []);
-    allBy.get(k).push(s);
+    allBy.get(k).push(s3);
   });
-  l.forEach((s) => {
-    const k = okey(s);
+  l.forEach((s3) => {
+    const k = okey(s3);
     if (!g.has(k)) g.set(k, { key: k, units: [], all: (allBy.get(k) || []).sort((a, b) => a.ts - b.ts) });
-    g.get(k).units.push(s);
+    g.get(k).units.push(s3);
   });
-  GRP = [...g.values()].filter((o) => {
-    if (!t) return true;
-    const sm = o.units.reduce((a, x) => a + x.price, 0);
-    return o.units.some(m) || String(Math.round(sm * 100) / 100) === t || String(Math.round(sm)) === t;
+  GRP = [...g.values()].filter((o2) => {
+    if (!t3) return true;
+    const sm = o2.units.reduce((a, x) => a + x.price, 0);
+    return o2.units.some(m) || String(Math.round(sm * 100) / 100) === t3 || String(Math.round(sm)) === t3;
   }).sort((a, b) => b.all[0].ts - a.all[0].ts);
-  $("#slist").innerHTML = GRP.length ? GRP.map((o, i) => orderRow(o, i)).join("") : `<div class="empty">${t ? "مفيش نتائج" : stab === "r" ? "مفيش مرتجعات في الفترة دي" : "مفيش مبيعات في الفترة دي"}</div>`;
+  $("#slist").innerHTML = GRP.length ? GRP.map((o2, i3) => orderRow(o2, i3)).join("") : `<div class="empty">${t3 ? "مفيش نتائج" : stab === "r" ? "مفيش مرتجعات في الفترة دي" : "مفيش مبيعات في الفترة دي"}</div>`;
   if (editSales && sales.length) {
     $("#slist").insertAdjacentHTML("beforeend", '<div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn r" id="clrs" style="padding:5px 12px;font-size:12px;border-radius:8px">مسح كل المبيعات والمرتجعات</button></div>');
     $("#clrs").onclick = () => ask("تمسح كل المبيعات والمرتجعات (" + new Set(sales.map(okey)).size + " أوردر)؟ المخزن مش هيتغير، ومش هينفع ترجعها.", "أيوه، امسح الكل", async () => {
-      await Promise.all(sales.map((s) => db.collection("sales").doc(s.id).delete()));
+      await Promise.all(sales.map((s3) => db.collection("sales").doc(s3.id).delete()));
       editSales = false;
       toast("اتمسحت كل المبيعات");
     });
@@ -6691,9 +6893,9 @@ function salesList() {
   document.querySelectorAll("[data-rt]").forEach((b) => b.onclick = () => retOrder(GRP[+b.dataset.rt].key));
   document.querySelectorAll("[data-xc]").forEach((b) => b.onclick = () => exOrder(GRP[+b.dataset.xc].key));
   document.querySelectorAll("[data-er]").forEach((b) => b.onclick = () => retEdit(GRP[+b.dataset.er].key));
-  document.querySelectorAll("[data-gi]").forEach((r) => r.onclick = (e) => {
+  document.querySelectorAll("[data-gi]").forEach((r3) => r3.onclick = (e) => {
     if (e.target.closest("button")) return;
-    (stab === "r" ? retDetail : saleDetail)(GRP[+r.dataset.gi].key);
+    (stab === "r" ? retDetail : saleDetail)(GRP[+r3.dataset.gi].key);
   });
 }
 (function() {
@@ -6742,7 +6944,7 @@ function openScanResult(code) {
   const mv = sales.filter((x) => x.itemId === it.id || it.code && x.code === it.code).sort((a, b) => b.ts - a.ts)[0];
   const lastMove = mv ? (mv.ret ? "مرتجع" : "بيع") + " • " + dy(mv.ts) + " • " + N2(mv.price) + " ج" + (mv.size ? " • " + mv.size : "") + (mv.color ? " • " + mv.color : "") : "مفيش حركة مسجلة";
   const marked = (v) => hit.si === v.si && (hit.ci < 0 || hit.ci === v.ci);
-  const rows = vs.map((v, i) => `<div class="row" data-svi="${i}" style="cursor:pointer;${marked(v) ? "outline:2px solid var(--ac);border-radius:10px" : ""}">
+  const rows = vs.map((v, i3) => `<div class="row" data-svi="${i3}" style="cursor:pointer;${marked(v) ? "outline:2px solid var(--ac);border-radius:10px" : ""}">
     <div class="grow"><div class="nm" style="font-size:13.5px">${esc2(v.label)}</div>${v.bc ? `<div class="sub">كود ${esc2(v.bc)}</div>` : ""}</div>
     <div style="font-weight:800;color:${v.q > 0 ? "var(--ok)" : "var(--red)"}">${v.q}</div></div>`).join("");
   sheet(`<div class="nm" style="font-size:17px">${esc2(it.name)}</div>
@@ -6776,7 +6978,7 @@ function openScanResult(code) {
   $("#sedit").onclick = () => edit(it.id);
   $("#sprt").onclick = () => printLabelItem(it);
   $("#sagain").onclick = () => scanForOrder();
-  document.querySelectorAll("[data-svi]").forEach((r) => r.onclick = () => addVariant(vs[+r.dataset.svi]));
+  document.querySelectorAll("[data-svi]").forEach((r3) => r3.onclick = () => addVariant(vs[+r3.dataset.svi]));
 }
 function newItemWithCode(code) {
   setEd({ id: null, name: "", code, cat: "", color: "", price: "", photo: "", sizes: [{ s: "", q: 1 }] });
@@ -6931,12 +7133,12 @@ window.addEventListener("popstate", function() {
   let done = false;
   const iv = setInterval(() => {
     if (done) return;
-    let r = false;
+    let r3 = false;
     try {
-      r = !!ready;
+      r3 = !!ready;
     } catch (e) {
     }
-    if (!r) return;
+    if (!r3) return;
     done = true;
     clearInterval(iv);
     let v = null;
@@ -7076,15 +7278,15 @@ function stepBack() {
   });
   const last = /* @__PURE__ */ new WeakMap();
   function num(el) {
-    const t = String(el.textContent).replace(/[^0-9.\-]/g, "");
-    return t === "" ? null : parseFloat(t);
+    const t3 = String(el.textContent).replace(/[^0-9.\-]/g, "");
+    return t3 === "" ? null : parseFloat(t3);
   }
   function tween(el, from, to) {
     if (el._tw) return;
     const t0 = performance.now(), d = 260;
     el._tw = 1;
-    (function step(t) {
-      const k = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - k, 3);
+    (function step(t3) {
+      const k = Math.min(1, (t3 - t0) / d), e = 1 - Math.pow(1 - k, 3);
       const v = Math.round(from + (to - from) * e);
       el._tw = 2;
       el.textContent = String(v);
@@ -7137,9 +7339,9 @@ function stepBack() {
     });
   }).observe(document.body, { childList: true, subtree: true });
   const ORD = ["inv", "sales", "stk"];
-  function idx(t) {
+  function idx(t3) {
     try {
-      return ORD.indexOf(t);
+      return ORD.indexOf(t3);
     } catch (e) {
       return -1;
     }
@@ -7152,8 +7354,8 @@ function stepBack() {
     v.classList.add(back ? "popin" : "pushin");
   }
   document.addEventListener("click", function(e) {
-    const t = e.target && e.target.closest ? e.target.closest(".tabs button") : null;
-    if (!t) return;
+    const t3 = e.target && e.target.closest ? e.target.closest(".tabs button") : null;
+    if (!t3) return;
     const was = idx(tab);
     setTimeout(function() {
       mark(idx(tab) < was && was >= 0);
@@ -7208,33 +7410,6 @@ function stepBack() {
     }
   }
   let drag = null;
-  const nearEdge = (x) => x <= 26 || x >= window.innerWidth - 26;
-  document.addEventListener("touchstart", function(e) {
-    if (RM2 || !e.touches || e.touches.length !== 1) return;
-    const t = e.touches[0];
-    const sh = e.target && e.target.closest ? e.target.closest(".sh") : null;
-    if (!sh || nearEdge(t.clientX)) return;
-    if (e.target.closest("input,select,textarea")) return;
-    if (sh.scrollTop > 0) return;
-    drag = { sh, ov: sh.parentElement, y: t.clientY, x: t.clientX, t: Date.now(), dy: 0, on: false };
-  }, { passive: true });
-  document.addEventListener("touchmove", function(e) {
-    if (!drag || !e.touches || e.touches.length !== 1) return;
-    const dy2 = e.touches[0].clientY - drag.y, dx = Math.abs(e.touches[0].clientX - drag.x);
-    if (!drag.on) {
-      if (dy2 < 8 || dy2 < dx) return;
-      if (drag.sh.scrollTop > 0) {
-        drag = null;
-        return;
-      }
-      drag.on = true;
-      drag.sh.classList.add("drag");
-    }
-    drag.dy = Math.max(0, dy2);
-    drag.sh.style.transform = "translate3d(0," + drag.dy + "px,0)";
-    if (drag.ov) drag.ov.style.opacity = String(Math.max(0.25, 1 - drag.dy / 420));
-    if (e.cancelable) e.preventDefault();
-  }, { passive: false });
   function endDrag() {
     if (!drag) return;
     const d = drag;
@@ -7266,8 +7441,40 @@ function stepBack() {
       }, 200);
     }
   }
-  document.addEventListener("touchend", endDrag, { passive: true });
-  document.addEventListener("touchcancel", endDrag, { passive: true });
+  n({
+    el: document.body,
+    gestureName: "sheetdrag",
+    threshold: 8,
+    passive: true,
+    canStart: function(ev) {
+      if (RM2) return false;
+      const target = ev.event && ev.event.target;
+      const sh = target && target.closest ? target.closest(".sh") : null;
+      if (!sh) return false;
+      if (ev.startX <= 26 || ev.startX >= window.innerWidth - 26) return false;
+      if (target.closest("input,select,textarea")) return false;
+      if (sh.scrollTop > 0) return false;
+      drag = { sh, ov: sh.parentElement, y: ev.startY, x: ev.startX, t: Date.now(), dy: 0, on: false };
+      return true;
+    },
+    onMove: function(ev) {
+      if (!drag) return;
+      const dy2 = ev.deltaY, dx = Math.abs(ev.deltaX);
+      if (!drag.on) {
+        if (dy2 < 8 || dy2 < dx) return;
+        if (drag.sh.scrollTop > 0) {
+          drag = null;
+          return;
+        }
+        drag.on = true;
+        drag.sh.classList.add("drag");
+      }
+      drag.dy = Math.max(0, dy2);
+      drag.sh.style.transform = "translate3d(0," + drag.dy + "px,0)";
+      if (drag.ov) drag.ov.style.opacity = String(Math.max(0.25, 1 - drag.dy / 420));
+    },
+    onEnd: endDrag
+  }).enable(true);
   try {
     if (typeof stepBack === "function") {
       const _step = stepBack;
@@ -7330,13 +7537,13 @@ function stepBack() {
       <button class="btn grow" id="exy" style="padding:14px;font-size:15px">نعم</button>
       <button class="btn g grow" id="exn" style="padding:14px;font-size:15px">لا</button>
     </div>`, close);
-    const y = document.getElementById("exy"), n = document.getElementById("exn");
+    const y = document.getElementById("exy"), n2 = document.getElementById("exn");
     if (y) y.onclick = function() {
       dlgOpen = false;
       close();
       tryExit();
     };
-    if (n) n.onclick = function() {
+    if (n2) n2.onclick = function() {
       dlgOpen = false;
       close();
     };
@@ -7384,21 +7591,22 @@ function stepBack() {
   body.settle{transition:transform .19s cubic-bezier(.22,.72,.3,1)}
   @media(prefers-reduced-motion:reduce){body.settle{transition:none!important}}`;
   document.head.appendChild(st);
+  const RM2 = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
   const IN = 28;
   const BAND = 150;
   const START = 14;
-  let t = null;
+  let t3 = null;
   function scrim() {
-    let s = document.getElementById("swscrim");
-    if (!s) {
-      s = document.createElement("div");
-      s.id = "swscrim";
-      document.body.appendChild(s);
+    let s3 = document.getElementById("swscrim");
+    if (!s3) {
+      s3 = document.createElement("div");
+      s3.id = "swscrim";
+      document.body.appendChild(s3);
     }
-    return s;
+    return s3;
   }
   function reset(anim) {
-    const b = document.body, s = scrim();
+    const b = document.body, s3 = scrim();
     b.classList.remove("swiping");
     if (anim) {
       b.classList.add("settle");
@@ -7407,48 +7615,17 @@ function stepBack() {
       }, 210);
     }
     b.style.transform = "";
-    s.style.opacity = "0";
+    s3.style.opacity = "0";
   }
   function side(x) {
     if (x >= IN && x <= IN + BAND) return "left";
     if (x <= window.innerWidth - IN && x >= window.innerWidth - IN - BAND) return "right";
     return null;
   }
-  document.addEventListener("touchstart", function(e) {
-    if (!e.touches || e.touches.length !== 1) return;
-    const p = e.touches[0];
-    const sd = side(p.clientX);
-    if (!sd) return;
-    if (e.target.closest && e.target.closest("input,select,textarea,.chips,.gal")) return;
-    const sheetOpen = !!document.getElementById("modal").firstChild;
-    t = { x: p.clientX, y: p.clientY, sd, dx: 0, on: false, sheet: sheetOpen };
-  }, { passive: true });
-  document.addEventListener("touchmove", function(e) {
-    if (!t || !e.touches || e.touches.length !== 1) return;
-    const p = e.touches[0];
-    const dx = p.clientX - t.x, dy2 = Math.abs(p.clientY - t.y);
-    if (t.sheet) {
-      if (Math.abs(dx) >= START && Math.abs(dx) > dy2) t.on = true;
-      return;
-    }
-    if (!t.on) {
-      if (Math.abs(dx) < START) return;
-      if (Math.abs(dx) <= dy2) return;
-      if (t.sd === "left" && dx < 0) return;
-      if (t.sd === "right" && dx > 0) return;
-      t.on = true;
-      document.body.classList.add("swiping");
-    }
-    t.dx = Math.max(0, Math.min(window.innerWidth, Math.abs(dx)));
-    const dir = t.sd === "left" ? 1 : -1;
-    document.body.style.transform = "translate3d(" + t.dx * dir + "px,0,0)";
-    scrim().style.opacity = String(Math.min(0.45, t.dx / window.innerWidth * 0.6));
-    if (e.cancelable) e.preventDefault();
-  }, { passive: false });
-  function end(e) {
-    if (!t) return;
-    const d = t;
-    t = null;
+  function finish() {
+    if (!t3) return;
+    const d = t3;
+    t3 = null;
     if (d.sheet) {
       if (!d.on) return;
       if (typeof exitSwipe === "function" && exitSwipe()) return;
@@ -7477,11 +7654,37 @@ function stepBack() {
       reset(true);
     }
   }
-  document.addEventListener("touchend", end, { passive: true });
-  document.addEventListener("touchcancel", function() {
-    if (t) {
-      t = null;
-      reset(true);
-    }
-  }, { passive: true });
+  n({
+    el: document.body,
+    gestureName: "swipeback",
+    threshold: 10,
+    passive: true,
+    canStart: function(ev) {
+      if (RM2) return false;
+      const sd = side(ev.startX);
+      if (!sd) return false;
+      const target = ev.event && ev.event.target;
+      if (target && target.closest && target.closest("input,select,textarea,.chips,.gal")) return false;
+      t3 = { sd, dx: 0, on: false, sheet: !!document.getElementById("modal").firstChild };
+      return true;
+    },
+    onMove: function(ev) {
+      if (!t3) return;
+      const dx = ev.deltaX, dy2 = Math.abs(ev.deltaY);
+      if (!t3.on) {
+        if (Math.abs(dx) < START || Math.abs(dx) <= dy2) return;
+        if (t3.sd === "left" && dx < 0) return;
+        if (t3.sd === "right" && dx > 0) return;
+        t3.on = true;
+        if (t3.sheet) return;
+        document.body.classList.add("swiping");
+      }
+      if (t3.sheet) return;
+      t3.dx = Math.max(0, Math.min(window.innerWidth, Math.abs(dx)));
+      const dir = t3.sd === "left" ? 1 : -1;
+      document.body.style.transform = "translate3d(" + t3.dx * dir + "px,0,0)";
+      scrim().style.opacity = String(Math.min(0.45, t3.dx / window.innerWidth * 0.6));
+    },
+    onEnd: finish
+  }).enable(true);
 })();

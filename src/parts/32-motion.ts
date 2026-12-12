@@ -181,31 +181,10 @@
     try{ if(typeof SHEETS==='object'&&SHEETS&&typeof SHEETS.closeNow==='function')SHEETS.closeNow=wrap(SHEETS.closeNow) }catch(e){}
   }
 
-  /* ---- سحب الشيت لتحت: يتبع الصبع، ويهبط لو عدّ النص ---- */
+  /* ---- سحب الشيت لتحت: يتبع الصبع، ويهبط لو عدّ النص ----
+     Ionic's createGesture owns the pointer lifecycle; the sheet only decides
+     what the movement means. */
   let drag=null;
-  const nearEdge=x=>x<=26||x>=window.innerWidth-26;
-  document.addEventListener('touchstart',function(e){
-    if(RM||!e.touches||e.touches.length!==1)return;
-    const t=e.touches[0];
-    const sh=e.target&&e.target.closest?e.target.closest('.sh'):null;
-    if(!sh||nearEdge(t.clientX))return;
-    if(e.target.closest('input,select,textarea'))return;
-    if(sh.scrollTop>0)return;
-    drag={sh:sh,ov:sh.parentElement,y:t.clientY,x:t.clientX,t:Date.now(),dy:0,on:false};
-  },{passive:true});
-  document.addEventListener('touchmove',function(e){
-    if(!drag||!e.touches||e.touches.length!==1)return;
-    const dy=e.touches[0].clientY-drag.y, dx=Math.abs(e.touches[0].clientX-drag.x);
-    if(!drag.on){
-      if(dy<8||dy<dx)return;
-      if(drag.sh.scrollTop>0){drag=null;return}
-      drag.on=true;drag.sh.classList.add('drag');
-    }
-    drag.dy=Math.max(0,dy);
-    drag.sh.style.transform='translate3d(0,'+drag.dy+'px,0)';
-    if(drag.ov)drag.ov.style.opacity=String(Math.max(.25,1-drag.dy/420));
-    if(e.cancelable)e.preventDefault();
-  },{passive:false});
   function endDrag(){
     if(!drag)return;
     const d=drag;drag=null;
@@ -228,8 +207,36 @@
       setTimeout(function(){d.sh.classList.remove('settle')},200);
     }
   }
-  document.addEventListener('touchend',endDrag,{passive:true});
-  document.addEventListener('touchcancel',endDrag,{passive:true});
+  createGesture({
+    el:document.body,
+    gestureName:'sheetdrag',
+    threshold:8,
+    passive:true,
+    canStart:function(ev){
+      if(RM)return false;
+      const target=ev.event&&ev.event.target;
+      const sh=target&&target.closest?target.closest('.sh'):null;
+      if(!sh)return false;
+      if(ev.startX<=26||ev.startX>=window.innerWidth-26)return false;
+      if(target.closest('input,select,textarea'))return false;
+      if(sh.scrollTop>0)return false;
+      drag={sh:sh,ov:sh.parentElement,y:ev.startY,x:ev.startX,t:Date.now(),dy:0,on:false};
+      return true;
+    },
+    onMove:function(ev){
+      if(!drag)return;
+      const dy=ev.deltaY, dx=Math.abs(ev.deltaX);
+      if(!drag.on){
+        if(dy<8||dy<dx)return;
+        if(drag.sh.scrollTop>0){drag=null;return}
+        drag.on=true;drag.sh.classList.add('drag');
+      }
+      drag.dy=Math.max(0,dy);
+      drag.sh.style.transform='translate3d(0,'+drag.dy+'px,0)';
+      if(drag.ov)drag.ov.style.opacity=String(Math.max(.25,1-drag.dy/420));
+    },
+    onEnd:endDrag
+  }).enable(true);
 
   /* ---- رجوع واحد لكل ضغطة: الضغط المزدوج مايسيبش شاشة نصها متحرك ---- */
   try{
