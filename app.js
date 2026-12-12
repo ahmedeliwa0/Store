@@ -2719,6 +2719,372 @@ function createGallery(pg) {
   return { invLive: invLive2, renderInv: renderInv2, grid: grid2 };
 }
 
+// src/screens/returns.ts
+function createReturns(pg) {
+  const sheet2 = pg.sheet;
+  const close2 = pg.close;
+  const $2 = pg.$;
+  function colSel2(s) {
+    const it = pg.items().find((x) => x.id === s.itemId);
+    let cols = colorsOf(it);
+    const own = colorsOf(s);
+    if (own.length === 1 && !cols.includes(own[0])) cols.push(own[0]);
+    if (!cols.length) cols = own;
+    if (cols.length < 2 && cols[0] === s.color) return "";
+    return `<label>لون القطعة اللي اترجعت</label><select id="rc">${cols.includes(s.color) ? "" : '<option value="">اختار اللون</option>'}${cols.map((c) => `<option ${c === s.color ? "selected" : ""}>${esc2(c)}</option>`).join("")}</select>`;
+  }
+  async function restock2(adjs) {
+    const ps = [], by = /* @__PURE__ */ new Map();
+    adjs.forEach((a) => {
+      if (!by.has(a.itemId)) by.set(a.itemId, []);
+      by.get(a.itemId).push(a);
+    });
+    for (const [iid, list] of by) {
+      const it = pg.items().find((x) => x.id === iid);
+      if (!it) continue;
+      const sz = it.sizes.map(cpS2);
+      list.forEach((a) => {
+        const j = sz.findIndex((x) => x.s === a.size);
+        if (j >= 0) {
+          sz[j].q = Math.max(0, sz[j].q + a.d);
+          if (sz[j].cq && sz[j].cq.some((e) => e.c === a.color)) cqAdd(sz[j], a.color, a.d);
+        } else if (a.d > 0) sz.push({ s: a.size, t: a.st || "size", q: a.d });
+      });
+      ps.push(pg.db().collection("items").doc(iid).update({ sizes: sz }));
+    }
+    await Promise.all(ps);
+  }
+  function retOrder2(key) {
+    const units = pg.sales().filter((x) => pg.okey(x) === key && !x.ret).sort((a, b) => a.ts - b.ts);
+    if (!units.length) return pg.toast("مفيش قطع للمرتجع");
+    const lines = lineGroups(units);
+    lines.forEach((o) => {
+      o.n = 0;
+      o.auto = true;
+      o.ref = 0;
+    });
+    if (lines.length === 1) lines[0].n = 1;
+    pg.sheet(`<div class="nm" style="font-size:17px">مرتجع أوردر ${pg.NUMS().get(key) || ""}</div>${lines.map((o, i) => `<div style="border:1px solid var(--bd);border-radius:12px;padding:8px;margin-top:8px;background:var(--card)"><div class="nm" style="font-size:14px">${esc2(o.units[0].name)}</div><div class="sub">${lineLabel(o.units[0])} • متاح للمرتجع ${o.units.length}</div>
+   <div style="display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px"><span class="mut">العدد</span><input class="rn" data-i="${i}" type="number" inputmode="numeric" min="0" value="${o.n}" style="width:60px;padding:6px;text-align:center"><span class="mut">المبلغ</span><input class="rr" data-i="${i}" type="number" inputmode="decimal" readonly tabindex="-1" style="width:100px;padding:6px"></div></div>`).join("")}
+  <div id="rtt" style="margin-top:10px;font-weight:700"></div>
+  <button class="btn" id="rok" style="margin-top:12px;width:100%">تأكيد المرتجع</button>`);
+    const upd2 = () => {
+      let T = 0;
+      lines.forEach((o, i) => {
+        if (o.auto) o.ref = o.units.slice(0, o.n).reduce((a, x) => a + x.price, 0);
+        const r = document.querySelector('.rr[data-i="' + i + '"]');
+        if (r && document.activeElement !== r) r.value = o.n ? Math.round(o.ref * 100) / 100 : "";
+        T += o.n ? +o.ref || 0 : 0;
+      });
+      $2("#rtt").textContent = "إجمالي المرتجع: " + N(T) + " ج";
+    };
+    document.querySelectorAll(".rn").forEach((i) => {
+      i.oninput = () => {
+        const o = lines[+i.dataset.i];
+        o.n = Math.max(0, Math.min(o.units.length, Math.floor(+i.value) || 0));
+        upd2();
+      };
+      i.onchange = () => {
+        i.value = lines[+i.dataset.i].n;
+        upd2();
+      };
+    });
+    document.querySelectorAll(".rr").forEach((i) => i.oninput = () => {
+      const o = lines[+i.dataset.i];
+      o.auto = false;
+      o.ref = +i.value || 0;
+      upd2();
+    });
+    upd2();
+    $2("#rok").onclick = async () => {
+      const sel = lines.filter((o) => o.n > 0);
+      if (!sel.length) return pg.toast("اختار عدد القطع");
+      $2("#rok").disabled = true;
+      try {
+        const ts = Date.now(), ws = [], adj = [];
+        let T = 0;
+        sel.forEach((o) => {
+          const us = o.units.slice(0, o.n), rf = splitC(o.ref, us.length);
+          T += o.ref;
+          us.forEach((x, k) => ws.push(pg.db().collection("sales").doc(x.id).update({ ret: ts, refund: rf[k] })));
+          adj.push({ itemId: o.units[0].itemId, size: o.units[0].size, st: o.units[0].st, color: o.units[0].color, d: o.n });
+        });
+        await Promise.all(ws);
+        await restock2(adj);
+        pg.setEditSales(false);
+        pg.close();
+        pg.toast("اتسجل المرتجع وخُصم " + N(T) + " ج");
+      } catch (e) {
+        pg.toast("فشل، جرب تاني");
+        $2("#rok").disabled = false;
+      }
+    };
+  }
+  let EX = null;
+  const exPrice = (o, it) => o.np !== "" && +o.np >= 0 ? +o.np : lpOf(it, { i: o.ni });
+  const exOk = (o) => o.mode === "same" || o.picked;
+  function exDef(o) {
+    const it = pg.items().find((x) => x.id === o.nid);
+    if (!it) {
+      o.ni = -1;
+      return;
+    }
+    if (o.ni < 0 || !it.sizes[o.ni] || it.sizes[o.ni].q < 1) o.ni = it.sizes.findIndex((x) => x.q > 0);
+    if (o.ni < 0) {
+      o.nc = "";
+      return;
+    }
+    const cols = colorsOf(it);
+    if (!cols.length) o.nc = "";
+    else if (!(cols.includes(o.nc) && avail(it, o.ni, o.nc) > 0)) o.nc = cols.find((c) => avail(it, o.ni, c) > 0) || cols[0];
+  }
+  function exOrder2(key) {
+    if (!pg.openDay()) {
+      pg.autoClose();
+      return pg.noDay();
+    }
+    const units = pg.sales().filter((x) => pg.okey(x) === key && !x.ret).sort((a, b) => a.ts - b.ts);
+    if (!units.length) return pg.toast("مفيش قطع للاستبدال");
+    const lines = lineGroups(units);
+    lines.forEach((o) => {
+      o.n = 0;
+      o.nid = o.units[0].itemId;
+      o.ni = -1;
+      o.nc = "";
+      o.np = "";
+      o.mode = "same";
+      o.picked = false;
+    });
+    if (lines.length === 1 && lines[0].units.length === 1) lines[0].n = 1;
+    EX = { key, lines };
+    drawEx();
+  }
+  function exCalc() {
+    let back = 0, add = 0;
+    EX.lines.forEach((o) => {
+      if (!o.n) return;
+      back += o.units.slice(0, o.n).reduce((a, x) => a + x.price, 0);
+      const it = pg.items().find((x) => x.id === o.nid);
+      if (it && o.ni >= 0 && exOk(o)) add += exPrice(o, it) * o.n;
+    });
+    return { back, add, d: add - back };
+  }
+  function exSumUi() {
+    const c = exCalc(), el = $2("#exs");
+    if (!el) return;
+    el.innerHTML = `<div class="sum" style="margin-top:12px"><div class="sc ro">مرتجع<b>${N(c.back)} ج</b></div><div class="sc bl">الجديد<b>${N(c.add)} ج</b></div></div><div style="margin-top:10px;font-weight:800;font-size:16px;color:${c.d > 0 ? "var(--amb)" : c.d < 0 ? "var(--ok)" : "var(--tx)"}">${c.d > 0 ? "العميل يدفع " + N(c.d) + " ج" : c.d < 0 ? "ترجّع للعميل " + N(-c.d) + " ج" : "مفيش فرق في السعر"}</div>`;
+  }
+  function exLine(o, i) {
+    const u = o.units[0], it = pg.items().find((x) => x.id === o.nid), cols = it ? colorsOf(it) : [];
+    let h = `<div style="border:1px solid var(--bd);border-radius:12px;padding:8px;margin-top:8px;background:var(--card)"><div class="nm" style="font-size:14px">${esc2(u.name)}</div><div class="sub">${lineLabel(u)} • متاح ${o.units.length} • ${N(u.price)} ج</div>
+  <div style="display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px"><span class="mut">العدد</span><input class="xn" data-i="${i}" type="number" inputmode="numeric" min="0" value="${o.n}" style="width:60px;padding:6px;text-align:center"><button class="btn g" data-xall="${i}" style="font-size:12px;padding:5px 10px">الكل</button></div>`;
+    if (o.n > 0) {
+      h += `<div class="chips" style="gap:8px;overflow:visible;margin-top:8px"><button class="chip ${o.mode === "same" ? "on" : ""}" data-xm="${i}|same">نفس القطعة</button><button class="chip ${o.mode === "other" ? "on" : ""}" data-xm="${i}|other">قطعة تانية من المحل</button></div>`;
+      if (o.mode === "other") h += `<button class="btn g" data-xp="${i}" style="width:100%;margin-top:8px;font-size:13px">${o.picked && it ? esc2(it.name) : "اختار قطعة من المحل"}</button>`;
+      if (exOk(o) && it) {
+        if (o.ni < 0) h += '<div class="sub" style="color:var(--red);margin-top:8px">القطعة دي خلصت</div>';
+        else h += `<div class="row" style="gap:6px;padding:8px 0 4px;border:0"><select class="xs" data-i="${i}" style="flex:1 1 0;min-width:0;font-size:13px;padding:6px 4px">${it.sizes.map((x, j) => x.q > 0 ? `<option value="${j}" ${j === o.ni ? "selected" : ""}>${esc2(szT(x))} (${x.q})</option>` : "").join("")}</select>${cols.length > 1 ? `<select class="xc" data-i="${i}" style="flex:1 1 0;min-width:0;font-size:13px;padding:6px 4px">${cols.map((c) => `<option value="${esc2(c)}" ${c === o.nc ? "selected" : ""} ${avail(it, o.ni, c) < 1 ? "disabled" : ""}>${esc2(c)}</option>`).join("")}</select>` : ""}</div>
+      <label style="margin:0;font-size:12px">سعر القطعة الجديدة (الأصلي ${N(lpOf(it, { i: o.ni }))} ج)<input class="xpr" data-i="${i}" type="number" inputmode="decimal" placeholder="${lpOf(it, { i: o.ni })}" value="${esc2(o.np)}" style="margin-top:4px"></label>`;
+      }
+    }
+    return h + "</div>";
+  }
+  function drawEx() {
+    const s0 = $2(".sh") ? $2(".sh").scrollTop : 0;
+    EX.lines.forEach((o) => {
+      if (o.n > 0 && exOk(o)) exDef(o);
+    });
+    pg.sheet(`<div class="nm" style="font-size:17px">استبدال أوردر ${pg.NUMS().get(EX.key) || ""}</div><div class="sub">اختار القطع اللي هتتبدل، وبعدين القطعة الجديدة لكل واحدة</div>
+  ${EX.lines.map((o, i) => exLine(o, i)).join("")}<div id="exs"></div>
+  <button class="btn" id="exok" style="margin-top:12px;width:100%">تأكيد الاستبدال</button>`, pg.close, 1);
+    const L = (i) => EX.lines[+i];
+    document.querySelectorAll(".xn").forEach((e) => {
+      e.onchange = () => {
+        const o = L(e.dataset.i);
+        o.n = Math.max(0, Math.min(o.units.length, Math.floor(+e.value) || 0));
+        drawEx();
+      };
+    });
+    document.querySelectorAll("[data-xall]").forEach((b) => b.onclick = () => {
+      const o = L(b.dataset.xall);
+      o.n = o.units.length;
+      drawEx();
+    });
+    document.querySelectorAll("[data-xm]").forEach((b) => b.onclick = () => {
+      const [i, m] = b.dataset.xm.split("|"), o = L(i);
+      if (o.mode === m) return;
+      o.mode = m;
+      o.picked = false;
+      o.nid = o.units[0].itemId;
+      o.ni = -1;
+      o.nc = "";
+      o.np = "";
+      drawEx();
+    });
+    document.querySelectorAll("[data-xp]").forEach((b) => b.onclick = () => exPick(+b.dataset.xp));
+    document.querySelectorAll(".xs").forEach((e) => e.onchange = () => {
+      const o = L(e.dataset.i);
+      o.ni = +e.value;
+      o.nc = "";
+      o.np = "";
+      drawEx();
+    });
+    document.querySelectorAll(".xc").forEach((e) => e.onchange = () => {
+      const o = L(e.dataset.i);
+      o.nc = e.value;
+      drawEx();
+    });
+    document.querySelectorAll(".xpr").forEach((e) => e.oninput = () => {
+      L(e.dataset.i).np = e.value;
+      exSumUi();
+    });
+    $2("#exok").onclick = exConfirm;
+    exSumUi();
+    const sh = $2(".sh");
+    if (sh) sh.scrollTop = s0;
+  }
+  function exPick(i) {
+    const o = EX.lines[i];
+    pg.sheet(`<div class="nm" style="font-size:16px">اختار القطعة الجديدة</div><div style="display:flex;gap:8px;margin-top:8px"><input id="pq" placeholder="ابحث بالاسم أو الكود أو اللون…" style="flex:1 1 0;min-width:0"><button class="btn g" id="psc2" aria-label="مسح باركود" style="padding:10px 12px">📷</button></div><div id="pl"></div>`, () => drawEx(), 1);
+    $2("#psc2").onclick = () => pg.scanSheet((code) => {
+      const it = pg.items().find((x) => normCode(x.code).toLowerCase() === normCode(code).toLowerCase());
+      if (!it) return pg.toast("مفيش قطعة بالكود ده");
+      if (!tot(it)) return pg.toast("القطعة دي خلصت");
+      o.nid = it.id;
+      o.ni = -1;
+      o.nc = "";
+      o.np = "";
+      o.picked = true;
+      o.mode = "other";
+      drawEx();
+    }, "مسح قطعة الاستبدال");
+    const fill = () => {
+      const t = norm($2("#pq").value), l = pg.items().filter((x) => !t || norm([x.name, x.color, x.code, x.cat].join(" ")).includes(t));
+      $2("#pl").innerHTML = l.map((x) => `<div class="row" data-pk="${x.id}" style="cursor:pointer;opacity:${tot(x) ? 1 : 0.4}">${photosOf(x)[0] ? `<img src="${esc2(photosOf(x)[0])}" style="width:44px;height:44px;object-fit:cover;border-radius:8px" alt="">` : ""}<div class="grow"><div class="nm" style="font-size:14px">${esc2(x.name)}</div><div class="sub">${esc2([x.color, x.code && "كود " + x.code].filter(Boolean).join(" • "))}</div></div><div class="pr">${N(x.price)}</div><span class="mut">${tot(x)}</span></div>`).join("") || '<div class="empty">مفيش نتائج</div>';
+      document.querySelectorAll("#pl [data-pk]").forEach((r) => r.onclick = () => {
+        const it = pg.items().find((x) => x.id === r.dataset.pk);
+        if (!it || !tot(it)) return pg.toast("القطعة دي خلصت");
+        o.nid = it.id;
+        o.ni = -1;
+        o.nc = "";
+        o.np = "";
+        o.picked = true;
+        o.mode = "other";
+        drawEx();
+      });
+    };
+    $2("#pq").oninput = fill;
+    fill();
+  }
+  async function exConfirm() {
+    if (!pg.openDay()) {
+      pg.autoClose();
+      return pg.toast("اليوم مقفول، افتح يوم جديد");
+    }
+    const sel = EX.lines.filter((o) => o.n > 0);
+    if (!sel.length) return pg.toast("اختار القطع اللي هتتبدل");
+    const need = /* @__PURE__ */ new Map();
+    for (const o of sel) {
+      if (!exOk(o)) return pg.toast("اختار القطعة الجديدة");
+      const it = pg.items().find((x2) => x2.id === o.nid);
+      if (!it || o.ni < 0) return pg.toast("القطعة الجديدة خلصت");
+      const x = it.sizes[o.ni], u = o.units[0];
+      if (it.id === u.itemId && x.s === u.size && (o.nc || "") === (u.color || "")) return pg.toast("اختار مقاس أو لون مختلف عن القطعة القديمة");
+      if (!(exPrice(o, it) >= 0)) return pg.toast("اكتب السعر");
+      const k = it.id + "|" + o.ni + "|" + o.nc;
+      need.set(k, (need.get(k) || 0) + o.n);
+    }
+    for (const [k, n] of need) {
+      const [id, i, c2] = k.split("|"), it = pg.items().find((x) => x.id === id);
+      if (n > avail(it, +i, c2)) return pg.toast("العدد أكبر من المتاح: " + it.name);
+    }
+    const c = exCalc();
+    $2("#exok").disabled = true;
+    try {
+      const ts = Date.now(), u0 = sel[0].units[0], oid = u0.oid || uid("o"), px = { pay: u0.pay || "cash", ...u0.cname ? { cname: u0.cname } : {}, ...u0.cphone ? { cphone: u0.cphone } : {} }, olds = [], news = [], adj = [];
+      let k = 0;
+      sel.forEach((o) => {
+        const it = pg.items().find((x2) => x2.id === o.nid), x = it.sizes[o.ni], p = exPrice(o, it), u = o.units[0];
+        o.units.slice(0, o.n).forEach((y) => olds.push(y));
+        adj.push({ itemId: u.itemId, size: u.size, st: u.st, color: u.color, d: o.n }, { itemId: it.id, size: x.s, st: x.t, color: o.nc, d: -o.n });
+        for (let j = 0; j < o.n; j++) news.push({ id: uid("s"), data: { itemId: it.id, name: it.name, color: o.nc || it.color || "", code: it.code || "", size: x.s, st: x.t || "size", list: lpOf(it, { i: o.ni }), price: p, ...cstO(it), oid, ts: ts + ++k, exch: 1, ...px } });
+      });
+      if (px.pay === "split") {
+        const sp = olds.reduce((t, y) => t + (+y.price || 0), 0), sw = olds.reduce((t, y) => t + (+y.wal || 0), 0), rt = sp > 0 ? sw / sp : 0;
+        news.forEach((n) => {
+          n.data.wal = Math.round(n.data.price * rt * 100) / 100;
+        });
+      }
+      await Promise.all([...olds.map((y) => pg.db().collection("sales").doc(y.id).update({ ret: ts, refund: y.price, exch: 1 })), ...news.map((n) => pg.db().collection("sales").doc(n.id).set(n.data))]);
+      await restock2(adj);
+      pg.setEditSales(false);
+      pg.close();
+      pg.toast(c.d > 0 ? "اتسجل الاستبدال • العميل يدفع " + N(c.d) + " ج" : c.d < 0 ? "اتسجل الاستبدال • ترجّع للعميل " + N(-c.d) + " ج" : "اتسجل الاستبدال بدون فرق سعر", async () => {
+        await restock2(adj.map((a) => ({ ...a, d: -a.d })));
+        await Promise.all([...news.map((n) => pg.db().collection("sales").doc(n.id).delete()), ...olds.map((y) => pg.db().collection("sales").doc(y.id).update({ ret: 0, refund: 0, exch: 0 }))]);
+      });
+    } catch (e) {
+      pg.toast("فشل، جرب تاني");
+      const b = $2("#exok");
+      if (b) b.disabled = false;
+    }
+  }
+  function retEdit2(key) {
+    const units = pg.sales().filter((x) => pg.okey(x) === key && x.ret).sort((a, b) => a.ts - b.ts);
+    if (!units.length) return pg.close();
+    const lines = lineGroups(units);
+    pg.sheet(`<div class="nm" style="font-size:17px">تعديل مرتجع أوردر ${pg.NUMS().get(key) || ""}</div>
+  ${lines.map((o, i) => `<div style="border:1px solid var(--bd);border-radius:12px;padding:8px;margin-top:8px;background:var(--card)"><div class="nm" style="font-size:14px">${esc2(o.units[0].name)} <span class="pr">×${o.units.length}</span></div><div class="sub">${lineLabel(o.units[0])} • ${pg.dy(o.units[0].ret)}</div>
+   <div style="display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px"><span class="mut">المبلغ الكلي</span><input class="rr" data-i="${i}" type="number" inputmode="decimal" readonly tabindex="-1" value="${Math.round(o.units.reduce((a, x) => a + (+x.refund || 0), 0) * 100) / 100}" style="width:100px;padding:6px"><span class="grow"></span><button class="btn r" data-cu="${i}" style="font-size:12px;padding:6px 10px">إلغاء المرتجع</button></div></div>`).join("")}
+  <button class="btn" id="rs" style="display:none">حفظ المبالغ</button>`);
+    $2("#rs").onclick = async () => {
+      try {
+        const ws = [];
+        lines.forEach((o, i) => {
+          const v = document.querySelector('.rr[data-i="' + i + '"]').value;
+          if (v === "" || !(+v >= 0)) throw new Error("x");
+          const rf = splitC(+v, o.units.length);
+          o.units.forEach((x, k) => ws.push(pg.db().collection("sales").doc(x.id).update({ refund: rf[k] })));
+        });
+        await Promise.all(ws);
+        pg.setEditSales(false);
+        pg.close();
+        pg.toast("اتعدلت المبالغ");
+      } catch (e) {
+        pg.toast("اكتب المبالغ صح");
+      }
+    };
+    document.querySelectorAll("[data-cu]").forEach((b) => b.onclick = () => {
+      const o = lines[+b.dataset.cu];
+      pg.ask("تلغي مرتجع الصنف ده؟ القطع هتتخصم من المخزن تاني.", "أيوه، إلغاء المرتجع", async () => {
+        await restock2([{ itemId: o.units[0].itemId, size: o.units[0].size, st: o.units[0].st, color: o.units[0].color, d: -o.units.length }]);
+        await Promise.all(o.units.map((x) => pg.db().collection("sales").doc(x.id).update({ ret: 0, refund: 0 })));
+        pg.setEditSales(false);
+        pg.toast("اتلغى المرتجع");
+      });
+    });
+  }
+  function cancelOrder2(key) {
+    if (pg.ROLE() !== "admin") return pg.toast('إلغاء الأوردر للمسؤول بس — استخدم "مرتجع"');
+    const mem = pg.sales().filter((x) => pg.okey(x) === key);
+    if (!mem.length) return;
+    pg.ask("تلغي الأوردر كله وترجع القطع للمخزن؟ (القطع اللي اترجعت منه هتتمسح من السجل كمان)", "أيوه، إلغاء الأوردر", async () => {
+      const snap = mem.map((x) => {
+        const { id, ...r } = x;
+        return [id, r];
+      }), adj = mem.filter((x) => !x.ret).map((x) => ({ itemId: x.itemId, size: x.size, st: x.st, color: x.color, d: 1 }));
+      await restock2(adj);
+      await Promise.all(snap.map(([id]) => pg.db().collection("sales").doc(id).delete()));
+      pg.setEditSales(false);
+      pg.toast("اتلغى الأوردر", async () => {
+        await restock2(adj.map((a) => ({ ...a, d: -1 })));
+        await Promise.all(snap.map(([id, r]) => pg.db().collection("sales").doc(id).set(r)));
+      });
+    });
+  }
+  return { retOrder: retOrder2, retEdit: retEdit2, exOrder: exOrder2, cancelOrder: cancelOrder2, restock: restock2, colSel: colSel2 };
+}
+
 // <stdin>
 var SHEETS = createSheets({
   $: (s) => $(s),
@@ -3010,7 +3376,13 @@ Object.assign(window, {
   gal,
   colorsOf,
   lineGroups,
-  lineLabel
+  lineLabel,
+  retOrder,
+  retEdit,
+  exOrder,
+  cancelOrder,
+  restock,
+  colSel
 });
 var ORDER = createOrder({
   $: (s) => $(s),
@@ -3096,6 +3468,34 @@ var GALLERY = createGallery({
 var invLive = GALLERY.invLive;
 var renderInv = GALLERY.renderInv;
 var grid = GALLERY.grid;
+var RETURNS = createReturns({
+  $: (s) => $(s),
+  ROLE: () => ROLE,
+  items: () => items,
+  db: () => db,
+  NUMS: () => NUMS,
+  okey: (s) => okey(s),
+  dy: (t) => dy(t),
+  sales: () => sales,
+  normCode: (s) => normCode2(s),
+  setEditSales: (v) => {
+    editSales = v;
+  },
+  ask: (m, o, f) => ask(m, o, f),
+  sheet: (h, b, lg) => sheet(h, b, lg),
+  close: () => close(),
+  toast: (m, u) => toast(m, u),
+  scanSheet: (cb, t) => scanSheet(cb, t),
+  openDay: () => openDay(),
+  autoClose: () => autoClose(),
+  noDay: () => noDay()
+});
+var retOrder = RETURNS.retOrder;
+var retEdit = RETURNS.retEdit;
+var exOrder = RETURNS.exOrder;
+var cancelOrder = RETURNS.cancelOrder;
+var restock = RETURNS.restock;
+var colSel = RETURNS.colSel;
 var LF = createLocalFirst({ toast: (m, u) => toast(m, u) });
 var STOCK = createStockScreen({
   stk: () => stk,
@@ -3122,7 +3522,7 @@ var renderStock = STOCK.render;
 var SCANNER = createScanner({
   $: (s) => $(s),
   esc: (s) => esc2(s),
-  normCode: (s) => normCode(s),
+  normCode: (s) => normCode2(s),
   sheet: (h, b, lg) => sheet(h, b, lg),
   close: () => close(),
   hap: (n) => hap(n)
@@ -4040,7 +4440,7 @@ function boxPick(x, sel) {
     if (ok) close();
   });
 }
-var normCode = (s) => String(s || "").replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/\s+/g, " ").trim();
+var normCode2 = (s) => String(s || "").replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/\s+/g, " ").trim();
 function stkCover(x) {
   const ph = photosOf(x);
   if (!ph.length && x.code && !x.item) return `<div class="ph" style="aspect-ratio:3/2;flex-direction:column;line-height:1.15"><b style="font-size:34px;color:var(--ac);font-variant-numeric:tabular-nums">${+x.qty || 1}</b><span>قطعة</span></div>`;
@@ -4055,12 +4455,12 @@ function kcBind() {
   if (!inp || !btn || !kq) return;
   let cnt = 0;
   const go = async () => {
-    const code = normCode(inp.value);
+    const code = normCode2(inp.value);
     if (!code) {
       inp.focus();
       return;
     }
-    const add = Math.min(1e5, Math.max(1, Math.floor(+normCode(kq.value)) || 1));
+    const add = Math.min(1e5, Math.max(1, Math.floor(+normCode2(kq.value)) || 1));
     inp.value = "";
     kq.value = "";
     inp.focus();
@@ -5257,355 +5657,6 @@ function doRestore(f) {
   };
   fr.readAsText(f);
 }
-async function restock(adjs) {
-  const ps = [], by = /* @__PURE__ */ new Map();
-  adjs.forEach((a) => {
-    if (!by.has(a.itemId)) by.set(a.itemId, []);
-    by.get(a.itemId).push(a);
-  });
-  for (const [iid, list] of by) {
-    const it = items.find((x) => x.id === iid);
-    if (!it) continue;
-    const sz = it.sizes.map(cpS2);
-    list.forEach((a) => {
-      const j = sz.findIndex((x) => x.s === a.size);
-      if (j >= 0) {
-        sz[j].q = Math.max(0, sz[j].q + a.d);
-        if (sz[j].cq && sz[j].cq.some((e) => e.c === a.color)) cqAdd(sz[j], a.color, a.d);
-      } else if (a.d > 0) sz.push({ s: a.size, t: a.st || "size", q: a.d });
-    });
-    ps.push(db.collection("items").doc(iid).update({ sizes: sz }));
-  }
-  await Promise.all(ps);
-}
-function retOrder(key) {
-  const units = sales.filter((x) => okey(x) === key && !x.ret).sort((a, b) => a.ts - b.ts);
-  if (!units.length) return toast("مفيش قطع للمرتجع");
-  const lines = lineGroups(units);
-  lines.forEach((o) => {
-    o.n = 0;
-    o.auto = true;
-    o.ref = 0;
-  });
-  if (lines.length === 1) lines[0].n = 1;
-  sheet(`<div class="nm" style="font-size:17px">مرتجع أوردر ${NUMS.get(key) || ""}</div>${lines.map((o, i) => `<div style="border:1px solid var(--bd);border-radius:12px;padding:8px;margin-top:8px;background:var(--card)"><div class="nm" style="font-size:14px">${esc2(o.units[0].name)}</div><div class="sub">${lineLabel(o.units[0])} • متاح للمرتجع ${o.units.length}</div>
-   <div style="display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px"><span class="mut">العدد</span><input class="rn" data-i="${i}" type="number" inputmode="numeric" min="0" value="${o.n}" style="width:60px;padding:6px;text-align:center"><span class="mut">المبلغ</span><input class="rr" data-i="${i}" type="number" inputmode="decimal" readonly tabindex="-1" style="width:100px;padding:6px"></div></div>`).join("")}
-  <div id="rtt" style="margin-top:10px;font-weight:700"></div>
-  <button class="btn" id="rok" style="margin-top:12px;width:100%">تأكيد المرتجع</button>`);
-  const upd2 = () => {
-    let T = 0;
-    lines.forEach((o, i) => {
-      if (o.auto) o.ref = o.units.slice(0, o.n).reduce((a, x) => a + x.price, 0);
-      const r = document.querySelector('.rr[data-i="' + i + '"]');
-      if (r && document.activeElement !== r) r.value = o.n ? Math.round(o.ref * 100) / 100 : "";
-      T += o.n ? +o.ref || 0 : 0;
-    });
-    $("#rtt").textContent = "إجمالي المرتجع: " + N2(T) + " ج";
-  };
-  document.querySelectorAll(".rn").forEach((i) => {
-    i.oninput = () => {
-      const o = lines[+i.dataset.i];
-      o.n = Math.max(0, Math.min(o.units.length, Math.floor(+i.value) || 0));
-      upd2();
-    };
-    i.onchange = () => {
-      i.value = lines[+i.dataset.i].n;
-      upd2();
-    };
-  });
-  document.querySelectorAll(".rr").forEach((i) => i.oninput = () => {
-    const o = lines[+i.dataset.i];
-    o.auto = false;
-    o.ref = +i.value || 0;
-    upd2();
-  });
-  upd2();
-  $("#rok").onclick = async () => {
-    const sel = lines.filter((o) => o.n > 0);
-    if (!sel.length) return toast("اختار عدد القطع");
-    $("#rok").disabled = true;
-    try {
-      const ts = Date.now(), ws = [], adj = [];
-      let T = 0;
-      sel.forEach((o) => {
-        const us = o.units.slice(0, o.n), rf = splitC(o.ref, us.length);
-        T += o.ref;
-        us.forEach((x, k) => ws.push(db.collection("sales").doc(x.id).update({ ret: ts, refund: rf[k] })));
-        adj.push({ itemId: o.units[0].itemId, size: o.units[0].size, st: o.units[0].st, color: o.units[0].color, d: o.n });
-      });
-      await Promise.all(ws);
-      await restock(adj);
-      editSales = false;
-      close();
-      toast("اتسجل المرتجع وخُصم " + N2(T) + " ج");
-    } catch (e) {
-      toast("فشل، جرب تاني");
-      $("#rok").disabled = false;
-    }
-  };
-}
-var EX = null;
-var exPrice = (o, it) => o.np !== "" && +o.np >= 0 ? +o.np : lpOf(it, { i: o.ni });
-var exOk = (o) => o.mode === "same" || o.picked;
-function exDef(o) {
-  const it = items.find((x) => x.id === o.nid);
-  if (!it) {
-    o.ni = -1;
-    return;
-  }
-  if (o.ni < 0 || !it.sizes[o.ni] || it.sizes[o.ni].q < 1) o.ni = it.sizes.findIndex((x) => x.q > 0);
-  if (o.ni < 0) {
-    o.nc = "";
-    return;
-  }
-  const cols = colorsOf(it);
-  if (!cols.length) o.nc = "";
-  else if (!(cols.includes(o.nc) && avail(it, o.ni, o.nc) > 0)) o.nc = cols.find((c) => avail(it, o.ni, c) > 0) || cols[0];
-}
-function exOrder(key) {
-  if (!openDay()) {
-    autoClose();
-    return noDay();
-  }
-  const units = sales.filter((x) => okey(x) === key && !x.ret).sort((a, b) => a.ts - b.ts);
-  if (!units.length) return toast("مفيش قطع للاستبدال");
-  const lines = lineGroups(units);
-  lines.forEach((o) => {
-    o.n = 0;
-    o.nid = o.units[0].itemId;
-    o.ni = -1;
-    o.nc = "";
-    o.np = "";
-    o.mode = "same";
-    o.picked = false;
-  });
-  if (lines.length === 1 && lines[0].units.length === 1) lines[0].n = 1;
-  EX = { key, lines };
-  drawEx();
-}
-function exCalc() {
-  let back = 0, add = 0;
-  EX.lines.forEach((o) => {
-    if (!o.n) return;
-    back += o.units.slice(0, o.n).reduce((a, x) => a + x.price, 0);
-    const it = items.find((x) => x.id === o.nid);
-    if (it && o.ni >= 0 && exOk(o)) add += exPrice(o, it) * o.n;
-  });
-  return { back, add, d: add - back };
-}
-function exSumUi() {
-  const c = exCalc(), el = $("#exs");
-  if (!el) return;
-  el.innerHTML = `<div class="sum" style="margin-top:12px"><div class="sc ro">مرتجع<b>${N2(c.back)} ج</b></div><div class="sc bl">الجديد<b>${N2(c.add)} ج</b></div></div><div style="margin-top:10px;font-weight:800;font-size:16px;color:${c.d > 0 ? "var(--amb)" : c.d < 0 ? "var(--ok)" : "var(--tx)"}">${c.d > 0 ? "العميل يدفع " + N2(c.d) + " ج" : c.d < 0 ? "ترجّع للعميل " + N2(-c.d) + " ج" : "مفيش فرق في السعر"}</div>`;
-}
-function exLine(o, i) {
-  const u = o.units[0], it = items.find((x) => x.id === o.nid), cols = it ? colorsOf(it) : [];
-  let h = `<div style="border:1px solid var(--bd);border-radius:12px;padding:8px;margin-top:8px;background:var(--card)"><div class="nm" style="font-size:14px">${esc2(u.name)}</div><div class="sub">${lineLabel(u)} • متاح ${o.units.length} • ${N2(u.price)} ج</div>
-  <div style="display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px"><span class="mut">العدد</span><input class="xn" data-i="${i}" type="number" inputmode="numeric" min="0" value="${o.n}" style="width:60px;padding:6px;text-align:center"><button class="btn g" data-xall="${i}" style="font-size:12px;padding:5px 10px">الكل</button></div>`;
-  if (o.n > 0) {
-    h += `<div class="chips" style="gap:8px;overflow:visible;margin-top:8px"><button class="chip ${o.mode === "same" ? "on" : ""}" data-xm="${i}|same">نفس القطعة</button><button class="chip ${o.mode === "other" ? "on" : ""}" data-xm="${i}|other">قطعة تانية من المحل</button></div>`;
-    if (o.mode === "other") h += `<button class="btn g" data-xp="${i}" style="width:100%;margin-top:8px;font-size:13px">${o.picked && it ? esc2(it.name) : "اختار قطعة من المحل"}</button>`;
-    if (exOk(o) && it) {
-      if (o.ni < 0) h += '<div class="sub" style="color:var(--red);margin-top:8px">القطعة دي خلصت</div>';
-      else h += `<div class="row" style="gap:6px;padding:8px 0 4px;border:0"><select class="xs" data-i="${i}" style="flex:1 1 0;min-width:0;font-size:13px;padding:6px 4px">${it.sizes.map((x, j) => x.q > 0 ? `<option value="${j}" ${j === o.ni ? "selected" : ""}>${esc2(szT(x))} (${x.q})</option>` : "").join("")}</select>${cols.length > 1 ? `<select class="xc" data-i="${i}" style="flex:1 1 0;min-width:0;font-size:13px;padding:6px 4px">${cols.map((c) => `<option value="${esc2(c)}" ${c === o.nc ? "selected" : ""} ${avail(it, o.ni, c) < 1 ? "disabled" : ""}>${esc2(c)}</option>`).join("")}</select>` : ""}</div>
-      <label style="margin:0;font-size:12px">سعر القطعة الجديدة (الأصلي ${N2(lpOf(it, { i: o.ni }))} ج)<input class="xpr" data-i="${i}" type="number" inputmode="decimal" placeholder="${lpOf(it, { i: o.ni })}" value="${esc2(o.np)}" style="margin-top:4px"></label>`;
-    }
-  }
-  return h + "</div>";
-}
-function drawEx() {
-  const s0 = $(".sh") ? $(".sh").scrollTop : 0;
-  EX.lines.forEach((o) => {
-    if (o.n > 0 && exOk(o)) exDef(o);
-  });
-  sheet(`<div class="nm" style="font-size:17px">استبدال أوردر ${NUMS.get(EX.key) || ""}</div><div class="sub">اختار القطع اللي هتتبدل، وبعدين القطعة الجديدة لكل واحدة</div>
-  ${EX.lines.map((o, i) => exLine(o, i)).join("")}<div id="exs"></div>
-  <button class="btn" id="exok" style="margin-top:12px;width:100%">تأكيد الاستبدال</button>`, close, 1);
-  const L = (i) => EX.lines[+i];
-  document.querySelectorAll(".xn").forEach((e) => {
-    e.onchange = () => {
-      const o = L(e.dataset.i);
-      o.n = Math.max(0, Math.min(o.units.length, Math.floor(+e.value) || 0));
-      drawEx();
-    };
-  });
-  document.querySelectorAll("[data-xall]").forEach((b) => b.onclick = () => {
-    const o = L(b.dataset.xall);
-    o.n = o.units.length;
-    drawEx();
-  });
-  document.querySelectorAll("[data-xm]").forEach((b) => b.onclick = () => {
-    const [i, m] = b.dataset.xm.split("|"), o = L(i);
-    if (o.mode === m) return;
-    o.mode = m;
-    o.picked = false;
-    o.nid = o.units[0].itemId;
-    o.ni = -1;
-    o.nc = "";
-    o.np = "";
-    drawEx();
-  });
-  document.querySelectorAll("[data-xp]").forEach((b) => b.onclick = () => exPick(+b.dataset.xp));
-  document.querySelectorAll(".xs").forEach((e) => e.onchange = () => {
-    const o = L(e.dataset.i);
-    o.ni = +e.value;
-    o.nc = "";
-    o.np = "";
-    drawEx();
-  });
-  document.querySelectorAll(".xc").forEach((e) => e.onchange = () => {
-    const o = L(e.dataset.i);
-    o.nc = e.value;
-    drawEx();
-  });
-  document.querySelectorAll(".xpr").forEach((e) => e.oninput = () => {
-    L(e.dataset.i).np = e.value;
-    exSumUi();
-  });
-  $("#exok").onclick = exConfirm;
-  exSumUi();
-  const sh = $(".sh");
-  if (sh) sh.scrollTop = s0;
-}
-function exPick(i) {
-  const o = EX.lines[i];
-  sheet(`<div class="nm" style="font-size:16px">اختار القطعة الجديدة</div><div style="display:flex;gap:8px;margin-top:8px"><input id="pq" placeholder="ابحث بالاسم أو الكود أو اللون…" style="flex:1 1 0;min-width:0"><button class="btn g" id="psc2" aria-label="مسح باركود" style="padding:10px 12px">📷</button></div><div id="pl"></div>`, () => drawEx(), 1);
-  $("#psc2").onclick = () => scanSheet((code) => {
-    const it = items.find((x) => normCode(x.code).toLowerCase() === normCode(code).toLowerCase());
-    if (!it) return toast("مفيش قطعة بالكود ده");
-    if (!tot(it)) return toast("القطعة دي خلصت");
-    o.nid = it.id;
-    o.ni = -1;
-    o.nc = "";
-    o.np = "";
-    o.picked = true;
-    o.mode = "other";
-    drawEx();
-  }, "مسح قطعة الاستبدال");
-  const fill = () => {
-    const t = norm($("#pq").value), l = items.filter((x) => !t || norm([x.name, x.color, x.code, x.cat].join(" ")).includes(t));
-    $("#pl").innerHTML = l.map((x) => `<div class="row" data-pk="${x.id}" style="cursor:pointer;opacity:${tot(x) ? 1 : 0.4}">${photosOf(x)[0] ? `<img src="${esc2(photosOf(x)[0])}" style="width:44px;height:44px;object-fit:cover;border-radius:8px" alt="">` : ""}<div class="grow"><div class="nm" style="font-size:14px">${esc2(x.name)}</div><div class="sub">${esc2([x.color, x.code && "كود " + x.code].filter(Boolean).join(" • "))}</div></div><div class="pr">${N2(x.price)}</div><span class="mut">${tot(x)}</span></div>`).join("") || '<div class="empty">مفيش نتائج</div>';
-    document.querySelectorAll("#pl [data-pk]").forEach((r) => r.onclick = () => {
-      const it = items.find((x) => x.id === r.dataset.pk);
-      if (!it || !tot(it)) return toast("القطعة دي خلصت");
-      o.nid = it.id;
-      o.ni = -1;
-      o.nc = "";
-      o.np = "";
-      o.picked = true;
-      o.mode = "other";
-      drawEx();
-    });
-  };
-  $("#pq").oninput = fill;
-  fill();
-}
-async function exConfirm() {
-  if (!openDay()) {
-    autoClose();
-    return toast("اليوم مقفول، افتح يوم جديد");
-  }
-  const sel = EX.lines.filter((o) => o.n > 0);
-  if (!sel.length) return toast("اختار القطع اللي هتتبدل");
-  const need = /* @__PURE__ */ new Map();
-  for (const o of sel) {
-    if (!exOk(o)) return toast("اختار القطعة الجديدة");
-    const it = items.find((x2) => x2.id === o.nid);
-    if (!it || o.ni < 0) return toast("القطعة الجديدة خلصت");
-    const x = it.sizes[o.ni], u = o.units[0];
-    if (it.id === u.itemId && x.s === u.size && (o.nc || "") === (u.color || "")) return toast("اختار مقاس أو لون مختلف عن القطعة القديمة");
-    if (!(exPrice(o, it) >= 0)) return toast("اكتب السعر");
-    const k = it.id + "|" + o.ni + "|" + o.nc;
-    need.set(k, (need.get(k) || 0) + o.n);
-  }
-  for (const [k, n] of need) {
-    const [id, i, c2] = k.split("|"), it = items.find((x) => x.id === id);
-    if (n > avail(it, +i, c2)) return toast("العدد أكبر من المتاح: " + it.name);
-  }
-  const c = exCalc();
-  $("#exok").disabled = true;
-  try {
-    const ts = Date.now(), u0 = sel[0].units[0], oid = u0.oid || uid("o"), px = { pay: u0.pay || "cash", ...u0.cname ? { cname: u0.cname } : {}, ...u0.cphone ? { cphone: u0.cphone } : {} }, olds = [], news = [], adj = [];
-    let k = 0;
-    sel.forEach((o) => {
-      const it = items.find((x2) => x2.id === o.nid), x = it.sizes[o.ni], p = exPrice(o, it), u = o.units[0];
-      o.units.slice(0, o.n).forEach((y) => olds.push(y));
-      adj.push({ itemId: u.itemId, size: u.size, st: u.st, color: u.color, d: o.n }, { itemId: it.id, size: x.s, st: x.t, color: o.nc, d: -o.n });
-      for (let j = 0; j < o.n; j++) news.push({ id: uid("s"), data: { itemId: it.id, name: it.name, color: o.nc || it.color || "", code: it.code || "", size: x.s, st: x.t || "size", list: lpOf(it, { i: o.ni }), price: p, ...cstO(it), oid, ts: ts + ++k, exch: 1, ...px } });
-    });
-    if (px.pay === "split") {
-      const sp = olds.reduce((t, y) => t + (+y.price || 0), 0), sw = olds.reduce((t, y) => t + (+y.wal || 0), 0), rt = sp > 0 ? sw / sp : 0;
-      news.forEach((n) => {
-        n.data.wal = Math.round(n.data.price * rt * 100) / 100;
-      });
-    }
-    await Promise.all([...olds.map((y) => db.collection("sales").doc(y.id).update({ ret: ts, refund: y.price, exch: 1 })), ...news.map((n) => db.collection("sales").doc(n.id).set(n.data))]);
-    await restock(adj);
-    editSales = false;
-    close();
-    toast(c.d > 0 ? "اتسجل الاستبدال • العميل يدفع " + N2(c.d) + " ج" : c.d < 0 ? "اتسجل الاستبدال • ترجّع للعميل " + N2(-c.d) + " ج" : "اتسجل الاستبدال بدون فرق سعر", async () => {
-      await restock(adj.map((a) => ({ ...a, d: -a.d })));
-      await Promise.all([...news.map((n) => db.collection("sales").doc(n.id).delete()), ...olds.map((y) => db.collection("sales").doc(y.id).update({ ret: 0, refund: 0, exch: 0 }))]);
-    });
-  } catch (e) {
-    toast("فشل، جرب تاني");
-    const b = $("#exok");
-    if (b) b.disabled = false;
-  }
-}
-function retEdit(key) {
-  const units = sales.filter((x) => okey(x) === key && x.ret).sort((a, b) => a.ts - b.ts);
-  if (!units.length) return close();
-  const lines = lineGroups(units);
-  sheet(`<div class="nm" style="font-size:17px">تعديل مرتجع أوردر ${NUMS.get(key) || ""}</div>
-  ${lines.map((o, i) => `<div style="border:1px solid var(--bd);border-radius:12px;padding:8px;margin-top:8px;background:var(--card)"><div class="nm" style="font-size:14px">${esc2(o.units[0].name)} <span class="pr">×${o.units.length}</span></div><div class="sub">${lineLabel(o.units[0])} • ${dy(o.units[0].ret)}</div>
-   <div style="display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px"><span class="mut">المبلغ الكلي</span><input class="rr" data-i="${i}" type="number" inputmode="decimal" readonly tabindex="-1" value="${Math.round(o.units.reduce((a, x) => a + (+x.refund || 0), 0) * 100) / 100}" style="width:100px;padding:6px"><span class="grow"></span><button class="btn r" data-cu="${i}" style="font-size:12px;padding:6px 10px">إلغاء المرتجع</button></div></div>`).join("")}
-  <button class="btn" id="rs" style="display:none">حفظ المبالغ</button>`);
-  $("#rs").onclick = async () => {
-    try {
-      const ws = [];
-      lines.forEach((o, i) => {
-        const v = document.querySelector('.rr[data-i="' + i + '"]').value;
-        if (v === "" || !(+v >= 0)) throw new Error("x");
-        const rf = splitC(+v, o.units.length);
-        o.units.forEach((x, k) => ws.push(db.collection("sales").doc(x.id).update({ refund: rf[k] })));
-      });
-      await Promise.all(ws);
-      editSales = false;
-      close();
-      toast("اتعدلت المبالغ");
-    } catch (e) {
-      toast("اكتب المبالغ صح");
-    }
-  };
-  document.querySelectorAll("[data-cu]").forEach((b) => b.onclick = () => {
-    const o = lines[+b.dataset.cu];
-    ask("تلغي مرتجع الصنف ده؟ القطع هتتخصم من المخزن تاني.", "أيوه، إلغاء المرتجع", async () => {
-      await restock([{ itemId: o.units[0].itemId, size: o.units[0].size, st: o.units[0].st, color: o.units[0].color, d: -o.units.length }]);
-      await Promise.all(o.units.map((x) => db.collection("sales").doc(x.id).update({ ret: 0, refund: 0 })));
-      editSales = false;
-      toast("اتلغى المرتجع");
-    });
-  });
-}
-function cancelOrder(key) {
-  if (ROLE !== "admin") return toast('إلغاء الأوردر للمسؤول بس — استخدم "مرتجع"');
-  const mem = sales.filter((x) => okey(x) === key);
-  if (!mem.length) return;
-  ask("تلغي الأوردر كله وترجع القطع للمخزن؟ (القطع اللي اترجعت منه هتتمسح من السجل كمان)", "أيوه، إلغاء الأوردر", async () => {
-    const snap = mem.map((x) => {
-      const { id, ...r } = x;
-      return [id, r];
-    }), adj = mem.filter((x) => !x.ret).map((x) => ({ itemId: x.itemId, size: x.size, st: x.st, color: x.color, d: 1 }));
-    await restock(adj);
-    await Promise.all(snap.map(([id]) => db.collection("sales").doc(id).delete()));
-    editSales = false;
-    toast("اتلغى الأوردر", async () => {
-      await restock(adj.map((a) => ({ ...a, d: -1 })));
-      await Promise.all(snap.map(([id, r]) => db.collection("sales").doc(id).set(r)));
-    });
-  });
-}
 function downloadCSV(name, rows) {
   const csv = "\uFEFF" + rows.map((r) => r.map(csvEsc).join(",")).join("\r\n");
   const b = new Blob([csv], { type: "text/csv;charset=utf-8" }), u = URL.createObjectURL(b), a = document.createElement("a");
@@ -5991,13 +6042,13 @@ async function ensureCodes(it) {
   return { bc, sizes: sz, changed };
 }
 function findByCode(code) {
-  const c = normCode(code).toUpperCase();
+  const c = normCode2(code).toUpperCase();
   if (!c) return null;
   for (const it of items) for (const v of variantCodes(it))
     if (v.bc && v.bc.toUpperCase() === c) return { it, si: v.si, ci: v.ci, c: v.c };
   for (const it of items) {
     if (it.bc && it.bc.toUpperCase() === c) return { it, si: -1, ci: -1, c: "" };
-    if (it.code && normCode(it.code).toUpperCase() === c) return { it, si: -1, ci: -1, c: "" };
+    if (it.code && normCode2(it.code).toUpperCase() === c) return { it, si: -1, ci: -1, c: "" };
   }
   return null;
 }

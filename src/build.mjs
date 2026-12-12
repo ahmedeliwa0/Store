@@ -51,6 +51,7 @@ import { createAdvanced } from './screens/advanced';
 import { createRules } from './screens/rules';
 import { createOrder } from './screens/order';
 import { createGallery } from './screens/gallery';
+import { createReturns } from './screens/returns';
 /* The sheets and the piece form. It owns the draft, so the page reads it with
    getEd() and writes it with setEd(); the rest of the page's names come in as
    thunks because most of them are declared after this point. */
@@ -184,6 +185,7 @@ Object.assign(window, {
   esc, N, tot, uid, norm, csvEsc, csvDate, csvDay,
   spOf, cstO, lpOf, cqPrGet, r2, dv, alloc, walOf, payTot, splitC,
   payLbl, tlab, bothP, szS, hasAB, szT, szH, cpS, cqGet, cqAdd, avail, rowData, saveSz, coverH, photosOf, gal, colorsOf, lineGroups, lineLabel,
+  retOrder, retEdit, exOrder, cancelOrder, restock, colSel,
 });
 /* The order draft. It owns the draft; the page reads it with getOrd and friends. */
 var ORDER = createOrder({
@@ -230,6 +232,20 @@ var GALLERY = createGallery({
 var invLive = GALLERY.invLive;
 var renderInv = GALLERY.renderInv;
 var grid = GALLERY.grid;
+/* The return and exchange screens. They own the exchange draft. */
+var RETURNS = createReturns({
+  $: (s) => $(s), ROLE: () => ROLE, items: () => items, db: () => db, NUMS: () => NUMS, okey: (s) => okey(s), dy: (t) => dy(t),
+  sales: () => sales, normCode: (s) => normCode(s), setEditSales: (v) => { editSales = v; },
+  ask: (m, o, f) => ask(m, o, f), sheet: (h, b, lg) => sheet(h, b, lg), close: () => close(),
+  toast: (m, u) => toast(m, u), scanSheet: (cb, t) => scanSheet(cb, t),
+  openDay: () => openDay(), autoClose: () => autoClose(), noDay: () => noDay(),
+});
+var retOrder = RETURNS.retOrder;
+var retEdit = RETURNS.retEdit;
+var exOrder = RETURNS.exOrder;
+var cancelOrder = RETURNS.cancelOrder;
+var restock = RETURNS.restock;
+var colSel = RETURNS.colSel;
 var LF = createLocalFirst({ toast: (m, u) => toast(m, u) });
 var STOCK = createStockScreen({
   stk: () => stk, ready: () => ready, draft: () => stkDraft,

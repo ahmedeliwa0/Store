@@ -147,6 +147,14 @@ declare var GALLERY: any;
 declare var invLive: any;
 declare var renderInv: any;
 declare var grid: any;
+/* created by the build head from src/screens/returns.ts */
+declare var RETURNS: any;
+declare var retOrder: any;
+declare var retEdit: any;
+declare var exOrder: any;
+declare var cancelOrder: any;
+declare var restock: any;
+declare var colSel: any;
 declare var setRole: any;
 declare var showGate: any;
 declare var OWNER_UID: any;
