@@ -106,20 +106,21 @@ async function main() {
   // the root: nothing open and nothing left in the navigation stack
   const toRoot = () => evaluate("(function(){try{closeNow()}catch(e){};try{NAVSTK.length=0}catch(e){};return true})()");
 
-  // The gesture starts past the system's edge inset (28px) and has to drag more than a
-  // third of the screen, so the swipe is built from the page's own width. The swipe-back
-  // gesture stays off while the system asks for reduced motion, and this emulator runs with
-  // animations disabled, which reports exactly that: the media feature is set to
-  // no-preference here so the gesture is the one the phone sees.
+  // The gesture starts past the system's edge inset (28 CSS px in from the edge) and has to
+  // drag more than a third of the screen, so the swipe is built from the page's own width —
+  // and converted to the device pixels adb speaks, or a 40px start lands inside the inset
+  // the gesture deliberately skips. The swipe-back gesture also stays off while the system
+  // asks for reduced motion, which this emulator reports because it runs with animations
+  // disabled, so the media feature is set to no-preference here, the way the phone is.
   await c.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
   log('reduced motion:', await evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches"));
 
-  const dims = JSON.parse(await evaluate('JSON.stringify({w:window.innerWidth,h:window.innerHeight})'));
-  const x1 = '40';
-  const x2 = String(Math.round(dims.w * 0.6));
-  const swipe = (fy, ms) => adb('shell', 'input', 'swipe', x1, String(Math.round(dims.h * fy)),
-    x2, String(Math.round(dims.h * fy)), String(ms));
-  log('screen:', dims.w + 'x' + dims.h, 'swipe:', x1 + ' -> ' + x2);
+  const dims = JSON.parse(await evaluate('JSON.stringify({w:window.innerWidth,h:window.innerHeight,dpr:window.devicePixelRatio||1})'));
+  const px = (v) => Math.round(v * dims.dpr);
+  const swipe = (fy, ms) => adb('shell', 'input', 'swipe', String(px(40)), String(px(dims.h * fy)),
+    String(px(dims.w * 0.6)), String(px(dims.h * fy)), String(ms));
+  log('screen:', dims.w + 'x' + dims.h + ' css at dpr ' + dims.dpr,
+    'swipe:', px(40) + ' -> ' + px(dims.w * 0.6) + ' device px');
 
   await waitFor("typeof rootSwipe==='function' && typeof exitSwipe==='function' && typeof window.__storeExitApp==='function'",
     30000, 'the app script and the shell exit hook');
