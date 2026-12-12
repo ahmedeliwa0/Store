@@ -11,6 +11,7 @@
 // then on this file bundles them with esbuild and the parts shrink to the glue
 // that has not moved yet.
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { buildSync } from 'esbuild';
 
 const dir = new URL('./parts/', import.meta.url);
 const parts = readdirSync(dir)
@@ -29,17 +30,54 @@ for (const [i, f] of parts.entries()) {
   body += text;
 }
 
-writeFileSync(new URL('../app.js', import.meta.url), body);
+/* The data layer is a real ES module. The rest of the page is still one shared
+   scope, so the entry creates the engine and drops it in that scope before the
+   parts run — same as any other name the parts read. */
+const head = `import { createLocalFirst } from './data/lf';
+var LF = createLocalFirst({ toast: (m, u) => toast(m, u) });
+`;
+
+const out = buildSync({
+  stdin: { contents: head + body, resolveDir: new URL('.', import.meta.url).pathname, loader: 'ts' },
+  bundle: true,
+  format: 'esm',
+  target: 'es2020',
+  charset: 'utf8',
+  legalComments: 'none',
+  write: false,
+}).outputFiles[0].text;
+
+/* --check: build in memory and fail if the committed files are stale, without
+   writing anything. Used by the tests and available to anyone in a hurry. */
+const check = process.argv.includes('--check');
+const stale = [];
+const appPath = new URL('../app.js', import.meta.url);
+if (check) {
+  if (readFileSync(appPath, 'utf8') !== out) stale.push('app.js');
+} else {
+  writeFileSync(appPath, out);
+}
 
 /* The page asks for app.js?v=<version> so a new build is never served from a
    stale cache. Keep that number equal to the version the app reports, so the
    two can never drift apart. */
-const ver = /const APP_VER='([^']+)'/.exec(body);
+const ver = /APP_VER\s*=\s*['"]([^'"]+)['"]/.exec(body);
 const htmlPath = new URL('../index.html', import.meta.url);
 const html = readFileSync(htmlPath, 'utf8');
 if (ver) {
   const next = html.replace(/(<script src="app\.js\?v=)[^"]*(")/, `$1${ver[1]}$2`);
-  if (next !== html) writeFileSync(htmlPath, next);
+  if (next !== html) {
+    if (check) stale.push('index.html');
+    else writeFileSync(htmlPath, next);
+  }
 }
 
-console.log(`app.js: ${parts.length} parts, ${body.length} bytes, v${ver ? ver[1] : '?'}`);
+if (check) {
+  if (stale.length) {
+    console.error(`stale build output: ${stale.join(', ')} — run npm run build`);
+    process.exit(1);
+  }
+  console.log(`app.js is up to date: ${parts.length} parts, ${out.length} bytes, v${ver ? ver[1] : '?'}`);
+}
+
+console.log(`app.js: ${parts.length} parts, ${out.length} bytes, v${ver ? ver[1] : '?'}`);

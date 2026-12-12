@@ -6,19 +6,19 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = p => readFileSync(join(ROOT, p), 'utf8');
 
-test('app.js is exactly the parts, concatenated in file-name order', () => {
-  const parts = readdirSync(join(ROOT, 'src/parts'))
-    .filter(f => f.endsWith('.ts'))
-    .sort();
+test('app.js is the build output of src, not something edited by hand', () => {
+  const parts = readdirSync(join(ROOT, 'src/parts')).filter(f => f.endsWith('.ts'));
   assert.ok(parts.length > 0, 'src/parts is empty');
-  const built = parts.map(p => read('src/parts/' + p)).join('');
-  assert.equal(read('app.js'), built, 'app.js is stale or was edited by hand: run npm run build');
+  /* --check builds in memory and compares, so this catches a stale app.js, a
+     hand edit, and a page whose ?v= drifted from APP_VER. */
+  execFileSync(process.execPath, ['src/build.mjs', '--check'], { cwd: ROOT, stdio: 'pipe' });
 });
 
 test('the parts keep the page scope: no module wrapper, no imports', () => {
@@ -40,7 +40,12 @@ test('index.html loads app.js and carries no app code inline', () => {
 });
 
 test('the script tag asks for the version the app reports', () => {
-  const ver = /const APP_VER='([^']+)'/.exec(read('app.js'));
+  const src = readdirSync(join(ROOT, 'src/parts'))
+    .filter(f => f.endsWith('.ts'))
+    .sort()
+    .map(f => read('src/parts/' + f))
+    .join('');
+  const ver = /APP_VER\s*=\s*['"]([^'"]+)['"]/.exec(src);
   assert.ok(ver, 'APP_VER not found in app.js');
   const tag = /<script src="app\.js\?v=([^"]+)"><\/script>/.exec(read('index.html'));
   assert.equal(tag[1], ver[1], 'the ?v= cache-buster and APP_VER disagree: run npm run build');
