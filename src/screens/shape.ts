@@ -1,3 +1,39 @@
+/* The shape touches, and the piece card that opens after a scan: the piece, its
+   codes, its variants with what is left of each, the last movement, and the
+   three things the shop does from there (add to the order, edit, print a label).
+
+   The style block at the top runs when the module loads, as it did when the part
+   ran. The pieces, the store, the order and the sheet come in below. Behaviour
+   is unchanged. */
+
+export interface ShapeDeps {
+  $: (sel: string) => any;
+  sales: () => any[];
+  N: (n: any) => string;
+  esc: (s: any) => string;
+  dy: (ts: number) => string;
+  toast: (m: string, undo?: any) => void;
+  findByCode: (code: string) => any;
+  variantCodes: (it: any) => any[];
+  photosOf: (x: any) => any[];
+  addLine: (id: string, i: number, c?: string) => void;
+  drawOrder: () => void;
+  chooseVar: (id: string, i0: any, back: any, st?: any, noAuto?: boolean) => void;
+  pickItem: () => void;
+  avail: (it: any, i: number, c: string) => number;
+  edit: (id: string | null) => void;
+  printCSS: () => void;
+  drawBarcode: (cv: any, text: string, opt: any) => void;
+  setEd: (v: any) => void;
+  drawEd: () => void;
+  scanSheet: (onCode: (code: string) => void, title: string) => void;
+  sheet: (html: string, back?: any, lg?: boolean) => void;
+  close: () => void;
+}
+
+export function createShape(pg: ShapeDeps) {
+  const $ = pg.$;
+
 /* ---------- 16) لمسات الشكل ---------- */
 (function(){
   if(document.getElementById('polish'))return;
@@ -27,67 +63,67 @@
   document.head.appendChild(st)})();
 
 /* مسح كود → كارت القطعة (تفاصيل + إضافة للأوردر + تعديل + ملصق) */
-function scanForOrder(){scanSheet(code=>openScanResult(code),'مسح قطعة للأوردر')}
+function scanForOrder(){pg.scanSheet(code=>openScanResult(code),'مسح قطعة للأوردر')}
 
 /* كارت القطعة بعد المسح: الصورة، الاسم، الكود، المقاسات والألوان بالأعداد، السعر، آخر حركة */
 function openScanResult(code){
-  const hit=findByCode(code);
+  const hit=pg.findByCode(code);
   if(!hit){
-    sheet(`<div class="nm" style="font-size:17px">مفيش قطعة بالكود ده</div>
-    <div class="dis" style="margin:10px 0;font-size:17px;text-align:center;font-weight:800">${esc(code)}</div>
+    pg.sheet(`<div class="nm" style="font-size:17px">مفيش قطعة بالكود ده</div>
+    <div class="dis" style="margin:10px 0;font-size:17px;text-align:center;font-weight:800">${pg.esc(code)}</div>
     <button class="btn" id="snew" style="width:100%;padding:14px">أضف قطعة بالكود ده</button>
-    <button class="btn g" id="sagain" style="width:100%;margin-top:8px;padding:12px">امسح تاني</button>`,close,1);
-    $('#snew').onclick=()=>newItemWithCode(code);
-    $('#sagain').onclick=()=>scanForOrder();
+    <button class="btn g" id="sagain" style="width:100%;margin-top:8px;padding:12px">امسح تاني</button>`,pg.close,1);
+    pg.$('#snew').onclick=()=>newItemWithCode(code);
+    pg.$('#sagain').onclick=()=>scanForOrder();
     return}
-  const it=hit.it,vs=variantCodes(it),ph=photosOf(it)[0];
-  const mv=sales.filter(x=>x.itemId===it.id||(it.code&&x.code===it.code)).sort((a,b)=>b.ts-a.ts)[0];
-  const lastMove=mv?((mv.ret?'مرتجع':'بيع')+' • '+dy(mv.ts)+' • '+N(mv.price)+' ج'+(mv.size?' • '+mv.size:'')+(mv.color?' • '+mv.color:'')):'مفيش حركة مسجلة';
+  const it=hit.it,vs=pg.variantCodes(it),ph=pg.photosOf(it)[0];
+  const mv=pg.sales().filter(x=>x.itemId===it.id||(it.code&&x.code===it.code)).sort((a,b)=>b.ts-a.ts)[0];
+  const lastMove=mv?((mv.ret?'مرتجع':'بيع')+' • '+pg.dy(mv.ts)+' • '+pg.N(mv.price)+' ج'+(mv.size?' • '+mv.size:'')+(mv.color?' • '+mv.color:'')):'مفيش حركة مسجلة';
   const marked=v=>hit.si===v.si&&(hit.ci<0||hit.ci===v.ci);
   const rows=vs.map((v,i)=>`<div class="row" data-svi="${i}" style="cursor:pointer;${marked(v)?'outline:2px solid var(--ac);border-radius:10px':''}">
-    <div class="grow"><div class="nm" style="font-size:13.5px">${esc(v.label)}</div>${v.bc?`<div class="sub">كود ${esc(v.bc)}</div>`:''}</div>
+    <div class="grow"><div class="nm" style="font-size:13.5px">${pg.esc(v.label)}</div>${v.bc?`<div class="sub">كود ${pg.esc(v.bc)}</div>`:''}</div>
     <div style="font-weight:800;color:${v.q>0?'var(--ok)':'var(--red)'}">${v.q}</div></div>`).join('');
-  sheet(`<div class="nm" style="font-size:17px">${esc(it.name)}</div>
+  pg.sheet(`<div class="nm" style="font-size:17px">${pg.esc(it.name)}</div>
   <div style="display:flex;gap:10px;margin-top:10px;align-items:flex-start">
-    ${ph?`<img src="${esc(ph)}" style="width:88px;height:88px;object-fit:cover;border-radius:12px" alt="">`:''}
+    ${ph?`<img src="${pg.esc(ph)}" style="width:88px;height:88px;object-fit:cover;border-radius:12px" alt="">`:''}
     <div class="grow">
-      <div class="sub">كود: <b style="color:var(--tx)">${esc(code)}</b>${it.code&&it.code!==code?' • كود القطعة '+esc(it.code):''}</div>
-      <div style="font-size:19px;font-weight:800;margin-top:4px">${N(it.price)} ج</div>
-      <div class="sub">${esc([it.cat,it.loc].filter(Boolean).join(' • '))}</div>
+      <div class="sub">كود: <b style="color:var(--tx)">${pg.esc(code)}</b>${it.code&&it.code!==code?' • كود القطعة '+pg.esc(it.code):''}</div>
+      <div style="font-size:19px;font-weight:800;margin-top:4px">${pg.N(it.price)} ج</div>
+      <div class="sub">${pg.esc([it.cat,it.loc].filter(Boolean).join(' • '))}</div>
       <div class="sub">${vs.reduce((a,v)=>a+v.q,0)} قطعة متاحة</div>
     </div></div>
   <div class="sub" style="margin-top:12px;font-weight:700">المقاسات والألوان (المتاح)</div>
   <div>${rows||'<div class="empty">مفيش مقاسات</div>'}</div>
-  <div class="sub" style="margin-top:12px">آخر حركة: ${esc(lastMove)}</div>
+  <div class="sub" style="margin-top:12px">آخر حركة: ${pg.esc(lastMove)}</div>
   <div style="display:flex;gap:8px;margin-top:14px">
     <button class="btn grow" id="sadd" style="padding:14px">أضف للأوردر</button>
     <button class="btn g" id="sedit" style="padding:14px">تعديل</button>
     <button class="btn g" id="sprt" style="padding:14px">ملصق</button></div>
-  <button class="btn g" id="sagain" style="width:100%;margin-top:8px;padding:12px">امسح تاني</button>`,close,1);
+  <button class="btn g" id="sagain" style="width:100%;margin-top:8px;padding:12px">امسح تاني</button>`,pg.close,1);
   const addVariant=v=>{
     if(!v)return;
-    if(v.q<1)return toast('المقاس ده خلص');
-    addLine(it.id,v.si,v.ci>=0?v.c:undefined);
-    drawOrder()};
+    if(v.q<1)return pg.toast('المقاس ده خلص');
+    pg.addLine(it.id,v.si,v.ci>=0?v.c:undefined);
+    pg.drawOrder()};
   const add=()=>{
-    if(hit.si<0)return chooseVar(it.id,null,pickItem);
-    addVariant({si:hit.si,ci:hit.ci,c:hit.c,q:avail(it,hit.si,hit.c)})};
-  $('#sadd').onclick=add;
-  $('#sedit').onclick=()=>edit(it.id);
-  $('#sprt').onclick=()=>printLabelItem(it);
-  $('#sagain').onclick=()=>scanForOrder();
+    if(hit.si<0)return pg.chooseVar(it.id,null,pg.pickItem);
+    addVariant({si:hit.si,ci:hit.ci,c:hit.c,q:pg.avail(it,hit.si,hit.c)})};
+  pg.$('#sadd').onclick=add;
+  pg.$('#sedit').onclick=()=>pg.edit(it.id);
+  pg.$('#sprt').onclick=()=>printLabelItem(it);
+  pg.$('#sagain').onclick=()=>scanForOrder();
   document.querySelectorAll('[data-svi]').forEach(r=>r.onclick=()=>addVariant(vs[+r.dataset.svi]))}
 
 /* كود جديد مش موجود في المخزون: نفتح شاشة الإضافة والكود متكتوب جاهز */
 function newItemWithCode(code){
-  setEd({id:null,name:'',code:code,cat:'',color:'',price:'',photo:'',sizes:[{s:'',q:1}]});
-  drawEd()}
+  pg.setEd({id:null,name:'',code:code,cat:'',color:'',price:'',photo:'',sizes:[{s:'',q:1}]});
+  pg.drawEd()}
 
 /* ملصق قطعة واحدة (كل مقاس ولون بكوده) */
 function printLabelItem(it){
-  printCSS();
-  const vs=variantCodes(it).filter(v=>v.bc);
-  if(!vs.length)return toast('القطعة دي ملهاش أكواد باركود لسه');
+  pg.printCSS();
+  const vs=pg.variantCodes(it).filter(v=>v.bc);
+  if(!vs.length)return pg.toast('القطعة دي ملهاش أكواد باركود لسه');
   let box=document.getElementById('lblprint');
   if(box)box.remove();
   box=document.createElement('div');box.id='lblprint';
@@ -95,11 +131,14 @@ function printLabelItem(it){
     const d=document.createElement('div');d.className='lbl';
     const nm=document.createElement('div');nm.className='n';nm.textContent=it.name;
     const sm=document.createElement('div');sm.className='s';sm.textContent=v.label;
-    const pz=document.createElement('div');pz.className='p';pz.textContent=N(it.price)+' ج';
+    const pz=document.createElement('div');pz.className='p';pz.textContent=pg.N(it.price)+' ج';
     const cv=document.createElement('canvas');
     d.appendChild(nm);d.appendChild(sm);d.appendChild(pz);d.appendChild(cv);
     box.appendChild(d);
-    drawBarcode(cv,v.bc,{w:200,h:38})});
+    pg.drawBarcode(cv,v.bc,{w:200,h:38})});
   document.body.appendChild(box);
   setTimeout(()=>{window.print();setTimeout(()=>{try{box.remove()}catch(e){}},2500)},200)}
 
+
+  return { scanForOrder, openScanResult, newItemWithCode, printLabelItem };
+}

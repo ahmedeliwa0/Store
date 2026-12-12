@@ -1653,6 +1653,137 @@ function createBarcode(pg) {
   };
 }
 
+// src/screens/shape.ts
+function createShape(pg) {
+  const $2 = pg.$;
+  (function() {
+    if (document.getElementById("polish")) return;
+    const st = document.createElement("style");
+    st.id = "polish";
+    st.textContent = `
+  :root{--rad:14px}
+  body{background-image:radial-gradient(900px 320px at 100% -5%,rgba(116,102,247,.10),transparent 65%),radial-gradient(700px 260px at 0% 0%,rgba(76,214,138,.05),transparent 60%)}
+  :root[data-jt=light] body{background-image:radial-gradient(900px 320px at 100% -5%,rgba(91,76,224,.07),transparent 65%)}
+  header .tabs{box-shadow:0 4px 18px rgba(0,0,0,.22)}
+  :root[data-jt=light] header .tabs{box-shadow:0 4px 14px rgba(30,20,90,.08)}
+  .card{box-shadow:0 1px 3px rgba(0,0,0,.16);transition:transform .12s ease,box-shadow .18s ease}
+  .card:active{transform:scale(.985)}
+  .sc,.sale{border-radius:var(--rad)}
+  .sc b{letter-spacing:-.2px}
+  .btn{border-radius:11px;transition:transform .1s ease,filter .15s ease}
+  .btn:active{transform:scale(.97);filter:brightness(1.08)}
+  .chip{font-weight:600;transition:background .15s,border-color .15s,transform .1s}
+  .chip:active{transform:scale(.97)}
+  input,select,textarea{border-radius:11px}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px rgba(116,102,247,.20)}
+  label{font-size:12.5px;font-weight:600}
+  .nm{letter-spacing:-.1px}
+  .sh{border-top:1px solid var(--bd);box-shadow:0 -8px 40px rgba(0,0,0,.45)}
+  table th{font-weight:700;font-size:11.5px;text-transform:none}
+  @media(min-width:760px){main{max-width:760px;margin:0 auto}.grid{grid-template-columns:repeat(4,1fr)}}
+  @media(prefers-reduced-motion:reduce){.card,.btn,.chip{transition:none}}`;
+    document.head.appendChild(st);
+  })();
+  function scanForOrder2() {
+    pg.scanSheet((code) => openScanResult2(code), "مسح قطعة للأوردر");
+  }
+  function openScanResult2(code) {
+    const hit = pg.findByCode(code);
+    if (!hit) {
+      pg.sheet(`<div class="nm" style="font-size:17px">مفيش قطعة بالكود ده</div>
+    <div class="dis" style="margin:10px 0;font-size:17px;text-align:center;font-weight:800">${pg.esc(code)}</div>
+    <button class="btn" id="snew" style="width:100%;padding:14px">أضف قطعة بالكود ده</button>
+    <button class="btn g" id="sagain" style="width:100%;margin-top:8px;padding:12px">امسح تاني</button>`, pg.close, 1);
+      pg.$("#snew").onclick = () => newItemWithCode2(code);
+      pg.$("#sagain").onclick = () => scanForOrder2();
+      return;
+    }
+    const it = hit.it, vs = pg.variantCodes(it), ph = pg.photosOf(it)[0];
+    const mv = pg.sales().filter((x) => x.itemId === it.id || it.code && x.code === it.code).sort((a, b) => b.ts - a.ts)[0];
+    const lastMove = mv ? (mv.ret ? "مرتجع" : "بيع") + " • " + pg.dy(mv.ts) + " • " + pg.N(mv.price) + " ج" + (mv.size ? " • " + mv.size : "") + (mv.color ? " • " + mv.color : "") : "مفيش حركة مسجلة";
+    const marked = (v) => hit.si === v.si && (hit.ci < 0 || hit.ci === v.ci);
+    const rows = vs.map((v, i3) => `<div class="row" data-svi="${i3}" style="cursor:pointer;${marked(v) ? "outline:2px solid var(--ac);border-radius:10px" : ""}">
+    <div class="grow"><div class="nm" style="font-size:13.5px">${pg.esc(v.label)}</div>${v.bc ? `<div class="sub">كود ${pg.esc(v.bc)}</div>` : ""}</div>
+    <div style="font-weight:800;color:${v.q > 0 ? "var(--ok)" : "var(--red)"}">${v.q}</div></div>`).join("");
+    pg.sheet(`<div class="nm" style="font-size:17px">${pg.esc(it.name)}</div>
+  <div style="display:flex;gap:10px;margin-top:10px;align-items:flex-start">
+    ${ph ? `<img src="${pg.esc(ph)}" style="width:88px;height:88px;object-fit:cover;border-radius:12px" alt="">` : ""}
+    <div class="grow">
+      <div class="sub">كود: <b style="color:var(--tx)">${pg.esc(code)}</b>${it.code && it.code !== code ? " • كود القطعة " + pg.esc(it.code) : ""}</div>
+      <div style="font-size:19px;font-weight:800;margin-top:4px">${pg.N(it.price)} ج</div>
+      <div class="sub">${pg.esc([it.cat, it.loc].filter(Boolean).join(" • "))}</div>
+      <div class="sub">${vs.reduce((a, v) => a + v.q, 0)} قطعة متاحة</div>
+    </div></div>
+  <div class="sub" style="margin-top:12px;font-weight:700">المقاسات والألوان (المتاح)</div>
+  <div>${rows || '<div class="empty">مفيش مقاسات</div>'}</div>
+  <div class="sub" style="margin-top:12px">آخر حركة: ${pg.esc(lastMove)}</div>
+  <div style="display:flex;gap:8px;margin-top:14px">
+    <button class="btn grow" id="sadd" style="padding:14px">أضف للأوردر</button>
+    <button class="btn g" id="sedit" style="padding:14px">تعديل</button>
+    <button class="btn g" id="sprt" style="padding:14px">ملصق</button></div>
+  <button class="btn g" id="sagain" style="width:100%;margin-top:8px;padding:12px">امسح تاني</button>`, pg.close, 1);
+    const addVariant = (v) => {
+      if (!v) return;
+      if (v.q < 1) return pg.toast("المقاس ده خلص");
+      pg.addLine(it.id, v.si, v.ci >= 0 ? v.c : void 0);
+      pg.drawOrder();
+    };
+    const add = () => {
+      if (hit.si < 0) return pg.chooseVar(it.id, null, pg.pickItem);
+      addVariant({ si: hit.si, ci: hit.ci, c: hit.c, q: pg.avail(it, hit.si, hit.c) });
+    };
+    pg.$("#sadd").onclick = add;
+    pg.$("#sedit").onclick = () => pg.edit(it.id);
+    pg.$("#sprt").onclick = () => printLabelItem2(it);
+    pg.$("#sagain").onclick = () => scanForOrder2();
+    document.querySelectorAll("[data-svi]").forEach((r3) => r3.onclick = () => addVariant(vs[+r3.dataset.svi]));
+  }
+  function newItemWithCode2(code) {
+    pg.setEd({ id: null, name: "", code, cat: "", color: "", price: "", photo: "", sizes: [{ s: "", q: 1 }] });
+    pg.drawEd();
+  }
+  function printLabelItem2(it) {
+    pg.printCSS();
+    const vs = pg.variantCodes(it).filter((v) => v.bc);
+    if (!vs.length) return pg.toast("القطعة دي ملهاش أكواد باركود لسه");
+    let box = document.getElementById("lblprint");
+    if (box) box.remove();
+    box = document.createElement("div");
+    box.id = "lblprint";
+    vs.forEach((v) => {
+      const d = document.createElement("div");
+      d.className = "lbl";
+      const nm = document.createElement("div");
+      nm.className = "n";
+      nm.textContent = it.name;
+      const sm = document.createElement("div");
+      sm.className = "s";
+      sm.textContent = v.label;
+      const pz = document.createElement("div");
+      pz.className = "p";
+      pz.textContent = pg.N(it.price) + " ج";
+      const cv = document.createElement("canvas");
+      d.appendChild(nm);
+      d.appendChild(sm);
+      d.appendChild(pz);
+      d.appendChild(cv);
+      box.appendChild(d);
+      pg.drawBarcode(cv, v.bc, { w: 200, h: 38 });
+    });
+    document.body.appendChild(box);
+    setTimeout(() => {
+      window.print();
+      setTimeout(() => {
+        try {
+          box.remove();
+        } catch (e) {
+        }
+      }, 2500);
+    }, 200);
+  }
+  return { scanForOrder: scanForOrder2, openScanResult: openScanResult2, newItemWithCode: newItemWithCode2, printLabelItem: printLabelItem2 };
+}
+
 // src/data/variants.ts
 var payLbl = (a) => {
   const p = a[0].pay;
@@ -4779,6 +4910,34 @@ var printCSS = BARCODE.printCSS;
 var openLabels = BARCODE.openLabels;
 var bcBlock = BARCODE.bcBlock;
 var bcBind = BARCODE.bcBind;
+var SHAPE = createShape({
+  $: (s3) => $(s3),
+  sales: () => sales,
+  N: (n2) => N2(n2),
+  esc: (s3) => esc2(s3),
+  dy: (t3) => dy(t3),
+  toast: (m, u) => toast(m, u),
+  findByCode: (c) => findByCode(c),
+  variantCodes: (it) => variantCodes(it),
+  photosOf: (x) => photosOf(x),
+  addLine: (id, i3, c) => addLine(id, i3, c),
+  drawOrder: () => drawOrder(),
+  chooseVar: (id, i0, back, st, noAuto) => chooseVar(id, i0, back, st, noAuto),
+  pickItem: () => pickItem(),
+  avail: (it, i3, c) => avail(it, i3, c),
+  edit: (id) => edit(id),
+  printCSS: () => printCSS(),
+  drawBarcode: (cv, t3, o2) => drawBarcode(cv, t3, o2),
+  setEd: (v) => setEd(v),
+  drawEd: () => drawEd(),
+  scanSheet: (cb, t3) => scanSheet(cb, t3),
+  sheet: (h2, b, lg) => sheet(h2, b, lg),
+  close: () => close()
+});
+var scanForOrder = SHAPE.scanForOrder;
+var openScanResult = SHAPE.openScanResult;
+var newItemWithCode = SHAPE.newItemWithCode;
+var printLabelItem = SHAPE.printLabelItem;
 var downloadCSV2 = (name, rows) => downloadCSV(name, rows, (m, u) => toast(m, u));
 startLoginWatch();
 registerServiceWorker();
@@ -4946,6 +5105,10 @@ Object.assign(window, {
   variantCodes,
   printCSS,
   drawBarcode,
+  scanForOrder,
+  openScanResult,
+  newItemWithCode,
+  printLabelItem,
   retOrder,
   retEdit,
   exOrder,
@@ -6897,131 +7060,6 @@ function salesList() {
     if (e.target.closest("button")) return;
     (stab === "r" ? retDetail : saleDetail)(GRP[+r3.dataset.gi].key);
   });
-}
-(function() {
-  if (document.getElementById("polish")) return;
-  const st = document.createElement("style");
-  st.id = "polish";
-  st.textContent = `
-  :root{--rad:14px}
-  body{background-image:radial-gradient(900px 320px at 100% -5%,rgba(116,102,247,.10),transparent 65%),radial-gradient(700px 260px at 0% 0%,rgba(76,214,138,.05),transparent 60%)}
-  :root[data-jt=light] body{background-image:radial-gradient(900px 320px at 100% -5%,rgba(91,76,224,.07),transparent 65%)}
-  header .tabs{box-shadow:0 4px 18px rgba(0,0,0,.22)}
-  :root[data-jt=light] header .tabs{box-shadow:0 4px 14px rgba(30,20,90,.08)}
-  .card{box-shadow:0 1px 3px rgba(0,0,0,.16);transition:transform .12s ease,box-shadow .18s ease}
-  .card:active{transform:scale(.985)}
-  .sc,.sale{border-radius:var(--rad)}
-  .sc b{letter-spacing:-.2px}
-  .btn{border-radius:11px;transition:transform .1s ease,filter .15s ease}
-  .btn:active{transform:scale(.97);filter:brightness(1.08)}
-  .chip{font-weight:600;transition:background .15s,border-color .15s,transform .1s}
-  .chip:active{transform:scale(.97)}
-  input,select,textarea{border-radius:11px}
-  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px rgba(116,102,247,.20)}
-  label{font-size:12.5px;font-weight:600}
-  .nm{letter-spacing:-.1px}
-  .sh{border-top:1px solid var(--bd);box-shadow:0 -8px 40px rgba(0,0,0,.45)}
-  table th{font-weight:700;font-size:11.5px;text-transform:none}
-  @media(min-width:760px){main{max-width:760px;margin:0 auto}.grid{grid-template-columns:repeat(4,1fr)}}
-  @media(prefers-reduced-motion:reduce){.card,.btn,.chip{transition:none}}`;
-  document.head.appendChild(st);
-})();
-function scanForOrder() {
-  scanSheet((code) => openScanResult(code), "مسح قطعة للأوردر");
-}
-function openScanResult(code) {
-  const hit = findByCode(code);
-  if (!hit) {
-    sheet(`<div class="nm" style="font-size:17px">مفيش قطعة بالكود ده</div>
-    <div class="dis" style="margin:10px 0;font-size:17px;text-align:center;font-weight:800">${esc2(code)}</div>
-    <button class="btn" id="snew" style="width:100%;padding:14px">أضف قطعة بالكود ده</button>
-    <button class="btn g" id="sagain" style="width:100%;margin-top:8px;padding:12px">امسح تاني</button>`, close, 1);
-    $("#snew").onclick = () => newItemWithCode(code);
-    $("#sagain").onclick = () => scanForOrder();
-    return;
-  }
-  const it = hit.it, vs = variantCodes(it), ph = photosOf(it)[0];
-  const mv = sales.filter((x) => x.itemId === it.id || it.code && x.code === it.code).sort((a, b) => b.ts - a.ts)[0];
-  const lastMove = mv ? (mv.ret ? "مرتجع" : "بيع") + " • " + dy(mv.ts) + " • " + N2(mv.price) + " ج" + (mv.size ? " • " + mv.size : "") + (mv.color ? " • " + mv.color : "") : "مفيش حركة مسجلة";
-  const marked = (v) => hit.si === v.si && (hit.ci < 0 || hit.ci === v.ci);
-  const rows = vs.map((v, i3) => `<div class="row" data-svi="${i3}" style="cursor:pointer;${marked(v) ? "outline:2px solid var(--ac);border-radius:10px" : ""}">
-    <div class="grow"><div class="nm" style="font-size:13.5px">${esc2(v.label)}</div>${v.bc ? `<div class="sub">كود ${esc2(v.bc)}</div>` : ""}</div>
-    <div style="font-weight:800;color:${v.q > 0 ? "var(--ok)" : "var(--red)"}">${v.q}</div></div>`).join("");
-  sheet(`<div class="nm" style="font-size:17px">${esc2(it.name)}</div>
-  <div style="display:flex;gap:10px;margin-top:10px;align-items:flex-start">
-    ${ph ? `<img src="${esc2(ph)}" style="width:88px;height:88px;object-fit:cover;border-radius:12px" alt="">` : ""}
-    <div class="grow">
-      <div class="sub">كود: <b style="color:var(--tx)">${esc2(code)}</b>${it.code && it.code !== code ? " • كود القطعة " + esc2(it.code) : ""}</div>
-      <div style="font-size:19px;font-weight:800;margin-top:4px">${N2(it.price)} ج</div>
-      <div class="sub">${esc2([it.cat, it.loc].filter(Boolean).join(" • "))}</div>
-      <div class="sub">${vs.reduce((a, v) => a + v.q, 0)} قطعة متاحة</div>
-    </div></div>
-  <div class="sub" style="margin-top:12px;font-weight:700">المقاسات والألوان (المتاح)</div>
-  <div>${rows || '<div class="empty">مفيش مقاسات</div>'}</div>
-  <div class="sub" style="margin-top:12px">آخر حركة: ${esc2(lastMove)}</div>
-  <div style="display:flex;gap:8px;margin-top:14px">
-    <button class="btn grow" id="sadd" style="padding:14px">أضف للأوردر</button>
-    <button class="btn g" id="sedit" style="padding:14px">تعديل</button>
-    <button class="btn g" id="sprt" style="padding:14px">ملصق</button></div>
-  <button class="btn g" id="sagain" style="width:100%;margin-top:8px;padding:12px">امسح تاني</button>`, close, 1);
-  const addVariant = (v) => {
-    if (!v) return;
-    if (v.q < 1) return toast("المقاس ده خلص");
-    addLine(it.id, v.si, v.ci >= 0 ? v.c : void 0);
-    drawOrder();
-  };
-  const add = () => {
-    if (hit.si < 0) return chooseVar(it.id, null, pickItem);
-    addVariant({ si: hit.si, ci: hit.ci, c: hit.c, q: avail(it, hit.si, hit.c) });
-  };
-  $("#sadd").onclick = add;
-  $("#sedit").onclick = () => edit(it.id);
-  $("#sprt").onclick = () => printLabelItem(it);
-  $("#sagain").onclick = () => scanForOrder();
-  document.querySelectorAll("[data-svi]").forEach((r3) => r3.onclick = () => addVariant(vs[+r3.dataset.svi]));
-}
-function newItemWithCode(code) {
-  setEd({ id: null, name: "", code, cat: "", color: "", price: "", photo: "", sizes: [{ s: "", q: 1 }] });
-  drawEd();
-}
-function printLabelItem(it) {
-  printCSS();
-  const vs = variantCodes(it).filter((v) => v.bc);
-  if (!vs.length) return toast("القطعة دي ملهاش أكواد باركود لسه");
-  let box = document.getElementById("lblprint");
-  if (box) box.remove();
-  box = document.createElement("div");
-  box.id = "lblprint";
-  vs.forEach((v) => {
-    const d = document.createElement("div");
-    d.className = "lbl";
-    const nm = document.createElement("div");
-    nm.className = "n";
-    nm.textContent = it.name;
-    const sm = document.createElement("div");
-    sm.className = "s";
-    sm.textContent = v.label;
-    const pz = document.createElement("div");
-    pz.className = "p";
-    pz.textContent = N2(it.price) + " ج";
-    const cv = document.createElement("canvas");
-    d.appendChild(nm);
-    d.appendChild(sm);
-    d.appendChild(pz);
-    d.appendChild(cv);
-    box.appendChild(d);
-    drawBarcode(cv, v.bc, { w: 200, h: 38 });
-  });
-  document.body.appendChild(box);
-  setTimeout(() => {
-    window.print();
-    setTimeout(() => {
-      try {
-        box.remove();
-      } catch (e) {
-      }
-    }, 2500);
-  }, 200);
 }
 var NAVSTK = [];
 var NAVSKIP = 0;

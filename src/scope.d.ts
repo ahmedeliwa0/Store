@@ -52,6 +52,12 @@ declare var printCSS: any;
 declare var openLabels: any;
 declare var bcBlock: any;
 declare var bcBind: any;
+/* created by the build head from src/screens/shape.ts */
+declare var SHAPE: any;
+declare var scanForOrder: any;
+declare var openScanResult: any;
+declare var newItemWithCode: any;
+declare var printLabelItem: any;
 /* created by the build head from src/data/variants.ts */
 declare var payLbl: any;
 declare var tlab: any;

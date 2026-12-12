@@ -45,6 +45,7 @@ import { createBackup } from './screens/backup';
 import { createSeed } from './screens/seed';
 import { createReports } from './screens/reports';
 import { createBarcode } from './screens/barcode';
+import { createShape } from './screens/shape';
 import { payLbl, tlab, bothP, szS, hasAB, szT, szH, cpS, cqGet, cqAdd, avail, rowData, saveSz, coverH, photosOf, gal, colorsOf, lineGroups, lineLabel } from './data/variants';
 import { createStockScreen, mbarReserve, resetStockMode, setStockMode, stockState } from './screens/stock';
 import { createScanner } from './screens/scanner';
@@ -296,6 +297,20 @@ var printCSS = BARCODE.printCSS;
 var openLabels = BARCODE.openLabels;
 var bcBlock = BARCODE.bcBlock;
 var bcBind = BARCODE.bcBind;
+/* The shape touches and the piece card after a scan. */
+var SHAPE = createShape({
+  $: (s) => $(s), sales: () => sales, N: (n) => N(n), esc: (s) => esc(s), dy: (t) => dy(t),
+  toast: (m, u) => toast(m, u), findByCode: (c) => findByCode(c), variantCodes: (it) => variantCodes(it),
+  photosOf: (x) => photosOf(x), addLine: (id, i, c) => addLine(id, i, c), drawOrder: () => drawOrder(),
+  chooseVar: (id, i0, back, st, noAuto) => chooseVar(id, i0, back, st, noAuto), pickItem: () => pickItem(),
+  avail: (it, i, c) => avail(it, i, c), edit: (id) => edit(id), printCSS: () => printCSS(),
+  drawBarcode: (cv, t, o) => drawBarcode(cv, t, o), setEd: (v) => setEd(v), drawEd: () => drawEd(),
+  scanSheet: (cb, t) => scanSheet(cb, t), sheet: (h, b, lg) => sheet(h, b, lg), close: () => close(),
+});
+var scanForOrder = SHAPE.scanForOrder;
+var openScanResult = SHAPE.openScanResult;
+var newItemWithCode = SHAPE.newItemWithCode;
+var printLabelItem = SHAPE.printLabelItem;
 var downloadCSV = (name, rows) => saveCsv(name, rows, (m, u) => toast(m, u));
 /* the sign-in watcher: it polls for Firebase itself, so it can start here */
 startLoginWatch();
@@ -340,6 +355,7 @@ Object.assign(window, {
   spOf, cstO, lpOf, cqPrGet, r2, dv, alloc, walOf, payTot, splitC,
   payLbl, tlab, bothP, szS, hasAB, szT, szH, cpS, cqGet, cqAdd, avail, rowData, saveSz, coverH, photosOf, gal, colorsOf, lineGroups, lineLabel,
   downloadCSV, toolsSheet, daysSheet, bkBan, doBackup, doRestore, fixPhotos, seedCreate, seedClear, openReports, openLabels, bcBlock, bcBind, ensureCodes, findByCode, variantCodes, printCSS, drawBarcode,
+  scanForOrder, openScanResult, newItemWithCode, printLabelItem,
   retOrder, retEdit, exOrder, cancelOrder, restock, colSel,
 });
 
