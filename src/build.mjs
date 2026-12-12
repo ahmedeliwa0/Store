@@ -49,6 +49,7 @@ import { createShape } from './screens/shape';
 import { createSalesMath } from './data/sales-math';
 import { createDays } from './screens/days';
 import { createExpenses } from './screens/expenses';
+import { createSaleDetail } from './screens/sale-detail';
 import { payLbl, tlab, bothP, szS, hasAB, szT, szH, cpS, cqGet, cqAdd, avail, rowData, saveSz, coverH, photosOf, gal, colorsOf, lineGroups, lineLabel } from './data/variants';
 import { createStockScreen, mbarReserve, resetStockMode, setStockMode, stockState } from './screens/stock';
 import { createScanner } from './screens/scanner';
@@ -359,6 +360,15 @@ var EXPS = createExpenses({
 var expList = EXPS.expList;
 var expSheet = EXPS.expSheet;
 var ECATS = EXPS.ECATS;
+/* The sale and the return detail sheets, with the order numbers they print. */
+var SD = createSaleDetail({
+  $: (s) => $(s), sales: () => sales, NUMS: () => NUMS, sheet: (h, b, lg) => sheet(h, b, lg), esc: (s) => esc(s),
+  payLbl: (u) => payLbl(u), szRows: (st, sz) => szRows(st, sz), dy: (t) => dy(t), rng: () => rng(),
+});
+var saleDetail = SD.saleDetail;
+var retDetail = SD.retDetail;
+var okey = SD.okey;
+var buildNums = SD.buildNums;
 var downloadCSV = (name, rows) => saveCsv(name, rows, (m, u) => toast(m, u));
 /* the sign-in watcher: it polls for Firebase itself, so it can start here */
 startLoginWatch();
@@ -404,7 +414,7 @@ Object.assign(window, {
   payLbl, tlab, bothP, szS, hasAB, szT, szH, cpS, cqGet, cqAdd, avail, rowData, saveSz, coverH, photosOf, gal, colorsOf, lineGroups, lineLabel,
   costOf, profitOf, exSum, toLocal, monthWeeks, eod, dayKey, fd, szRows, lineSum,
   openDay, autoClose, noDay, daySum, dayBar, dayStart, dayEnd, dRange, dayBody, dayLog, dayShifts, repText, repLabel, copyTxt, ordW,
-  expList, expSheet, ECATS,
+  expList, expSheet, ECATS, saleDetail, retDetail, okey, buildNums,
   downloadCSV, toolsSheet, daysSheet, bkBan, doBackup, doRestore, fixPhotos, seedCreate, seedClear, openReports, openLabels, bcBlock, bcBind, ensureCodes, findByCode, variantCodes, printCSS, drawBarcode,
   scanForOrder, openScanResult, newItemWithCode, printLabelItem,
   retOrder, retEdit, exOrder, cancelOrder, restock, colSel,

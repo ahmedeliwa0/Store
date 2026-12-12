@@ -92,6 +92,12 @@ declare var EXPS: any;
 declare var expList: any;
 declare var expSheet: any;
 declare var ECATS: any;
+/* created by the build head from src/screens/sale-detail.ts */
+declare var SD: any;
+declare var saleDetail: any;
+declare var retDetail: any;
+declare var okey: any;
+declare var buildNums: any;
 /* created by the build head from src/data/variants.ts */
 declare var payLbl: any;
 declare var tlab: any;

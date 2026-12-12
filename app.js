@@ -1932,7 +1932,7 @@ function createSalesMath(pg) {
     e.setHours(23, 59, 59, 999);
     return e.getTime();
   };
-  function dayKey2(ts) {
+  function dayKey3(ts) {
     const d = pg.days().find((x) => ts >= x.open && (!x.close || ts <= x.close));
     if (d) return d.id;
     const e = new Date(ts);
@@ -1965,7 +1965,7 @@ function createSalesMath(pg) {
     toLocal: toLocal2,
     monthWeeks: monthWeeks2,
     eod: eod2,
-    dayKey: dayKey2,
+    dayKey: dayKey3,
     fd: fd2,
     szRows: szRows2,
     lineSum: lineSum2
@@ -2168,6 +2168,82 @@ function createExpenses(pg) {
     if (!isE) pg.$("#xa").focus();
   }
   return { expList: expList2, expSheet: expSheet2, ECATS: ECATS2 };
+}
+
+// src/screens/sale-detail.ts
+function createSaleDetail(pg) {
+  const $2 = pg.$;
+  const sheet2 = pg.sheet;
+  function okey2(s3) {
+    if (s3.oid) return s3.oid;
+    const e = new Date(s3.ts);
+    e.setHours(0, 0, 0, 0);
+    return [s3.itemId, s3.color, s3.size, s3.list, s3.price, e.getTime()].join("|");
+  }
+  function buildNums2() {
+    const m = /* @__PURE__ */ new Map(), cnt = {}, m2 = /* @__PURE__ */ new Map(), [f, t3] = pg.rng();
+    let c = 0;
+    [...pg.sales()].sort((a, b) => a.ts - b.ts).forEach((s3) => {
+      const k = okey2(s3);
+      if (m.has(k) || m2.has(k)) return;
+      const dk = dayKey(s3.ts);
+      cnt[dk] = (cnt[dk] || 0) + 1;
+      m2.set(k, cnt[dk]);
+      if (s3.ts >= f && s3.ts <= t3) m.set(k, ++c);
+    });
+    m2.forEach((v, k) => {
+      if (!m.has(k)) m.set(k, v);
+    });
+    return m;
+  }
+  function saleDetail2(key) {
+    const mem = pg.sales().filter((x) => okey2(x) === key).sort((a, b) => a.ts - b.ts);
+    if (!mem.length) return;
+    const lines = /* @__PURE__ */ new Map();
+    mem.forEach((x) => {
+      const k = [x.name, x.color, x.size, x.ret ? 1 : 0].join("|");
+      let o2 = lines.get(k);
+      if (!o2) {
+        o2 = { ...x, n: 0, tp: 0, tl: 0, tr: 0 };
+        lines.set(k, o2);
+      }
+      o2.n++;
+      o2.tp += x.price;
+      o2.tl += x.list;
+      o2.tr += +x.refund || 0;
+    });
+    const sum = mem.reduce((a, x) => a + x.price, 0), orig = mem.reduce((a, x) => a + x.list, 0), rt = mem.filter((x) => x.ret), rv = rt.reduce((a, x) => a + (+x.refund || 0), 0);
+    pg.sheet(`<div class="nm" style="font-size:17px">تفاصيل الأوردر ${pg.NUMS().get(key) || buildNums2().get(key) || ""}</div><div class="sub">${pg.dy(mem[0].ts)}</div>
+  <div style="margin-top:6px">${[["طريقة الدفع", pg.payLbl(mem)], mem[0].cname && ["اسم العميل", mem[0].cname], mem[0].cphone && ["رقم العميل", mem[0].cphone]].filter(Boolean).map((r3) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:4px 0;font-size:14px"><span class="mut">${r3[0]}</span><b>${pg.esc(r3[1])}</b></div>`).join("")}</div>
+  ${[...lines.values()].map((x) => {
+      const kv = (a, b) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:14px"><span class="mut">${a}</span><b>${pg.esc(b)}</b></div>`;
+      return `<div style="padding:12px 0;border-bottom:1px solid var(--bd)"><div class="nm" style="font-size:17px;margin-bottom:4px">${pg.esc(x.name)}</div>
+    ${kv("العدد", x.n + " " + (x.n === 1 ? "قطعة" : x.n <= 10 ? "قطع" : "قطعة"))}${pg.szRows(x.st, x.size).map((r3) => kv(r3[0], r3[1])).join("")}${x.color ? kv("اللون", x.color) : ""}${x.code ? kv("الكود", x.code) : ""}${lines.size > 1 ? kv("السعر", x.n > 1 ? N2(x.tp / x.n) + " ج × " + x.n + " = " + N2(x.tp) + " ج" : N2(x.tp) + " ج") + (x.tl > x.tp ? kv("الخصم", N2(x.tl - x.tp) + " ج") : "") : ""}
+    ${x.ret ? `<div style="color:var(--red);font-size:13px;font-weight:700;margin-top:4px">مرتجع −${N2(x.tr)} ج • ${pg.dy(x.ret)}</div>` : ""}</div>`;
+    }).join("")}
+  <div class="sum" style="margin-top:12px;grid-template-columns:1fr"><div class="sc" style="padding:4px 14px"><div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0"><span class="mut">عدد القطع</span><b style="font-size:20px">${mem.length}</b></div><div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid var(--bd)"><span style="font-weight:700">إجمالي الدفع</span><b style="font-size:24px;color:var(--ac)">${N2(sum)} ج</b></div>${orig - sum > 0 ? `<div style="display:flex;justify-content:space-between;align-items:center;padding:0 0 9px"><span class="mut" style="font-size:12px">الخصم</span><span class="dis" style="font-size:12px">${N2(orig - sum)} ج</span></div>` : ""}</div></div>${rt.length ? `<div class="sum"><div class="sc">المرتجع (${rt.length} قطعة)<b style="color:var(--red)">${N2(rv)} ج</b></div><div class="sc big" style="grid-column:auto">الصافي<b>${N2(sum - rv)} ج</b></div></div>` : ""}${rt.length ? '<button class="btn g" id="rdb" style="width:100%;margin-top:12px">تفاصيل المرتجع</button>' : ""}`);
+    if (pg.$("#rdb")) pg.$("#rdb").onclick = () => retDetail2(key, true);
+  }
+  function retDetail2(key, fromOrder) {
+    const mem = pg.sales().filter((x) => okey2(x) === key && x.ret).sort((a, b) => a.ret - b.ret);
+    if (!mem.length) return;
+    const lines = /* @__PURE__ */ new Map();
+    mem.forEach((x) => {
+      const k = [x.name, x.color, x.size].join("|");
+      let o2 = lines.get(k);
+      if (!o2) {
+        o2 = { ...x, n: 0, tr: 0 };
+        lines.set(k, o2);
+      }
+      o2.n++;
+      o2.tr += +x.refund || 0;
+    });
+    const tot2 = mem.length, rv = mem.reduce((a, x) => a + (+x.refund || 0), 0), kv = (a, b) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:14px"><span class="mut">${a}</span><b>${pg.esc(b)}</b></div>`;
+    pg.sheet(`<div class="nm" style="font-size:17px">مرتجع أوردر ${pg.NUMS().get(key) || buildNums2().get(key) || ""}</div>
+  ${[...lines.values()].map((x) => `<div style="padding:12px 0;border-bottom:1px solid var(--bd)"><div class="nm" style="font-size:17px;margin-bottom:4px">${pg.esc(x.name)}</div>${kv("العدد", x.n + " " + (x.n === 1 ? "قطعة" : x.n <= 10 ? "قطع" : "قطعة"))}${pg.szRows(x.st, x.size).map((r3) => kv(r3[0], r3[1])).join("")}${x.color ? kv("اللون", x.color) : ""}${x.code ? kv("الكود", x.code) : ""}${tot2 > 1 ? kv("سعر القطعة", x.n > 1 ? N2(x.tr / x.n) + " ج × " + x.n + " = " + N2(x.tr) + " ج" : N2(x.tr) + " ج") : ""}<div style="color:var(--red);font-size:13px;font-weight:700;margin-top:4px">مرتجع −${N2(x.tr)} ج • ${pg.dy(x.ret)}</div></div>`).join("")}
+  ${tot2 > 1 ? `<div class="sum" style="margin-top:12px"><div class="sc big" style="grid-column:auto">إجمالي المرتجع (${tot2} ${tot2 <= 10 ? "قطع" : "قطعة"})<b style="color:var(--red)">${N2(rv)} ج</b></div></div>` : ""}`, fromOrder ? () => saleDetail2(key) : close);
+  }
+  return { saleDetail: saleDetail2, retDetail: retDetail2, okey: okey2, buildNums: buildNums2 };
 }
 
 // src/screens/stock.ts
@@ -2609,7 +2685,7 @@ function createSheets(d) {
   function sheet2(h2, b, lg) {
     const fresh = !$2("#modal").firstChild;
     lockS2(1);
-    const f = b || close2;
+    const f = b || close3;
     navPush2(b);
     $2("#modal").innerHTML = `<div class="ov${fresh ? " ovin" : ""}"><div class="sh${lg ? " lg" : ""}${fresh ? " shin" : ""}"><div class="bkbar"><button class="btn g" id="sback">${ic2("arrow")}رجوع</button></div>${h2}</div></div>`;
     $2("#sback").onclick = () => {
@@ -2620,7 +2696,7 @@ function createSheets(d) {
       }
     };
     $2(".ov").onclick = (e) => {
-      if (e.target.classList.contains("ov")) close2();
+      if (e.target.classList.contains("ov")) close3();
     };
     const sh = $2(".sh"), ov = $2(".ov");
     let y0 = null, dy2 = 0, t0 = 0;
@@ -2654,7 +2730,7 @@ function createSheets(d) {
         sh.style.transform = "translateY(110%)";
         ov.style.transition = "background .22s";
         ov.style.background = "rgba(0,0,0,0)";
-        setTimeout(close2, 200);
+        setTimeout(close3, 200);
       } else {
         sh.style.transform = "";
         ov.style.background = "";
@@ -2668,7 +2744,7 @@ function createSheets(d) {
     ed = null;
     lockS2(0);
   }
-  function close2() {
+  function close3() {
     closeNow2();
     navDrop2();
     if (typeof consumeGuard2 === "function") consumeGuard2();
@@ -2676,7 +2752,7 @@ function createSheets(d) {
   function show2(id) {
     const it = d.items().find((i3) => i3.id === id);
     if (!it) {
-      close2();
+      close3();
       return;
     }
     if (!it.bc && !show2._busy && typeof ensureCodes2 === "function") {
@@ -2699,7 +2775,7 @@ function createSheets(d) {
     initGal2();
     bcBind2(it);
     $2("#ed").onclick = () => edit2(id);
-    $2("#cl").onclick = close2;
+    $2("#cl").onclick = close3;
     $2("#tk").onclick = () => ask2("تبعت القطعة دي للمخزون؟ هتختفي من المعرض ومش هتتباع لحد ما ترجعها.", "أيوه، ابعتها", () => toStock2(it));
     $2("#dl2").onclick = () => ask2("تحذف القطعة نهائيا؟ سجل مبيعاتها هيفضل موجود.", "أيوه، احذف", () => delDoc2("items", id));
   }
@@ -2746,7 +2822,7 @@ function createSheets(d) {
   <div class="chips" style="flex-wrap:wrap;overflow:visible;padding:6px 0">${szList2().map((s3) => `<button type="button" class="chip" data-szq="${esc3(s3)}">+ ${esc3(s3)}</button>`).join("")}</div>
   <button class="btn g" id="as" style="margin-top:8px">+ مقاس</button>
   <div style="display:flex;gap:8px;margin-top:16px"><button class="btn grow" id="sv">حفظ</button><button class="btn g" id="cn">إلغاء</button></div>
-  ${ed.id ? '<button class="btn r" id="dl" style="margin-top:12px;width:100%">حذف القطعة</button>' : ""}`, () => ed.id ? show2(ed.id) : ed.fromStock ? stkShow2(ed.fromStock) : ed.stockId && !ed.stockNew ? stkShow2(ed.stockId) : close2());
+  ${ed.id ? '<button class="btn r" id="dl" style="margin-top:12px;width:100%">حذف القطعة</button>' : ""}`, () => ed.id ? show2(ed.id) : ed.fromStock ? stkShow2(ed.fromStock) : ed.stockId && !ed.stockNew ? stkShow2(ed.stockId) : close3());
     anch2(y0, "#as");
     if (d.ROLE() === "staff" && ed.id) ["#epr", "#ecs"].forEach((k) => {
       const e = $2(k);
@@ -3031,7 +3107,7 @@ function createSheets(d) {
       ed.sizes.splice(+b.dataset.d, 1);
       drawEd2();
     });
-    $2("#cn").onclick = () => ed.id ? show2(ed.id) : ed.stockId && !ed.stockNew ? stkShow2(ed.stockId) : close2();
+    $2("#cn").onclick = () => ed.id ? show2(ed.id) : ed.stockId && !ed.stockNew ? stkShow2(ed.stockId) : close3();
     const svRun = async () => {
       sync();
       {
@@ -3056,7 +3132,7 @@ function createSheets(d) {
           if (ed.stockNew) await d.db().collection("stock").doc(ed.stockId).set({ ...base, ts: Date.now() });
           else await d.db().collection("stock").doc(ed.stockId).update(base);
           toast2("اتحفظت");
-          close2();
+          close3();
         } catch (e) {
           toast2("الحفظ فشل، جرب تاني");
         }
@@ -3066,7 +3142,7 @@ function createSheets(d) {
         await d.db().collection("items").doc(id).set({ name: ed.name.trim(), code: (ed.code || "").trim(), cat: ed.cat.trim(), color: [...ed.cols || [], ...ed.cl && ed.cl.trim() ? [ed.cl.trim()] : []].join("، "), price: +ed.price, ...cstO(ed), photo: (ed.photos || [])[0] || "", photos: ed.photos || [], sizes, loc: ed.loc || "", grp: ed.grp || "" });
         if (ed.fromStock) await d.db().collection("stock").doc(ed.fromStock).delete();
         toast2("اتحفظت");
-        close2();
+        close3();
       } catch (e) {
         toast2("الحفظ فشل، جرب تاني");
       }
@@ -3159,12 +3235,12 @@ function createSheets(d) {
   }
   function ask2(msg, ok, fn) {
     sheet2(`<div class="nm" style="font-size:17px;line-height:1.6">${esc3(msg)}</div><div style="display:flex;gap:8px;margin-top:16px"><button class="btn r grow" id="yes">${esc3(ok)}</button><button class="btn g grow" id="no">رجوع</button></div>`);
-    $2("#no").onclick = close2;
+    $2("#no").onclick = close3;
     $2("#yes").onclick = async () => {
       $2("#yes").disabled = true;
       try {
         await fn();
-        close2();
+        close3();
       } catch (e) {
         toast2("فشل، جرب تاني");
         $2("#yes").disabled = false;
@@ -3186,7 +3262,7 @@ function createSheets(d) {
   return {
     sheet: sheet2,
     closeNow: closeNow2,
-    close: close2,
+    close: close3,
     show: show2,
     edit: edit2,
     sync,
@@ -3210,7 +3286,7 @@ function createSizesSheet(d) {
   const norm2 = d.norm;
   const toast2 = d.toast;
   const sheet2 = d.sheet;
-  const close2 = d.close;
+  const close3 = d.close;
   const CFG = { get v() {
     return d.cfg();
   }, set v(x) {
@@ -3232,7 +3308,7 @@ function createSizesSheet(d) {
   <div class="chips" style="flex-wrap:wrap;overflow:visible;padding:10px 0">${L.map((s3, i3) => `<span class="chip on">${esc3(s3)} <b data-szd="${i3}" style="padding:0 4px">×</b></span>`).join("") || '<span class="sub">فاضية</span>'}</div>
   <div style="display:flex;gap:8px"><input id="szi" placeholder="مقاس جديد" style="flex:1 1 0;min-width:0"><button class="btn g" id="sza" style="white-space:nowrap">+ ضيف</button></div>
   <label>قوالب جاهزة</label><div class="chips" style="flex-wrap:wrap;overflow:visible;padding:0">${SZ_PRESETS.map((p, i3) => `<button class="chip" data-szp="${i3}">${p[0]}</button>`).join("")}</div>
-  <button class="btn" id="szok" style="width:100%;margin-top:14px;padding:14px">حفظ</button>`, () => back ? back() : close2());
+  <button class="btn" id="szok" style="width:100%;margin-top:14px;padding:14px">حفظ</button>`, () => back ? back() : close3());
     const save = async (l) => {
       await saveSzList2(l);
       openSizes2(back);
@@ -3258,7 +3334,7 @@ function createSizesSheet(d) {
       }
     };
     $2("#szok").onclick = () => {
-      close2();
+      close3();
       if (back) back();
     };
   }
@@ -3364,7 +3440,7 @@ function createFilters(pg) {
   const $2 = pg.$;
   const setH2 = pg.setH;
   const sheet2 = pg.sheet;
-  const close2 = pg.close;
+  const close3 = pg.close;
   let FQ = {};
   let PB = [];
   const FK = {
@@ -3692,7 +3768,7 @@ function createCsv(pg) {
 function createShortages(pg) {
   const $2 = pg.$;
   const sheet2 = pg.sheet;
-  const close2 = pg.close;
+  const close3 = pg.close;
   function lowRows2() {
     const out = [];
     pg.items().forEach((it) => (it.sizes || []).forEach((x, i3) => {
@@ -3958,7 +4034,7 @@ service cloud.firestore {
 function createOrder(pg) {
   const $2 = pg.$;
   const sheet2 = pg.sheet;
-  const close2 = pg.close;
+  const close3 = pg.close;
   const show2 = pg.show;
   let ord = [], ordT = "", ordAuto = true, ordPay = "cash", ordSW = "", ordCust = { n: "", p: "" };
   const itOf = (l) => pg.items().find((x) => x.id === l.id);
@@ -4413,7 +4489,7 @@ function createGallery(pg) {
 // src/screens/returns.ts
 function createReturns(pg) {
   const sheet2 = pg.sheet;
-  const close2 = pg.close;
+  const close3 = pg.close;
   const $2 = pg.$;
   function colSel2(s3) {
     const it = pg.items().find((x) => x.id === s3.itemId);
@@ -4830,7 +4906,7 @@ var SHEETS = createSheets({
   renRow: () => renRow()
 });
 var sheet = SHEETS.sheet;
-var close = SHEETS.close;
+var close2 = SHEETS.close;
 var closeNow = SHEETS.closeNow;
 var show = SHEETS.show;
 var edit = SHEETS.edit;
@@ -4851,7 +4927,7 @@ var SIZES = createSizesSheet({
     cfg = v;
   },
   sheet: (h2, b, lg) => sheet(h2, b, lg),
-  close: () => close()
+  close: () => close2()
 });
 var szList = SIZES.szList;
 var saveSzList = SIZES.saveSzList;
@@ -4894,7 +4970,7 @@ var FILTERS = createFilters({
   setH: (el, h2, after) => setH(el, h2, after),
   renderInv: () => renderInv(),
   sheet: (h2, b, lg) => sheet(h2, b, lg),
-  close: () => close(),
+  close: () => close2(),
   lowF: () => lowF,
   setLowF: (v) => {
     lowF = v;
@@ -4945,7 +5021,7 @@ var SHORT = createShortages({
   photosOf: (x) => photosOf(x),
   esc: (s3) => esc2(s3),
   sheet: (h2, b, lg) => sheet(h2, b, lg),
-  close: () => close(),
+  close: () => close2(),
   copyTxt: (t3) => copyTxt(t3),
   downloadCSV: (n2, r3) => downloadCSV2(n2, r3)
 });
@@ -4983,7 +5059,7 @@ var ORDER = createOrder({
   db: () => db,
   toast: (m, u) => toast(m, u),
   sheet: (h2, b, lg) => sheet(h2, b, lg),
-  close: () => close(),
+  close: () => close2(),
   show: (id) => show(id),
   render: () => render(),
   ytop: (id) => ytop(id),
@@ -5076,7 +5152,7 @@ var RETURNS = createReturns({
   },
   ask: (m, o2, f) => ask(m, o2, f),
   sheet: (h2, b, lg) => sheet(h2, b, lg),
-  close: () => close(),
+  close: () => close2(),
   toast: (m, u) => toast(m, u),
   scanSheet: (cb, t3) => scanSheet(cb, t3),
   openDay: () => openDay(),
@@ -5211,7 +5287,7 @@ var SHAPE = createShape({
   drawEd: () => drawEd(),
   scanSheet: (cb, t3) => scanSheet(cb, t3),
   sheet: (h2, b, lg) => sheet(h2, b, lg),
-  close: () => close()
+  close: () => close2()
 });
 var scanForOrder = SHAPE.scanForOrder;
 var openScanResult = SHAPE.openScanResult;
@@ -5224,7 +5300,7 @@ var exSum = SMATH.exSum;
 var toLocal = SMATH.toLocal;
 var monthWeeks = SMATH.monthWeeks;
 var eod = SMATH.eod;
-var dayKey = SMATH.dayKey;
+var dayKey2 = SMATH.dayKey;
 var fd = SMATH.fd;
 var szRows = SMATH.szRows;
 var lineSum = SMATH.lineSum;
@@ -5239,7 +5315,7 @@ var DAYS = createDays({
   PROFIT_ON: () => PROFIT_ON,
   profitOf: (S) => profitOf(S),
   uid: (p) => uid(p),
-  close: () => close(),
+  close: () => close2(),
   daysSheet: () => daysSheet(),
   eod: (t3) => eod(t3),
   fd: (t3) => fd(t3),
@@ -5279,11 +5355,26 @@ var EXPS = createExpenses({
   rng: () => rng(),
   sq2: () => sq2,
   expenses: () => expenses,
-  close: () => close()
+  close: () => close2()
 });
 var expList = EXPS.expList;
 var expSheet = EXPS.expSheet;
 var ECATS = EXPS.ECATS;
+var SD = createSaleDetail({
+  $: (s3) => $(s3),
+  sales: () => sales,
+  NUMS: () => NUMS,
+  sheet: (h2, b, lg) => sheet(h2, b, lg),
+  esc: (s3) => esc2(s3),
+  payLbl: (u) => payLbl(u),
+  szRows: (st, sz) => szRows(st, sz),
+  dy: (t3) => dy(t3),
+  rng: () => rng()
+});
+var saleDetail = SD.saleDetail;
+var retDetail = SD.retDetail;
+var okey = SD.okey;
+var buildNums = SD.buildNums;
 var downloadCSV2 = (name, rows) => downloadCSV(name, rows, (m, u) => toast(m, u));
 startLoginWatch();
 registerServiceWorker();
@@ -5315,7 +5406,7 @@ var SCANNER = createScanner({
   esc: (s3) => esc2(s3),
   normCode: (s3) => normCode(s3),
   sheet: (h2, b, lg) => sheet(h2, b, lg),
-  close: () => close(),
+  close: () => close2(),
   hap: (n2) => hap(n2)
 });
 var scanSheet = SCANNER.scanSheet;
@@ -5338,7 +5429,7 @@ var COUNT = createCountScreen({
 var countSheet = COUNT.countSheet;
 Object.assign(window, {
   sheet,
-  close,
+  close: close2,
   closeNow,
   show,
   edit,
@@ -5439,7 +5530,7 @@ Object.assign(window, {
   toLocal,
   monthWeeks,
   eod,
-  dayKey,
+  dayKey: dayKey2,
   fd,
   szRows,
   lineSum,
@@ -5461,6 +5552,10 @@ Object.assign(window, {
   expList,
   expSheet,
   ECATS,
+  saleDetail,
+  retDetail,
+  okey,
+  buildNums,
   downloadCSV: downloadCSV2,
   toolsSheet: toolsSheet2,
   daysSheet,
@@ -6298,14 +6393,14 @@ function stkEditMenu() {
   <button class="btn g" id="m2" style="padding:14px;font-size:16px;text-align:start">اختيار وحذف<br><small class="mut" style="font-weight:400">حدد القطع اللي عايز تحذفها</small></button>
   <button class="btn r" id="m3" style="padding:14px;font-size:16px;text-align:start">حذف كل المخزن<br><small style="font-weight:400">${stk.length} مربع</small></button></div>
   <button class="btn g" id="m0" style="margin-top:12px;width:100%">إغلاق</button>`);
-  $("#m0").onclick = close;
+  $("#m0").onclick = close2;
   $("#m1").onclick = () => {
-    close();
+    close2();
     setStockMode("org");
     renderStock();
   };
   $("#m2").onclick = () => {
-    close();
+    close2();
     setStockMode("del");
     renderStock();
   };
@@ -6349,7 +6444,7 @@ async function boxMove(x, idxs, mode, tg) {
 }
 function boxOpen(id, sel) {
   const x = stk.find((i3) => i3.id === id);
-  if (!x) return close();
+  if (!x) return close2();
   const ph = photosOf(x);
   sel = sel || /* @__PURE__ */ new Set();
   const ns = sel.size;
@@ -6367,7 +6462,7 @@ function boxOpen(id, sel) {
   });
   const run = async (mode, tg) => {
     const ok = await boxMove(x, [...sel].sort((a, b) => a - b), mode, tg);
-    if (ok) close();
+    if (ok) close2();
   };
   if ($("#bnw")) $("#bnw").onclick = () => run("new");
   if ($("#beh")) $("#beh").onclick = () => run("each");
@@ -6382,7 +6477,7 @@ function boxPick(x, sel) {
     const tg = stk.find((o2) => o2.id === c.dataset.tg);
     if (!tg) return;
     const ok = await boxMove(x, [...sel].sort((a, b) => a - b), "to", tg);
-    if (ok) close();
+    if (ok) close2();
   });
 }
 var normCode = (s3) => String(s3 || "").replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/\s+/g, " ").trim();
@@ -6540,7 +6635,7 @@ async function draftSave(groups) {
   return { boxes: docs.length, photos: ok, bad: total - ok };
 }
 function draftSingle() {
-  close();
+  close2();
   toast("جاري حفظ الصورة…");
   draftSave([[0]]).then((r3) => {
     draftClear();
@@ -6555,7 +6650,7 @@ function stkAdd() {
   <div style="display:flex;gap:8px;margin-top:12px"><label class="btn g grow" style="${ls}">${ic("image")}من المعرض<input id="sf" type="file" accept="image/*" multiple style="${is}"></label><label class="btn g grow" style="${ls}">${ic("cam")}تصوير<input id="sf2" type="file" accept="image/*" capture="environment" style="${is}"></label></div>
   <button class="btn g" id="sn2" style="margin-top:10px;width:100%">+ قطعة بتفاصيلها (اسم، سعر، ألوان، مقاسات)</button><button class="btn g" id="sc" style="margin-top:14px;width:100%">إغلاق</button>`);
   dProg();
-  $("#sc").onclick = close;
+  $("#sc").onclick = close2;
   kcBind();
   if ($("#ksc")) $("#ksc").onclick = () => scanSheet((c) => {
     const i3 = $("#kc");
@@ -6765,7 +6860,7 @@ function stkGroup() {
         const r3 = await draftSave(G);
         draftClear();
         toast(r3.photos ? "اتضافت " + r3.photos + " صور في " + r3.boxes + (r3.boxes === 1 ? " مربع" : " مربعات") + (r3.bad ? " (فشلت " + r3.bad + ")" : "") : "الصور فشلت");
-        close();
+        close2();
       } catch (e) {
         toast("الحفظ فشل، جرب تاني");
         b.disabled = false;
@@ -6777,7 +6872,7 @@ function stkGroup() {
 }
 function stkShow(id) {
   const x = stk.find((i3) => i3.id === id);
-  if (!x) return close();
+  if (!x) return close2();
   const it = x.item;
   sheet(`${gal(x)}
   ${it ? `<div class="row"><div class="grow"><div class="nm" style="font-size:18px">${esc2(it.name)}</div><div class="sub">${esc2([it.cat, it.color, it.code && "كود " + it.code].filter(Boolean).join(" • "))}</div></div><div class="pr" style="font-size:18px">${N2(it.price)} ج</div></div>
@@ -6786,7 +6881,7 @@ function stkShow(id) {
   <div style="display:flex;gap:8px;margin-top:14px"><button class="btn grow" id="sm">نقل للمعرض</button><button class="btn g grow" id="se">${it ? "تعديل التفاصيل" : "إضافة التفاصيل"}</button></div>
   <div style="display:flex;gap:8px;margin-top:10px"><button class="btn g grow" id="sx">إغلاق</button><button class="btn r" id="sd">حذف</button></div>`);
   initGal();
-  $("#sx").onclick = close;
+  $("#sx").onclick = close2;
   kcShowBind(id);
   const phs = x.photos && x.photos.length ? x.photos : x.photo ? [x.photo] : [];
   $("#se").onclick = () => {
@@ -7053,75 +7148,6 @@ function dayChips() {
   }).join("")}</div>`;
 }
 var NUMS = /* @__PURE__ */ new Map();
-function okey(s3) {
-  if (s3.oid) return s3.oid;
-  const e = new Date(s3.ts);
-  e.setHours(0, 0, 0, 0);
-  return [s3.itemId, s3.color, s3.size, s3.list, s3.price, e.getTime()].join("|");
-}
-function buildNums() {
-  const m = /* @__PURE__ */ new Map(), cnt = {}, m2 = /* @__PURE__ */ new Map(), [f, t3] = rng();
-  let c = 0;
-  [...sales].sort((a, b) => a.ts - b.ts).forEach((s3) => {
-    const k = okey(s3);
-    if (m.has(k) || m2.has(k)) return;
-    const dk = dayKey(s3.ts);
-    cnt[dk] = (cnt[dk] || 0) + 1;
-    m2.set(k, cnt[dk]);
-    if (s3.ts >= f && s3.ts <= t3) m.set(k, ++c);
-  });
-  m2.forEach((v, k) => {
-    if (!m.has(k)) m.set(k, v);
-  });
-  return m;
-}
-function saleDetail(key) {
-  const mem = sales.filter((x) => okey(x) === key).sort((a, b) => a.ts - b.ts);
-  if (!mem.length) return;
-  const lines = /* @__PURE__ */ new Map();
-  mem.forEach((x) => {
-    const k = [x.name, x.color, x.size, x.ret ? 1 : 0].join("|");
-    let o2 = lines.get(k);
-    if (!o2) {
-      o2 = { ...x, n: 0, tp: 0, tl: 0, tr: 0 };
-      lines.set(k, o2);
-    }
-    o2.n++;
-    o2.tp += x.price;
-    o2.tl += x.list;
-    o2.tr += +x.refund || 0;
-  });
-  const sum = mem.reduce((a, x) => a + x.price, 0), orig = mem.reduce((a, x) => a + x.list, 0), rt = mem.filter((x) => x.ret), rv = rt.reduce((a, x) => a + (+x.refund || 0), 0);
-  sheet(`<div class="nm" style="font-size:17px">تفاصيل الأوردر ${NUMS.get(key) || buildNums().get(key) || ""}</div><div class="sub">${dy(mem[0].ts)}</div>
-  <div style="margin-top:6px">${[["طريقة الدفع", payLbl(mem)], mem[0].cname && ["اسم العميل", mem[0].cname], mem[0].cphone && ["رقم العميل", mem[0].cphone]].filter(Boolean).map((r3) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:4px 0;font-size:14px"><span class="mut">${r3[0]}</span><b>${esc2(r3[1])}</b></div>`).join("")}</div>
-  ${[...lines.values()].map((x) => {
-    const kv = (a, b) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:14px"><span class="mut">${a}</span><b>${esc2(b)}</b></div>`;
-    return `<div style="padding:12px 0;border-bottom:1px solid var(--bd)"><div class="nm" style="font-size:17px;margin-bottom:4px">${esc2(x.name)}</div>
-    ${kv("العدد", x.n + " " + (x.n === 1 ? "قطعة" : x.n <= 10 ? "قطع" : "قطعة"))}${szRows(x.st, x.size).map((r3) => kv(r3[0], r3[1])).join("")}${x.color ? kv("اللون", x.color) : ""}${x.code ? kv("الكود", x.code) : ""}${lines.size > 1 ? kv("السعر", x.n > 1 ? N2(x.tp / x.n) + " ج × " + x.n + " = " + N2(x.tp) + " ج" : N2(x.tp) + " ج") + (x.tl > x.tp ? kv("الخصم", N2(x.tl - x.tp) + " ج") : "") : ""}
-    ${x.ret ? `<div style="color:var(--red);font-size:13px;font-weight:700;margin-top:4px">مرتجع −${N2(x.tr)} ج • ${dy(x.ret)}</div>` : ""}</div>`;
-  }).join("")}
-  <div class="sum" style="margin-top:12px;grid-template-columns:1fr"><div class="sc" style="padding:4px 14px"><div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0"><span class="mut">عدد القطع</span><b style="font-size:20px">${mem.length}</b></div><div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid var(--bd)"><span style="font-weight:700">إجمالي الدفع</span><b style="font-size:24px;color:var(--ac)">${N2(sum)} ج</b></div>${orig - sum > 0 ? `<div style="display:flex;justify-content:space-between;align-items:center;padding:0 0 9px"><span class="mut" style="font-size:12px">الخصم</span><span class="dis" style="font-size:12px">${N2(orig - sum)} ج</span></div>` : ""}</div></div>${rt.length ? `<div class="sum"><div class="sc">المرتجع (${rt.length} قطعة)<b style="color:var(--red)">${N2(rv)} ج</b></div><div class="sc big" style="grid-column:auto">الصافي<b>${N2(sum - rv)} ج</b></div></div>` : ""}${rt.length ? '<button class="btn g" id="rdb" style="width:100%;margin-top:12px">تفاصيل المرتجع</button>' : ""}`);
-  if ($("#rdb")) $("#rdb").onclick = () => retDetail(key, true);
-}
-function retDetail(key, fromOrder) {
-  const mem = sales.filter((x) => okey(x) === key && x.ret).sort((a, b) => a.ret - b.ret);
-  if (!mem.length) return;
-  const lines = /* @__PURE__ */ new Map();
-  mem.forEach((x) => {
-    const k = [x.name, x.color, x.size].join("|");
-    let o2 = lines.get(k);
-    if (!o2) {
-      o2 = { ...x, n: 0, tr: 0 };
-      lines.set(k, o2);
-    }
-    o2.n++;
-    o2.tr += +x.refund || 0;
-  });
-  const tot2 = mem.length, rv = mem.reduce((a, x) => a + (+x.refund || 0), 0), kv = (a, b) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:14px"><span class="mut">${a}</span><b>${esc2(b)}</b></div>`;
-  sheet(`<div class="nm" style="font-size:17px">مرتجع أوردر ${NUMS.get(key) || buildNums().get(key) || ""}</div>
-  ${[...lines.values()].map((x) => `<div style="padding:12px 0;border-bottom:1px solid var(--bd)"><div class="nm" style="font-size:17px;margin-bottom:4px">${esc2(x.name)}</div>${kv("العدد", x.n + " " + (x.n === 1 ? "قطعة" : x.n <= 10 ? "قطع" : "قطعة"))}${szRows(x.st, x.size).map((r3) => kv(r3[0], r3[1])).join("")}${x.color ? kv("اللون", x.color) : ""}${x.code ? kv("الكود", x.code) : ""}${tot2 > 1 ? kv("سعر القطعة", x.n > 1 ? N2(x.tr / x.n) + " ج × " + x.n + " = " + N2(x.tr) + " ج" : N2(x.tr) + " ج") : ""}<div style="color:var(--red);font-size:13px;font-weight:700;margin-top:4px">مرتجع −${N2(x.tr)} ج • ${dy(x.ret)}</div></div>`).join("")}
-  ${tot2 > 1 ? `<div class="sum" style="margin-top:12px"><div class="sc big" style="grid-column:auto">إجمالي المرتجع (${tot2} ${tot2 <= 10 ? "قطع" : "قطعة"})<b style="color:var(--red)">${N2(rv)} ج</b></div></div>` : ""}`, fromOrder ? () => saleDetail(key) : close);
-}
 function dy(t3) {
   const d = new Date(t3);
   return ["الأحد", "الإثنين", "التلات", "الأربع", "الخميس", "الجمعة", "السبت"][d.getDay()] + " " + d.getDate() + "/" + (d.getMonth() + 1) + " • " + d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
