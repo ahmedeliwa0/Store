@@ -87,27 +87,6 @@ function kcShowBind(id){const up=$('#kup'),dn=$('#kdn');if(!up||!dn)return;
     try{await db.collection('stock').doc(id).update({qty:n});stkShow(id)}catch(e){toast('فشل، جرب تاني')}};
   const qi=$('#kq');if(qi){const go=async()=>{const x=stk.find(i=>i.id===id);if(!x)return;const c=+x.qty||1,n=Math.max(1,Math.floor(+qi.value)||c);if(n===c){qi.value=c;return}hap(8);try{await db.collection('stock').doc(id).update({qty:n});stkShow(id)}catch(e){toast('فشل، جرب تاني')}};qi.onblur=go;qi.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();qi.blur()}};qi.onfocus=()=>{qi.placeholder=qi.value;qi.value=''}}
   up.onclick=()=>set(1);dn.onclick=()=>set(-1)}
-function renderStock(){
-  const m=stkMode,n=stk.length;
-  const cardH=x=>{const on=stkSel.has(x.id),np=photosOf(x).length;
-    return `<div class="card" data-s="${x.id}" style="${m==='del'&&on?'outline:3px solid var(--red);outline-offset:-3px;':''}">${stkCover(x)}${m==='del'?`<span style="position:absolute;top:8px;inset-inline-start:8px;width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:${on?'var(--red)':'rgba(0,0,0,.4)'};color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700">${on?'✓':''}</span>`:''}${m==='org'&&np>1?`<span style="position:absolute;top:8px;inset-inline-start:8px;background:var(--ac);color:var(--acx);border-radius:10px;padding:1px 8px;font-size:12px;font-weight:700">${np} صور</span>`:''}${stkBody(x)}</div>`};
-  const top=!m?(n?`<div style="display:flex;margin-bottom:10px"><button class="btn g" id="sedit" style="padding:7px 14px;font-size:13px;border-radius:18px">تعديل المخزن</button></div>`:''):`<div class="sub" style="margin-bottom:10px">${m==='del'?'اضغط على القطع اللي عايز تحذفها':'اضغط ضغطة طويلة على مربع واسحبه فوق مربع تاني علشان يتجمعوا. واضغط على أي مربع لفتحه ونقل صوره.'}</div>`;
-  const bar=m==='del'?`<div class="mbar"><span class="grow" style="font-size:14px">${stkSel.size} مختار</span><button class="btn g" id="sall" style="padding:7px 12px;font-size:13px">${stkSel.size===n?'إلغاء التحديد':'تحديد الكل'}</button><button class="btn r" id="sdelsel" style="padding:7px 14px;font-size:13px" ${stkSel.size?'':'disabled'}>حذف</button><button class="btn" id="sdone" style="padding:7px 14px;font-size:13px">تم</button></div>`
-    :m==='org'?`<div class="mbar"><span class="grow" style="font-size:14px">وضع الترتيب</span><button class="btn" id="sdone" style="padding:7px 18px;font-size:13px">تم</button></div>`
-    :`<button class="fab" id="addS">+ إضافة${stkDraft&&stkDraft.items.length?' ('+stkDraft.items.length+')':''}</button>`;
-  const gh=n?stk.map(cardH).join(''):`<div class="empty" style="grid-column:1/-1">${ready?'المخزون فاضي. دوس "+ إضافة".':'جاري التحميل…'}</div>`;
-  const bindCard=c=>{const id=c.dataset.s;c.onclick=()=>{if(m==='del'){stkSel.has(id)?stkSel.delete(id):stkSel.add(id);renderStock()}else if(m==='org')boxOpen(id);else stkShow(id)};if(m==='org')dragTile(c,stkMerge)};
-  const shell=top+'\u0001'+bar,vw=$('#view'),g0=vw.querySelector('#sgrid');
-  if(g0&&stkShell===shell){const tmp=document.createElement('div');tmp.innerHTML=gh;morphGrid(g0,tmp,'s',bindCard)}
-  else{vw.innerHTML=`${top}<div class="grid" id="sgrid">${gh}</div>${bar}`;stkShell=shell;vw.querySelectorAll('#sgrid>[data-s]').forEach(e=>{e._h=e.outerHTML;bindCard(e)})}
-  const done=()=>{stkMode=null;stkSel.clear();renderStock()};
-  if($('#sedit'))$('#sedit').onclick=stkEditMenu;
-  if($('#sdone'))$('#sdone').onclick=done;
-  if($('#addS'))$('#addS').onclick=stkAdd;
-  if($('#sall'))$('#sall').onclick=()=>{if(stkSel.size===stk.length)stkSel.clear();else stk.forEach(x=>stkSel.add(x.id));renderStock()};
-  if($('#sdelsel'))$('#sdelsel').onclick=async()=>{const ids=[...stkSel];if(!ids.length)return;$('#sdelsel').disabled=true;
-    try{await stkDelIds(ids);stkSel.clear();stkMode=null;renderStock()}catch(e){toast('الحذف فشل، جرب تاني');renderStock()}};
-}
 async function toStock(it){const {id,photo,photos,...rest}=it;
   await db.collection('stock').doc(uid('k')).set({photo:photosOf(it)[0]||'',photos:photosOf(it),note:it.name,ts:Date.now(),itemId:id,item:rest});
   await db.collection('items').doc(id).delete()}

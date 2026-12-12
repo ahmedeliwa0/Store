@@ -1,16 +1,4 @@
 {
-  "known": [
-    "2393:function countSheet(){",
-    "2393:function countSheet(){CNT={};",
-    "2393:function fBar(){",
-    "2393:function fBar(){const p=[];if(cat)p.push(cat);if(gF)p.push(grpName(gF));if(lF)p.push('مكان '+lF);if(lowF)p.push('الناقص');if(!p.length)return '';",
-    "2393:function fRows(){",
-    "2393:function fRows(){const gc=k=>items.filter(i=>i.grp===k&&(!lF||i.loc===lF)&&(!cat||i.cat===cat)).reduce((a,i)=>a+tot(i),0),lc=l=>items.filter(i=>i.loc===l&&(!gF||i.grp===gF)&&(!cat||i.cat===cat)).reduce((a,i)=>a+tot(i),0);",
-    "2393:function grid(){",
-    "2393:function invLive(){",
-    "2393:function renderInv(){",
-    "2393:function renderStock(){",
-    "2393:function toolsSheet(){"
-  ],
-  "noise": 457
+  "known": [],
+  "noise": 0
 }

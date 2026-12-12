@@ -20,14 +20,6 @@ const allLocs=()=>[...LOCS.filter(l=>!(cfg.hl||[]).includes(l)),...(cfg.locs||[]
 const grpName=k=>(allGrps().find(g=>g[0]===k)||['',''])[1];
 const addRow=()=>`<div style="display:flex;gap:8px;margin:6px 0"><input id="eai" placeholder="${ed.addMode==='l'?'اسم المكان الجديد':'اسم القسم الجديد'}" style="flex:1 1 0;min-width:0"><button class="btn g" id="eaa">إضافة</button></div>`;
 const renLRow=()=>`<div style="display:flex;gap:8px;margin:6px 0"><input id="elri" value="${esc(ed.renL)}" style="flex:1 1 0;min-width:0"><button class="btn g" id="elrb">حفظ</button></div>`; const renRow=()=>`<div style="display:flex;gap:8px;margin:6px 0"><input id="eri" value="${esc(grpName(ed.renK))}" style="flex:1 1 0;min-width:0"><button class="btn g" id="erb">حفظ</button></div>`; 
-function fBar(){const p=[];if(cat)p.push(cat);if(gF)p.push(grpName(gF));if(lF)p.push('مكان '+lF);if(lowF)p.push('الناقص');if(!p.length)return '';
-  return `<div style="display:flex;justify-content:flex-end;margin:0 0 8px"><button class="chip" data-clr="1">مسح الفلاتر</button></div>`}
-
-function fRows(){const gc=k=>items.filter(i=>i.grp===k&&(!lF||i.loc===lF)&&(!cat||i.cat===cat)).reduce((a,i)=>a+tot(i),0),lc=l=>items.filter(i=>i.loc===l&&(!gF||i.grp===gF)&&(!cat||i.cat===cat)).reduce((a,i)=>a+tot(i),0);
-  const g=`<button class="chip ${lF?'on':''}" data-lt="1">الأقسام${lF?': '+lF:''} ${lOpen?'▴':'▾'}</button><button class="chip ${lowF?'on':''}" data-low="1" style="color:var(--amb)">الناقص (${items.filter(i=>tot(i)<=LOW&&(!cat||i.cat===cat)&&(!gF||i.grp===gF)&&(!lF||i.loc===lF)).length})</button><button class="chip ${!gF?'on':''}" data-g="">الكل</button>${allGrps().map(([k,n])=>`<button class="chip ${gF===k?'on':''}" data-g="${k}">${n} (${gc(k)})</button>`).join('')}`;
-  const l=lOpen?`<button class="chip ${!lF?'on':''}" data-l="">كل الأماكن</button>${allLocs().map(l=>`<button class="chip ${lF===l?'on':''}" data-l="${l}">${l} (${lc(l)})</button>`).join('')}`:'';
-  return [g,l]}
-
 const spOf=(it,x)=>x&&x.pr!=null&&x.pr!==''&&+x.pr>=0?+x.pr:+it.price;
 const cstO=e=>e.cost!==''&&e.cost!=null&&!isNaN(+e.cost)&&+e.cost>=0?{cost:+e.cost}:{};
 const lpOf=(it,l)=>{const x=(it.sizes||[])[l.i],ce=x&&x.cq&&x.cq.find(e=>e.c===l.c);return (ce&&ce.pr!=null&&ce.pr!==''&&+ce.pr>=0)?+ce.pr:spOf(it,x)};

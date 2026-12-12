@@ -1,17 +1,3 @@
-function toolsSheet(){
-  sheet(`<div class="nm" style="font-size:18px">أدوات</div>
-  <label>اليوم</label>${dayBar().replace('margin-bottom:10px','margin-bottom:0')}
-  <label>المظهر</label><div class="chips" style="gap:8px;overflow:visible;flex-wrap:wrap">${[['dark','moon','داكن'],['light','sun','فاتح'],['auto','auto','تلقائي']].map(([k,i,t])=>`<button class="chip ${THM()===k?'on':''}" data-th="${k}" style="padding:12px 18px;font-size:16px">${ic(i)}${t}</button>`).join('')}</div>
-  <button class="btn g" id="tdl" style="width:100%;margin-top:12px;padding:16px;font-size:16px">سجل الأيام (${days.filter(d=>d.close).length})</button>
-  <button class="btn g" id="tcnt" style="width:100%;margin-top:10px;padding:16px;font-size:16px">جرد المخزون</button>
-  <button class="btn g" id="tbk" style="width:100%;margin-top:10px;padding:16px;font-size:16px">حفظ نسخة احتياطية</button>
-  <button class="btn g" id="tlo" style="width:100%;margin-top:10px;padding:16px;font-size:16px">تسجيل خروج</button>
-  <label class="btn g" id="trl" style="display:block;position:relative;text-align:center;margin:10px 0 0;padding:16px;font-size:16px;color:var(--tx)">استرجاع من نسخة<input id="trs" type="file" style="position:absolute;inset:0;opacity:0;width:100%;height:100%"></label>
-  `);
-  document.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{setTheme(b.dataset.th);toolsSheet()});
-  if($('#de'))$('#de').onclick=dayEnd;if($('#ds'))$('#ds').onclick=dayStart;
-  if($('#tlo'))$('#tlo').onclick=()=>window.__logout&&window.__logout();$('#tcnt').onclick=countSheet;$('#tbk').onclick=doBackup;$('#tdl').onclick=daysSheet;
-  $('#trs').onchange=e=>{const f=e.target.files[0];if(f)doRestore(f)}}
 function daysSheet(){
   sheet(`<div class="nm" style="font-size:18px">سجل الأيام</div><div style="margin-top:10px">${dayLog()}</div>${days.some(d=>d.close)?'<button class="btn r" id="clrd" style="margin-top:14px;width:100%">مسح سجل الأيام</button>':''}`,toolsSheet);
   document.querySelectorAll('[data-dg]').forEach(r=>r.onclick=()=>dayShifts(+r.dataset.dg));
@@ -57,18 +43,3 @@ function doRestore(f){
   fr.readAsText(f)}
 let CNT={};
 function cntRows(){const r=[];items.forEach(it=>(it.sizes||[]).forEach((x,i)=>{const cs=x.cq&&x.cq.length?x.cq.map(e=>e.c):[''];cs.forEach(c=>r.push({it,i,c,k:it.id+'|'+i+'|'+c,rec:c?cqGet(x,c):(+x.q||0)}))}));return r}
-function countSheet(){CNT={};
-  sheet(`<div class="nm" style="font-size:18px">جرد المخزون</div><input id="cq" placeholder="ابحث بالاسم أو الكود أو اللون…" style="margin-top:8px"><div id="cl"></div>
-  <div id="cs" class="sub" style="margin-top:12px;font-weight:700"></div><button class="btn" id="cap" style="margin-top:10px;width:100%;padding:14px;font-size:16px">تطبيق الفروق</button>`,()=>toolsSheet(),1);
-  const sum=()=>{const R=cntRows().filter(r=>CNT[r.k]!=null),dif=R.filter(r=>CNT[r.k]!==r.rec),neg=dif.reduce((a,r)=>a+Math.min(0,CNT[r.k]-r.rec),0),pos=dif.reduce((a,r)=>a+Math.max(0,CNT[r.k]-r.rec),0);
-    $('#cs').textContent=R.length?'اتعدّ '+R.length+' خانة • فيها فروق '+dif.length+(dif.length?' • نقص '+(-neg)+' • زيادة '+pos:''):'';return dif};
-  const fill=()=>{const t=norm($('#cq').value),l=items.filter(i=>!t||norm([i.name,i.color,i.code,i.cat].join(' ')).includes(t));
-    $('#cl').innerHTML=l.map(it=>`<div style="border:1px solid var(--bd);border-radius:12px;padding:10px;margin-top:10px;background:var(--card)"><div class="nm">${esc(it.name)}${it.code?` <span class="mut" style="font-weight:400">كود ${esc(it.code)}</span>`:''}</div>${(it.sizes||[]).map((x,i)=>{const cs=x.cq&&x.cq.length?x.cq.map(e=>e.c):[''];return `<div style="margin-top:8px"><div class="sub" style="font-weight:700">${esc(szT(x))}</div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px;align-items:start">${cs.map(c=>{const rec=c?cqGet(x,c):(+x.q||0),k=it.id+'|'+i+'|'+c;return `<label style="display:block;min-width:0;margin:0;font-size:12px"><span style="display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c?esc(c):'العدد'}</span><span class="mut" style="display:block;margin-bottom:3px">مسجل ${rec}</span><input class="cin" data-k="${esc(k)}" data-r="${rec}" type="number" inputmode="numeric" min="0" value="${CNT[k]==null?'':CNT[k]}" style="font-size:15px;padding:7px 6px"><span class="cd" data-k="${esc(k)}" style="display:block;min-height:16px;margin-top:2px;font-size:12px;font-weight:700"></span></label>`}).join('')}</div></div>`}).join('')}</div>`).join('')||'<div class="empty">مفيش نتائج</div>';
-    const mark=(i)=>{const k=i.dataset.k,r=+i.dataset.r,sp=[...document.querySelectorAll('.cd')].find(e=>e.dataset.k===k);if(!sp)return;
-      if(CNT[k]==null){sp.textContent='';return}const d=CNT[k]-r;sp.textContent=d===0?'مطابق':(d>0?'زيادة ':'نقص ')+Math.abs(d);sp.style.color=d===0?'var(--mut)':d>0?'var(--amb)':'var(--red)'};
-    document.querySelectorAll('.cin').forEach(i=>{mark(i);i.oninput=()=>{if(i.value==='')delete CNT[i.dataset.k];else CNT[i.dataset.k]=Math.max(0,Math.floor(+i.value)||0);mark(i);sum()}})};
-  $('#cq').oninput=fill;fill();sum();
-  $('#cap').onclick=()=>{const dif=sum();if(!dif.length)return toast('مفيش فروق');
-    ask('هتحدّث '+dif.length+' خانة فيها فروق في المخزون؟','أيوه، طبّق',async()=>{const by=new Map();dif.forEach(r=>{if(!by.has(r.it.id))by.set(r.it.id,{it:r.it,sz:r.it.sizes.map(cpS)});const x=by.get(r.it.id).sz[r.i],v=CNT[r.k];
-        if(r.c){const e=(x.cq||[]).find(e=>e.c===r.c);if(e)e.q=v;x.q=x.cq.reduce((a,e)=>a+e.q,0)}else x.q=v});
-      await Promise.all([...by.values()].map(o=>db.collection('items').doc(o.it.id).update({sizes:o.sz})));toast('اتحدّث المخزون')})}}
