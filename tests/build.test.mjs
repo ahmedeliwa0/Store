@@ -40,13 +40,11 @@ test('index.html loads app.js and carries no app code inline', () => {
 });
 
 test('the script tag asks for the version the app reports', () => {
-  const src = readdirSync(join(ROOT, 'src/parts'))
-    .filter(f => f.endsWith('.ts'))
-    .sort()
-    .map(f => read('src/parts/' + f))
-    .join('');
+  /* The version lives in its own module, which the build reads to stamp the
+     script tag and the page reads to show it. */
+  const src = read('src/data/version.ts');
   const ver = /APP_VER\s*=\s*['"]([^'"]+)['"]/.exec(src);
-  assert.ok(ver, 'APP_VER not found in app.js');
+  assert.ok(ver, 'APP_VER not found in src/data/version.ts');
   const tag = /<script src="app\.js\?v=([^"]+)"><\/script>/.exec(read('index.html'));
   assert.equal(tag[1], ver[1], 'the ?v= cache-buster and APP_VER disagree: run npm run build');
 });

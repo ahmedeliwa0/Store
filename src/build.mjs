@@ -52,6 +52,7 @@ import { createExpenses } from './screens/expenses';
 import { createSaleDetail } from './screens/sale-detail';
 import { createPeriod } from './screens/period';
 import { createSales } from './screens/sales';
+import * as APP_VERSION from './data/version';
 import { payLbl, tlab, bothP, szS, hasAB, szT, szH, cpS, cqGet, cqAdd, avail, rowData, saveSz, coverH, photosOf, gal, colorsOf, lineGroups, lineLabel } from './data/variants';
 import { createStockScreen, mbarReserve, resetStockMode, setStockMode, stockState } from './screens/stock';
 import { createScanner } from './screens/scanner';
@@ -352,6 +353,9 @@ var repText = DAYS.repText;
 var repLabel = DAYS.repLabel;
 var copyTxt = DAYS.copyTxt;
 var ordW = DAYS.ordW;
+/* The version, from src/data/version.ts. */
+var APP_VER = APP_VERSION.APP_VER;
+var BUILD_STAMP = APP_VERSION.BUILD_STAMP;
 /* The expenses: the list under the sales screen and the sheet that edits one. */
 var EXPS = createExpenses({
   $: (s) => $(s), sheet: (h, b, lg) => sheet(h, b, lg), toast: (m, u) => toast(m, u),
@@ -490,7 +494,9 @@ if (check) {
 /* The page asks for app.js?v=<version> so a new build is never served from a
    stale cache. Keep that number equal to the version the app reports, so the
    two can never drift apart. */
-const ver = /APP_VER\s*=\s*['"]([^'"]+)['"]/.exec(body);
+const ver = /APP_VER\s*=\s*['"]([^'"]+)['"]/.exec(
+  readFileSync(new URL('./data/version.ts', import.meta.url), 'utf8'),
+);
 const htmlPath = new URL('../index.html', import.meta.url);
 const html = readFileSync(htmlPath, 'utf8');
 if (ver) {

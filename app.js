@@ -2559,6 +2559,9 @@ function createSales(pg) {
   return { renderSales: renderSales2, upd: upd2, bindWk: bindWk2, salesList: salesList2, orderRow: orderRow2, profTab: profTab2, fixList: fixList2, dy: dy2 };
 }
 
+// src/data/version.ts
+var APP_VER = "3.11";
+
 // src/screens/stock.ts
 var stockState = { mode: null, sel: /* @__PURE__ */ new Set() };
 var resetStockMode = () => {
@@ -5481,7 +5484,7 @@ var colSel = RETURNS.colSel;
 var TOOLS = createTools({
   $: (s3) => $(s3),
   ROLE: () => ROLE,
-  APP_VER: () => APP_VER,
+  APP_VER: () => APP_VER2,
   days: () => days,
   sheet: (h2, b, lg) => sheet(h2, b, lg),
   esc: (s3) => esc2(s3),
@@ -5653,6 +5656,7 @@ var repText = DAYS.repText;
 var repLabel = DAYS.repLabel;
 var copyTxt = DAYS.copyTxt;
 var ordW = DAYS.ordW;
+var APP_VER2 = APP_VER;
 var EXPS = createExpenses({
   $: (s3) => $(s3),
   sheet: (h2, b, lg) => sheet(h2, b, lg),
@@ -6021,7 +6025,6 @@ Object.assign(window, {
   restock,
   colSel
 });
-var APP_VER = "3.11";
 (function() {
   const show2 = (m) => {
     try {
