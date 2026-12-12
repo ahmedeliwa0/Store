@@ -40,6 +40,7 @@ import { createStockScreen, mbarReserve, resetStockMode, setStockMode, stockStat
 import { createScanner } from './screens/scanner';
 import { createCountScreen } from './screens/count';
 import { createSheets } from './screens/sheets';
+import { createSizesSheet } from './screens/sizes';
 /* The sheets and the piece form. It owns the draft, so the page reads it with
    getEd() and writes it with setEd(); the rest of the page's names come in as
    thunks because most of them are declared after this point. */
@@ -69,6 +70,16 @@ var drawEd = SHEETS.drawEd;
 var photoNew = SHEETS.photoNew;
 var getEd = SHEETS.getEd;
 var setEd = SHEETS.setEd;
+/* The size list and its screen. The list is part of the config, so it goes
+   through the page; the sheet frame is the sheets module's. */
+var SIZES = createSizesSheet({
+  $: (s) => $(s), esc: (s) => esc(s), norm: (s) => norm(s), toast: (m, u) => toast(m, u),
+  db: () => db, cfg: () => cfg, setCfg: (v) => { cfg = v; },
+  sheet: (h, b, lg) => sheet(h, b, lg), close: () => close(),
+});
+var szList = SIZES.szList;
+var saveSzList = SIZES.saveSzList;
+var openSizes = SIZES.openSizes;
 var LF = createLocalFirst({ toast: (m, u) => toast(m, u) });
 var STOCK = createStockScreen({
   stk: () => stk, ready: () => ready, draft: () => stkDraft,

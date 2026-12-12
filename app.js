@@ -1379,6 +1379,68 @@ function createSheets(d) {
   };
 }
 
+// src/screens/sizes.ts
+function createSizesSheet(d) {
+  const $2 = d.$;
+  const esc2 = d.esc;
+  const norm2 = d.norm;
+  const toast2 = d.toast;
+  const sheet2 = d.sheet;
+  const close2 = d.close;
+  const CFG = { get v() {
+    return d.cfg();
+  }, set v(x) {
+    d.setCfg(x);
+  } };
+  const SZ_PRESETS = [["مقاسات ملابس", ["S", "M", "L", "XL", "XXL", "3XL"]], ["أرقام", ["38", "40", "42", "44", "46", "48"]], ["أطفال", ["2-3 سنين", "4-5 سنين", "6-7 سنين", "8-9 سنين", "10-11 سنين", "12-13 سنة"]], ["أحذية", ["38", "39", "40", "41", "42", "43", "44", "45"]]];
+  const szList2 = () => CFG.v.sz && CFG.v.sz.length ? CFG.v.sz : ["S", "M", "L", "XL", "XXL"];
+  async function saveSzList2(list) {
+    CFG.v = { ...CFG.v, sz: list };
+    try {
+      await d.db().collection("cfg").doc("lists").set({ locs: CFG.v.locs || [], grps: CFG.v.grps || [], hg: CFG.v.hg || [], hl: CFG.v.hl || [], gn: CFG.v.gn || {}, sz: list });
+    } catch (e) {
+      toast2("فشل حفظ المقاسات، جرب تاني");
+    }
+  }
+  function openSizes2(back) {
+    const L = szList2();
+    sheet2(`<div class="nm" style="font-size:17px">قائمة المقاسات</div><div class="sub">دي المقاسات اللي بتظهر كأزرار جاهزة وقت إضافة قطعة</div>
+  <div class="chips" style="flex-wrap:wrap;overflow:visible;padding:10px 0">${L.map((s, i) => `<span class="chip on">${esc2(s)} <b data-szd="${i}" style="padding:0 4px">×</b></span>`).join("") || '<span class="sub">فاضية</span>'}</div>
+  <div style="display:flex;gap:8px"><input id="szi" placeholder="مقاس جديد" style="flex:1 1 0;min-width:0"><button class="btn g" id="sza" style="white-space:nowrap">+ ضيف</button></div>
+  <label>قوالب جاهزة</label><div class="chips" style="flex-wrap:wrap;overflow:visible;padding:0">${SZ_PRESETS.map((p, i) => `<button class="chip" data-szp="${i}">${p[0]}</button>`).join("")}</div>
+  <button class="btn" id="szok" style="width:100%;margin-top:14px;padding:14px">حفظ</button>`, () => back ? back() : close2());
+    const save = async (l) => {
+      await saveSzList2(l);
+      openSizes2(back);
+    };
+    document.querySelectorAll("[data-szd]").forEach((b) => b.onclick = () => {
+      const l = szList2().slice();
+      l.splice(+b.dataset.szd, 1);
+      save(l);
+    });
+    document.querySelectorAll("[data-szp]").forEach((b) => b.onclick = () => save(SZ_PRESETS[+b.dataset.szp][1].slice()));
+    $2("#sza").onclick = () => {
+      const v = $2("#szi").value.trim();
+      if (!v) return;
+      const l = szList2().slice();
+      if (l.some((x) => norm2(x) === norm2(v))) return toast2("المقاس موجود");
+      l.push(v);
+      save(l);
+    };
+    $2("#szi").onkeydown = (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        $2("#sza").click();
+      }
+    };
+    $2("#szok").onclick = () => {
+      close2();
+      if (back) back();
+    };
+  }
+  return { szList: szList2, saveSzList: saveSzList2, openSizes: openSizes2 };
+}
+
 // <stdin>
 var SHEETS = createSheets({
   $: (s) => $(s),
@@ -1443,6 +1505,22 @@ var drawEd = SHEETS.drawEd;
 var photoNew = SHEETS.photoNew;
 var getEd = SHEETS.getEd;
 var setEd = SHEETS.setEd;
+var SIZES = createSizesSheet({
+  $: (s) => $(s),
+  esc: (s) => esc(s),
+  norm: (s) => norm(s),
+  toast: (m, u) => toast(m, u),
+  db: () => db,
+  cfg: () => cfg,
+  setCfg: (v) => {
+    cfg = v;
+  },
+  sheet: (h, b, lg) => sheet(h, b, lg),
+  close: () => close()
+});
+var szList = SIZES.szList;
+var saveSzList = SIZES.saveSzList;
+var openSizes = SIZES.openSizes;
 var LF = createLocalFirst({ toast: (m, u) => toast(m, u) });
 var STOCK = createStockScreen({
   stk: () => stk,
@@ -4975,52 +5053,6 @@ function openCsv() {
     "jard-low-stock-" + csvDay(Date.now()) + ".csv",
     [["القطعة", "الكود", "القسم", "المقاس", "اللون", "المتاح"]].concat(lowRows().map((r) => [r.it.name, r.it.code || "", r.it.loc || "", szT(r.x), r.c || "", r.q]))
   );
-}
-var SZ_PRESETS = [["مقاسات ملابس", ["S", "M", "L", "XL", "XXL", "3XL"]], ["أرقام", ["38", "40", "42", "44", "46", "48"]], ["أطفال", ["2-3 سنين", "4-5 سنين", "6-7 سنين", "8-9 سنين", "10-11 سنين", "12-13 سنة"]], ["أحذية", ["38", "39", "40", "41", "42", "43", "44", "45"]]];
-var szList = () => cfg.sz && cfg.sz.length ? cfg.sz : ["S", "M", "L", "XL", "XXL"];
-async function saveSzList(list) {
-  cfg = { ...cfg, sz: list };
-  try {
-    await db.collection("cfg").doc("lists").set({ locs: cfg.locs || [], grps: cfg.grps || [], hg: cfg.hg || [], hl: cfg.hl || [], gn: cfg.gn || {}, sz: list });
-  } catch (e) {
-    toast("فشل حفظ المقاسات، جرب تاني");
-  }
-}
-function openSizes(back) {
-  const L = szList();
-  sheet(`<div class="nm" style="font-size:17px">قائمة المقاسات</div><div class="sub">دي المقاسات اللي بتظهر كأزرار جاهزة وقت إضافة قطعة</div>
-  <div class="chips" style="flex-wrap:wrap;overflow:visible;padding:10px 0">${L.map((s, i) => `<span class="chip on">${esc(s)} <b data-szd="${i}" style="padding:0 4px">×</b></span>`).join("") || '<span class="sub">فاضية</span>'}</div>
-  <div style="display:flex;gap:8px"><input id="szi" placeholder="مقاس جديد" style="flex:1 1 0;min-width:0"><button class="btn g" id="sza" style="white-space:nowrap">+ ضيف</button></div>
-  <label>قوالب جاهزة</label><div class="chips" style="flex-wrap:wrap;overflow:visible;padding:0">${SZ_PRESETS.map((p, i) => `<button class="chip" data-szp="${i}">${p[0]}</button>`).join("")}</div>
-  <button class="btn" id="szok" style="width:100%;margin-top:14px;padding:14px">حفظ</button>`, () => back ? back() : close());
-  const save = async (l) => {
-    await saveSzList(l);
-    openSizes(back);
-  };
-  document.querySelectorAll("[data-szd]").forEach((b) => b.onclick = () => {
-    const l = szList().slice();
-    l.splice(+b.dataset.szd, 1);
-    save(l);
-  });
-  document.querySelectorAll("[data-szp]").forEach((b) => b.onclick = () => save(SZ_PRESETS[+b.dataset.szp][1].slice()));
-  $("#sza").onclick = () => {
-    const v = $("#szi").value.trim();
-    if (!v) return;
-    const l = szList().slice();
-    if (l.some((x) => norm(x) === norm(v))) return toast("المقاس موجود");
-    l.push(v);
-    save(l);
-  };
-  $("#szi").onkeydown = (e) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      $("#sza").click();
-    }
-  };
-  $("#szok").onclick = () => {
-    close();
-    if (back) back();
-  };
 }
 var MON = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
 var repR = "month";

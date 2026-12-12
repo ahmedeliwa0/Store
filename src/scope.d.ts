@@ -46,6 +46,11 @@ declare var drawEd: any;
 declare var photoNew: any;
 declare var getEd: any;
 declare var setEd: any;
+/* created by the build head from src/screens/sizes.ts */
+declare var SIZES: any;
+declare var szList: any;
+declare var saveSzList: any;
+declare var openSizes: any;
 declare var setRole: any;
 declare var showGate: any;
 declare var OWNER_UID: any;
