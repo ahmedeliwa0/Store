@@ -70,6 +70,23 @@ declare var dayKey: any;
 declare var fd: any;
 declare var szRows: any;
 declare var lineSum: any;
+/* created by the build head from src/screens/days.ts */
+declare var DAYS: any;
+declare var openDay: any;
+declare var autoClose: any;
+declare var noDay: any;
+declare var daySum: any;
+declare var dayBar: any;
+declare var dayStart: any;
+declare var dayEnd: any;
+declare var dRange: any;
+declare var dayBody: any;
+declare var dayLog: any;
+declare var dayShifts: any;
+declare var repText: any;
+declare var repLabel: any;
+declare var copyTxt: any;
+declare var ordW: any;
 /* created by the build head from src/data/variants.ts */
 declare var payLbl: any;
 declare var tlab: any;

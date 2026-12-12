@@ -1972,6 +1972,158 @@ function createSalesMath(pg) {
   };
 }
 
+// src/screens/days.ts
+function createDays(pg) {
+  const $2 = pg.$;
+  const sheet2 = pg.sheet;
+  const openDay2 = () => pg.days().find((x) => !x.close && Date.now() <= pg.eod(x.open));
+  async function autoClose2() {
+    if (!pg.db() || !pg.salesLoaded() || autoClose2.b) return;
+    const ex = pg.days().filter((x) => !x.close && Date.now() > pg.eod(x.open));
+    if (!ex.length) return;
+    autoClose2.b = true;
+    try {
+      for (const d of ex) {
+        const tc = pg.eod(d.open), s3 = daySum2(d.open, tc);
+        await pg.db().collection("days").doc(d.id).update({ close: tc, closeCash: null, auto: true, sum: s3.sum, rtn: s3.rtn, net: s3.net, orders: s3.orders, pieces: s3.pieces, disc: s3.disc, cash: s3.cash, wallet: s3.wallet });
+      }
+    } catch (e) {
+    }
+    autoClose2.b = false;
+  }
+  function noDay2() {
+    pg.sheet(`<div class="nm" style="font-size:17px">مفيش يوم مفتوح</div><button class="btn" id="nd" style="margin-top:14px;width:100%">بداية اليوم</button>`);
+    pg.$("#nd").onclick = dayStart2;
+  }
+  function daySum2(from, to) {
+    const inR = (t3) => t3 >= from && t3 <= to, S = pg.sales().filter((s3) => inR(s3.ts)), K = S.filter((s3) => !s3.ret), RT = pg.sales().filter((s3) => s3.ret && inR(s3.ret));
+    const sum = S.reduce((a, s3) => a + s3.price, 0), rtn = RT.reduce((a, s3) => a + (+s3.refund || 0), 0);
+    return { orders: new Set(S.map(pg.okey)).size, pieces: K.length, sum, rtn, net: sum - rtn, disc: K.reduce((a, s3) => a + s3.list - s3.price, 0), ...pg.PROFIT_ON() ? { profit: pg.profitOf(S).p } : {}, ...payTot(S, RT) };
+  }
+  function dayBar2() {
+    const d = openDay2();
+    return d ? `<div class="sc" style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><div class="grow"><b style="font-size:15px">اليوم مفتوح</b><div class="sub">من ${pg.dy(d.open)}${d.openCash ? " • رصيد البداية " + N2(d.openCash) + " ج" : ""}</div></div><button class="btn r" id="de" style="font-size:13px;padding:8px 12px">نهاية اليوم</button></div>` : `<div class="sc" style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><div class="grow sub">مفيش يوم مفتوح</div><button class="btn" id="ds" style="font-size:13px;padding:8px 12px">بداية اليوم</button></div>`;
+  }
+  function dayStart2() {
+    const last = pg.days().find((d) => d.close);
+    pg.sheet(`<div class="nm" style="font-size:17px">بداية اليوم</div><label>الفلوس اللي في الدرج دلوقتي</label><input id="oc" type="number" inputmode="decimal" value="${last && last.closeCash != null ? last.closeCash : ""}" placeholder="0">
+  <button class="btn" id="os" style="margin-top:14px;width:100%">ابدأ اليوم</button>`);
+    pg.$("#os").onclick = async () => {
+      const od = openDay2();
+      if (od) return pg.toast("فيه يوم مفتوح بالفعل");
+      pg.$("#os").disabled = true;
+      try {
+        await autoClose2();
+        await pg.db().collection("days").doc(pg.uid("d")).set({ open: Date.now(), openCash: +pg.$("#oc").value || 0, close: 0 });
+        pg.toast("اتفتح اليوم");
+        pg.close();
+      } catch (e) {
+        pg.toast("فشل، جرب تاني");
+        pg.$("#os").disabled = false;
+      }
+    };
+  }
+  const repLabel2 = (f, t3) => pg.range() === "all" ? "كل الفترات" : pg.range() === "today" ? "النهارده " + pg.fd(f) : t3 === Infinity ? "من " + pg.fd(f) + " لحد دلوقتي" : t3 - f <= 9e7 ? pg.fd(f) : "من " + pg.fd(f) + " إلى " + pg.fd(t3 - 1);
+  function repText2(from, to, label, dr) {
+    const inR = (t3) => t3 >= from && t3 <= to, S = pg.sales().filter((s3) => inR(s3.ts)), K = S.filter((s3) => !s3.ret), RT = pg.sales().filter((s3) => s3.ret && inR(s3.ret));
+    const sum = S.reduce((a, s3) => a + s3.price, 0), rtn = RT.reduce((a, s3) => a + (+s3.refund || 0), 0), disc = K.reduce((a, s3) => a + s3.list - s3.price, 0), pt = payTot(S, RT), ex = pg.expenses().filter((e) => inR(e.ts)).reduce((a, e) => a + (+e.amount || 0), 0), P = pg.profitOf(S);
+    const L = ["تقرير جرد المحل", label, "", "الأوردرات: " + new Set(K.map(pg.okey)).size, "القطع: " + K.length, "إجمالي المبيعات: " + N2(sum) + " ج"];
+    if (rtn) L.push("المرتجعات: " + N2(rtn) + " ج");
+    L.push("الصافي بعد المرتجعات: " + N2(sum - rtn) + " ج", "كاش: " + N2(pt.cash) + " ج");
+    if (pt.wallet) L.push("محافظ إلكترونية: " + N2(pt.wallet) + " ج");
+    if (disc > 4e-3) L.push("الخصم: " + N2(disc) + " ج");
+    L.push("المصاريف: " + N2(ex) + " ج");
+    if (pg.PROFIT_ON() && (P.b > 0 || P.p)) {
+      L.push("", "الربح: " + N2(P.p) + " ج" + (P.b > 0 ? " (" + Math.round(P.p / P.b * 100) + "%)" : ""), "صافي الربح بعد المصاريف: " + N2(P.p - ex) + " ج");
+      if (P.m) L.push("(" + P.m + " قطعة من غير سعر شراء مش داخلة في الربح)");
+    }
+    if (dr && dr.act != null) L.push("", "المتوقع في الدرج (كاش): " + N2(dr.exp) + " ج", "الفعلي في الدرج: " + N2(dr.act) + " ج", "الفرق: " + N2(dr.act - dr.exp) + " ج");
+    return L.join("\n");
+  }
+  async function copyTxt2(t3, host) {
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(t3);
+      ok = true;
+    } catch (e) {
+    }
+    if (ok) {
+      pg.toast("تم النسخ");
+      if (host) host.innerHTML = "";
+      return;
+    }
+    if (!host) return pg.toast("النسخ مش متاح هنا");
+    host.innerHTML = '<div class="sub" style="margin:8px 0 4px">انسخ النص من هنا:</div><textarea readonly style="width:100%;height:220px;direction:rtl;font-size:14px;line-height:1.7"></textarea>';
+    const ta = host.querySelector("textarea");
+    ta.value = t3;
+    ta.focus();
+    ta.select();
+  }
+  function dayEnd2() {
+    const d = openDay2();
+    if (!d) return;
+    const t3 = daySum2(d.open, Date.now()), exp = (d.openCash || 0) + t3.cash;
+    pg.sheet(`<div class="nm" style="font-size:17px">نهاية اليوم</div><div class="sub">من ${pg.dy(d.open)} لحد دلوقتي</div>
+  <div class="sum" style="margin-top:10px"><div class="sc">عدد الأوردرات<b>${t3.orders}</b></div><div class="sc">عدد القطع<b>${t3.pieces}</b></div><div class="sc">إجمالي المبيعات<b>${N2(t3.sum)} ج</b></div><div class="sc">المرتجعات<b style="color:var(--red)">${N2(t3.rtn)} ج</b></div><div class="sc big">الصافي<b>${N2(t3.net)} ج</b></div>${pg.PROFIT_ON() ? `<div class="sc">ربح البضاعة (بيع − شراء)<b>${N2(t3.profit || 0)} ج</b></div>` : ""}<div class="sc">كاش<b>${N2(t3.cash)} ج</b></div><div class="sc">محافظ إلكترونية<b>${N2(t3.wallet)} ج</b></div><div class="sc">الخصم<b class="dis" style="font-size:20px">${N2(t3.disc)} ج</b></div><div class="sc">رصيد البداية<b>${N2(d.openCash || 0)} ج</b></div></div>
+  <div class="sub" style="margin-top:8px">المتوقع في الدرج (كاش فقط): <b>${N2(exp)} ج</b></div>
+  <label>الموجود فعليا في الدرج</label><input id="cc" type="number" inputmode="decimal"><div id="cd" style="margin-top:6px;font-weight:700"></div>
+  <button class="btn g" id="cr" style="margin-top:14px;width:100%">نسخ تقرير اليوم</button><div id="crt"></div>
+  <button class="btn r" id="ce" style="margin-top:10px;width:100%">إقفال اليوم</button>`);
+    pg.$("#cc").oninput = () => {
+      const v = pg.$("#cc").value;
+      pg.$("#cd").textContent = v === "" ? "" : "الفرق: " + N2(+v - exp) + " ج";
+    };
+    pg.$("#cr").onclick = () => {
+      const v = pg.$("#cc").value;
+      copyTxt2(repText2(d.open, Date.now(), "اليوم: " + dRange2(d), v === "" ? null : { exp, act: +v }), pg.$("#crt"));
+    };
+    pg.$("#ce").onclick = () => {
+      const v = pg.$("#cc").value;
+      pg.ask("تقفل اليوم؟ هيتحفظ ملخصه في سجل الأيام.", "أيوه، اقفله", async () => {
+        const tc = Date.now(), s3 = daySum2(d.open, tc);
+        await pg.db().collection("days").doc(d.id).update({ close: tc, closeCash: v === "" ? null : +v, sum: s3.sum, rtn: s3.rtn, net: s3.net, orders: s3.orders, pieces: s3.pieces, disc: s3.disc, cash: s3.cash, wallet: s3.wallet });
+        pg.toast("اتقفل اليوم");
+      });
+    };
+  }
+  function dRange2(d) {
+    const f = (t3) => new Date(t3).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }), g = (t3) => {
+      const x = new Date(t3);
+      return x.getDate() + "/" + (x.getMonth() + 1);
+    }, o2 = new Date(d.open);
+    let r3 = g(d.open) + " • " + f(d.open) + " ← ";
+    if (!d.close) return r3 + "مفتوح";
+    return r3 + (g(d.close) === g(d.open) ? "" : g(d.close) + " • ") + f(d.close);
+  }
+  function dayBody2(d) {
+    return `${d.close ? `<div class="sub">${d.orders} أوردر • ${d.pieces} قطعة • مبيعات ${N2(d.sum)} • مرتجع ${N2(d.rtn)}</div><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div class="pr">الصافي ${N2(d.net)} ج</div>${pg.PROFIT_ON() && d.profit != null ? `<div class="sub">ربح البضاعة ${N2(d.profit)} ج</div>` : ""}${d.auto ? '<span class="mut" style="font-size:12px">قفل تلقائي</span>' : ""}</div>${d.wallet ? `<div class="sub">كاش ${N2(d.cash)} ج • محافظ ${N2(d.wallet)} ج</div>` : ""}${d.closeCash != null ? `<div class="sub">الفعلي في الدرج ${N2(d.closeCash)} • الفرق ${N2(d.closeCash - ((d.openCash || 0) + d.net))} ج</div>` : ""}` : '<div class="sub">اليوم لسه مفتوح</div>'}`;
+  }
+  let DG = [];
+  const ordW2 = (i3) => "الوردية " + (["الأولى", "التانية", "التالتة", "الرابعة", "الخامسة", "السادسة"][i3] || i3 + 1);
+  function dayLog2() {
+    if (!pg.days().length) return '<div class="empty">مفيش أيام مسجلة لسه</div>';
+    const g = /* @__PURE__ */ new Map();
+    pg.days().forEach((d) => {
+      const k = pg.fd(d.open);
+      if (!g.has(k)) g.set(k, []);
+      g.get(k).push(d);
+    });
+    DG = [...g.values()].map((a) => a.sort((x, y) => x.open - y.open)).sort((a, b) => b[b.length - 1].open - a[a.length - 1].open);
+    return DG.map((a, i3) => {
+      if (a.length === 1) return `<div class="sale" style="display:block"><div class="nm" style="font-size:15px">${dRange2(a[0])}</div>${dayBody2(a[0])}</div>`;
+      const c = a.filter((d) => d.close), T = (k) => c.reduce((s3, d) => s3 + (+d[k] || 0), 0), o2 = a.some((d) => !d.close), dt = new Date(a[0].open);
+      return `<div class="sale" data-dg="${i3}" style="display:block;cursor:pointer"><div class="nm" style="font-size:15px;display:flex;justify-content:space-between;gap:8px"><span>${dt.getDate()}/${dt.getMonth() + 1}</span><span style="color:var(--ac)">${a.length} وردية</span></div><div class="sub">${T("orders")} أوردر • ${T("pieces")} قطعة • مبيعات ${N2(T("sum"))} • مرتجع ${N2(T("rtn"))}</div><div class="pr">الصافي ${N2(T("net"))} ج</div>${o2 ? '<div class="sub">فيه وردية مفتوحة</div>' : ""}</div>`;
+    }).join("");
+  }
+  function dayShifts2(i3) {
+    const a = DG[i3];
+    if (!a) return;
+    const dt = new Date(a[0].open);
+    pg.sheet(`<div class="nm" style="font-size:17px">يوم ${dt.getDate()}/${dt.getMonth() + 1} • ${a.length} وردية</div>${a.map((d, k) => `<div style="padding:12px 0;border-bottom:1px solid var(--bd)"><div class="nm" style="font-size:15px;color:var(--ac)">${ordW2(k)}</div><div class="nm" style="font-size:15px;margin-top:2px">${dRange2(d)}</div>${dayBody2(d)}</div>`).join("")}`, pg.daysSheet);
+  }
+  return { openDay: openDay2, autoClose: autoClose2, noDay: noDay2, daySum: daySum2, dayBar: dayBar2, dayStart: dayStart2, dayEnd: dayEnd2, dRange: dRange2, dayBody: dayBody2, dayLog: dayLog2, dayShifts: dayShifts2, repText: repText2, repLabel: repLabel2, copyTxt: copyTxt2, ordW: ordW2 };
+}
+
 // src/screens/stock.ts
 var stockState = { mode: null, sel: /* @__PURE__ */ new Set() };
 var resetStockMode = () => {
@@ -5030,6 +5182,42 @@ var dayKey = SMATH.dayKey;
 var fd = SMATH.fd;
 var szRows = SMATH.szRows;
 var lineSum = SMATH.lineSum;
+var DAYS = createDays({
+  $: (s3) => $(s3),
+  db: () => db,
+  days: () => days,
+  sales: () => sales,
+  expenses: () => expenses,
+  salesLoaded: () => salesLoaded,
+  range: () => range,
+  PROFIT_ON: () => PROFIT_ON,
+  profitOf: (S) => profitOf(S),
+  uid: (p) => uid(p),
+  close: () => close(),
+  daysSheet: () => daysSheet(),
+  eod: (t3) => eod(t3),
+  fd: (t3) => fd(t3),
+  dy: (t3) => dy(t3),
+  okey: (s3) => okey(s3),
+  sheet: (h2, b, lg) => sheet(h2, b, lg),
+  toast: (m, u) => toast(m, u),
+  ask: (m, o2, f) => ask(m, o2, f)
+});
+var openDay = DAYS.openDay;
+var autoClose = DAYS.autoClose;
+var noDay = DAYS.noDay;
+var daySum = DAYS.daySum;
+var dayBar = DAYS.dayBar;
+var dayStart = DAYS.dayStart;
+var dayEnd = DAYS.dayEnd;
+var dRange = DAYS.dRange;
+var dayBody = DAYS.dayBody;
+var dayLog = DAYS.dayLog;
+var dayShifts = DAYS.dayShifts;
+var repText = DAYS.repText;
+var repLabel = DAYS.repLabel;
+var copyTxt = DAYS.copyTxt;
+var ordW = DAYS.ordW;
 var downloadCSV2 = (name, rows) => downloadCSV(name, rows, (m, u) => toast(m, u));
 startLoginWatch();
 registerServiceWorker();
@@ -5189,6 +5377,21 @@ Object.assign(window, {
   fd,
   szRows,
   lineSum,
+  openDay,
+  autoClose,
+  noDay,
+  daySum,
+  dayBar,
+  dayStart,
+  dayEnd,
+  dRange,
+  dayBody,
+  dayLog,
+  dayShifts,
+  repText,
+  repLabel,
+  copyTxt,
+  ordW,
   downloadCSV: downloadCSV2,
   toolsSheet: toolsSheet2,
   daysSheet,
@@ -6818,151 +7021,6 @@ function dayChips() {
     x.setDate(x.getDate() + i3);
     return `<button class="chip ${wday === i3 ? "on" : ""}" data-wd="${i3}">${n2} ${x.getDate()}/${x.getMonth() + 1}</button>`;
   }).join("")}</div>`;
-}
-var openDay = () => days.find((x) => !x.close && Date.now() <= eod(x.open));
-async function autoClose() {
-  if (!db || !salesLoaded || autoClose.b) return;
-  const ex = days.filter((x) => !x.close && Date.now() > eod(x.open));
-  if (!ex.length) return;
-  autoClose.b = true;
-  try {
-    for (const d of ex) {
-      const tc = eod(d.open), s3 = daySum(d.open, tc);
-      await db.collection("days").doc(d.id).update({ close: tc, closeCash: null, auto: true, sum: s3.sum, rtn: s3.rtn, net: s3.net, orders: s3.orders, pieces: s3.pieces, disc: s3.disc, cash: s3.cash, wallet: s3.wallet });
-    }
-  } catch (e) {
-  }
-  autoClose.b = false;
-}
-function noDay() {
-  sheet(`<div class="nm" style="font-size:17px">مفيش يوم مفتوح</div><button class="btn" id="nd" style="margin-top:14px;width:100%">بداية اليوم</button>`);
-  $("#nd").onclick = dayStart;
-}
-function daySum(from, to) {
-  const inR = (t3) => t3 >= from && t3 <= to, S = sales.filter((s3) => inR(s3.ts)), K = S.filter((s3) => !s3.ret), RT = sales.filter((s3) => s3.ret && inR(s3.ret));
-  const sum = S.reduce((a, s3) => a + s3.price, 0), rtn = RT.reduce((a, s3) => a + (+s3.refund || 0), 0);
-  return { orders: new Set(S.map(okey)).size, pieces: K.length, sum, rtn, net: sum - rtn, disc: K.reduce((a, s3) => a + s3.list - s3.price, 0), ...PROFIT_ON ? { profit: profitOf(S).p } : {}, ...payTot(S, RT) };
-}
-function dayBar() {
-  const d = openDay();
-  return d ? `<div class="sc" style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><div class="grow"><b style="font-size:15px">اليوم مفتوح</b><div class="sub">من ${dy(d.open)}${d.openCash ? " • رصيد البداية " + N2(d.openCash) + " ج" : ""}</div></div><button class="btn r" id="de" style="font-size:13px;padding:8px 12px">نهاية اليوم</button></div>` : `<div class="sc" style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><div class="grow sub">مفيش يوم مفتوح</div><button class="btn" id="ds" style="font-size:13px;padding:8px 12px">بداية اليوم</button></div>`;
-}
-function dayStart() {
-  const last = days.find((d) => d.close);
-  sheet(`<div class="nm" style="font-size:17px">بداية اليوم</div><label>الفلوس اللي في الدرج دلوقتي</label><input id="oc" type="number" inputmode="decimal" value="${last && last.closeCash != null ? last.closeCash : ""}" placeholder="0">
-  <button class="btn" id="os" style="margin-top:14px;width:100%">ابدأ اليوم</button>`);
-  $("#os").onclick = async () => {
-    const od = openDay();
-    if (od) return toast("فيه يوم مفتوح بالفعل");
-    $("#os").disabled = true;
-    try {
-      await autoClose();
-      await db.collection("days").doc(uid("d")).set({ open: Date.now(), openCash: +$("#oc").value || 0, close: 0 });
-      toast("اتفتح اليوم");
-      close();
-    } catch (e) {
-      toast("فشل، جرب تاني");
-      $("#os").disabled = false;
-    }
-  };
-}
-var repLabel = (f, t3) => range === "all" ? "كل الفترات" : range === "today" ? "النهارده " + fd(f) : t3 === Infinity ? "من " + fd(f) + " لحد دلوقتي" : t3 - f <= 9e7 ? fd(f) : "من " + fd(f) + " إلى " + fd(t3 - 1);
-function repText(from, to, label, dr) {
-  const inR = (t3) => t3 >= from && t3 <= to, S = sales.filter((s3) => inR(s3.ts)), K = S.filter((s3) => !s3.ret), RT = sales.filter((s3) => s3.ret && inR(s3.ret));
-  const sum = S.reduce((a, s3) => a + s3.price, 0), rtn = RT.reduce((a, s3) => a + (+s3.refund || 0), 0), disc = K.reduce((a, s3) => a + s3.list - s3.price, 0), pt = payTot(S, RT), ex = expenses.filter((e) => inR(e.ts)).reduce((a, e) => a + (+e.amount || 0), 0), P = profitOf(S);
-  const L = ["تقرير جرد المحل", label, "", "الأوردرات: " + new Set(K.map(okey)).size, "القطع: " + K.length, "إجمالي المبيعات: " + N2(sum) + " ج"];
-  if (rtn) L.push("المرتجعات: " + N2(rtn) + " ج");
-  L.push("الصافي بعد المرتجعات: " + N2(sum - rtn) + " ج", "كاش: " + N2(pt.cash) + " ج");
-  if (pt.wallet) L.push("محافظ إلكترونية: " + N2(pt.wallet) + " ج");
-  if (disc > 4e-3) L.push("الخصم: " + N2(disc) + " ج");
-  L.push("المصاريف: " + N2(ex) + " ج");
-  if (PROFIT_ON && (P.b > 0 || P.p)) {
-    L.push("", "الربح: " + N2(P.p) + " ج" + (P.b > 0 ? " (" + Math.round(P.p / P.b * 100) + "%)" : ""), "صافي الربح بعد المصاريف: " + N2(P.p - ex) + " ج");
-    if (P.m) L.push("(" + P.m + " قطعة من غير سعر شراء مش داخلة في الربح)");
-  }
-  if (dr && dr.act != null) L.push("", "المتوقع في الدرج (كاش): " + N2(dr.exp) + " ج", "الفعلي في الدرج: " + N2(dr.act) + " ج", "الفرق: " + N2(dr.act - dr.exp) + " ج");
-  return L.join("\n");
-}
-async function copyTxt(t3, host) {
-  let ok = false;
-  try {
-    await navigator.clipboard.writeText(t3);
-    ok = true;
-  } catch (e) {
-  }
-  if (ok) {
-    toast("تم النسخ");
-    if (host) host.innerHTML = "";
-    return;
-  }
-  if (!host) return toast("النسخ مش متاح هنا");
-  host.innerHTML = '<div class="sub" style="margin:8px 0 4px">انسخ النص من هنا:</div><textarea readonly style="width:100%;height:220px;direction:rtl;font-size:14px;line-height:1.7"></textarea>';
-  const ta = host.querySelector("textarea");
-  ta.value = t3;
-  ta.focus();
-  ta.select();
-}
-function dayEnd() {
-  const d = openDay();
-  if (!d) return;
-  const t3 = daySum(d.open, Date.now()), exp = (d.openCash || 0) + t3.cash;
-  sheet(`<div class="nm" style="font-size:17px">نهاية اليوم</div><div class="sub">من ${dy(d.open)} لحد دلوقتي</div>
-  <div class="sum" style="margin-top:10px"><div class="sc">عدد الأوردرات<b>${t3.orders}</b></div><div class="sc">عدد القطع<b>${t3.pieces}</b></div><div class="sc">إجمالي المبيعات<b>${N2(t3.sum)} ج</b></div><div class="sc">المرتجعات<b style="color:var(--red)">${N2(t3.rtn)} ج</b></div><div class="sc big">الصافي<b>${N2(t3.net)} ج</b></div>${PROFIT_ON ? `<div class="sc">ربح البضاعة (بيع − شراء)<b>${N2(t3.profit || 0)} ج</b></div>` : ""}<div class="sc">كاش<b>${N2(t3.cash)} ج</b></div><div class="sc">محافظ إلكترونية<b>${N2(t3.wallet)} ج</b></div><div class="sc">الخصم<b class="dis" style="font-size:20px">${N2(t3.disc)} ج</b></div><div class="sc">رصيد البداية<b>${N2(d.openCash || 0)} ج</b></div></div>
-  <div class="sub" style="margin-top:8px">المتوقع في الدرج (كاش فقط): <b>${N2(exp)} ج</b></div>
-  <label>الموجود فعليا في الدرج</label><input id="cc" type="number" inputmode="decimal"><div id="cd" style="margin-top:6px;font-weight:700"></div>
-  <button class="btn g" id="cr" style="margin-top:14px;width:100%">نسخ تقرير اليوم</button><div id="crt"></div>
-  <button class="btn r" id="ce" style="margin-top:10px;width:100%">إقفال اليوم</button>`);
-  $("#cc").oninput = () => {
-    const v = $("#cc").value;
-    $("#cd").textContent = v === "" ? "" : "الفرق: " + N2(+v - exp) + " ج";
-  };
-  $("#cr").onclick = () => {
-    const v = $("#cc").value;
-    copyTxt(repText(d.open, Date.now(), "اليوم: " + dRange(d), v === "" ? null : { exp, act: +v }), $("#crt"));
-  };
-  $("#ce").onclick = () => {
-    const v = $("#cc").value;
-    ask("تقفل اليوم؟ هيتحفظ ملخصه في سجل الأيام.", "أيوه، اقفله", async () => {
-      const tc = Date.now(), s3 = daySum(d.open, tc);
-      await db.collection("days").doc(d.id).update({ close: tc, closeCash: v === "" ? null : +v, sum: s3.sum, rtn: s3.rtn, net: s3.net, orders: s3.orders, pieces: s3.pieces, disc: s3.disc, cash: s3.cash, wallet: s3.wallet });
-      toast("اتقفل اليوم");
-    });
-  };
-}
-function dRange(d) {
-  const f = (t3) => new Date(t3).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }), g = (t3) => {
-    const x = new Date(t3);
-    return x.getDate() + "/" + (x.getMonth() + 1);
-  }, o2 = new Date(d.open);
-  let r3 = g(d.open) + " • " + f(d.open) + " ← ";
-  if (!d.close) return r3 + "مفتوح";
-  return r3 + (g(d.close) === g(d.open) ? "" : g(d.close) + " • ") + f(d.close);
-}
-function dayBody(d) {
-  return `${d.close ? `<div class="sub">${d.orders} أوردر • ${d.pieces} قطعة • مبيعات ${N2(d.sum)} • مرتجع ${N2(d.rtn)}</div><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div class="pr">الصافي ${N2(d.net)} ج</div>${PROFIT_ON && d.profit != null ? `<div class="sub">ربح البضاعة ${N2(d.profit)} ج</div>` : ""}${d.auto ? '<span class="mut" style="font-size:12px">قفل تلقائي</span>' : ""}</div>${d.wallet ? `<div class="sub">كاش ${N2(d.cash)} ج • محافظ ${N2(d.wallet)} ج</div>` : ""}${d.closeCash != null ? `<div class="sub">الفعلي في الدرج ${N2(d.closeCash)} • الفرق ${N2(d.closeCash - ((d.openCash || 0) + d.net))} ج</div>` : ""}` : '<div class="sub">اليوم لسه مفتوح</div>'}`;
-}
-var DG = [];
-var ordW = (i3) => "الوردية " + (["الأولى", "التانية", "التالتة", "الرابعة", "الخامسة", "السادسة"][i3] || i3 + 1);
-function dayLog() {
-  if (!days.length) return '<div class="empty">مفيش أيام مسجلة لسه</div>';
-  const g = /* @__PURE__ */ new Map();
-  days.forEach((d) => {
-    const k = fd(d.open);
-    if (!g.has(k)) g.set(k, []);
-    g.get(k).push(d);
-  });
-  DG = [...g.values()].map((a) => a.sort((x, y) => x.open - y.open)).sort((a, b) => b[b.length - 1].open - a[a.length - 1].open);
-  return DG.map((a, i3) => {
-    if (a.length === 1) return `<div class="sale" style="display:block"><div class="nm" style="font-size:15px">${dRange(a[0])}</div>${dayBody(a[0])}</div>`;
-    const c = a.filter((d) => d.close), T = (k) => c.reduce((s3, d) => s3 + (+d[k] || 0), 0), o2 = a.some((d) => !d.close), dt = new Date(a[0].open);
-    return `<div class="sale" data-dg="${i3}" style="display:block;cursor:pointer"><div class="nm" style="font-size:15px;display:flex;justify-content:space-between;gap:8px"><span>${dt.getDate()}/${dt.getMonth() + 1}</span><span style="color:var(--ac)">${a.length} وردية</span></div><div class="sub">${T("orders")} أوردر • ${T("pieces")} قطعة • مبيعات ${N2(T("sum"))} • مرتجع ${N2(T("rtn"))}</div><div class="pr">الصافي ${N2(T("net"))} ج</div>${o2 ? '<div class="sub">فيه وردية مفتوحة</div>' : ""}</div>`;
-  }).join("");
-}
-function dayShifts(i3) {
-  const a = DG[i3];
-  if (!a) return;
-  const dt = new Date(a[0].open);
-  sheet(`<div class="nm" style="font-size:17px">يوم ${dt.getDate()}/${dt.getMonth() + 1} • ${a.length} وردية</div>${a.map((d, k) => `<div style="padding:12px 0;border-bottom:1px solid var(--bd)"><div class="nm" style="font-size:15px;color:var(--ac)">${ordW(k)}</div><div class="nm" style="font-size:15px;margin-top:2px">${dRange(d)}</div>${dayBody(d)}</div>`).join("")}`, daysSheet);
 }
 var NUMS = /* @__PURE__ */ new Map();
 function okey(s3) {

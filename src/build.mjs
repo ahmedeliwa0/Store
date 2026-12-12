@@ -47,6 +47,7 @@ import { createReports } from './screens/reports';
 import { createBarcode } from './screens/barcode';
 import { createShape } from './screens/shape';
 import { createSalesMath } from './data/sales-math';
+import { createDays } from './screens/days';
 import { payLbl, tlab, bothP, szS, hasAB, szT, szH, cpS, cqGet, cqAdd, avail, rowData, saveSz, coverH, photosOf, gal, colorsOf, lineGroups, lineLabel } from './data/variants';
 import { createStockScreen, mbarReserve, resetStockMode, setStockMode, stockState } from './screens/stock';
 import { createScanner } from './screens/scanner';
@@ -324,6 +325,29 @@ var dayKey = SMATH.dayKey;
 var fd = SMATH.fd;
 var szRows = SMATH.szRows;
 var lineSum = SMATH.lineSum;
+/* The day: open, close, the log and the shifts, and the report text. */
+var DAYS = createDays({
+  $: (s) => $(s), db: () => db, days: () => days, sales: () => sales, expenses: () => expenses,
+  salesLoaded: () => salesLoaded, range: () => range, PROFIT_ON: () => PROFIT_ON, profitOf: (S) => profitOf(S),
+  uid: (p) => uid(p), close: () => close(), daysSheet: () => daysSheet(),
+  eod: (t) => eod(t), fd: (t) => fd(t), dy: (t) => dy(t), okey: (s) => okey(s),
+  sheet: (h, b, lg) => sheet(h, b, lg), toast: (m, u) => toast(m, u), ask: (m, o, f) => ask(m, o, f),
+});
+var openDay = DAYS.openDay;
+var autoClose = DAYS.autoClose;
+var noDay = DAYS.noDay;
+var daySum = DAYS.daySum;
+var dayBar = DAYS.dayBar;
+var dayStart = DAYS.dayStart;
+var dayEnd = DAYS.dayEnd;
+var dRange = DAYS.dRange;
+var dayBody = DAYS.dayBody;
+var dayLog = DAYS.dayLog;
+var dayShifts = DAYS.dayShifts;
+var repText = DAYS.repText;
+var repLabel = DAYS.repLabel;
+var copyTxt = DAYS.copyTxt;
+var ordW = DAYS.ordW;
 var downloadCSV = (name, rows) => saveCsv(name, rows, (m, u) => toast(m, u));
 /* the sign-in watcher: it polls for Firebase itself, so it can start here */
 startLoginWatch();
@@ -368,6 +392,7 @@ Object.assign(window, {
   spOf, cstO, lpOf, cqPrGet, r2, dv, alloc, walOf, payTot, splitC,
   payLbl, tlab, bothP, szS, hasAB, szT, szH, cpS, cqGet, cqAdd, avail, rowData, saveSz, coverH, photosOf, gal, colorsOf, lineGroups, lineLabel,
   costOf, profitOf, exSum, toLocal, monthWeeks, eod, dayKey, fd, szRows, lineSum,
+  openDay, autoClose, noDay, daySum, dayBar, dayStart, dayEnd, dRange, dayBody, dayLog, dayShifts, repText, repLabel, copyTxt, ordW,
   downloadCSV, toolsSheet, daysSheet, bkBan, doBackup, doRestore, fixPhotos, seedCreate, seedClear, openReports, openLabels, bcBlock, bcBind, ensureCodes, findByCode, variantCodes, printCSS, drawBarcode,
   scanForOrder, openScanResult, newItemWithCode, printLabelItem,
   retOrder, retEdit, exOrder, cancelOrder, restock, colSel,
