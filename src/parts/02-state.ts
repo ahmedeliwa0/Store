@@ -9,15 +9,9 @@ const grpName=k=>(allGrps().find(g=>g[0]===k)||['',''])[1];
 const addRow=()=>`<div style="display:flex;gap:8px;margin:6px 0"><input id="eai" placeholder="${getEd().addMode==='l'?'اسم المكان الجديد':'اسم القسم الجديد'}" style="flex:1 1 0;min-width:0"><button class="btn g" id="eaa">إضافة</button></div>`;
 const renLRow=()=>`<div style="display:flex;gap:8px;margin:6px 0"><input id="elri" value="${esc(getEd().renL)}" style="flex:1 1 0;min-width:0"><button class="btn g" id="elrb">حفظ</button></div>`; const renRow=()=>`<div style="display:flex;gap:8px;margin:6px 0"><input id="eri" value="${esc(grpName(getEd().renK))}" style="flex:1 1 0;min-width:0"><button class="btn g" id="erb">حفظ</button></div>`; 
 const szPr=(it,x)=>spOf(it,x)!==+it.price?`<div class="sub" style="font-weight:600">${N(spOf(it,x))} ج</div>`:'';
-const hap=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
-function toast(m,undo){const t=$('#toast');t.textContent=m;t.classList.remove('in');void t.offsetWidth;t.style.display='flex';t.classList.add('in');hap(undo?[14,40,14]:12);
-  if(undo){const b=document.createElement('button');b.textContent='تراجع';b.className='tund';
-    b.onclick=async()=>{b.disabled=true;clearTimeout(toast.h);try{await undo();t.textContent='اتراجع عن الحذف';hap(18)}catch(e){t.textContent='التراجع فشل'}toast.h=setTimeout(()=>t.style.display='none',1800)};t.appendChild(b)}
-  clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',undo?2500:2600)}
-async function delDoc(c,id){if(ROLE==='staff'&&(c==='items'||c==='expenses'||c==='stock'))return toast('مش مسموح للموظف');const arr={items:items,stock:stk,expenses:expenses}[c],o=arr.find(x=>x.id===id);if(!o)return;const {id:_,...data}=o;
-  await db.collection(c).doc(id).delete();toast('اتحذفت',()=>db.collection(c).doc(id).set(data))}
 /* the theme paints at the same point it always did: before the tabs are wired */
 THEME.start();
+const hap=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
 document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.btn,.chip,.card,.tabs button'))hap(6)},{passive:true});
 {const inField=e=>e.target&&e.target.closest&&e.target.closest('input,textarea,select');
 ['contextmenu','selectstart','dragstart'].forEach(t=>document.addEventListener(t,e=>{if(!inField(e))e.preventDefault()}))}

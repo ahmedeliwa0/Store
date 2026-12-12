@@ -3164,6 +3164,49 @@ function createTheme(pg) {
   return { THM: THM2, applyTheme: applyTheme2, setTheme: setTheme2, start };
 }
 
+// src/data/toast.ts
+function createToast(pg) {
+  const $2 = pg.$;
+  function toast2(m, undo) {
+    const t3 = pg.$("#toast");
+    t3.textContent = m;
+    t3.classList.remove("in");
+    void t3.offsetWidth;
+    t3.style.display = "flex";
+    t3.classList.add("in");
+    pg.hap(undo ? [14, 40, 14] : 12);
+    if (undo) {
+      const b = document.createElement("button");
+      b.textContent = "تراجع";
+      b.className = "tund";
+      b.onclick = async () => {
+        b.disabled = true;
+        clearTimeout(toast2.h);
+        try {
+          await undo();
+          t3.textContent = "اتراجع عن الحذف";
+          pg.hap(18);
+        } catch (e) {
+          t3.textContent = "التراجع فشل";
+        }
+        toast2.h = setTimeout(() => t3.style.display = "none", 1800);
+      };
+      t3.appendChild(b);
+    }
+    clearTimeout(toast2.h);
+    toast2.h = setTimeout(() => t3.style.display = "none", undo ? 2500 : 2600);
+  }
+  async function delDoc2(c, id) {
+    if (pg.ROLE() === "staff" && (c === "items" || c === "expenses" || c === "stock")) return toast2("مش مسموح للموظف");
+    const arr = { items: pg.items(), stock: pg.stk(), expenses: pg.expenses() }[c], o2 = arr.find((x) => x.id === id);
+    if (!o2) return;
+    const { id: _, ...data } = o2;
+    await pg.db().collection(c).doc(id).delete();
+    toast2("اتحذفت", () => pg.db().collection(c).doc(id).set(data));
+  }
+  return { toast: toast2, delDoc: delDoc2 };
+}
+
 // src/data/version.ts
 var APP_VER = "3.11";
 
@@ -6409,6 +6452,17 @@ var orderRow = SALES.orderRow;
 var profTab = SALES.profTab;
 var fixList = SALES.fixList;
 var dy = SALES.dy;
+var FEEDBACK = createToast({
+  $: (s3) => $(s3),
+  hap: (n2) => hap(n2),
+  ROLE: () => ROLE,
+  db: () => db,
+  items: () => items,
+  stk: () => stk,
+  expenses: () => expenses
+});
+var toast = FEEDBACK.toast;
+var delDoc = FEEDBACK.delDoc;
 var THEME = createTheme({
   state: { get thmMem() {
     return thmMem;
@@ -6701,6 +6755,8 @@ Object.assign(window, {
   THM,
   applyTheme,
   setTheme,
+  toast,
+  delDoc,
   downloadCSV: downloadCSV2,
   toolsSheet: toolsSheet2,
   daysSheet,
@@ -6764,50 +6820,13 @@ var addRow = () => `<div style="display:flex;gap:8px;margin:6px 0"><input id="ea
 var renLRow = () => `<div style="display:flex;gap:8px;margin:6px 0"><input id="elri" value="${esc2(getEd().renL)}" style="flex:1 1 0;min-width:0"><button class="btn g" id="elrb">حفظ</button></div>`;
 var renRow = () => `<div style="display:flex;gap:8px;margin:6px 0"><input id="eri" value="${esc2(grpName(getEd().renK))}" style="flex:1 1 0;min-width:0"><button class="btn g" id="erb">حفظ</button></div>`;
 var szPr = (it, x) => spOf(it, x) !== +it.price ? `<div class="sub" style="font-weight:600">${N2(spOf(it, x))} ج</div>` : "";
+THEME.start();
 var hap = (n2) => {
   try {
     navigator.vibrate && navigator.vibrate(n2);
   } catch (e) {
   }
 };
-function toast(m, undo) {
-  const t3 = $("#toast");
-  t3.textContent = m;
-  t3.classList.remove("in");
-  void t3.offsetWidth;
-  t3.style.display = "flex";
-  t3.classList.add("in");
-  hap(undo ? [14, 40, 14] : 12);
-  if (undo) {
-    const b = document.createElement("button");
-    b.textContent = "تراجع";
-    b.className = "tund";
-    b.onclick = async () => {
-      b.disabled = true;
-      clearTimeout(toast.h);
-      try {
-        await undo();
-        t3.textContent = "اتراجع عن الحذف";
-        hap(18);
-      } catch (e) {
-        t3.textContent = "التراجع فشل";
-      }
-      toast.h = setTimeout(() => t3.style.display = "none", 1800);
-    };
-    t3.appendChild(b);
-  }
-  clearTimeout(toast.h);
-  toast.h = setTimeout(() => t3.style.display = "none", undo ? 2500 : 2600);
-}
-async function delDoc(c, id) {
-  if (ROLE === "staff" && (c === "items" || c === "expenses" || c === "stock")) return toast("مش مسموح للموظف");
-  const arr = { items, stock: stk, expenses }[c], o2 = arr.find((x) => x.id === id);
-  if (!o2) return;
-  const { id: _, ...data } = o2;
-  await db.collection(c).doc(id).delete();
-  toast("اتحذفت", () => db.collection(c).doc(id).set(data));
-}
-THEME.start();
 document.addEventListener("pointerdown", (e) => {
   if (e.target.closest && e.target.closest(".btn,.chip,.card,.tabs button")) hap(6);
 }, { passive: true });
