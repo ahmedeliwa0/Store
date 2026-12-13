@@ -61,8 +61,28 @@ function chooseVar(id,i0,back,st,noAuto){const it=pg.items().find(x=>x.id===id);
   <label>اختار المقاس أو العمر</label><div class="chips" style="flex-wrap:wrap;gap:8px;overflow:visible">${sz.map(i=>`<button class="chip ${st.si===i?'on':''}" data-cs="${i}" style="${big}">${esc(pg.szT(it.sizes[i]))} <small>(${it.sizes[i].q})</small>${spOf(it,it.sizes[i])!==+it.price?` <small>• ${N(spOf(it,it.sizes[i]))} ج</small>`:''}</button>`).join('')}</div>
   ${cols.length>1?`<label>اختار اللون</label><div class="chips" style="flex-wrap:wrap;gap:8px;overflow:visible">${cols.map(c=>`<button class="chip ${st.ci===c?'on':''}" data-cc="${esc(c)}" ${av(c)<1?'disabled style="opacity:.35;'+big+'"':'style="'+big+'"'}>${esc(c)} <small>(${av(c)})</small></button>`).join('')}</div>`:''}
   <button class="btn" id="cvo" style="margin-top:18px;width:100%;padding:16px;font-size:18px" ${st.si==null||st.ci==null?'disabled':''}>إضافة للأوردر</button>`,back,1);
-  document.querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>{st.si=+b.dataset.cs;chooseVar(id,i0,back,st,noAuto)});
-  document.querySelectorAll('[data-cc]').forEach(b=>b.onclick=()=>{st.ci=b.dataset.cc;chooseVar(id,i0,back,st,noAuto)});
+  /* المقاس واللون بيتغيّروا في مكانهم: الشيت بيتعاد رسمه كله كان بيخلي
+     الصفحة كلها تترسم تاني مع كل دوسة. دلوقتي بنلمس الشرائح اللي اتغيرت بس. */
+  function paintVar(){
+    document.querySelectorAll('[data-cs]').forEach((b:any)=>b.classList.toggle('on',+b.dataset.cs===st.si));
+    document.querySelectorAll('[data-cc]').forEach((b:any)=>{
+      const n=av(b.dataset.cc);
+      b.classList.toggle('on',st.ci===b.dataset.cc);
+      b.disabled=n<1; b.style.opacity=n<1?'.35':'';
+      const sm=b.querySelector('small'); if(sm)sm.textContent='('+n+')';
+    });
+    const o=pg.$('#cvo'); if(o)o.disabled=st.si==null||st.ci==null;
+  }
+  document.querySelectorAll('[data-cs]').forEach((b:any)=>b.onclick=()=>{
+    st.si=+b.dataset.cs;
+    if(st.ci!=null&&cols.length>1&&av(st.ci)<1)st.ci=null;
+    paintVar();
+  });
+  document.querySelectorAll('[data-cc]').forEach((b:any)=>b.onclick=()=>{
+    if(b.disabled)return;
+    st.ci=b.dataset.cc;
+    paintVar();
+  });
   pg.$('#cvo').onclick=()=>{if(st.si==null||st.ci==null)return;addLine(id,st.si,st.ci);drawOrder()}}
 function openOrder(){if(!pg.openDay()){pg.autoClose();return pg.noDay()}ord.length?drawOrder():pickItem()}
 function pickItem(){

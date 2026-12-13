@@ -159,10 +159,13 @@ async function copyCode(it:any){
 function ringOpen(x:number,y:number,id:string){
   ringClose();
   const it=pg.items().find((i:any)=>i.id===id); if(!it)return;
+  /* كل إجراء بيفتح شاشة بيمشي زي مسار الدوس بالظبط: شاشة القطعة بتتفتح
+     الأول (من غير ما تبان، الشيت اللي بعدها بيحل مكانها في نفس اللحظة)
+     عشان سجل الرجوع يبقى له نفس المستويات، وزرار الرجوع يشتغل زي العادي. */
   ringActs=[
-    {ic:'cart',lb:'بيع',run:()=>pg.sellForm2(id)},
-    {ic:'pen',lb:'تعديل',run:()=>pg.edit(id)},
-    {ic:'bar',lb:'باركود',run:()=>pg.printLabelItem(it)},
+    {ic:'cart',lb:'بيع',run:()=>{pg.show(id);pg.sellForm2(id)}},
+    {ic:'pen',lb:'تعديل',run:()=>{pg.show(id);pg.edit(id)}},
+    {ic:'bar',lb:'باركود',run:()=>{pg.show(id);pg.printLabelItem(it)}},
     {ic:'copy',lb:'كود',run:()=>copyCode(it)},
   ];
   const W=innerWidth,H=innerHeight;

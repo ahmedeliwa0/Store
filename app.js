@@ -4208,11 +4208,13 @@ function createSheets(d) {
   }, set v(x) {
     d.setCfg(x);
   } };
+  let SHEETSEQ = 0;
   function sheet2(h, b, lg) {
     const fresh = !$3("#modal").firstChild;
     lockS2(1);
     const f = b || close3;
     navPush2(b);
+    $3("#modal").dataset.seq = String(++SHEETSEQ);
     $3("#modal").innerHTML = `<div class="ov${fresh ? " ovin" : ""}"><div class="sh${lg ? " lg" : ""}${fresh ? " shin" : ""}"><div class="bkbar"><button class="btn g" id="sback">${ic4("arrow")}رجوع</button></div>${h}</div></div>`;
     $3("#sback").onclick = () => {
       if (typeof stepBack2 === "function" && stepBack2()) return;
@@ -4283,9 +4285,10 @@ function createSheets(d) {
     }
     if (!it.bc && !show2._busy && typeof ensureCodes2 === "function") {
       show2._busy = 1;
+      const mine = ++SHEETSEQ;
       Promise.resolve(ensureCodes2(it)).then(() => {
         show2._busy = 0;
-        if ($3("#modal") && $3("#modal").firstChild) show2(id);
+        if ($3("#modal") && $3("#modal").firstChild && +$3("#modal").dataset.seq === mine) show2(id);
       }).catch(() => {
         show2._busy = 0;
       });
@@ -5597,13 +5600,28 @@ function createOrder(pg) {
   <label>اختار المقاس أو العمر</label><div class="chips" style="flex-wrap:wrap;gap:8px;overflow:visible">${sz.map((i) => `<button class="chip ${st.si === i ? "on" : ""}" data-cs="${i}" style="${big}">${esc2(pg.szT(it.sizes[i]))} <small>(${it.sizes[i].q})</small>${spOf(it, it.sizes[i]) !== +it.price ? ` <small>• ${N2(spOf(it, it.sizes[i]))} ج</small>` : ""}</button>`).join("")}</div>
   ${cols.length > 1 ? `<label>اختار اللون</label><div class="chips" style="flex-wrap:wrap;gap:8px;overflow:visible">${cols.map((c) => `<button class="chip ${st.ci === c ? "on" : ""}" data-cc="${esc2(c)}" ${av(c) < 1 ? 'disabled style="opacity:.35;' + big + '"' : 'style="' + big + '"'}>${esc2(c)} <small>(${av(c)})</small></button>`).join("")}</div>` : ""}
   <button class="btn" id="cvo" style="margin-top:18px;width:100%;padding:16px;font-size:18px" ${st.si == null || st.ci == null ? "disabled" : ""}>إضافة للأوردر</button>`, back, 1);
+    function paintVar() {
+      document.querySelectorAll("[data-cs]").forEach((b) => b.classList.toggle("on", +b.dataset.cs === st.si));
+      document.querySelectorAll("[data-cc]").forEach((b) => {
+        const n = av(b.dataset.cc);
+        b.classList.toggle("on", st.ci === b.dataset.cc);
+        b.disabled = n < 1;
+        b.style.opacity = n < 1 ? ".35" : "";
+        const sm = b.querySelector("small");
+        if (sm) sm.textContent = "(" + n + ")";
+      });
+      const o = pg.$("#cvo");
+      if (o) o.disabled = st.si == null || st.ci == null;
+    }
     document.querySelectorAll("[data-cs]").forEach((b) => b.onclick = () => {
       st.si = +b.dataset.cs;
-      chooseVar2(id, i0, back, st, noAuto);
+      if (st.ci != null && cols.length > 1 && av(st.ci) < 1) st.ci = null;
+      paintVar();
     });
     document.querySelectorAll("[data-cc]").forEach((b) => b.onclick = () => {
+      if (b.disabled) return;
       st.ci = b.dataset.cc;
-      chooseVar2(id, i0, back, st, noAuto);
+      paintVar();
     });
     pg.$("#cvo").onclick = () => {
       if (st.si == null || st.ci == null) return;
@@ -6064,9 +6082,18 @@ function createGallery(pg) {
     const it = pg.items().find((i) => i.id === id);
     if (!it) return;
     ringActs = [
-      { ic: "cart", lb: "بيع", run: () => pg.sellForm2(id) },
-      { ic: "pen", lb: "تعديل", run: () => pg.edit(id) },
-      { ic: "bar", lb: "باركود", run: () => pg.printLabelItem(it) },
+      { ic: "cart", lb: "بيع", run: () => {
+        pg.show(id);
+        pg.sellForm2(id);
+      } },
+      { ic: "pen", lb: "تعديل", run: () => {
+        pg.show(id);
+        pg.edit(id);
+      } },
+      { ic: "bar", lb: "باركود", run: () => {
+        pg.show(id);
+        pg.printLabelItem(it);
+      } },
       { ic: "copy", lb: "كود", run: () => copyCode(it) }
     ];
     const W = innerWidth, H = innerHeight;

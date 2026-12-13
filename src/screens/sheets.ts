@@ -115,7 +115,8 @@ const renRow = d.renRow;
 /* the config is read and replaced, so it goes through the page both ways */
 const CFG = { get v(): any { return d.cfg(); }, set v(x: any) { d.setCfg(x); } };
 
-function sheet(h,b,lg){const fresh=!$('#modal').firstChild;lockS(1);const f=b||close;navPush(b);$('#modal').innerHTML=`<div class="ov${fresh?' ovin':''}"><div class="sh${lg?' lg':''}${fresh?' shin':''}"><div class="bkbar"><button class="btn g" id="sback">${ic('arrow')}رجوع</button></div>${h}</div></div>`;
+let SHEETSEQ=0;
+function sheet(h,b,lg){const fresh=!$('#modal').firstChild;lockS(1);const f=b||close;navPush(b);$('#modal').dataset.seq=String(++SHEETSEQ);$('#modal').innerHTML=`<div class="ov${fresh?' ovin':''}"><div class="sh${lg?' lg':''}${fresh?' shin':''}"><div class="bkbar"><button class="btn g" id="sback">${ic('arrow')}رجوع</button></div>${h}</div></div>`;
   $('#sback').onclick=()=>{if(typeof stepBack==='function'&&stepBack())return;try{f()}catch(e){}}
   $('.ov').onclick=e=>{if(e.target.classList.contains('ov'))close()};
   const sh=$('.sh'),ov=$('.ov');let y0=null,dy=0,t0=0;
@@ -131,8 +132,9 @@ function close(){closeNow();navDrop();if(typeof consumeGuard==='function')consum
 
 function show(id){
   const it=d.items().find(i=>i.id===id);if(!it){close();return}
-  /* لو القطعة لسه من غير أكواد باركود، نولّدها مرة واحدة ونعيد الرسم */
-  if(!it.bc&&!show._busy&&typeof ensureCodes==='function'){show._busy=1;Promise.resolve(ensureCodes(it)).then(()=>{show._busy=0;if($('#modal')&&$('#modal').firstChild)show(id)}).catch(()=>{show._busy=0})}
+  /* لو القطعة لسه من غير أكواد باركود، نولّدها مرة واحدة ونعيد الرسم —
+     بس لو شاشة القطعة دي لسه هي اللي مفتوحة، مش شيت تاني فتح في النص */
+  if(!it.bc&&!show._busy&&typeof ensureCodes==='function'){show._busy=1;const mine=++SHEETSEQ;Promise.resolve(ensureCodes(it)).then(()=>{show._busy=0;if($('#modal')&&$('#modal').firstChild&&+$('#modal').dataset.seq===mine)show(id)}).catch(()=>{show._busy=0})}
   sheet(`${gal(it)}
   <div class="row"><div class="grow"><div class="nm" style="font-size:18px">${esc(it.name)}</div><div class="sub">${esc([it.cat,it.color,it.code&&'كود '+it.code].filter(Boolean).join(' • '))}</div></div><div class="pr" style="font-size:18px">${N(it.price)} ج</div></div>
   ${it.loc||it.grp?`<div class="sub" style="margin:6px 0;font-weight:600">${[it.loc&&'القسم '+it.loc,it.grp&&grpName(it.grp)].filter(Boolean).join(' • ')}</div>`:''}
