@@ -239,6 +239,7 @@ var GALLERY = createGallery({
   dropF: (k) => dropF(k), toggleF: (k, v) => toggleF(k, v), fBar: () => fBar(), bindC: () => bindC(),
   fRows: () => fRows(), bindF: () => bindF(), lowBanH: () => lowBanH(), lowBanBind: () => lowBanBind(),
   show: (id) => show(id), edit: (id) => edit(id), openOrder: () => openOrder(),
+  hap: (p) => hap(p), sellForm2: (id, i) => sellForm2(id, i), printLabelItem: (it) => printLabelItem(it),
   scanSheet: (cb, t) => scanSheet(cb, t), findByCode: (c) => findByCode(c),
 });
 var invLive = GALLERY.invLive;

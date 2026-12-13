@@ -93,6 +93,21 @@ label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
 .dis{color:var(--amb);font-size:13px}.mut{color:var(--mut)}
 #toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 18px;border-radius:20px;z-index:50;display:none;max-width:90%}
 .empty{text-align:center;color:var(--mut);padding:40px 10px}
+/* منيو الدايرة على كارت القطعة: الضغطة الطويلة بتفتحه، والسحب بيختار */
+#grid .card .ph{pointer-events:none;-webkit-user-drag:none}
+.pie{position:fixed;inset:0;z-index:70;touch-action:none;-webkit-user-select:none;user-select:none}
+.piesc{position:absolute;inset:0;background:rgba(4,4,10,.68);opacity:0;transition:opacity .14s}
+.pie.on .piesc{opacity:1}
+.piering{position:absolute;scale:.7;opacity:0;transition:scale .18s cubic-bezier(.34,1.45,.64,1),opacity .12s}
+.pie.on .piering{scale:1;opacity:1}
+.piec{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;overflow:hidden;border:1px solid var(--bd);background:#1b1b26;box-shadow:0 8px 24px #0008}
+.piec img{width:100%;height:100%;object-fit:cover;display:block;border-radius:0;max-height:none}
+.pieb{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:var(--card);box-shadow:0 8px 20px #000a;color:var(--tx);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;opacity:0;pointer-events:none;font:inherit;padding:0;transition:opacity .1s,background .1s,color .1s,box-shadow .1s,scale .1s}
+.pieb .ic{width:19px;height:19px;margin:0;stroke-width:2}
+.pieb span{font-size:10.5px;font-weight:700;line-height:1}
+.pie.on .pieb{opacity:1}
+.pieb.hot{background:var(--ac);color:var(--acx);border-color:transparent;box-shadow:0 0 0 4px rgba(116,102,247,.22);scale:1.08}
+@media(prefers-reduced-motion:reduce){.piering,.pieb{transition:none}}
 .bkbar{position:sticky;top:0;margin:0 0 8px;padding:0;background:none;z-index:3;pointer-events:none}.bkbar .btn{font-size:12px;padding:6px 10px;opacity:.8;pointer-events:auto;box-shadow:0 1px 6px #0002}
 .gal{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:12px;scrollbar-width:none}.gal img{flex:0 0 100%;width:100%;max-height:340px;object-fit:cover;scroll-snap-align:center;border-radius:12px}
 @keyframes ovin{from{background:rgba(0,0,0,0)}}

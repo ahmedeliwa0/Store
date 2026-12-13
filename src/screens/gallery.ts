@@ -42,6 +42,9 @@ export interface GalleryDeps {
   lowBanBind: () => void;
   show: (id: string) => void;
   edit: (id: string | null) => void;
+  hap: (p: any) => void;
+  sellForm2: (id: string, i?: number) => void;
+  printLabelItem: (it: any) => void;
   openOrder: () => void;
   scanSheet: (onCode: (code: string) => void, title: string) => void;
   findByCode: (code: string) => any;
@@ -51,6 +54,118 @@ export function createGallery(pg: GalleryDeps) {
   const $ = pg.$;
   const colorsOf = pg.colorsOf;
   const searchBlob = pg.searchBlob;
+
+/* ---------- منيو دايرة بالضغطة الطويلة على كارت القطعة ----------
+   ضغطة طويلة (٤٢٠ مللي) بتفتح أربع أزرار حوالين صباعك. تسحب على واحد وتسيب
+   عليه يفتحه، وتسيب في النص يقفل من غير حاجة. الضغطة العادية زي ما هي:
+   بتفتح القطعة. لو الكارت جنب حرف الشاشة الحلقة بتتزح لجوه، والبُعد بيقصر
+   لو الشاشة ضيقة، عشان مفيش زرار يطلع بره الشاشة. */
+const RING_MS=420, RING_BR=30;
+let ringEl:any=null, ringActs:any[]=[], ringHot=-1, ringCX=0, ringCY=0, ringR=0;
+let lpTimer:any=0, lpFired=false, lpX=0, lpY=0, lpCard:any=null;
+
+const ringAngle=(k:number)=>(-90+k*(360/Math.max(1,ringActs.length)))*Math.PI/180;
+
+function ringPt(x:number,y:number){
+  let best=-1,bd=1e9;
+  for(let k=0;k<ringActs.length;k++){const a=ringAngle(k);
+    const d=Math.hypot(x-(ringCX+Math.cos(a)*ringR),y-(ringCY+Math.sin(a)*ringR));
+    if(d<bd){bd=d;best=k}}
+  return bd<=RING_BR+24?best:-1;
+}
+function ringPaint(){ if(!ringEl)return;
+  ringEl.querySelectorAll('.pieb').forEach((b:any,k:number)=>b.classList.toggle('hot',k===ringHot)) }
+
+function ringBlock(e:any){ if(!ringEl)return; if(e.cancelable)e.preventDefault() }
+function ringMove(e:any){ if(!ringEl)return; ringBlock(e);
+  const h=ringPt(e.clientX,e.clientY);
+  if(h!==ringHot){ringHot=h;ringPaint();if(h>=0)pg.hap(8)} }
+function ringUp(e:any){ if(!ringEl)return;
+  const h=ringPt(e.clientX,e.clientY), a=h>=0?ringActs[h]:null;
+  ringClose(); if(a&&a.run)setTimeout(a.run,0) }
+function ringCancel(){ if(ringEl)ringClose() }
+
+function ringClose(){
+  if(!ringEl)return;
+  const el=ringEl; ringEl=null; ringActs=[]; ringHot=-1;
+  window.removeEventListener('pointermove',ringMove,false);
+  window.removeEventListener('pointerup',ringUp,false);
+  window.removeEventListener('pointercancel',ringCancel,false);
+  document.removeEventListener('touchmove',ringBlock,false);
+  el.classList.remove('on');
+  setTimeout(()=>{ if(el.parentNode)el.remove() },160);
+  setTimeout(()=>{lpFired=false},250);
+}
+
+async function copyCode(it:any){
+  const c=(it&&it.code)||'';
+  if(!c)return pg.toast('القطعة دي ملهاش كود');
+  let ok=false;
+  try{ await (navigator as any).clipboard.writeText(c); ok=true }catch(e){}
+  if(!ok){  /* الويب فيو القديم مالوش clipboard API: الحيلة القديمة */
+    try{ const t=document.createElement('textarea'); t.value=c; t.style.cssText='position:fixed;top:-999px;opacity:0';
+      document.body.appendChild(t); t.select(); ok=document.execCommand('copy'); t.remove() }catch(e){}
+  }
+  pg.toast(ok?'اتنسخ الكود: '+c:'مش قادر أنسخ الكود')
+}
+
+function ringOpen(x:number,y:number,id:string){
+  ringClose();
+  const it=pg.items().find((i:any)=>i.id===id); if(!it)return;
+  ringActs=[
+    {ic:'cart',lb:'بيع',run:()=>pg.sellForm2(id)},
+    {ic:'pen',lb:'تعديل',run:()=>pg.edit(id)},
+    {ic:'bar',lb:'باركود',run:()=>pg.printLabelItem(it)},
+    {ic:'copy',lb:'كود',run:()=>copyCode(it)},
+  ];
+  const W=innerWidth,H=innerHeight;
+  const R=Math.min(84,Math.max(56,Math.min(W,H)/2-RING_BR-14));
+  const pad=RING_BR+R+10;
+  ringCX=Math.min(Math.max(x,pad),W-pad); ringCY=Math.min(Math.max(y,pad),H-pad); ringR=R;
+  const el=document.createElement('div'); el.id='pie'; el.className='pie';
+  el.innerHTML=`<div class="piesc"></div><div class="piering" style="left:${ringCX}px;top:${ringCY}px">`
+    +`<div class="piec">${pg.coverH(pg.photosOf(it))}</div>`
+    +ringActs.map((a,k)=>{const ang=ringAngle(k);
+      return `<button class="pieb" data-k="${k}" style="transform:translate(${Math.round(Math.cos(ang)*R)}px,${Math.round(Math.sin(ang)*R)}px);transition-delay:${k*16}ms">${pg.ic(a.ic)}<span>${a.lb}</span></button>`}).join('')
+    +`</div>`;
+  document.body.appendChild(el);
+  ringEl=el; ringHot=-1;
+  requestAnimationFrame(()=>{ if(ringEl===el)el.classList.add('on') });
+  pg.hap(12);
+  window.addEventListener('pointermove',ringMove,{passive:false} as any);
+  window.addEventListener('pointerup',ringUp,{passive:true} as any);
+  window.addEventListener('pointercancel',ringCancel,{passive:true} as any);
+  document.addEventListener('touchmove',ringBlock,{passive:false} as any);
+}
+
+/* الضغطة الطويلة: مستمع واحد على الصفحة، مش على كل كارت، عشان إعادة رسم
+   الشبكة ما تكررش المستمعين. */
+function lpInstall(){
+  document.addEventListener('pointerdown',(e:any)=>{
+    if(ringEl)return;
+    const c=e.target&&e.target.closest?e.target.closest('#grid .card[data-id]'):null;
+    if(!c||(e.button!=null&&e.button!==0))return;
+    lpCard=c; lpX=e.clientX; lpY=e.clientY;
+    clearTimeout(lpTimer);
+    lpTimer=setTimeout(()=>{ lpTimer=0;
+      const id=lpCard&&lpCard.dataset?lpCard.dataset.id:null;
+      if(!id||!lpCard.isConnected)return;
+      lpFired=true;
+      ringOpen(lpX,lpY,id);
+    },RING_MS);
+  },{passive:true} as any);
+  const stop=()=>{ if(lpTimer){clearTimeout(lpTimer);lpTimer=0} };
+  document.addEventListener('pointermove',(e:any)=>{
+    if(!lpTimer)return;
+    if(Math.abs(e.clientX-lpX)+Math.abs(e.clientY-lpY)>12)stop();
+  },{passive:true} as any);
+  document.addEventListener('pointerup',stop,{passive:true} as any);
+  document.addEventListener('pointercancel',stop,{passive:true} as any);
+  document.addEventListener('contextmenu',(e:any)=>{
+    if(e.target&&e.target.closest&&e.target.closest('#grid .card'))e.preventDefault();
+  },{passive:false} as any);
+}
+lpInstall();
 
 /* ---------- 4) المعرض: نفس التفاعل القديم + فلتر بيغطي كل خصائص القطعة ---------- */
 function invLive(){
@@ -110,7 +225,7 @@ function dots(cs){
      <div class="mrow">${i.code?`<span class="cd-code">${pg.esc(i.code)}</span>`:''}<span class="pr">${N(i.price)} ج</span><span class="dots">${dots(cs)}</span></div>
      ${i.loc?`<div class="cd-loc">القسم ${pg.esc(i.loc)}</div>`:''}</div></div>`}).join(''):
    `<div class="empty" style="grid-column:1/-1">${pg.ready()?(pg.items().length?'مفيش نتائج':'لسه مفيش قطع. دوس "قطعة جديدة".'):'جاري التحميل…'}</div>`;
-  pg.morphGrid(g,tmp,'id',c=>{c.onclick=()=>pg.show(c.dataset.id)})}
+  pg.morphGrid(g,tmp,'id',c=>{c.onclick=()=>{if(lpFired){lpFired=false;return}pg.show(c.dataset.id)}})}
 
 
   return { invLive, renderInv, grid };

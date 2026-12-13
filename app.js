@@ -3093,7 +3093,12 @@ var IC = {
   moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-2.93 1.41-1.41m11.32-11.32 1.41-1.41M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41"/>',
   auto: '<circle cx="12" cy="12" r="9"/><path style="fill:currentColor" d="M12 3v18a9 9 0 0 0 0-18Z"/>',
-  arrow: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>'
+  arrow: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+  /* the four the long-press ring on a piece card uses */
+  cart: '<circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/><path d="M2 3h2.2l2.6 12.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L21 7H6"/>',
+  pen: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+  bar: '<path d="M3 5v14M7 5v14M11 5v9M15 5v14M19 5v9"/>',
+  copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 5.5A2.5 2.5 0 0 0 12.5 3H6a2 2 0 0 0-2 2v7.5A2.5 2.5 0 0 0 6.5 15"/>'
 };
 var ic2 = (n2) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n2]}</svg>`;
 var ICONS = { IC, ic: ic2 };
@@ -6125,6 +6130,159 @@ function createGallery(pg) {
   const $3 = pg.$;
   const colorsOf2 = pg.colorsOf;
   const searchBlob2 = pg.searchBlob;
+  const RING_MS = 420, RING_BR = 30;
+  let ringEl = null, ringActs = [], ringHot = -1, ringCX = 0, ringCY = 0, ringR = 0;
+  let lpTimer = 0, lpFired = false, lpX = 0, lpY = 0, lpCard = null;
+  const ringAngle = (k) => (-90 + k * (360 / Math.max(1, ringActs.length))) * Math.PI / 180;
+  function ringPt(x, y) {
+    let best = -1, bd = 1e9;
+    for (let k = 0; k < ringActs.length; k++) {
+      const a = ringAngle(k);
+      const d = Math.hypot(x - (ringCX + Math.cos(a) * ringR), y - (ringCY + Math.sin(a) * ringR));
+      if (d < bd) {
+        bd = d;
+        best = k;
+      }
+    }
+    return bd <= RING_BR + 24 ? best : -1;
+  }
+  function ringPaint() {
+    if (!ringEl) return;
+    ringEl.querySelectorAll(".pieb").forEach((b, k) => b.classList.toggle("hot", k === ringHot));
+  }
+  function ringBlock(e) {
+    if (!ringEl) return;
+    if (e.cancelable) e.preventDefault();
+  }
+  function ringMove(e) {
+    if (!ringEl) return;
+    ringBlock(e);
+    const h2 = ringPt(e.clientX, e.clientY);
+    if (h2 !== ringHot) {
+      ringHot = h2;
+      ringPaint();
+      if (h2 >= 0) pg.hap(8);
+    }
+  }
+  function ringUp(e) {
+    if (!ringEl) return;
+    const h2 = ringPt(e.clientX, e.clientY), a = h2 >= 0 ? ringActs[h2] : null;
+    ringClose();
+    if (a && a.run) setTimeout(a.run, 0);
+  }
+  function ringCancel() {
+    if (ringEl) ringClose();
+  }
+  function ringClose() {
+    if (!ringEl) return;
+    const el = ringEl;
+    ringEl = null;
+    ringActs = [];
+    ringHot = -1;
+    window.removeEventListener("pointermove", ringMove, false);
+    window.removeEventListener("pointerup", ringUp, false);
+    window.removeEventListener("pointercancel", ringCancel, false);
+    document.removeEventListener("touchmove", ringBlock, false);
+    el.classList.remove("on");
+    setTimeout(() => {
+      if (el.parentNode) el.remove();
+    }, 160);
+    setTimeout(() => {
+      lpFired = false;
+    }, 250);
+  }
+  async function copyCode(it) {
+    const c = it && it.code || "";
+    if (!c) return pg.toast("القطعة دي ملهاش كود");
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(c);
+      ok = true;
+    } catch (e) {
+    }
+    if (!ok) {
+      try {
+        const t3 = document.createElement("textarea");
+        t3.value = c;
+        t3.style.cssText = "position:fixed;top:-999px;opacity:0";
+        document.body.appendChild(t3);
+        t3.select();
+        ok = document.execCommand("copy");
+        t3.remove();
+      } catch (e) {
+      }
+    }
+    pg.toast(ok ? "اتنسخ الكود: " + c : "مش قادر أنسخ الكود");
+  }
+  function ringOpen(x, y, id) {
+    ringClose();
+    const it = pg.items().find((i3) => i3.id === id);
+    if (!it) return;
+    ringActs = [
+      { ic: "cart", lb: "بيع", run: () => pg.sellForm2(id) },
+      { ic: "pen", lb: "تعديل", run: () => pg.edit(id) },
+      { ic: "bar", lb: "باركود", run: () => pg.printLabelItem(it) },
+      { ic: "copy", lb: "كود", run: () => copyCode(it) }
+    ];
+    const W = innerWidth, H = innerHeight;
+    const R = Math.min(84, Math.max(56, Math.min(W, H) / 2 - RING_BR - 14));
+    const pad = RING_BR + R + 10;
+    ringCX = Math.min(Math.max(x, pad), W - pad);
+    ringCY = Math.min(Math.max(y, pad), H - pad);
+    ringR = R;
+    const el = document.createElement("div");
+    el.id = "pie";
+    el.className = "pie";
+    el.innerHTML = `<div class="piesc"></div><div class="piering" style="left:${ringCX}px;top:${ringCY}px"><div class="piec">${pg.coverH(pg.photosOf(it))}</div>` + ringActs.map((a, k) => {
+      const ang = ringAngle(k);
+      return `<button class="pieb" data-k="${k}" style="transform:translate(${Math.round(Math.cos(ang) * R)}px,${Math.round(Math.sin(ang) * R)}px);transition-delay:${k * 16}ms">${pg.ic(a.ic)}<span>${a.lb}</span></button>`;
+    }).join("") + `</div>`;
+    document.body.appendChild(el);
+    ringEl = el;
+    ringHot = -1;
+    requestAnimationFrame(() => {
+      if (ringEl === el) el.classList.add("on");
+    });
+    pg.hap(12);
+    window.addEventListener("pointermove", ringMove, { passive: false });
+    window.addEventListener("pointerup", ringUp, { passive: true });
+    window.addEventListener("pointercancel", ringCancel, { passive: true });
+    document.addEventListener("touchmove", ringBlock, { passive: false });
+  }
+  function lpInstall() {
+    document.addEventListener("pointerdown", (e) => {
+      if (ringEl) return;
+      const c = e.target && e.target.closest ? e.target.closest("#grid .card[data-id]") : null;
+      if (!c || e.button != null && e.button !== 0) return;
+      lpCard = c;
+      lpX = e.clientX;
+      lpY = e.clientY;
+      clearTimeout(lpTimer);
+      lpTimer = setTimeout(() => {
+        lpTimer = 0;
+        const id = lpCard && lpCard.dataset ? lpCard.dataset.id : null;
+        if (!id || !lpCard.isConnected) return;
+        lpFired = true;
+        ringOpen(lpX, lpY, id);
+      }, RING_MS);
+    }, { passive: true });
+    const stop = () => {
+      if (lpTimer) {
+        clearTimeout(lpTimer);
+        lpTimer = 0;
+      }
+    };
+    document.addEventListener("pointermove", (e) => {
+      if (!lpTimer) return;
+      if (Math.abs(e.clientX - lpX) + Math.abs(e.clientY - lpY) > 12) stop();
+    }, { passive: true });
+    document.addEventListener("pointerup", stop, { passive: true });
+    document.addEventListener("pointercancel", stop, { passive: true });
+    document.addEventListener("contextmenu", (e) => {
+      if (e.target && e.target.closest && e.target.closest("#grid .card")) e.preventDefault();
+    }, { passive: false });
+  }
+  lpInstall();
   function invLive2() {
     const cats = (pg.facetDefs().find((f) => f.k === "cat") || { vals: [] }).vals;
     const sel = pg.FQV("cat");
@@ -6229,7 +6387,13 @@ function createGallery(pg) {
      ${i3.loc ? `<div class="cd-loc">القسم ${pg.esc(i3.loc)}</div>` : ""}</div></div>`;
     }).join("") : `<div class="empty" style="grid-column:1/-1">${pg.ready() ? pg.items().length ? "مفيش نتائج" : 'لسه مفيش قطع. دوس "قطعة جديدة".' : "جاري التحميل…"}</div>`;
     pg.morphGrid(g, tmp, "id", (c) => {
-      c.onclick = () => pg.show(c.dataset.id);
+      c.onclick = () => {
+        if (lpFired) {
+          lpFired = false;
+          return;
+        }
+        pg.show(c.dataset.id);
+      };
     });
   }
   return { invLive: invLive2, renderInv: renderInv2, grid: grid2 };
@@ -6879,6 +7043,9 @@ var GALLERY = createGallery({
   show: (id) => show(id),
   edit: (id) => edit(id),
   openOrder: () => openOrder(),
+  hap: (p) => hap2(p),
+  sellForm2: (id, i3) => sellForm2(id, i3),
+  printLabelItem: (it) => printLabelItem(it),
   scanSheet: (cb, t3) => scanSheet(cb, t3),
   findByCode: (c) => findByCode(c)
 });
