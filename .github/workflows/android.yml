@@ -174,7 +174,12 @@ jobs:
           if ! gh release view "$TAG" >/dev/null 2>&1; then
             gh release create "$TAG" --title "إدارة المتجر — APK" --notes "$NOTES"
           fi
-          gh release upload "$TAG" "dist/store.apk" "dist/store-$VER.apk" --clobber
+          # the uploads endpoint answers 404 now and then; one retry is enough
+          for i in 1 2 3; do
+            if gh release upload "$TAG" "dist/store.apk" "dist/store-$VER.apk" --clobber; then break; fi
+            echo "upload attempt $i failed, retrying in 5s"; sleep 5
+            [ "$i" = "3" ] && exit 1
+          done
           gh release edit "$TAG" --notes "$NOTES"
           echo "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/store.apk"
 
