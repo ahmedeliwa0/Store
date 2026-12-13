@@ -3372,7 +3372,7 @@ function createToStock(pg) {
 }
 
 // src/data/version.ts
-var APP_VER = "3.12";
+var APP_VER = "3.13";
 
 // src/screens/stock.ts
 var stockState = { mode: null, sel: /* @__PURE__ */ new Set() };
