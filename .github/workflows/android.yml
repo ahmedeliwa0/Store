@@ -205,6 +205,8 @@ jobs:
             node scripts/e2e-exit.mjs
             # المعرض: كروت تلات أعمدة، والضغطة الطويلة بتفتح الدايرة بأربع أزرار
             node scripts/e2e-gallery.mjs
+            # الجرد: تطبيق الفروق لازم يكتب في items بالعدد اللي اتعده
+            node scripts/e2e-stocktake.mjs
             # مسح الباركود من صورة: الباركود التجريبي بيتحط في معرض الجهاز، والتطبيق لازم
             # يقراه من نفس input الصور، يلاقي القطعة، ويفتح كارت التفاصيل
             adb push ean13.png /sdcard/Pictures/ean13.png
