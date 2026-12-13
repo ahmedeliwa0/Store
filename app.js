@@ -4153,7 +4153,7 @@ function createCountScreen(d) {
             x.q = x.cq.reduce((a, e2) => a + e2.q, 0);
           } else x.q = v;
         });
-        await Promise.all([...by.values()].map((o) => d.db().collection("d.items()").doc(o.it.id).update({ sizes: o.sz })));
+        await Promise.all([...by.values()].map((o) => d.db().collection("items").doc(o.it.id).update({ sizes: o.sz })));
         d.toast("اتحدّث المخزون");
       });
     };

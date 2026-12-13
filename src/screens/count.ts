@@ -70,7 +70,7 @@ function countSheet(){
   d.$('#cap').onclick=()=>{const dif=sum();if(!dif.length)return d.toast('مفيش فروق');
     d.ask('هتحدّث '+dif.length+' خانة فيها فروق في المخزون؟','أيوه، طبّق',async()=>{const by=new Map();dif.forEach(r=>{if(!by.has(r.it.id))by.set(r.it.id,{it:r.it,sz:r.it.sizes.map(cpS)});const x=by.get(r.it.id).sz[r.i],v=CNT[r.k];
         if(r.c){const e=(x.cq||[]).find(e=>e.c===r.c);if(e)e.q=v;x.q=x.cq.reduce((a,e)=>a+e.q,0)}else x.q=v});
-      await Promise.all([...by.values()].map(o=>d.db().collection('d.items()').doc(o.it.id).update({sizes:o.sz})));d.toast('اتحدّث المخزون')})}}
+      await Promise.all([...by.values()].map(o=>d.db().collection('items').doc(o.it.id).update({sizes:o.sz})));d.toast('اتحدّث المخزون')})}}
 
   return { countSheet };
 }
