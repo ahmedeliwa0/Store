@@ -198,7 +198,11 @@ async function main() {
   log('VIBRATE in the installed package:', vibrate);
   if (!vibrate) fail('the built APK does not request android.permission.VIBRATE');
 
+  // Leave the phone the way the next check needs it: the forward points at this process's
+  // devtools socket, so both go before the scan check starts its own.
   c.ws.close();
+  try { adb('forward', '--remove', 'tcp:9222'); } catch (e) { /* not there */ }
+  try { adb('shell', 'am', 'force-stop', PKG); } catch (e) { /* already gone */ }
   log('all checks passed');
 }
 
