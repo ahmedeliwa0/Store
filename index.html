@@ -105,6 +105,29 @@ input::selection,textarea::selection{background:var(--ac);color:var(--acx)}
 .sum .am{background:rgba(220,184,114,.09);border-color:rgba(220,184,114,.28)}.sum .am b{color:#e0c07f}
 .sum .or{background:rgba(227,164,124,.10);border-color:rgba(227,164,124,.32)}.sum .or b{color:#e8ae88}
 .sum .pc{display:flex;flex-direction:column;justify-content:center}
+/* ---- لوحة الحسابات: رقم واحد كبير، والباقي ثانوي على نفس المستوى ----
+   الأرقام كلها بلون واحد؛ اللون بيفضل بس حيث ليه معنى (مرتجع، مصروف).
+   بطاقة واحدة بس هي اللي شايلة الظل، والباقي مسطّح. */
+.sum .sc{background:#14141d;border:1px solid #26263a;border-radius:14px;padding:12px 14px;box-shadow:none}
+.sum .sc .lb{display:block;font-size:12.5px;font-weight:600;color:#8b8ba3;margin-bottom:6px}
+.sum .sc b{display:block;color:#e9e9f2;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.sum .sc.hero{grid-column:1/-1;padding:16px;background:#181826;border-color:#2c2c42;box-shadow:0 10px 28px rgba(0,0,0,.42)}
+.sum .sc.hero .lb{font-size:13px;margin-bottom:4px}
+.sum .sc.hero b{font-size:34px;line-height:1.15;letter-spacing:-.5px}
+.sum .sc.hero .note{display:block;font-size:12px;color:#8b8ba3;margin-top:6px}
+.sum .sc.wide{grid-column:1/-1}
+.sum .sc b.lg{font-size:21px}
+.sum .sc b.neg{color:#e9a6b3}
+.sum .sc b.exp{color:#e8ae88}
+.sum .sc .cw{display:flex;gap:14px;margin-top:8px}
+.sum .sc .cw .r{display:flex;align-items:baseline;gap:6px;font-size:12px;color:#8b8ba3}
+.sum .sc .cw .r b{display:inline;font-size:14px;color:#e9e9f2}
+:root[data-jt=light] .sum .sc{background:#fff;border-color:#e4e4ef}
+:root[data-jt=light] .sum .sc .lb{color:#77778c}
+:root[data-jt=light] .sum .sc b{color:#1c1c26}
+:root[data-jt=light] .sum .sc.hero{background:#f8f8fc;border-color:#e0e0ec;box-shadow:0 10px 24px rgba(20,20,40,.12)}
+:root[data-jt=light] .sum .sc b.neg{color:#b0313f}
+:root[data-jt=light] .sum .sc b.exp{color:#a85a1e}
 .sum .cw{padding:6px 12px}.sum .cw .r{display:flex;justify-content:space-between;align-items:baseline;padding:4px 0}.sum .cw .r+.r{border-top:1px solid #26263a}.sum .cw .r b{display:inline;font-size:17px}.sum .cw .k{color:#8fd5b0}.sum .cw .m{color:#85cbd6}
 :root[data-jt=light] .sum .sc{background:#fff;border-color:#dcdaea;color:#6b6a82}:root[data-jt=light] .sum .sc b{color:#1b1a2e}
 :root[data-jt=light] .sum .sc.big,:root[data-jt=light] .sum .vi{background:#ece9ff;border-color:#c2baf5}:root[data-jt=light] .sum .sc.big b,:root[data-jt=light] .sum .vi b{color:#3f33a8}

@@ -2331,9 +2331,14 @@ function createSales(pg) {
     const sc0 = pg.$("#dayc") ? pg.$("#dayc").scrollLeft : null;
     pg.$("#view").innerHTML = `<div class="chips" style="padding-top:0">${R.map((r3) => `<button class="chip ${st.range === r3[0] ? "on" : ""}" data-r="${r3[0]}">${r3[1]}</button>`).join("")}</div>
   <div id="wk" data-wr="${st.range}">${st.range === "week" || st.range === "month" || st.range === "year" ? pg.dayChips() : ""}</div><div style="display:flex;gap:8px;margin:0 0 10px">${[["n", "الحسابات"], ["o", "الأوردات (" + new Set(K.map(pg.okey)).size + ")"], ["p", "الربح"]].filter((v) => pg.ROLE() !== "staff" || v[0] === "o").map((v) => `<button class="chip ${SV === v[0] ? "on" : ""}" data-sv="${v[0]}" style="flex:1 1 0;justify-content:center;text-align:center;font-size:16px;padding:11px 8px">${v[1]}</button>`).join("")}</div>
-  ${SV === "p" ? profTab2(S, inR, PF) + '<div id="slist">' + (pg.PROFIT_ON() ? "" : '<div class="empty">الربح لسه متفعلش</div>') + "</div>" : SV === "n" ? `<div class="sum"><div class="sc bl">إجمالي المبيعات<b id="v1">${N2(sum)} ج</b><span class="dis" style="display:block;font-size:12px;margin-top:2px">خصم <span id="v5">${N2(disc)}</span></span></div><div class="sc ro">إجمالي المرتجعات<b id="v2">${N2(rtn)} ج</b></div>
-  <div class="sc ne big"><span class="tt">إجمالي الفلوس بعد المرتجعات</span><b id="v3">${N2(sum - rtn)} ج</b><div class="cw"><div class="r"><span>كاش</span><b id="v8" class="k">${N2(pg.payTot(S, RT).cash)}</b></div><div class="r"><span>محافظ</span><b id="v9" class="m">${N2(pg.payTot(S, RT).wallet)}</b></div></div></div>
-  <div class="sc or pc">عدد القطع<b id="v4">${K.length}</b></div><div class="sc">المصاريف<b id="v6">${N2(pg.exSum(inR))}</b></div><div class="sc vi big">الصافي بعد المصاريف<b id="v7">${N2(sum - rtn - pg.exSum(inR))} ج</b></div></div>
+  ${SV === "p" ? profTab2(S, inR, PF) + '<div id="slist">' + (pg.PROFIT_ON() ? "" : '<div class="empty">الربح لسه متفعلش</div>') + "</div>" : SV === "n" ? `<div class="sum">
+  <div class="sc hero"><span class="lb">إجمالي المبيعات</span><b id="v1">${N2(sum)} ج</b><span class="note">خصم <span id="v5">${N2(disc)}</span> ج</span></div>
+  <div class="sc"><span class="lb">الصافي بعد المصاريف</span><b id="v7" class="lg">${N2(sum - rtn - pg.exSum(inR))} ج</b></div>
+  <div class="sc"><span class="lb">إجمالي المرتجعات</span><b id="v2" class="neg">${N2(rtn)} ج</b></div>
+  <div class="sc"><span class="lb">عدد القطع</span><b id="v4">${K.length}</b></div>
+  <div class="sc"><span class="lb">المصاريف</span><b id="v6" class="exp">${N2(pg.exSum(inR))} ج</b></div>
+  <div class="sc wide"><span class="lb">الفلوس بعد المرتجعات</span><b id="v3">${N2(sum - rtn)} ج</b><div class="cw"><div class="r"><span>كاش</span><b id="v8">${N2(pg.payTot(S, RT).cash)} ج</b></div><div class="r"><span>محافظ</span><b id="v9">${N2(pg.payTot(S, RT).wallet)} ج</b></div></div></div>
+</div>
   <div style="display:flex;gap:8px;justify-content:flex-end;margin:0 0 8px">${pg.ROLE() === "admin" ? '<button class="btn g" id="rpx" style="font-size:13px;padding:7px 14px">📊 التقارير</button>' : ""}<button class="btn g" id="rpc" style="font-size:13px;padding:7px 14px">نسخ التقرير</button></div><div id="rpt"></div>
   <div class="chips st">${["e"].map((k) => STB[k]).join("")}</div>
   <div style="display:flex;justify-content:flex-end;margin:2px 0 8px"><button class="btn g" id="es" style="font-size:13px;padding:7px 14px">${st.editSales ? "تم" : "تعديل المبيعات"}</button></div>` : `<input id="sq2" placeholder="ابحث بالاسم أو الكود أو السعر…" value="${pg.esc(st.sq2)}">
