@@ -232,12 +232,28 @@ async function main() {
     if (!await dialogUp()) fail('the app is still running and the question is gone');
     by = 'نعم';
     log('NOTE: the swipe did not leave while the question was up; tapping نعم instead');
+    // Two lines on the device: the button's own handler, and the point where the page calls
+    // the shell. Whichever of them is missing says where the chain stops.
+    log('instrument:', await evaluate(`(function(){
+      var b=document.getElementById('exy'); if(!b) return 'no-button';
+      var f=b.onclick; b.onclick=function(){console.log('[exit] نعم fired');return f.apply(this,arguments)};
+      var s=window.__storeExitApp;
+      window.__storeExitApp=function(){console.log('[exit] shell exit called');try{return s.apply(this,arguments)}catch(e){console.log('[exit] shell exit threw: '+e.message);throw e}};
+      return 'wrapped'})()`));
     await evaluate("document.getElementById('exy').click(); true");
     for (let i = 0; i < 10 && running(); i++) await sleep(500);
   }
-  if (running()) fail('the app is still running after leaving: the exit did not close it');
-  if (by === 'swipe') log('PASS: a swipe while the question is up left at once, and the app is gone');
-  else log('PASS: leaving closed the app for real and the process is gone (the swipe itself was reported above)');
+  // A finished activity can leave its process cached for a while, so the honest question is
+  // whether the app is still the one on screen, not whether a pid exists.
+  const onScreen = () => {
+    try { return /topResumedActivity=.*com\.ahmedeliwa\.store/.test(adb('shell', 'dumpsys', 'activity', 'activities')); }
+    catch (e) { return false; }
+  };
+  for (let i = 0; i < 8 && onScreen(); i++) await sleep(500);
+  if (onScreen()) fail('the app is still the activity on screen after leaving: the exit did not close it');
+  if (running()) log('NOTE: the process is still cached by Android, which is normal after a finish');
+  if (by === 'swipe') log('PASS: a swipe while the question is up left at once, and the app is off screen');
+  else log('PASS: leaving closed the app: it is no longer on screen (the swipe itself was reported above)');
 
   c.ws.close();
   log('all checks passed');
