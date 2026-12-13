@@ -127,7 +127,7 @@ var openSizes = SIZES.openSizes;
 var RENDER = createRender({
   $: (s) => $(s), ready: () => ready, RELV: () => RELV, tab: () => tab, db: () => db,
   tabAnim: () => tabAnim, setTabAnim: (v) => { tabAnim = v; },
-  movePill: () => movePill(), bkBan: () => bkBan(), grid: () => grid(), salesList: () => salesList(),
+  movePill: () => movePill(), grid: () => grid(), salesList: () => salesList(),
   renderInv: () => renderInv(), renderSales: () => renderSales(), renderStock: () => renderStock(),
 });
 var rnc = RENDER.rnc;
@@ -279,7 +279,6 @@ var BACKUP = createBackup({
   dayLog: () => dayLog(), dayShifts: (n) => dayShifts(n), dy: (t) => dy(t),
 });
 var daysSheet = BACKUP.daysSheet;
-var bkBan = BACKUP.bkBan;
 var doBackup = BACKUP.doBackup;
 var doRestore = BACKUP.doRestore;
 var fixPhotos = BACKUP.fixPhotos;
@@ -507,7 +506,7 @@ var SYNC = createSync({
     get lastBk() { return lastBk; }, set lastBk(v) { lastBk = v; },
   },
   $: (s) => $(s), LF: () => LF, rnc: (c) => rnc(c), autoClose: () => autoClose(),
-  THM: () => THM(), applyTheme: () => applyTheme(), bkBan: () => bkBan(),
+  THM: () => THM(), applyTheme: () => applyTheme(),
 });
 var downloadCSV = (name, rows) => saveCsv(name, rows, (m, u) => toast(m, u));
 /* the sign-in watcher: it polls for Firebase itself, so it can start here */
@@ -560,7 +559,7 @@ Object.assign(window, {
   openDay, autoClose, noDay, daySum, dayBar, dayStart, dayEnd, dRange, dayBody, dayLog, dayShifts, repText, repLabel, copyTxt, ordW,
   expList, expSheet, ECATS, saleDetail, retDetail, okey, buildNums, rng, ywRow, dayChips,
   renderSales, upd, bindWk, salesList, orderRow, profTab, fixList, dy, SYNC, FIREBASE, IC, ic, THEME, THM, applyTheme, setTheme, toast, delDoc, STATE, animAll, normCode, toStock, TABS, goTab, movePill, LISTS, LOW, LOCS, GRPS, allLocs, allGrps, grpName, addRow, renLRow, renRow, szPr, $, hap,
-  downloadCSV, toolsSheet, daysSheet, bkBan, doBackup, doRestore, fixPhotos, seedCreate, seedClear, openReports, openLabels, bcBlock, bcBind, ensureCodes, findByCode, variantCodes, printCSS, drawBarcode,
+  downloadCSV, toolsSheet, daysSheet, doBackup, doRestore, fixPhotos, seedCreate, seedClear, openReports, openLabels, bcBlock, bcBind, ensureCodes, findByCode, variantCodes, printCSS, drawBarcode,
   scanForOrder, openScanResult, newItemWithCode, printLabelItem,
   retOrder, retEdit, exOrder, cancelOrder, restock, colSel,
   ...STOCK.page,

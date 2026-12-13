@@ -20,7 +20,6 @@ export interface RenderDeps {
   tabAnim: () => boolean;
   setTabAnim: (v: boolean) => void;
   movePill: () => void;
-  bkBan: () => void;
   grid: () => void;
   salesList: () => void;
   renderInv: () => void;
@@ -45,7 +44,7 @@ export function createRender(d: RenderDeps) {
   function render(){
     if(window.__drag)return;if(d.tab()!=='stk'&&(stockState.mode||stockState.sel.size))resetStockMode()
     d.$('#t1').className=d.tab()==='inv'?'on':'';d.$('#t2').className=d.tab()==='sales'?'on':'';d.$('#t3').className=d.tab()==='stk'?'on':'';d.movePill();
-    if(!d.db())return;d.bkBan();
+    if(!d.db())return;
     if(document.activeElement&&document.activeElement.id==='sq'){d.grid();return}
     if(document.activeElement&&document.activeElement.id==='sq2'){d.salesList();return}
     d.tab()==='inv'?d.renderInv():d.tab()==='sales'?d.renderSales():d.renderStock();

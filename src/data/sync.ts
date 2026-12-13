@@ -26,7 +26,6 @@ export interface SyncDeps {
   autoClose: () => any;
   THM: () => any;
   applyTheme: () => void;
-  bkBan: () => void;
 }
 
 export function createSync(pg: SyncDeps) {
@@ -50,7 +49,7 @@ export function createSync(pg: SyncDeps) {
     st.db.collection('stock').onSnapshot(s=>{st.stk=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.ts-a.ts);pg.rnc('stock')},er);
     st.db.collection('days').onSnapshot(s=>{st.days=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.open-a.open);pg.rnc('days');pg.autoClose()},er);
     st.db.collection('expenses').onSnapshot(s=>{st.expenses=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.ts-a.ts);pg.rnc('expenses')},er);
-    st.db.collection('cfg').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='lists'),v=d?d.data():{};st.cfg={locs:v.locs||[],grps:v.grps||[],hg:v.hg||[],hl:v.hl||[],gn:v.gn||{},sz:v.sz||[]};{const th=s.docs.find(x=>x.id==='theme'),tm=th&&th.data().m;if(tm&&tm!==pg.THM()){st.thmMem=tm;try{localStorage.setItem('jard-theme',tm)}catch(e){}pg.applyTheme()}}{const bk=s.docs.find(x=>x.id==='backup');st.lastBk=bk?(+bk.data().ts||0):0}pg.bkBan();pg.rnc('cfg')},er);
+    st.db.collection('cfg').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='lists'),v=d?d.data():{};st.cfg={locs:v.locs||[],grps:v.grps||[],hg:v.hg||[],hl:v.hl||[],gn:v.gn||{},sz:v.sz||[]};{const th=s.docs.find(x=>x.id==='theme'),tm=th&&th.data().m;if(tm&&tm!==pg.THM()){st.thmMem=tm;try{localStorage.setItem('jard-theme',tm)}catch(e){}pg.applyTheme()}}{const bk=s.docs.find(x=>x.id==='backup');st.lastBk=bk?(+bk.data().ts||0):0}pg.rnc('cfg')},er);
     setInterval(pg.autoClose,30000);
     })();
   }

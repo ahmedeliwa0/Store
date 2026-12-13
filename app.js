@@ -1,4 +1,4 @@
-// node_modules/@ionic/core/components/p-B_gJaBk0.js
+// ../store/node_modules/@ionic/core/components/p-B_gJaBk0.js
 var t = class {
   constructor(t3, s3, i3, h2, e) {
     this.id = s3, this.name = i3, this.disableScroll = e, this.priority = 1e6 * h2 + s3, this.ctrl = t3;
@@ -103,7 +103,7 @@ var h = new class {
   }
 }();
 
-// node_modules/@ionic/core/components/p-D0YpjgON.js
+// ../store/node_modules/@ionic/core/components/p-D0YpjgON.js
 var t2 = (e, t3, o2, n2) => {
   const r3 = { capture: false, passive: !!n2.passive };
   let s3, i3;
@@ -725,34 +725,6 @@ function createBackup(pg) {
       pg.toast("اتمسح سجل الأيام");
     });
   }
-  const BK_DAYS = 7;
-  let bkHid = 0;
-  function bkBan2() {
-    const el = pg.$("#bkbn");
-    if (!el) return;
-    let hid = bkHid;
-    try {
-      hid = Math.max(hid, +localStorage.getItem("jard-bk-hide") || 0);
-    } catch (e) {
-    }
-    const has = pg.items().length || pg.sales().length || pg.stk().length, age = pg.lastBk() ? Date.now() - pg.lastBk() : Infinity;
-    if (!(pg.ready() && pg.lastBk() !== null && has && age > BK_DAYS * 864e5 && Date.now() > hid)) {
-      if (el.innerHTML) el.innerHTML = "";
-      return;
-    }
-    const dd = Math.floor(age / 864e5);
-    pg.setH(el, `<div style="display:flex;align-items:center;gap:10px;margin:8px 14px 0;padding:10px 12px;border:1px solid var(--amb);border-radius:14px;background:var(--card)"><div class="grow" style="min-width:0"><b style="color:var(--amb);font-size:14px">${pg.lastBk() ? "آخر نسخة احتياطية من " + dd + " يوم" : "لسه ما عملتش نسخة احتياطية"}</b><div class="sub">احفظ نسخة علشان بياناتك تفضل في أمان</div></div><button class="btn" id="bkgo" style="font-size:13px;padding:8px 12px;white-space:nowrap">احفظ نسخة</button><button class="chip" id="bkx" aria-label="إخفاء" style="padding:6px 11px">×</button></div>`, (e) => {
-      e.querySelector("#bkgo").onclick = doBackup2;
-      e.querySelector("#bkx").onclick = () => {
-        bkHid = Date.now() + 864e5;
-        try {
-          localStorage.setItem("jard-bk-hide", String(bkHid));
-        } catch (x) {
-        }
-        bkBan2();
-      };
-    });
-  }
   async function doBackup2() {
     let dl = null;
     try {
@@ -790,7 +762,6 @@ function createBackup(pg) {
       await dl.save({ filename: nm, data });
       pg.toast("اتحفظت النسخة");
       pg.setLastBk(Date.now());
-      bkBan2();
       try {
         await pg.db().collection("cfg").doc("backup").set({ ts: pg.lastBk() });
       } catch (e2) {
@@ -884,7 +855,7 @@ function createBackup(pg) {
     };
     fr.readAsText(f);
   }
-  return { daysSheet: daysSheet2, bkBan: bkBan2, doBackup: doBackup2, doRestore: doRestore2, fixPhotos: fixPhotos2 };
+  return { daysSheet: daysSheet2, doBackup: doBackup2, doRestore: doRestore2, fixPhotos: fixPhotos2 };
 }
 
 // src/screens/seed.ts
@@ -2637,7 +2608,6 @@ function createSync(pg) {
           const bk = s3.docs.find((x) => x.id === "backup");
           st.lastBk = bk ? +bk.data().ts || 0 : 0;
         }
-        pg.bkBan();
         pg.rnc("cfg");
       }, er);
       setInterval(pg.autoClose, 3e4);
@@ -5153,7 +5123,6 @@ function createRender(d) {
     d.$("#t3").className = d.tab() === "stk" ? "on" : "";
     d.movePill();
     if (!d.db()) return;
-    d.bkBan();
     if (document.activeElement && document.activeElement.id === "sq") {
       d.grid();
       return;
@@ -6696,7 +6665,6 @@ var RENDER = createRender({
     tabAnim = v;
   },
   movePill: () => movePill(),
-  bkBan: () => bkBan(),
   grid: () => grid(),
   salesList: () => salesList(),
   renderInv: () => renderInv(),
@@ -6965,7 +6933,6 @@ var BACKUP = createBackup({
   dy: (t3) => dy(t3)
 });
 var daysSheet = BACKUP.daysSheet;
-var bkBan = BACKUP.bkBan;
 var doBackup = BACKUP.doBackup;
 var doRestore = BACKUP.doRestore;
 var fixPhotos = BACKUP.fixPhotos;
@@ -7402,8 +7369,7 @@ var SYNC = createSync({
   rnc: (c) => rnc(c),
   autoClose: () => autoClose(),
   THM: () => THM(),
-  applyTheme: () => applyTheme(),
-  bkBan: () => bkBan()
+  applyTheme: () => applyTheme()
 });
 var downloadCSV2 = (name, rows) => downloadCSV(name, rows, (m, u) => toast(m, u));
 startLoginWatch();
@@ -7645,7 +7611,6 @@ Object.assign(window, {
   downloadCSV: downloadCSV2,
   toolsSheet: toolsSheet2,
   daysSheet,
-  bkBan,
   doBackup,
   doRestore,
   fixPhotos,

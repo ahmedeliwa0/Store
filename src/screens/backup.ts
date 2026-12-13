@@ -35,13 +35,6 @@ function daysSheet(){
   pg.sheet(`<div class="nm" style="font-size:18px">سجل الأيام</div><div style="margin-top:10px">${pg.dayLog()}</div>${pg.days().some(d=>d.close)?'<button class="btn r" id="clrd" style="margin-top:14px;width:100%">مسح سجل الأيام</button>':''}`,toolsSheet);
   document.querySelectorAll('[data-dg]').forEach(r=>r.onclick=()=>pg.dayShifts(+r.dataset.dg));
   if(pg.$('#clrd'))pg.$('#clrd').onclick=()=>pg.ask('تمسح سجل الأيام المقفولة كله؟ مش هينفع ترجعه. (اليوم المفتوح لو فيه مش هيتمسح)','أيوه، امسح',async()=>{await Promise.all(pg.days().filter(d=>d.close).map(d=>pg.db().collection('days').doc(d.id).delete()));pg.toast('اتمسح سجل الأيام')})}
-const BK_DAYS=7;let bkHid=0;
-function bkBan(){const el=pg.$('#bkbn');if(!el)return;
-  let hid=bkHid;try{hid=Math.max(hid,+localStorage.getItem('jard-bk-hide')||0)}catch(e){}
-  const has=pg.items().length||pg.sales().length||pg.stk().length,age=pg.lastBk()?Date.now()-pg.lastBk():Infinity;
-  if(!(pg.ready()&&pg.lastBk()!==null&&has&&age>BK_DAYS*864e5&&Date.now()>hid)){if(el.innerHTML)el.innerHTML='';return}
-  const dd=Math.floor(age/864e5);
-  pg.setH(el,`<div style="display:flex;align-items:center;gap:10px;margin:8px 14px 0;padding:10px 12px;border:1px solid var(--amb);border-radius:14px;background:var(--card)"><div class="grow" style="min-width:0"><b style="color:var(--amb);font-size:14px">${pg.lastBk()?'آخر نسخة احتياطية من '+dd+' يوم':'لسه ما عملتش نسخة احتياطية'}</b><div class="sub">احفظ نسخة علشان بياناتك تفضل في أمان</div></div><button class="btn" id="bkgo" style="font-size:13px;padding:8px 12px;white-space:nowrap">احفظ نسخة</button><button class="chip" id="bkx" aria-label="إخفاء" style="padding:6px 11px">×</button></div>`,e=>{e.querySelector('#bkgo').onclick=doBackup;e.querySelector('#bkx').onclick=()=>{bkHid=Date.now()+864e5;try{localStorage.setItem('jard-bk-hide',String(bkHid))}catch(x){}bkBan()}})}
 async function doBackup(){
   let dl=null;try{dl=await window.claude.use('downloads')}catch(e){}
   if(!dl)return pg.toast('الحفظ مش متاح هنا');
@@ -52,7 +45,7 @@ async function doBackup(){
   for(let i=0;i<ul.length;i+=6)await Promise.all(ul.slice(i,i+6).map(async u=>{try{const r=await Promise.race([fetch(u),new Promise((_,j)=>setTimeout(()=>j(0),15000))]);if(!r.ok)throw 0;const b=await r.blob();photos[u]=await new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(f.result);f.onerror=rej;f.readAsDataURL(b)})}catch(e){bad++}}));
   if(bad)pg.toast(bad+' صورة ماقدرتش أحفظها (الرابط مش شغال)');
   const data=JSON.stringify({app:'jard-almahal',v:2,ts:Date.now(),items:pg.items(),sales:pg.sales(),stock:pg.stk(),days:pg.days(),expenses:pg.expenses(),cfg:(pg.cfg().locs&&pg.cfg().locs.length)||(pg.cfg().grps&&pg.cfg().grps.length)||(pg.cfg().sz&&pg.cfg().sz.length)?[{id:'lists',locs:pg.cfg().locs||[],grps:pg.cfg().grps||[],hg:pg.cfg().hg||[],hl:pg.cfg().hl||[],gn:pg.cfg().gn||{},sz:pg.cfg().sz||[]}]:[],photos});
-  try{await dl.save({filename:nm,data});pg.toast('اتحفظت النسخة');pg.setLastBk(Date.now());bkBan();try{await pg.db().collection('cfg').doc('backup').set({ts:pg.lastBk()})}catch(e2){}}catch(e){pg.toast(e&&e.code==='declined'?'اتلغى الحفظ':'الحفظ فشل، جرب تاني')}}
+  try{await dl.save({filename:nm,data});pg.toast('اتحفظت النسخة');pg.setLastBk(Date.now());try{await pg.db().collection('cfg').doc('backup').set({ts:pg.lastBk()})}catch(e2){}}catch(e){pg.toast(e&&e.code==='declined'?'اتلغى الحفظ':'الحفظ فشل، جرب تاني')}}
 async function fixPhotos(P,L){
   const ks=Object.keys(P||{});if(!ks.length)return;pg.toast('جاري استرجاع الصور…');
   const map={},blobOf=du=>{const[h,b]=du.split(','),m=(h.match(/:(.*?);/)||[])[1]||'image/jpeg',s=atob(b),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return new Blob([a],{type:m})};
@@ -75,5 +68,5 @@ function doRestore(f){
       pg.toast('اترجعت النسخة')})};
   fr.readAsText(f)}
 
-  return { daysSheet, bkBan, doBackup, doRestore, fixPhotos };
+  return { daysSheet, doBackup, doRestore, fixPhotos };
 }
