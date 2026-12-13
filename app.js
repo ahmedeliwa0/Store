@@ -3170,7 +3170,7 @@ function createToStock(pg) {
 }
 
 // src/data/version.ts
-var APP_VER = "3.14";
+var APP_VER = "3.15";
 
 // src/screens/stock.ts
 var stockState = { mode: null, sel: /* @__PURE__ */ new Set() };
@@ -7885,82 +7885,6 @@ function stepBack() {
   consumeGuard();
   return true;
 }
-function miniGesture(o) {
-  let st = null;
-  function touchBlock(e) {
-    if (st && st.lock && e.cancelable) e.preventDefault();
-  }
-  function down(e) {
-    if (st) return;
-    if (e.button != null && e.button !== 0) return;
-    if (!e.isPrimary) return;
-    const probe = { event: e, startX: e.clientX, startY: e.clientY, deltaX: 0, deltaY: 0 };
-    if (o.canStart && !o.canStart(probe)) return;
-    st = { id: e.pointerId, x0: e.clientX, y0: e.clientY, moved: false, lock: false };
-    window.addEventListener("pointermove", move, { passive: true });
-    window.addEventListener("pointerup", up, true);
-    window.addEventListener("pointercancel", cancel, true);
-    window.addEventListener("touchmove", touchBlock, { passive: false });
-  }
-  function move(e) {
-    if (!st || e.pointerId !== st.id) return;
-    const dx = e.clientX - st.x0, dy2 = e.clientY - st.y0;
-    if (!st.moved) {
-      if (Math.hypot(dx, dy2) < (o.threshold || 8)) return;
-      st.moved = true;
-    }
-    const v = {
-      event: e,
-      startX: st.x0,
-      startY: st.y0,
-      deltaX: dx,
-      deltaY: dy2,
-      currentX: e.clientX,
-      currentY: e.clientY,
-      lock() {
-        if (st) st.lock = true;
-      }
-    };
-    if (o.onMove) o.onMove(v);
-  }
-  function done(e, fire) {
-    if (!st) return;
-    const s = st;
-    st = null;
-    window.removeEventListener("pointermove", move);
-    window.removeEventListener("pointerup", up, true);
-    window.removeEventListener("pointercancel", cancel, true);
-    window.removeEventListener("touchmove", touchBlock, { passive: false });
-    const v = {
-      event: e,
-      startX: s.x0,
-      startY: s.y0,
-      deltaX: e && e.clientX != null ? e.clientX - s.x0 : 0,
-      deltaY: e && e.clientY != null ? e.clientY - s.y0 : 0,
-      lock() {
-      }
-    };
-    if (fire && o.onEnd) o.onEnd(v);
-  }
-  function up(e) {
-    if (!st || e.pointerId !== st.id) return;
-    done(e, true);
-  }
-  function cancel(e) {
-    if (!st || e.pointerId !== st.id) return;
-    done(e, true);
-  }
-  o.el.addEventListener("pointerdown", down, { passive: true });
-  return {
-    enable() {
-      return this;
-    },
-    destroy() {
-      o.el.removeEventListener("pointerdown", down);
-      return this;
-    }
-  };
-}
 (function() {
   if (document.getElementById("motion")) return;
   const RM = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -8170,6 +8094,33 @@ function miniGesture(o) {
     }
   }
   let drag = null;
+  const nearEdge = (x) => x <= 26 || x >= window.innerWidth - 26;
+  document.addEventListener("touchstart", function(e) {
+    if (RM || !e.touches || e.touches.length !== 1) return;
+    const t = e.touches[0];
+    const sh = e.target && e.target.closest ? e.target.closest(".sh") : null;
+    if (!sh || nearEdge(t.clientX)) return;
+    if (e.target.closest("input,select,textarea")) return;
+    if (sh.scrollTop > 0) return;
+    drag = { sh, ov: sh.parentElement, y: t.clientY, x: t.clientX, t: Date.now(), dy: 0, on: false };
+  }, { passive: true });
+  document.addEventListener("touchmove", function(e) {
+    if (!drag || !e.touches || e.touches.length !== 1) return;
+    const dy2 = e.touches[0].clientY - drag.y, dx = Math.abs(e.touches[0].clientX - drag.x);
+    if (!drag.on) {
+      if (dy2 < 8 || dy2 < dx) return;
+      if (drag.sh.scrollTop > 0) {
+        drag = null;
+        return;
+      }
+      drag.on = true;
+      drag.sh.classList.add("drag");
+    }
+    drag.dy = Math.max(0, dy2);
+    drag.sh.style.transform = "translate3d(0," + drag.dy + "px,0)";
+    if (drag.ov) drag.ov.style.opacity = String(Math.max(0.25, 1 - drag.dy / 420));
+    if (e.cancelable) e.preventDefault();
+  }, { passive: false });
   function endDrag() {
     if (!drag) return;
     const d = drag;
@@ -8201,41 +8152,8 @@ function miniGesture(o) {
       }, 200);
     }
   }
-  miniGesture({
-    el: document.body,
-    gestureName: "sheetdrag",
-    threshold: 8,
-    passive: true,
-    canStart: function(ev) {
-      if (RM) return false;
-      const target = ev.event && ev.event.target;
-      const sh = target && target.closest ? target.closest(".sh") : null;
-      if (!sh) return false;
-      if (ev.startX <= 26 || ev.startX >= window.innerWidth - 26) return false;
-      if (target.closest("input,select,textarea")) return false;
-      if (sh.scrollTop > 0) return false;
-      drag = { sh, ov: sh.parentElement, y: ev.startY, x: ev.startX, t: Date.now(), dy: 0, on: false };
-      return true;
-    },
-    onMove: function(ev) {
-      if (!drag) return;
-      const dy2 = ev.deltaY, dx = Math.abs(ev.deltaX);
-      if (!drag.on) {
-        if (dy2 < 8 || dy2 < dx) return;
-        if (drag.sh.scrollTop > 0) {
-          drag = null;
-          return;
-        }
-        drag.on = true;
-        drag.sh.classList.add("drag");
-        if (ev.lock) ev.lock();
-      }
-      drag.dy = Math.max(0, dy2);
-      drag.sh.style.transform = "translate3d(0," + drag.dy + "px,0)";
-      if (drag.ov) drag.ov.style.opacity = String(Math.max(0.25, 1 - drag.dy / 420));
-    },
-    onEnd: endDrag
-  });
+  document.addEventListener("touchend", endDrag, { passive: true });
+  document.addEventListener("touchcancel", endDrag, { passive: true });
   try {
     if (typeof stepBack === "function") {
       const _step = stepBack;
@@ -8361,7 +8279,6 @@ function miniGesture(o) {
   body.settle{transition:transform .19s cubic-bezier(.22,.72,.3,1)}
   @media(prefers-reduced-motion:reduce){body.settle{transition:none!important}}`;
   document.head.appendChild(st);
-  const RM = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
   const IN = 28;
   const BAND = 150;
   const START = 14;
@@ -8392,7 +8309,42 @@ function miniGesture(o) {
     if (x <= window.innerWidth - IN && x >= window.innerWidth - IN - BAND) return "right";
     return null;
   }
-  function finish() {
+  document.addEventListener("touchstart", function(e) {
+    if (!e.touches || e.touches.length !== 1) return;
+    const p = e.touches[0];
+    const sd = side(p.clientX);
+    if (!sd) return;
+    if (e.target.closest && e.target.closest("input,select,textarea,.chips,.gal")) return;
+    const sheetOpen = !!document.getElementById("modal").firstChild;
+    t = { x: p.clientX, y: p.clientY, sd, dx: 0, on: false, sheet: sheetOpen };
+  }, { passive: true });
+  document.addEventListener("touchmove", function(e) {
+    if (!t || !e.touches || e.touches.length !== 1) return;
+    const p = e.touches[0];
+    const dx = p.clientX - t.x, dy2 = Math.abs(p.clientY - t.y);
+    if (t.sheet) {
+      if (Math.abs(dx) >= START && Math.abs(dx) > dy2) t.on = true;
+      return;
+    }
+    if (!t.on) {
+      if (document.getElementById("pie")) {
+        t = null;
+        return;
+      }
+      if (Math.abs(dx) < START) return;
+      if (Math.abs(dx) <= dy2) return;
+      if (t.sd === "left" && dx < 0) return;
+      if (t.sd === "right" && dx > 0) return;
+      t.on = true;
+      document.body.classList.add("swiping");
+    }
+    t.dx = Math.max(0, Math.min(window.innerWidth, Math.abs(dx)));
+    const dir = t.sd === "left" ? 1 : -1;
+    document.body.style.transform = "translate3d(" + t.dx * dir + "px,0,0)";
+    scrim().style.opacity = String(Math.min(0.45, t.dx / window.innerWidth * 0.6));
+    if (e.cancelable) e.preventDefault();
+  }, { passive: false });
+  function end(e) {
     if (!t) return;
     const d = t;
     t = null;
@@ -8424,44 +8376,13 @@ function miniGesture(o) {
       reset(true);
     }
   }
-  miniGesture({
-    el: document.body,
-    gestureName: "swipeback",
-    threshold: 10,
-    passive: true,
-    canStart: function(ev) {
-      if (RM) return false;
-      const sd = side(ev.startX);
-      if (!sd) return false;
-      const target = ev.event && ev.event.target;
-      if (target && target.closest && target.closest("input,select,textarea,.chips,.gal")) return false;
-      t = { sd, dx: 0, on: false, sheet: !!document.getElementById("modal").firstChild };
-      return true;
-    },
-    onMove: function(ev) {
-      if (!t) return;
-      const dx = ev.deltaX, dy2 = Math.abs(ev.deltaY);
-      if (!t.on) {
-        if (document.getElementById("pie")) {
-          t = null;
-          return;
-        }
-        if (Math.abs(dx) < START || Math.abs(dx) <= dy2) return;
-        if (t.sd === "left" && dx < 0) return;
-        if (t.sd === "right" && dx > 0) return;
-        t.on = true;
-        if (ev.lock) ev.lock();
-        if (t.sheet) return;
-        document.body.classList.add("swiping");
-      }
-      if (t.sheet) return;
-      t.dx = Math.max(0, Math.min(window.innerWidth, Math.abs(dx)));
-      const dir = t.sd === "left" ? 1 : -1;
-      document.body.style.transform = "translate3d(" + t.dx * dir + "px,0,0)";
-      scrim().style.opacity = String(Math.min(0.45, t.dx / window.innerWidth * 0.6));
-    },
-    onEnd: finish
-  });
+  document.addEventListener("touchend", end, { passive: true });
+  document.addEventListener("touchcancel", function() {
+    if (t) {
+      t = null;
+      reset(true);
+    }
+  }, { passive: true });
 })();
 (function() {
   if (document.getElementById("expand")) return;
@@ -8525,113 +8446,4 @@ function miniGesture(o) {
     mo.observe(document.getElementById("modal") || document.body, { childList: true });
   } catch (e) {
   }
-})();
-(function() {
-  if (document.getElementById("tabcross")) return;
-  const st = document.createElement("style");
-  st.id = "tabcross";
-  st.textContent = `#tabcross{position:fixed;z-index:6;pointer-events:none;overflow:hidden;
-    background:var(--bg,#07070c);will-change:opacity}
-  #view.xfade{animation:none!important}
-  /* المؤشر كان بيوصل بعد المحتوى بـ150ms، فيبقى التاب بار والشاشة مختلفين
-     للحظة. بقى بيمشي أسرع شوية وبيوصل مع الشاشة الجديدة. */
-  .tabs .pill{transition:left .17s cubic-bezier(.2,.85,.3,1),width .17s cubic-bezier(.2,.85,.3,1)!important}`;
-  document.head.appendChild(st);
-  const RM = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
-  if (RM) return;
-  let ghost = null;
-  function snapshot() {
-    const stale = document.getElementById("tabcross");
-    if (stale && stale.id === "tabcross" && stale.parentNode) stale.remove();
-    const v = document.getElementById("view");
-    if (!v) return;
-    const r = v.getBoundingClientRect();
-    if (!r.width || !r.height) return;
-    const c = v.cloneNode(true);
-    c.querySelectorAll("[id]").forEach(function(n) {
-      n.removeAttribute("id");
-    });
-    c.removeAttribute("id");
-    const g = document.createElement("div");
-    g.id = "tabcross";
-    g.setAttribute("aria-hidden", "true");
-    g.style.left = r.left + "px";
-    g.style.top = r.top + "px";
-    g.style.width = r.width + "px";
-    g.style.height = r.height + "px";
-    g.appendChild(c);
-    document.body.appendChild(g);
-    ghost = g;
-  }
-  function cross() {
-    const v = document.getElementById("view");
-    if (v) {
-      v.classList.remove("pushin", "popin");
-      v.classList.add("xfade");
-      try {
-        v.animate(
-          [{ opacity: 0, offset: 0 }, { opacity: 0, offset: 0.28 }, { opacity: 1, offset: 1 }],
-          { duration: 270, easing: "cubic-bezier(.2,.7,.3,1)" }
-        );
-      } catch (e) {
-      }
-      setTimeout(function() {
-        v.classList.remove("xfade");
-      }, 320);
-    }
-    if (!ghost) return;
-    const g = ghost;
-    ghost = null;
-    const kill = function() {
-      if (g.parentNode) g.remove();
-    };
-    try {
-      const a = g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 110, easing: "cubic-bezier(.4,0,1,.6)" });
-      a.onfinish = kill;
-    } catch (e) {
-      kill();
-    }
-    setTimeout(kill, 260);
-  }
-  document.addEventListener("click", function(e) {
-    const t = e.target && e.target.closest ? e.target.closest(".tabs button") : null;
-    if (!t) return;
-    snapshot();
-    const pill = document.getElementById("pill");
-    if (pill && t.offsetWidth) {
-      pill.style.left = t.offsetLeft + "px";
-      pill.style.width = t.offsetWidth + "px";
-    }
-    setTimeout(cross, 0);
-  }, true);
-})();
-(function() {
-  if (window.__salesIn) return;
-  window.__salesIn = 1;
-  let skip = 0;
-  const real = animAll;
-  animAll = function() {
-    if (skip <= 0) return real.apply(this, arguments);
-    skip--;
-    const els = [...document.querySelectorAll(".sum b[id^=v]")];
-    const finals = els.map(function(e) {
-      return e.textContent;
-    });
-    const r = real.apply(this, arguments);
-    els.forEach(function(e, i) {
-      try {
-        cancelAnimationFrame(e._r);
-      } catch (x) {
-      }
-      e.textContent = finals[i];
-    });
-    return r;
-  };
-  document.addEventListener("click", function(e) {
-    const t = e.target && e.target.closest ? e.target.closest(".tabs button") : null;
-    if (!t) return;
-    if (t.textContent.indexOf("المعاملات") < 0) return;
-    if (tab === "sales") return;
-    skip = 1;
-  }, true);
 })();

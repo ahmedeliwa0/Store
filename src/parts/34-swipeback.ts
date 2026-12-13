@@ -6,11 +6,6 @@
    from either edge) and drags the whole screen with the finger, the way a
    native app does, then either completes the step back or settles home.
 
-   The gesture itself is our own miniGesture (٣١) over pointer events, not a
-   library: it owns the move/end lifecycle and it does not swallow scrolling.
-   It owns no markup, which is why it can go into this app without touching a
-   single screen.
-
    The OS edge gesture still works: it comes in as history back, which the nav
    stack already handles in 26-nav.ts. Two ways in, one behaviour. */
 (function(){
@@ -24,7 +19,6 @@
   @media(prefers-reduced-motion:reduce){body.settle{transition:none!important}}`;
   document.head.appendChild(st);
 
-  const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
   const IN=28;        /* مسافة النظام اللي بياخدها على الحرف */
   const BAND=150;     /* عرض شريط السحب من كل ناحية */
   const START=14;     /* أقل حركة أفقية نعتبرها سحب */
@@ -48,7 +42,45 @@
     return null;
   }
 
-  function finish(){
+  document.addEventListener('touchstart',function(e){
+    if(!e.touches||e.touches.length!==1)return;
+    const p=e.touches[0];
+    const sd=side(p.clientX);
+    if(!sd)return;
+    if(e.target.closest&&e.target.closest('input,select,textarea,.chips,.gal'))return;
+    /* شيت مفتوح: الشاشة مش بتتسحب، بس السحبة لسه ليها معنى —
+       لو سؤال الخروج ظاهر بتخرج، ولو شيت عادي بتتقفل */
+    const sheetOpen=!!document.getElementById('modal').firstChild;
+    t={x:p.clientX,y:p.clientY,sd:sd,dx:0,on:false,sheet:sheetOpen};
+  },{passive:true});
+
+  document.addEventListener('touchmove',function(e){
+    if(!t||!e.touches||e.touches.length!==1)return;
+    const p=e.touches[0];
+    const dx=p.clientX-t.x, dy=Math.abs(p.clientY-t.y);
+    if(t.sheet){                       /* مفيش سحب للشاشة والشيت مفتوح */
+      if(Math.abs(dx)>=START&&Math.abs(dx)>dy)t.on=true;
+      return;
+    }
+    if(!t.on){
+      /* منيو الدايرة مفتوح: الصباع بيسحب على زرار، مش بيسحب الشاشة */
+      if(document.getElementById('pie')){t=null;return}
+      if(Math.abs(dx)<START)return;
+      if(Math.abs(dx)<=dy)return;
+      /* لازم السحب يكون لجوه، في اتجاه الرجوع */
+      if(t.sd==='left'&&dx<0)return;
+      if(t.sd==='right'&&dx>0)return;
+      t.on=true;
+      document.body.classList.add('swiping');
+    }
+    t.dx=Math.max(0,Math.min(window.innerWidth,Math.abs(dx)));
+    const dir=t.sd==='left'?1:-1;
+    document.body.style.transform='translate3d('+(t.dx*dir)+'px,0,0)';
+    scrim().style.opacity=String(Math.min(.45,t.dx/window.innerWidth*.6));
+    if(e.cancelable)e.preventDefault();
+  },{passive:false});
+
+  function end(e){
     if(!t)return;
     const d=t;t=null;
     if(d.sheet){
@@ -61,6 +93,7 @@
     }
     if(!d.on){reset(false);return}
     const W=window.innerWidth;
+    /* المسافة هي الحكم: مسافة واحدة يعرفها الصبع، والسرعة بتتقاس غلط */
     if(d.dx>W*0.33){
       const dir=d.sd==='left'?1:-1;
       document.body.classList.add('settle');
@@ -78,41 +111,6 @@
       reset(true);
     }
   }
-
-  miniGesture({
-    el:document.body,
-    gestureName:'swipeback',
-    threshold:10,
-    passive:true,
-    canStart:function(ev){
-      if(RM)return false;
-      const sd=side(ev.startX);
-      if(!sd)return false;
-      const target=ev.event&&ev.event.target;
-      if(target&&target.closest&&target.closest('input,select,textarea,.chips,.gal'))return false;
-      t={sd:sd,dx:0,on:false,sheet:!!document.getElementById('modal').firstChild};
-      return true;
-    },
-    onMove:function(ev){
-      if(!t)return;
-      const dx=ev.deltaX, dy=Math.abs(ev.deltaY);
-      if(!t.on){
-        /* منيو الدايرة مفتوح: الصباع بيسحب على زرار، مش بيسحب الشاشة */
-        if(document.getElementById('pie')){t=null;return}
-        if(Math.abs(dx)<START||Math.abs(dx)<=dy)return;
-        if(t.sd==='left'&&dx<0)return;
-        if(t.sd==='right'&&dx>0)return;
-        t.on=true;
-        if(ev.lock)ev.lock();          /* السحبة بقت بتاعتنا: المتصفح يبعد */
-        if(t.sheet)return;            /* مفيش سحب للشاشة والشيت مفتوح */
-        document.body.classList.add('swiping');
-      }
-      if(t.sheet)return;
-      t.dx=Math.max(0,Math.min(window.innerWidth,Math.abs(dx)));
-      const dir=t.sd==='left'?1:-1;
-      document.body.style.transform='translate3d('+(t.dx*dir)+'px,0,0)';
-      scrim().style.opacity=String(Math.min(.45,t.dx/window.innerWidth*.6));
-    },
-    onEnd:finish
-  });
+  document.addEventListener('touchend',end,{passive:true});
+  document.addEventListener('touchcancel',function(){if(t){t=null;reset(true)}},{passive:true});
 })();
