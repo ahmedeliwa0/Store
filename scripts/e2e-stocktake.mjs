@@ -172,12 +172,24 @@ async function main() {
   log('items/st1 now carries quantity', q);
   if (q !== Number(typed)) fail('the counted value did not reach the write: wrote ' + q + ', counted ' + typed);
 
-  // and the app reads it back from its own store, not from the sheet it just drew
-  const readBack = await evaluate(`(function(){
-    const it=(items||[]).find(function(i){return i.id==='st1'});
-    return it&&it.sizes&&it.sizes[0]?String(it.sizes[0].q):'none'})()`);
-  log('the app reads items/st1 back as:', readBack);
-  if (String(readBack) !== String(typed)) fail('the app does not read the counted value back: ' + readBack);
+  // and the app reads it back through its own store: the snapshot the screens are drawn
+  // from, which is the server copy plus the writes still in flight, not the sheet it drew.
+  const readBack = await evaluate(`new Promise(function(res){
+    var done=false;
+    function finish(v){ if(done)return; done=true; res(v) }
+    try{
+      LF.db.collection('items').onSnapshot(function(s){
+        var d=(s.docs||[]).filter(function(x){return x.id==='st1'})[0];
+        finish(d?JSON.stringify(d.data()):'none');
+      });
+    }catch(e){ finish('err:'+e.message) }
+    setTimeout(function(){ finish('timeout') },4000);
+  })`);
+  log('the store reads items/st1 back as:', readBack);
+  let back = null;
+  try { back = JSON.parse(readBack); } catch (e) { /* 'none' / 'timeout' */ }
+  const backQ = back && back.sizes && back.sizes[0] ? back.sizes[0].q : null;
+  if (String(backQ) !== String(typed)) fail('the store does not hold the counted value: ' + readBack);
 
   c.ws.close();
   try { adb('forward', '--remove', 'tcp:9222'); } catch (e) { /* not there */ }
