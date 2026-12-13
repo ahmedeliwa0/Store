@@ -42,7 +42,6 @@ export interface GalleryDeps {
   lowBanBind: () => void;
   show: (id: string) => void;
   edit: (id: string | null) => void;
-  hap: (p: any) => void;
   sellForm2: (id: string, i?: number) => void;
   printLabelItem: (it: any) => void;
   openOrder: () => void;
@@ -58,20 +57,68 @@ export function createGallery(pg: GalleryDeps) {
 /* ---------- منيو دايرة بالضغطة الطويلة على كارت القطعة ----------
    ضغطة طويلة (٤٢٠ مللي) بتفتح أربع أزرار حوالين صباعك. تسحب على واحد وتسيب
    عليه يفتحه، وتسيب في النص يقفل من غير حاجة. الضغطة العادية زي ما هي:
-   بتفتح القطعة. لو الكارت جنب حرف الشاشة الحلقة بتتزح لجوه، والبُعد بيقصر
-   لو الشاشة ضيقة، عشان مفيش زرار يطلع بره الشاشة. */
-const RING_MS=420, RING_BR=30;
-let ringEl:any=null, ringActs:any[]=[], ringHot=-1, ringCX=0, ringCY=0, ringR=0;
+   بتفتح القطعة.
+
+   الحركة هنا مفيش فيها أي أنيميشن: الأزرار بتظهر وتختفي في نفس اللحظة،
+   والاختيار بيتغيّر بلون بس. لو الكارت جنب حرف الشاشة، الأزرار بتتوزّع على
+   القوس الفاضي بدل ما الحلقة كلها تتزح بعيد عن صباعك. */
+const RING_MS=420, RING_BR=30, RING_HYST=14;
+let ringEl:any=null, ringActs:any[]=[], ringHot=-1, ringCX=0, ringCY=0, ringR=0, ringAngs:number[]=[];
 let lpTimer:any=0, lpFired=false, lpX=0, lpY=0, lpCard:any=null;
 
-const ringAngle=(k:number)=>(-90+k*(360/Math.max(1,ringActs.length)))*Math.PI/180;
+/* الزوايا اللي الزرار عندها بيبقى جوه الشاشة بالكامل، وأطول قوس منها */
+function ringLayout(x:number,y:number,n:number){
+  const W=innerWidth,H=innerHeight,pad=6,step=2;
+  let R=Math.min(84,Math.max(56,Math.min(W,H)/2-RING_BR-14));
+  for(let t=0;t<4;t++){
+    const ok:boolean[]=[];
+    for(let d=-180;d<180;d+=step){
+      const a=d*Math.PI/180, bx=x+Math.cos(a)*R, by=y+Math.sin(a)*R;
+      ok.push(bx-RING_BR>=pad&&bx+RING_BR<=W-pad&&by-RING_BR>=pad&&by+RING_BR<=H-pad);
+    }
+    const N=ok.length;
+    let bs=-1,bl=0;
+    if(ok.every(v=>v)){bs=0;bl=N}
+    else for(let i=0;i<N;i++){
+      if(!ok[i])continue;
+      let j=0; while(j<N&&ok[(i+j)%N])j++;
+      if(j>bl){bl=j;bs=i}
+    }
+    if(bl>=n){
+      const angs:number[]=[];
+      if(bl>=N-1){ for(let k=0;k<n;k++)angs.push(-90+k*(360/n)) }
+      else{
+        const a0=bs*step-180, span=(bl-1)*step, inset=Math.min(10,span/6);
+        const from=a0+inset, to=a0+span-inset;
+        for(let k=0;k<n;k++)angs.push(n===1?from:from+(to-from)*k/(n-1));
+      }
+      return {R,angs};
+    }
+    R=Math.max(46,R-12);
+  }
+  const angs:number[]=[]; for(let k=0;k<n;k++)angs.push(-90+k*(360/n));
+  return {R,angs};
+}
 
+function ringBtn(k:number){
+  const a=ringAngs[k]*Math.PI/180;
+  return {x:ringCX+Math.cos(a)*ringR,y:ringCY+Math.sin(a)*ringR};
+}
+
+/* أقرب زرار، مع منطقة ميتة صغيرة: الصباع وهو ثابت بيرفّ حوالين الحدود،
+   فمش بنغيّر الاختيار غير لما الزرار التاني يبقى أقرب بفرق واضح. */
 function ringPt(x:number,y:number){
   let best=-1,bd=1e9;
-  for(let k=0;k<ringActs.length;k++){const a=ringAngle(k);
-    const d=Math.hypot(x-(ringCX+Math.cos(a)*ringR),y-(ringCY+Math.sin(a)*ringR));
-    if(d<bd){bd=d;best=k}}
-  return bd<=RING_BR+24?best:-1;
+  for(let k=0;k<ringActs.length;k++){
+    const b=ringBtn(k), d=Math.hypot(x-b.x,y-b.y);
+    if(d<bd){bd=d;best=k}
+  }
+  if(bd>RING_BR+24)return -1;
+  if(ringHot>=0&&best!==ringHot){
+    const c=ringBtn(ringHot);
+    if(bd>Math.hypot(x-c.x,y-c.y)-RING_HYST)return ringHot;
+  }
+  return best;
 }
 function ringPaint(){ if(!ringEl)return;
   ringEl.querySelectorAll('.pieb').forEach((b:any,k:number)=>b.classList.toggle('hot',k===ringHot)) }
@@ -79,7 +126,7 @@ function ringPaint(){ if(!ringEl)return;
 function ringBlock(e:any){ if(!ringEl)return; if(e.cancelable)e.preventDefault() }
 function ringMove(e:any){ if(!ringEl)return; ringBlock(e);
   const h=ringPt(e.clientX,e.clientY);
-  if(h!==ringHot){ringHot=h;ringPaint();if(h>=0)pg.hap(8)} }
+  if(h!==ringHot){ringHot=h;ringPaint()} }
 function ringUp(e:any){ if(!ringEl)return;
   const h=ringPt(e.clientX,e.clientY), a=h>=0?ringActs[h]:null;
   ringClose(); if(a&&a.run)setTimeout(a.run,0) }
@@ -87,14 +134,14 @@ function ringCancel(){ if(ringEl)ringClose() }
 
 function ringClose(){
   if(!ringEl)return;
-  const el=ringEl; ringEl=null; ringActs=[]; ringHot=-1;
+  const el=ringEl; ringEl=null; ringActs=[]; ringAngs=[]; ringHot=-1;
   window.removeEventListener('pointermove',ringMove,false);
   window.removeEventListener('pointerup',ringUp,false);
   window.removeEventListener('pointercancel',ringCancel,false);
   document.removeEventListener('touchmove',ringBlock,false);
-  el.classList.remove('on');
-  setTimeout(()=>{ if(el.parentNode)el.remove() },160);
-  setTimeout(()=>{lpFired=false},250);
+  el.classList.add('off');            /* الأزرار تختفي في نفس اللحظة، والغيمة تخف ٩٠ مللي */
+  setTimeout(()=>{ if(el.parentNode)el.remove() },90);
+  setTimeout(()=>{lpFired=false},200);
 }
 
 async function copyCode(it:any){
@@ -119,19 +166,19 @@ function ringOpen(x:number,y:number,id:string){
     {ic:'copy',lb:'كود',run:()=>copyCode(it)},
   ];
   const W=innerWidth,H=innerHeight;
-  const R=Math.min(84,Math.max(56,Math.min(W,H)/2-RING_BR-14));
-  const pad=RING_BR+R+10;
-  ringCX=Math.min(Math.max(x,pad),W-pad); ringCY=Math.min(Math.max(y,pad),H-pad); ringR=R;
+  /* المركز على صباعك: مش بنزح الحلقة كلها، بس بنمنع صورة القطعة إنها تتقطع */
+  ringCX=Math.min(Math.max(x,34),W-34); ringCY=Math.min(Math.max(y,34),H-34);
+  const L=ringLayout(ringCX,ringCY,ringActs.length);
+  ringR=L.R; ringAngs=L.angs;
   const el=document.createElement('div'); el.id='pie'; el.className='pie';
   el.innerHTML=`<div class="piesc"></div><div class="piering" style="left:${ringCX}px;top:${ringCY}px">`
     +`<div class="piec">${pg.coverH(pg.photosOf(it))}</div>`
-    +ringActs.map((a,k)=>{const ang=ringAngle(k);
-      return `<button class="pieb" data-k="${k}" style="transform:translate(${Math.round(Math.cos(ang)*R)}px,${Math.round(Math.sin(ang)*R)}px);transition-delay:${k*16}ms">${pg.ic(a.ic)}<span>${a.lb}</span></button>`}).join('')
+    +ringActs.map((a,k)=>{const b=ringBtn(k);
+      return `<button class="pieb" data-k="${k}" style="transform:translate(${Math.round(b.x-ringCX)}px,${Math.round(b.y-ringCY)}px)">${pg.ic(a.ic)}<span>${a.lb}</span></button>`}).join('')
     +`</div>`;
   document.body.appendChild(el);
   ringEl=el; ringHot=-1;
   requestAnimationFrame(()=>{ if(ringEl===el)el.classList.add('on') });
-  pg.hap(12);
   window.addEventListener('pointermove',ringMove,{passive:false} as any);
   window.addEventListener('pointerup',ringUp,{passive:true} as any);
   window.addEventListener('pointercancel',ringCancel,{passive:true} as any);

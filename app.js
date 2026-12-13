@@ -6130,21 +6130,68 @@ function createGallery(pg) {
   const $3 = pg.$;
   const colorsOf2 = pg.colorsOf;
   const searchBlob2 = pg.searchBlob;
-  const RING_MS = 420, RING_BR = 30;
-  let ringEl = null, ringActs = [], ringHot = -1, ringCX = 0, ringCY = 0, ringR = 0;
+  const RING_MS = 420, RING_BR = 30, RING_HYST = 14;
+  let ringEl = null, ringActs = [], ringHot = -1, ringCX = 0, ringCY = 0, ringR = 0, ringAngs = [];
   let lpTimer = 0, lpFired = false, lpX = 0, lpY = 0, lpCard = null;
-  const ringAngle = (k) => (-90 + k * (360 / Math.max(1, ringActs.length))) * Math.PI / 180;
+  function ringLayout(x, y, n2) {
+    const W = innerWidth, H = innerHeight, pad = 6, step = 2;
+    let R = Math.min(84, Math.max(56, Math.min(W, H) / 2 - RING_BR - 14));
+    for (let t3 = 0; t3 < 4; t3++) {
+      const ok = [];
+      for (let d = -180; d < 180; d += step) {
+        const a = d * Math.PI / 180, bx = x + Math.cos(a) * R, by = y + Math.sin(a) * R;
+        ok.push(bx - RING_BR >= pad && bx + RING_BR <= W - pad && by - RING_BR >= pad && by + RING_BR <= H - pad);
+      }
+      const N3 = ok.length;
+      let bs = -1, bl = 0;
+      if (ok.every((v) => v)) {
+        bs = 0;
+        bl = N3;
+      } else for (let i3 = 0; i3 < N3; i3++) {
+        if (!ok[i3]) continue;
+        let j = 0;
+        while (j < N3 && ok[(i3 + j) % N3]) j++;
+        if (j > bl) {
+          bl = j;
+          bs = i3;
+        }
+      }
+      if (bl >= n2) {
+        const angs2 = [];
+        if (bl >= N3 - 1) {
+          for (let k = 0; k < n2; k++) angs2.push(-90 + k * (360 / n2));
+        } else {
+          const a0 = bs * step - 180, span = (bl - 1) * step, inset = Math.min(10, span / 6);
+          const from = a0 + inset, to = a0 + span - inset;
+          for (let k = 0; k < n2; k++) angs2.push(n2 === 1 ? from : from + (to - from) * k / (n2 - 1));
+        }
+        return { R, angs: angs2 };
+      }
+      R = Math.max(46, R - 12);
+    }
+    const angs = [];
+    for (let k = 0; k < n2; k++) angs.push(-90 + k * (360 / n2));
+    return { R, angs };
+  }
+  function ringBtn(k) {
+    const a = ringAngs[k] * Math.PI / 180;
+    return { x: ringCX + Math.cos(a) * ringR, y: ringCY + Math.sin(a) * ringR };
+  }
   function ringPt(x, y) {
     let best = -1, bd = 1e9;
     for (let k = 0; k < ringActs.length; k++) {
-      const a = ringAngle(k);
-      const d = Math.hypot(x - (ringCX + Math.cos(a) * ringR), y - (ringCY + Math.sin(a) * ringR));
+      const b = ringBtn(k), d = Math.hypot(x - b.x, y - b.y);
       if (d < bd) {
         bd = d;
         best = k;
       }
     }
-    return bd <= RING_BR + 24 ? best : -1;
+    if (bd > RING_BR + 24) return -1;
+    if (ringHot >= 0 && best !== ringHot) {
+      const c = ringBtn(ringHot);
+      if (bd > Math.hypot(x - c.x, y - c.y) - RING_HYST) return ringHot;
+    }
+    return best;
   }
   function ringPaint() {
     if (!ringEl) return;
@@ -6161,7 +6208,6 @@ function createGallery(pg) {
     if (h2 !== ringHot) {
       ringHot = h2;
       ringPaint();
-      if (h2 >= 0) pg.hap(8);
     }
   }
   function ringUp(e) {
@@ -6178,18 +6224,19 @@ function createGallery(pg) {
     const el = ringEl;
     ringEl = null;
     ringActs = [];
+    ringAngs = [];
     ringHot = -1;
     window.removeEventListener("pointermove", ringMove, false);
     window.removeEventListener("pointerup", ringUp, false);
     window.removeEventListener("pointercancel", ringCancel, false);
     document.removeEventListener("touchmove", ringBlock, false);
-    el.classList.remove("on");
+    el.classList.add("off");
     setTimeout(() => {
       if (el.parentNode) el.remove();
-    }, 160);
+    }, 90);
     setTimeout(() => {
       lpFired = false;
-    }, 250);
+    }, 200);
   }
   async function copyCode(it) {
     const c = it && it.code || "";
@@ -6225,17 +6272,17 @@ function createGallery(pg) {
       { ic: "copy", lb: "كود", run: () => copyCode(it) }
     ];
     const W = innerWidth, H = innerHeight;
-    const R = Math.min(84, Math.max(56, Math.min(W, H) / 2 - RING_BR - 14));
-    const pad = RING_BR + R + 10;
-    ringCX = Math.min(Math.max(x, pad), W - pad);
-    ringCY = Math.min(Math.max(y, pad), H - pad);
-    ringR = R;
+    ringCX = Math.min(Math.max(x, 34), W - 34);
+    ringCY = Math.min(Math.max(y, 34), H - 34);
+    const L = ringLayout(ringCX, ringCY, ringActs.length);
+    ringR = L.R;
+    ringAngs = L.angs;
     const el = document.createElement("div");
     el.id = "pie";
     el.className = "pie";
     el.innerHTML = `<div class="piesc"></div><div class="piering" style="left:${ringCX}px;top:${ringCY}px"><div class="piec">${pg.coverH(pg.photosOf(it))}</div>` + ringActs.map((a, k) => {
-      const ang = ringAngle(k);
-      return `<button class="pieb" data-k="${k}" style="transform:translate(${Math.round(Math.cos(ang) * R)}px,${Math.round(Math.sin(ang) * R)}px);transition-delay:${k * 16}ms">${pg.ic(a.ic)}<span>${a.lb}</span></button>`;
+      const b = ringBtn(k);
+      return `<button class="pieb" data-k="${k}" style="transform:translate(${Math.round(b.x - ringCX)}px,${Math.round(b.y - ringCY)}px)">${pg.ic(a.ic)}<span>${a.lb}</span></button>`;
     }).join("") + `</div>`;
     document.body.appendChild(el);
     ringEl = el;
@@ -6243,7 +6290,6 @@ function createGallery(pg) {
     requestAnimationFrame(() => {
       if (ringEl === el) el.classList.add("on");
     });
-    pg.hap(12);
     window.addEventListener("pointermove", ringMove, { passive: false });
     window.addEventListener("pointerup", ringUp, { passive: true });
     window.addEventListener("pointercancel", ringCancel, { passive: true });
@@ -7043,7 +7089,6 @@ var GALLERY = createGallery({
   show: (id) => show(id),
   edit: (id) => edit(id),
   openOrder: () => openOrder(),
-  hap: (p) => hap2(p),
   sellForm2: (id, i3) => sellForm2(id, i3),
   printLabelItem: (it) => printLabelItem(it),
   scanSheet: (cb, t3) => scanSheet(cb, t3),
