@@ -1,4 +1,4 @@
-// ../store/node_modules/@ionic/core/components/p-B_gJaBk0.js
+// node_modules/@ionic/core/components/p-B_gJaBk0.js
 var t = class {
   constructor(t3, s3, i3, h2, e) {
     this.id = s3, this.name = i3, this.disableScroll = e, this.priority = 1e6 * h2 + s3, this.ctrl = t3;
@@ -103,7 +103,7 @@ var h = new class {
   }
 }();
 
-// ../store/node_modules/@ionic/core/components/p-D0YpjgON.js
+// node_modules/@ionic/core/components/p-D0YpjgON.js
 var t2 = (e, t3, o2, n2) => {
   const r3 = { capture: false, passive: !!n2.passive };
   let s3, i3;
@@ -6190,16 +6190,43 @@ function createGallery(pg) {
   function grid2() {
     const g = pg.$("#grid");
     if (!g) return;
+    const CHEX = {
+      "أبيض": "#f2f2f2",
+      "أسود": "#23232b",
+      "رمادي": "#9aa0a6",
+      "أزرق": "#2f5fa8",
+      "أزرق فاتح": "#6fa8dc",
+      "أحمر": "#c0392b",
+      "بيج": "#d8c9a3",
+      "كحلي": "#22314f",
+      "موف": "#a4417a",
+      "أصفر": "#e8c33a",
+      "أخضر": "#2f7d6b",
+      "وردي": "#d97ba0",
+      "بني": "#8a5a3b",
+      "برتقالي": "#e0752e",
+      "سماوي": "#57b6d6",
+      "زيتي": "#6b7d3a",
+      "كريمي": "#efe4cf"
+    };
+    function dots(cs) {
+      if (!cs || !cs.length) return "";
+      const show2 = cs.slice(0, 4), more = cs.length - show2.length;
+      return show2.map((c) => `<i class="dot" style="background:${CHEX[c] || "#6b6b80"}" title="${pg.esc(c)}"></i>`).join("") + (more > 0 ? `<i class="dot more" title="${pg.esc(cs.slice(4).join("، "))}">+${more}</i>` : "");
+    }
     const t3 = pg.norm(pg.q());
     const l = pg.items().filter((i3) => pg.matchesF(i3) && (!pg.lowF() || pg.tot(i3) <= pg.LOW()) && (!t3 || pg.norm(searchBlob2(i3)).includes(t3)));
     if (pg.lowF()) l.sort((a, b) => pg.tot(a) - pg.tot(b));
     const tmp = document.createElement("div");
     tmp.innerHTML = l.length ? l.map((i3) => {
       const t22 = pg.tot(i3);
+      const cs = colorsOf2(i3);
       return `<div class="card" data-id="${i3.id}" style="display:flex;flex-direction:column">
    ${pg.coverH(pg.photosOf(i3))}
    <span class="tag ${t22 === 0 ? "z" : t22 <= 2 ? "l" : ""}">${t22 === 0 ? "خلصت" : t22 + " متاح"}</span>
-   <div class="b" style="flex:1;display:flex;flex-direction:column"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px"><div class="nm">${pg.esc(i3.name)}</div>${i3.code ? `<span class="sub" style="font-size:12px;unicode-bidi:isolate;margin:0">${pg.esc(i3.code)}</span>` : ""}</div><div class="sub" style="display:grid;grid-template-rows:repeat(3,auto);grid-auto-flow:column;justify-content:start;column-gap:16px;row-gap:1px">${colorsOf2(i3).map((c) => `<span>${pg.esc(c)}</span>`).join("")}</div>${i3.loc ? `<div class="sub" style="margin-top:4px;font-weight:600">القسم ${pg.esc(i3.loc)}</div>` : ""}<div class="pr" style="white-space:nowrap;margin-top:auto;padding-top:8px;text-align:left">${N(i3.price)} ج</div></div></div>`;
+   <div class="b"><div class="nm">${pg.esc(i3.name)}</div>
+     <div class="mrow">${i3.code ? `<span class="cd-code">${pg.esc(i3.code)}</span>` : ""}<span class="pr">${N(i3.price)} ج</span><span class="dots">${dots(cs)}</span></div>
+     ${i3.loc ? `<div class="cd-loc">القسم ${pg.esc(i3.loc)}</div>` : ""}</div></div>`;
     }).join("") : `<div class="empty" style="grid-column:1/-1">${pg.ready() ? pg.items().length ? "مفيش نتائج" : 'لسه مفيش قطع. دوس "قطعة جديدة".' : "جاري التحميل…"}</div>`;
     pg.morphGrid(g, tmp, "id", (c) => {
       c.onclick = () => pg.show(c.dataset.id);

@@ -87,14 +87,28 @@ function renderInv(){
 
 function grid(){
   const g=pg.$('#grid');if(!g)return;
+
+/* نقطة لون صغيرة بدل قائمة ألوان مكتوبة على ٣ سطور: اللون بيتعرف بالعين،
+   والاسم كامل لسه موجود في title وفي شاشة القطعة */
+const CHEX={'أبيض':'#f2f2f2','أسود':'#23232b','رمادي':'#9aa0a6','أزرق':'#2f5fa8','أزرق فاتح':'#6fa8dc',
+  'أحمر':'#c0392b','بيج':'#d8c9a3','كحلي':'#22314f','موف':'#a4417a','أصفر':'#e8c33a','أخضر':'#2f7d6b',
+  'وردي':'#d97ba0','بني':'#8a5a3b','برتقالي':'#e0752e','سماوي':'#57b6d6','زيتي':'#6b7d3a','كريمي':'#efe4cf'};
+function dots(cs){
+  if(!cs||!cs.length)return '';
+  const show=cs.slice(0,4),more=cs.length-show.length;
+  return show.map(c=>`<i class="dot" style="background:${CHEX[c]||'#6b6b80'}" title="${pg.esc(c)}"></i>`).join('')+(more>0?`<i class="dot more" title="${pg.esc(cs.slice(4).join('، '))}">+${more}</i>`:'');
+}
   const t=pg.norm(pg.q());
   const l=pg.items().filter(i=>pg.matchesF(i)&&(!pg.lowF()||pg.tot(i)<=pg.LOW())&&(!t||pg.norm(searchBlob(i)).includes(t)));
   if(pg.lowF())l.sort((a,b)=>pg.tot(a)-pg.tot(b));
   const tmp=document.createElement('div');
-  tmp.innerHTML=l.length?l.map(i=>{const t2=pg.tot(i);return `<div class="card" data-id="${i.id}" style="display:flex;flex-direction:column">
+  tmp.innerHTML=l.length?l.map(i=>{const t2=pg.tot(i);const cs=colorsOf(i);
+    return `<div class="card" data-id="${i.id}" style="display:flex;flex-direction:column">
    ${pg.coverH(pg.photosOf(i))}
    <span class="tag ${t2===0?'z':t2<=2?'l':''}">${t2===0?'خلصت':t2+' متاح'}</span>
-   <div class="b" style="flex:1;display:flex;flex-direction:column"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px"><div class="nm">${pg.esc(i.name)}</div>${i.code?`<span class="sub" style="font-size:12px;unicode-bidi:isolate;margin:0">${pg.esc(i.code)}</span>`:''}</div><div class="sub" style="display:grid;grid-template-rows:repeat(3,auto);grid-auto-flow:column;justify-content:start;column-gap:16px;row-gap:1px">${colorsOf(i).map(c=>`<span>${pg.esc(c)}</span>`).join('')}</div>${i.loc?`<div class="sub" style="margin-top:4px;font-weight:600">القسم ${pg.esc(i.loc)}</div>`:''}<div class="pr" style="white-space:nowrap;margin-top:auto;padding-top:8px;text-align:left">${N(i.price)} ج</div></div></div>`}).join(''):
+   <div class="b"><div class="nm">${pg.esc(i.name)}</div>
+     <div class="mrow">${i.code?`<span class="cd-code">${pg.esc(i.code)}</span>`:''}<span class="pr">${N(i.price)} ج</span><span class="dots">${dots(cs)}</span></div>
+     ${i.loc?`<div class="cd-loc">القسم ${pg.esc(i.loc)}</div>`:''}</div></div>`}).join(''):
    `<div class="empty" style="grid-column:1/-1">${pg.ready()?(pg.items().length?'مفيش نتائج':'لسه مفيش قطع. دوس "قطعة جديدة".'):'جاري التحميل…'}</div>`;
   pg.morphGrid(g,tmp,'id',c=>{c.onclick=()=>pg.show(c.dataset.id)})}
 
