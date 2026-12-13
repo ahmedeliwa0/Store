@@ -6,10 +6,10 @@
    from either edge) and drags the whole screen with the finger, the way a
    native app does, then either completes the step back or settles home.
 
-   The gesture itself is Ionic's createGesture, not hand-rolled touch maths:
-   it owns pointer capture, the move/end lifecycle and velocity, and it is
-   built not to swallow scrolling. It owns no markup, which is why it can go
-   into this app without touching a single screen.
+   The gesture itself is our own miniGesture (٣١) over pointer events, not a
+   library: it owns the move/end lifecycle and it does not swallow scrolling.
+   It owns no markup, which is why it can go into this app without touching a
+   single screen.
 
    The OS edge gesture still works: it comes in as history back, which the nav
    stack already handles in 26-nav.ts. Two ways in, one behaviour. */
@@ -79,7 +79,7 @@
     }
   }
 
-  createGesture({
+  miniGesture({
     el:document.body,
     gestureName:'swipeback',
     threshold:10,
@@ -97,10 +97,13 @@
       if(!t)return;
       const dx=ev.deltaX, dy=Math.abs(ev.deltaY);
       if(!t.on){
+        /* منيو الدايرة مفتوح: الصباع بيسحب على زرار، مش بيسحب الشاشة */
+        if(document.getElementById('pie')){t=null;return}
         if(Math.abs(dx)<START||Math.abs(dx)<=dy)return;
         if(t.sd==='left'&&dx<0)return;
         if(t.sd==='right'&&dx>0)return;
         t.on=true;
+        if(ev.lock)ev.lock();          /* السحبة بقت بتاعتنا: المتصفح يبعد */
         if(t.sheet)return;            /* مفيش سحب للشاشة والشيت مفتوح */
         document.body.classList.add('swiping');
       }
@@ -111,5 +114,5 @@
       scrim().style.opacity=String(Math.min(.45,t.dx/window.innerWidth*.6));
     },
     onEnd:finish
-  }).enable(true);
+  });
 })();

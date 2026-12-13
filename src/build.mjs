@@ -33,8 +33,7 @@ for (const [i, f] of parts.entries()) {
 /* The data layer is a real ES module. The rest of the page is still one shared
    scope, so the entry creates the engine and drops it in that scope before the
    parts run — same as any other name the parts read. */
-const head = `import { createGesture } from '@ionic/core/components';
-import { createLocalFirst } from './data/lf';
+const head = `import { createLocalFirst } from './data/lf';
 import { spOf, cstO, lpOf, cqPrGet, r2, dv, alloc, walOf, payTot, splitC } from './data/money';
 import { esc, N, tot, uid, norm, csvEsc, csvDate, csvDay } from './data/text';
 import { downloadCSV as saveCsv } from './data/download';

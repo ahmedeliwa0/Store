@@ -182,8 +182,8 @@
   }
 
   /* ---- سحب الشيت لتحت: يتبع الصبع، ويهبط لو عدّ النص ----
-     Ionic's createGesture owns the pointer lifecycle; the sheet only decides
-     what the movement means. */
+     محرك الإيماءات بتاعنا (٣١) بيمسك دورة حياة الصبع؛ الشيت بس بيقرر
+     معنى الحركة. */
   let drag=null;
   function endDrag(){
     if(!drag)return;
@@ -207,7 +207,7 @@
       setTimeout(function(){d.sh.classList.remove('settle')},200);
     }
   }
-  createGesture({
+  miniGesture({
     el:document.body,
     gestureName:'sheetdrag',
     threshold:8,
@@ -230,13 +230,14 @@
         if(dy<8||dy<dx)return;
         if(drag.sh.scrollTop>0){drag=null;return}
         drag.on=true;drag.sh.classList.add('drag');
+        if(ev.lock)ev.lock();
       }
       drag.dy=Math.max(0,dy);
       drag.sh.style.transform='translate3d(0,'+drag.dy+'px,0)';
       if(drag.ov)drag.ov.style.opacity=String(Math.max(.25,1-drag.dy/420));
     },
     onEnd:endDrag
-  }).enable(true);
+  });
 
   /* ---- رجوع واحد لكل ضغطة: الضغط المزدوج مايسيبش شاشة نصها متحرك ---- */
   try{
