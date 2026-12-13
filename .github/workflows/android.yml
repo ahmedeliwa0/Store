@@ -65,6 +65,21 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      # The stocktake lost its writes for days because a refactor mangled the string
+      # "items" into "d.items()" and nothing noticed. Every collection name the page
+      # writes through has to be one the shop's data actually has.
+      - name: The page only names real collections
+        run: |
+          set -euo pipefail
+          names=$(grep -o 'collection("[^"]*")' app.js | sed 's/collection("//;s/")$//' | sort -u)
+          echo "$names"
+          for n in $names; do
+            case "$n" in
+              items|stock|sales|cfg|users|days|expenses) ;;
+              *) echo "::error::app.js writes to a collection that does not exist: $n"; exit 1 ;;
+            esac
+          done
+
       - name: Screens and operations baseline
         run: npm test
 
