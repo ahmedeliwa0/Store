@@ -104,15 +104,15 @@ async function main() {
   const lock = await evaluate("(function(){const l=document.getElementById('lock');if(!l)return 'none';l.style.display='none';return 'hidden'})()");
   log('login lock:', lock);
   await evaluate(`items=[
-    {id:'g1',name:'تيشيرت قطن',cat:'تيشيرتات',loc:'أ',price:250,photo:'',bc:'629104150021',code:'629104150021',
+    {id:'g1',name:'تيشيرت قطن',cat:'تيشيرتات',loc:'أ',price:250,photo:'',bc:'629104150021',code:'629104150021',color:'أحمر, أبيض',
       sizes:[{s:'M',t:'size',q:3,cq:[{c:'أحمر',q:2},{c:'أبيض',q:1}]}]},
-    {id:'g2',name:'بنطلون جينز',cat:'بناطيل',loc:'ب',price:450,photo:'',code:'629104150022',
+    {id:'g2',name:'بنطلون جينز',cat:'بناطيل',loc:'ب',price:450,photo:'',code:'629104150022',color:'كحلي',
       sizes:[{s:'L',t:'size',q:4,cq:[{c:'كحلي',q:4}]}]},
-    {id:'g3',name:'طقم أطفال',cat:'أطفال',loc:'ج',price:180,photo:'',code:'629104150023',
+    {id:'g3',name:'طقم أطفال',cat:'أطفال',loc:'ج',price:180,photo:'',code:'629104150023',color:'وردي',
       sizes:[{s:'S',t:'size',q:2,cq:[{c:'وردي',q:2}]}]},
-    {id:'g4',name:'جاكيت شتوي',cat:'جواكت',loc:'أ',price:700,photo:'',code:'629104150024',
+    {id:'g4',name:'جاكيت شتوي',cat:'جواكت',loc:'أ',price:700,photo:'',code:'629104150024',color:'كحلي',
       sizes:[{s:'XL',t:'size',q:0,cq:[]}]},
-    {id:'g5',name:'كاب',cat:'إكسسوار',loc:'ب',price:90,photo:'',code:'629104150025',
+    {id:'g5',name:'كاب',cat:'إكسسوار',loc:'ب',price:90,photo:'',code:'629104150025',color:'أسود',
       sizes:[{s:'M',t:'size',q:1,cq:[{c:'أسود',q:1}]}]}
   ];true`);
   await evaluate("(function(){try{render()}catch(e){};return true})()");
@@ -133,11 +133,15 @@ async function main() {
   if (!grid.found) fail('the gallery grid is not on the page');
   if (grid.cards !== 5) fail('the gallery drew ' + grid.cards + ' cards for 5 pieces');
   if (grid.columns !== 3) fail('the gallery is not three columns wide: ' + grid.raw);
+  const dots = await evaluate("document.querySelectorAll('#grid .card .dot').length");
+  log('colour dots on the cards:', dots);
+  if (!dots) fail('the cards drew no colour dots');
   await shot('shot-gallery.png');
 
-  // A long press: hold still on the first card for longer than the ring's 420ms.
+  // A long press: hold still on a card for longer than the ring's 420ms.
   const card = JSON.parse(await evaluate(`(function(){
-    const c=document.querySelector('#grid .card[data-id]');
+    const all=[...document.querySelectorAll('#grid .card[data-id]')];
+    const c=all[Math.floor(all.length/2)]||all[0];
     const r=c.getBoundingClientRect();
     return JSON.stringify({x:Math.round(r.left+r.width/2),y:Math.round(r.top+r.height/2),id:c.dataset.id})})()`));
   log('long press at', JSON.stringify(card));
@@ -160,8 +164,13 @@ async function main() {
   }
   await shot('shot-gallery-ring.png');
 
-  // Letting go in the middle closes it and does nothing.
-  await mouse('mouseReleased', card.x, card.y, 0);
+  // Letting go in the middle closes it and does nothing. The middle is the ring's own
+  // centre: near an edge the ring moves inward, so the finger's spot is not the centre.
+  const centre = JSON.parse(await evaluate(`(function(){
+    const r=document.querySelector('#pie .piering');
+    return JSON.stringify({x:Math.round(parseFloat(r.style.left)),y:Math.round(parseFloat(r.style.top))})})()`));
+  log('ring centre:', JSON.stringify(centre));
+  await mouse('mouseReleased', centre.x, centre.y, 0);
   await sleep(500);
   const after = JSON.parse(await evaluate(`(function(){return JSON.stringify({
     ring:!!document.getElementById('pie'), sheet:!!document.querySelector('#modal .sh'),
