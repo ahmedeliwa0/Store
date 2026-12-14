@@ -17,7 +17,6 @@ import com.ahmedeliwa.store.data.Lists
 import com.ahmedeliwa.store.data.SizeRow
 import com.ahmedeliwa.store.data.photosToJson
 import com.ahmedeliwa.store.data.uid
-import com.ahmedeliwa.store.photo.DriveAuth
 import com.ahmedeliwa.store.photo.PhotoCodec
 import com.ahmedeliwa.store.photo.PhotoStore
 import com.ahmedeliwa.store.photo.Photos
@@ -87,10 +86,7 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
     var draft by mutableStateOf<Draft?>(null)
     var busy by mutableStateOf<String?>(null)
     var pendingScreen by mutableStateOf<String?>(null)
-    var driveConnected by mutableStateOf(false)
-    var driveError by mutableStateOf<String?>(null)
     var toolsOpen by mutableStateOf(false)
-    var connectDrive: (() -> Unit)? = null
 
     class Confirm(val message: String, val ok: String, val run: () -> Unit)
 
@@ -289,23 +285,10 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
         draft?.grp = k
     }
 
-    fun onDriveConnected() {
-        driveConnected = true
-        driveError = null
-        toast("درايف اتوصل")
-        syncPending()
-    }
-
-    fun onDriveError(message: String) {
-        driveConnected = false
-        driveError = message
-    }
-
-    /** Every picture that only lives on this phone goes up to the shop's Drive,
-        and the piece is rewritten to point at the Drive file instead. A picture
+    /** Every picture that only lives on this phone goes up to the shop's cloud,
+        and the piece is rewritten to point at the cloud id instead. A picture
         that cannot go up stays where it is and is tried again next time. */
     fun syncPending() {
-        if (!DriveAuth.connected()) return
         val ctx = getApplication<Application>()
         viewModelScope.launch {
             val pending = runCatching { repo.pendingPhotos() }.getOrDefault(emptyList())
@@ -314,7 +297,7 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
                 var changed = false
                 val refs = item.photos.map { ref ->
                     if (!ref.startsWith("local:")) ref else {
-                        val up = Photos.repo?.upload(ref, uploadName(item, ref))
+                        val up = Photos.repo?.upload(ref)
                         if (up == null) ref else {
                             changed = true
                             moved++
@@ -324,14 +307,9 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
                 }
                 if (changed) repo.save(item.copy(photos = refs))
             }
-            if (moved > 0) toast("اترفع $moved صورة على درايف")
+            if (moved > 0) toast("اترفع $moved صورة")
             runCatching { PhotoStore.trim(ctx) }
         }
-    }
-
-    private fun uploadName(item: Item, ref: String): String {
-        val clean = item.name.ifBlank { "قطعة" }.replace(Regex("[\\\\/:*?\"<>|]"), "-").take(40)
-        return clean + "-" + ref.removePrefix("local:").takeLast(12)
     }
 
     fun openPending(list: List<Item>) {

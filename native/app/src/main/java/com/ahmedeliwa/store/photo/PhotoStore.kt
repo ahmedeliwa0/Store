@@ -8,7 +8,7 @@ import java.io.File
     A photo is never base64 in the database: it is a file in the app's own
     storage, and the piece only carries a short reference to it.
       local:<name>  taken on this phone, not uploaded yet
-      drv:<id>      uploaded to the shop's Drive; cached here as drv_<id>.jpg
+      kv:<id>       uploaded to the shop's cloud; cached here as kv_<id>.jpg
       data:...      a picture written by the old web app, kept readable
  */
 object PhotoStore {
@@ -19,18 +19,18 @@ object PhotoStore {
 
     fun localRef(name: String): String = "local:$name"
 
-    fun driveRef(id: String): String = "drv:$id"
+    fun cloudRef(id: String): String = "kv:$id"
 
-    fun isDrive(ref: String): Boolean = ref.startsWith("drv:")
+    fun isCloud(ref: String): Boolean = ref.startsWith("kv:")
 
-    fun driveId(ref: String): String = ref.removePrefix("drv:")
+    fun cloudId(ref: String): String = ref.removePrefix("kv:")
 
     fun isLegacy(ref: String): Boolean = ref.startsWith("data:")
 
     private fun safe(id: String) = id.replace(Regex("[^A-Za-z0-9_-]"), "_")
 
     fun fileFor(ctx: Context, ref: String): File? = when {
-        ref.startsWith("drv:") -> File(dir(ctx), "drv_" + safe(driveId(ref)) + ".jpg")
+        ref.startsWith("kv:") -> File(dir(ctx), "kv_" + safe(cloudId(ref)) + ".jpg")
         ref.startsWith("local:") -> File(dir(ctx), ref.removePrefix("local:").replace(Regex("[^A-Za-z0-9._-]"), "_"))
         else -> null
     }
@@ -42,8 +42,8 @@ object PhotoStore {
         return localRef(name)
     }
 
-    fun saveDrive(ctx: Context, id: String, bytes: ByteArray) {
-        fileFor(ctx, driveRef(id))?.writeBytes(bytes)
+    fun saveCloud(ctx: Context, id: String, bytes: ByteArray) {
+        fileFor(ctx, cloudRef(id))?.writeBytes(bytes)
     }
 
     fun has(ctx: Context, ref: String): Boolean = fileFor(ctx, ref)?.let { it.exists() && it.length() > 0 } ?: false
@@ -62,7 +62,7 @@ object PhotoStore {
         var total = files.sumOf { it.length() }
         for (f in files) {
             if (total <= CACHE_CAP_BYTES) break
-            if (f.name.startsWith("drv_")) {
+            if (f.name.startsWith("kv_")) {
                 total -= f.length()
                 f.delete()
             }

@@ -17,6 +17,11 @@ android {
         targetSdk = 35
         versionCode = 400
         versionName = "4.0"
+        /* the key the shop's photo worker wants for an upload; the CI fills it
+           from the repo secret, and a build without it still runs, keeping the
+           pictures on the phone */
+        val photoKey = (project.findProperty("storePhotoKey") as String?) ?: System.getenv("STORE_PHOTO_KEY") ?: ""
+        buildConfigField("String", "PHOTO_KEY", "\"$photoKey\"")
     }
 
     signingConfigs {
@@ -69,7 +74,6 @@ dependencies {
     implementation("androidx.room:room-ktx:2.6.1")
     ksp("androidx.room:room-compiler:2.6.1")
     implementation("androidx.exifinterface:exifinterface:1.3.7")
-    implementation("com.google.android.gms:play-services-auth:21.2.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
     testImplementation("junit:junit:4.13.2")
 }

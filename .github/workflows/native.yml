@@ -44,6 +44,10 @@ jobs:
 
       - name: Build debug APK
         working-directory: native
+        env:
+          # the shop's photo worker wants this key for an upload; without it the
+          # build still runs and keeps the pictures on the phone
+          STORE_PHOTO_KEY: ${{ secrets.STORE_PHOTO_KEY }}
         run: gradle --no-daemon --stacktrace :app:assembleDebug
 
       - uses: actions/upload-artifact@v4
