@@ -74,6 +74,11 @@ fun DetailScreen(vm: StoreViewModel, id: String) {
                         ) {
                             Column(Modifier.weight(1f)) {
                                 Text(rowLabel(row), color = C.Tx, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                                val codes = if (row.cq.isNotEmpty()) row.cq.map { it.bc } else listOf(row.bc)
+                                val shown = codes.filter { it.isNotBlank() }
+                                if (shown.isNotEmpty()) {
+                                    Text(shown.joinToString(" • "), color = C.Mut, fontSize = 10.sp)
+                                }
                                 if (row.cq.isNotEmpty()) {
                                     Text(row.cq.joinToString(" • ") { "${it.c} ${it.q}" }, color = C.Mut, fontSize = 12.sp)
                                 }

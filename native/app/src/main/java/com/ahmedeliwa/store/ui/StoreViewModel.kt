@@ -16,8 +16,12 @@ import com.ahmedeliwa.store.data.ExpenseEntity
 import com.ahmedeliwa.store.data.OrdLine
 import com.ahmedeliwa.store.data.SaleEntity
 import com.ahmedeliwa.store.data.StockMove
+import com.ahmedeliwa.store.data.CodeHit
 import com.ahmedeliwa.store.data.alloc
+import com.ahmedeliwa.store.data.ensureCodes
+import com.ahmedeliwa.store.data.findByCode
 import com.ahmedeliwa.store.data.lpOf
+import com.ahmedeliwa.store.data.normCode
 import com.ahmedeliwa.store.data.sameLine
 import com.ahmedeliwa.store.data.splitC
 import com.ahmedeliwa.store.data.Grp
@@ -29,6 +33,7 @@ import com.ahmedeliwa.store.data.StockEntity
 import com.ahmedeliwa.store.data.photosFromJson
 import com.ahmedeliwa.store.data.photosToJson
 import com.ahmedeliwa.store.data.uid
+import com.ahmedeliwa.store.photo.Barcodes
 import com.ahmedeliwa.store.photo.PhotoCloud
 import com.ahmedeliwa.store.photo.PhotoCodec
 import com.ahmedeliwa.store.photo.PhotoStore
@@ -43,6 +48,7 @@ sealed interface Route {
     data class Detail(val id: String) : Route
     data class Editor(val id: String?) : Route
     data object Order : Route
+    data object Scan : Route
 }
 
 data class ItemsState(val list: List<Item> = emptyList(), val ready: Boolean = false)
@@ -249,7 +255,7 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
                 )
             )
         }
-        val item = Item(
+        val item = ensureCodes(Item(
             id = d.id ?: uid("i"),
             name = name,
             code = d.code.trim(),
@@ -261,7 +267,8 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
             grp = d.grp,
             photos = d.photos.toList(),
             sizes = rows,
-        )
+            bc = d.id?.let { old -> item(old)?.bc } ?: "",
+        ))
         val fromStock = d.fromStock
         viewModelScope.launch {
             repo.save(item)
@@ -345,6 +352,8 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
     var dayEndOpen by mutableStateOf(false)
     var retOpen by mutableStateOf<String?>(null)
     var stockBoxOpen by mutableStateOf<String?>(null)
+    var scanHit by mutableStateOf<CodeHit?>(null)
+    var scanMiss by mutableStateOf<String?>(null)
 
     val stock = repo.stock.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList<StockEntity>())
 
@@ -558,6 +567,23 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
             clearOrder()
             toast("اتباع ${units.size} قطعة بإجمالي ${N(total)} ج")
             popToGallery()
+        }
+    }
+
+    /** A scanned (or typed) code: the piece, its size and its colour, or a miss. */
+    fun handleScan(code: String) {
+        val hit = findByCode(items.value.list, code)
+        if (hit == null) scanMiss = normCode(code) else scanHit = hit
+    }
+
+    /** A barcode read out of a picture from the gallery. */
+    fun scanImage(uri: Uri) {
+        val ctx = getApplication<Application>()
+        viewModelScope.launch {
+            busy = "جاري قراءة الصورة…"
+            val code = runCatching { Barcodes.fromImage(ctx, uri) }.getOrNull()
+            busy = null
+            if (code.isNullOrBlank()) toast("مفيش باركود في الصورة") else handleScan(code)
         }
     }
 

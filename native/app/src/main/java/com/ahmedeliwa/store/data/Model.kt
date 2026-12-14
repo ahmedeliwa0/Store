@@ -5,7 +5,7 @@ import org.json.JSONObject
 
 /** One colour of one size row, with how many are left of it and its own price
     when the shop gave that colour a different one. */
-data class ColorQty(val c: String, val q: Int, val pr: Double? = null)
+data class ColorQty(val c: String, val q: Int, val pr: Double? = null, val bc: String = "")
 
 /** One row of the piece: a size, an age, or both, with its count. */
 data class SizeRow(
@@ -16,6 +16,7 @@ data class SizeRow(
     val q: Int = 0,
     val cq: List<ColorQty> = emptyList(),
     val pr: Double? = null,
+    val bc: String = "",
 )
 
 /** A piece in the shop, the same shape the web app keeps in Firestore:
@@ -32,6 +33,7 @@ data class Item(
     val grp: String = "",
     val photos: List<String> = emptyList(),
     val sizes: List<SizeRow> = emptyList(),
+    val bc: String = "",
     val updatedAt: Long = 0L,
 ) {
     val total: Int get() = sizes.sumOf { it.q }
@@ -70,11 +72,13 @@ fun sizesToJson(rows: List<SizeRow>): String {
                 eo.put("c", e.c)
                 eo.put("q", e.q)
                 e.pr?.let { eo.put("pr", it) }
+                if (e.bc.isNotBlank()) eo.put("bc", e.bc)
                 c.put(eo)
             }
             o.put("cq", c)
         }
         r.pr?.let { o.put("pr", it) }
+        if (r.bc.isNotBlank()) o.put("bc", r.bc)
         arr.put(o)
     }
     return arr.toString()
@@ -94,10 +98,11 @@ fun sizesFromJson(s: String): List<SizeRow> = runCatching {
             cq = o.optJSONArray("cq")?.let { c ->
                 (0 until c.length()).map { j ->
                     val e = c.getJSONObject(j)
-                    ColorQty(e.optString("c", ""), e.optInt("q", 0), if (e.has("pr")) e.optDouble("pr") else null)
+                    ColorQty(e.optString("c", ""), e.optInt("q", 0), if (e.has("pr")) e.optDouble("pr") else null, e.optString("bc", ""))
                 }
             } ?: emptyList(),
             pr = if (o.has("pr")) o.optDouble("pr") else null,
+            bc = o.optString("bc", ""),
         )
     }
 }.getOrDefault(emptyList())

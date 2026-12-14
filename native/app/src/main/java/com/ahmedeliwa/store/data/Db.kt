@@ -26,6 +26,7 @@ data class ItemEntity(
     val grp: String,
     val photosJson: String,
     val sizesJson: String,
+    val bc: String,
     val total: Int,
     val blob: String,
     val updatedAt: Long,
@@ -178,7 +179,7 @@ interface DayDao {
 
 @Database(
     entities = [ItemEntity::class, CfgEntity::class, SaleEntity::class, ExpenseEntity::class, DayEntity::class, StockEntity::class],
-    version = 3,
+    version = 4,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {

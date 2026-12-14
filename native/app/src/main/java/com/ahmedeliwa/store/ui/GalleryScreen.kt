@@ -115,7 +115,14 @@ private fun GalleryBody(vm: StoreViewModel, state: ItemsState, lists: Lists) {
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item(span = { GridItemSpan(maxLineSpan) }) {
-            Field("", vm.query, { vm.query = it }, Modifier.fillMaxWidth(), placeholder = "ابحث بالاسم أو الكود أو اللون أو المقاس…")
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Field("", vm.query, { vm.query = it }, Modifier.weight(1f), placeholder = "ابحث بالاسم أو الكود أو اللون أو المقاس…")
+                Box(
+                    Modifier.height(46.dp).width(52.dp).clip(RoundedCornerShape(11.dp)).background(C.Card)
+                        .border(1.dp, C.Bd, RoundedCornerShape(11.dp)).clickable { vm.push(Route.Scan) },
+                    contentAlignment = Alignment.Center,
+                ) { Text("📷", color = C.Tx, fontSize = 18.sp) }
+            }
         }
         item(span = { GridItemSpan(maxLineSpan) }) {
             Row(

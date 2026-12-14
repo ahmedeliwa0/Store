@@ -113,6 +113,7 @@ private fun Item.toEntity(now: Long) = ItemEntity(
     grp = grp,
     photosJson = photosToJson(photos),
     sizesJson = sizesToJson(sizes),
+    bc = bc,
     total = total,
     blob = blob(),
     updatedAt = if (updatedAt > 0) updatedAt else now,
@@ -130,6 +131,7 @@ private fun ItemEntity.toItem() = Item(
     grp = grp,
     photos = photosFromJson(photosJson),
     sizes = sizesFromJson(sizesJson),
+    bc = bc,
     updatedAt = updatedAt,
 )
 
