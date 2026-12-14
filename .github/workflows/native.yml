@@ -1,6 +1,6 @@
 name: Store native (Kotlin)
 
-# The native app lives in native/. This workflow compiles it, runs the unit
+# The native app lives in native/ (the shop's real app, Kotlin + Compose). This workflow compiles it, runs the unit
 # tests, and then installs the debug APK on an emulator to photograph the
 # screens, so a build that installs but draws nothing is caught here instead of
 # on the shop's phone.
