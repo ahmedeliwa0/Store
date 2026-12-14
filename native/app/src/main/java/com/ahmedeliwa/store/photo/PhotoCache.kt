@@ -16,20 +16,26 @@ object PhotoCache {
 
     private val cache = LruCache<String, ImageBitmap>(80)
 
-    fun peek(ref: String): ImageBitmap? = cache.get(ref)
+    private fun key(ref: String, thumb: Boolean) = if (thumb) "t:$ref" else ref
 
-    suspend fun load(ref: String): ImageBitmap? = withContext(Dispatchers.IO) {
-        peek(ref) ?: run {
-            val bmp = read(ref) ?: run {
+    fun peek(ref: String, thumb: Boolean = false): ImageBitmap? = cache.get(key(ref, thumb))
+
+    suspend fun load(ref: String, thumb: Boolean = false): ImageBitmap? = withContext(Dispatchers.IO) {
+        peek(ref, thumb) ?: run {
+            val bmp = read(ref, thumb) ?: run {
                 Photos.repo?.ensure(ref)
-                read(ref)
+                read(ref, thumb)
             } ?: return@withContext null
-            cache.put(ref, bmp)
+            cache.put(key(ref, thumb), bmp)
             bmp
         }
     }
 
-    private fun read(ref: String): ImageBitmap? = runCatching {
+    private fun read(ref: String, thumb: Boolean = false): ImageBitmap? = runCatching {
+        if (thumb && !PhotoStore.isLegacy(ref)) {
+            val t = Photos.repo?.thumb(ref)
+            if (t != null && t.exists()) return@runCatching BitmapFactory.decodeFile(t.absolutePath)?.asImageBitmap()
+        }
         if (PhotoStore.isLegacy(ref)) {
             val comma = ref.indexOf(',')
             val text = if (comma > 0) ref.substring(comma + 1) else ref

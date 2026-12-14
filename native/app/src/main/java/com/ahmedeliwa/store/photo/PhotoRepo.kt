@@ -11,6 +11,8 @@ class PhotoRepo(val ctx: Context) {
 
     fun bytes(ref: String): ByteArray? = PhotoStore.read(ctx, ref)
 
+    fun thumb(ref: String): File? = PhotoStore.thumbFileFor(ctx, ref)
+
     /** The file for a picture, downloading it from the cloud when this phone
         does not have it yet. */
     suspend fun ensure(ref: String): File? {
@@ -26,10 +28,14 @@ class PhotoRepo(val ctx: Context) {
         is not reachable, so the picture stays where it is and is tried again. */
     suspend fun upload(ref: String): String? {
         val bytes = PhotoStore.read(ctx, ref) ?: return null
+        val thumb = PhotoStore.readThumb(ctx, ref)
         val id = PhotoCloud.upload(bytes) ?: return null
         PhotoStore.saveCloud(ctx, id, bytes)
+        val cloud = PhotoStore.cloudRef(id)
+        if (thumb != null) PhotoStore.saveThumb(ctx, cloud, thumb)
         PhotoStore.delete(ctx, ref)
-        return PhotoStore.cloudRef(id)
+        PhotoStore.deleteThumb(ctx, ref)
+        return cloud
     }
 
     fun connected(): Boolean = BuildConfig.PHOTO_KEY.isNotBlank()

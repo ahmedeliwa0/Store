@@ -42,6 +42,19 @@ object PhotoStore {
         return localRef(name)
     }
 
+    fun thumbFileFor(ctx: Context, ref: String): File? = fileFor(ctx, ref)?.let { File(it.parentFile, "t_" + it.name) }
+
+    fun saveThumb(ctx: Context, ref: String, bytes: ByteArray) {
+        thumbFileFor(ctx, ref)?.writeBytes(bytes)
+    }
+
+    fun readThumb(ctx: Context, ref: String): ByteArray? =
+        thumbFileFor(ctx, ref)?.takeIf { it.exists() && it.length() > 0 }?.let { runCatching { it.readBytes() }.getOrNull() }
+
+    fun deleteThumb(ctx: Context, ref: String) {
+        thumbFileFor(ctx, ref)?.delete()
+    }
+
     fun saveCloud(ctx: Context, id: String, bytes: ByteArray) {
         fileFor(ctx, cloudRef(id))?.writeBytes(bytes)
     }

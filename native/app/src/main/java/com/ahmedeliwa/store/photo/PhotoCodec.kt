@@ -29,6 +29,21 @@ object PhotoCodec {
         encode(bmp)
     }
 
+    /** The picture and the small copy that stays in the piece document, so the
+        grid and the web app open fast without touching the cloud. */
+    suspend fun fromUriPair(ctx: Context, uri: Uri): Pair<ByteArray, ByteArray> = withContext(Dispatchers.IO) {
+        val bmp = decode(ctx, uri) ?: throw IOException("decode")
+        encode(bmp) to thumb(bmp)
+    }
+
+    fun thumb(src: Bitmap): ByteArray {
+        val scaled = scaleTo(src, 200)
+        val out = ByteArrayOutputStream()
+        scaled.compress(Bitmap.CompressFormat.JPEG, 70, out)
+        if (scaled !== src) scaled.recycle()
+        return out.toByteArray()
+    }
+
     fun encode(src: Bitmap): ByteArray {
         var best = ByteArray(0)
         for ((side, quality) in LADDER) {

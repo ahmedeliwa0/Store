@@ -46,9 +46,9 @@ import kotlinx.coroutines.delay
 
 /** A picture out of the piece's photos: decoded once, then kept in memory. */
 @Composable
-fun Photo(dataUrl: String, modifier: Modifier = Modifier, contentScale: ContentScale = ContentScale.Crop) {
-    val bmp by produceState<ImageBitmap?>(initialValue = PhotoCache.peek(dataUrl), dataUrl) {
-        value = PhotoCache.load(dataUrl) ?: value
+fun Photo(dataUrl: String, modifier: Modifier = Modifier, contentScale: ContentScale = ContentScale.Crop, thumb: Boolean = false) {
+    val bmp by produceState<ImageBitmap?>(initialValue = PhotoCache.peek(dataUrl, thumb), dataUrl, thumb) {
+        value = PhotoCache.load(dataUrl, thumb) ?: value
     }
     val b = bmp
     if (b != null) {
@@ -65,16 +65,16 @@ fun Cover(photos: List<String>, modifier: Modifier = Modifier) {
     Box(modifier.background(C.ImgBg), contentAlignment = Alignment.Center) {
         when {
             photos.isEmpty() -> Text("بدون صورة", color = C.Mut, fontSize = 13.sp)
-            photos.size == 1 -> Photo(photos[0], Modifier.fillMaxSize())
+            photos.size == 1 -> Photo(photos[0], Modifier.fillMaxSize(), thumb = true)
             else -> {
                 Column(Modifier.fillMaxSize()) {
                     Row(Modifier.weight(1f)) {
                         Photo(photos[0], Modifier.weight(1f).fillMaxSize())
-                        Photo(photos[1], Modifier.weight(1f).fillMaxSize())
+                        Photo(photos[1], Modifier.weight(1f).fillMaxSize(), thumb = true)
                     }
                     Row(Modifier.weight(1f)) {
-                        Photo(photos.getOrElse(2) { photos[0] }, Modifier.weight(1f).fillMaxSize())
-                        Photo(photos.getOrElse(3) { photos[1] }, Modifier.weight(1f).fillMaxSize())
+                        Photo(photos.getOrElse(2) { photos[0] }, Modifier.weight(1f).fillMaxSize(), thumb = true)
+                        Photo(photos.getOrElse(3) { photos[1] }, Modifier.weight(1f).fillMaxSize(), thumb = true)
                     }
                 }
                 if (photos.size > 4) {

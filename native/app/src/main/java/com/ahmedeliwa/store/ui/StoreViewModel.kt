@@ -175,9 +175,11 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
             var ok = 0
             uris.forEach { uri ->
                 busy = "جاري تجهيز الصورة ${ok + 1} من ${uris.size}…"
-                runCatching { PhotoCodec.fromUri(ctx, uri) }
-                    .onSuccess { bytes ->
-                        d.photos.add(PhotoStore.saveNew(ctx, bytes))
+                runCatching { PhotoCodec.fromUriPair(ctx, uri) }
+                    .onSuccess { (bytes, small) ->
+                        val ref = PhotoStore.saveNew(ctx, bytes)
+                        PhotoStore.saveThumb(ctx, ref, small)
+                        d.photos.add(ref)
                         ok++
                     }
                     .onFailure { toast("الصورة فشلت (${it.message ?: ""})") }
