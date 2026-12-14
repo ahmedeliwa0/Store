@@ -102,6 +102,14 @@ jobs:
             adb shell input swipe 160 520 160 140 300
             sleep 2
             adb exec-out screencap -p > shot-editor-sizes2.png
+            adb shell am force-stop com.ahmedeliwa.store.native
+            adb shell am start -W -n com.ahmedeliwa.store.native/com.ahmedeliwa.store.MainActivity --es screen sales
+            sleep 8
+            adb exec-out screencap -p > shot-sales.png
+            adb shell am force-stop com.ahmedeliwa.store.native
+            adb shell am start -W -n com.ahmedeliwa.store.native/com.ahmedeliwa.store.MainActivity --es screen order
+            sleep 8
+            adb exec-out screencap -p > shot-order.png
             adb logcat -d -s StoreSeed:V > seed.txt || true
 
       - uses: actions/upload-artifact@v4

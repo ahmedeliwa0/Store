@@ -26,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -193,6 +194,59 @@ fun DayHost(vm: StoreViewModel) {
             Btn("بداية اليوم", { vm.startDay(cash) }, Modifier.fillMaxWidth().padding(top = 12.dp))
             Btn("رجوع", { vm.dayAsk = false }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = 1, fontSize = 14.sp)
         }
+    }
+}
+
+/** Closing the day: the numbers as they stand, the cash actually counted in the
+    drawer, and the difference. */
+@Composable
+fun DayEndHost(vm: StoreViewModel) {
+    if (!vm.dayEndOpen) return
+    val n = vm.dayNumbers()
+    var counted by remember { mutableStateOf("") }
+    Dialog(onDismissRequest = { vm.dayEndOpen = false }) {
+        Column(
+            Modifier.clip(RoundedCornerShape(18.dp)).background(C.Bg).border(1.dp, C.Bd, RoundedCornerShape(18.dp))
+                .padding(18.dp)
+        ) {
+            Text("قفل اليوم", color = C.Tx, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+            Row(Modifier.fillMaxWidth().padding(top = 12.dp)) {
+                DayCell("مبيعات", "${N(n.sum)} ج", Modifier.weight(1f))
+                DayCell("مرتجع", "${N(n.rtn)} ج", Modifier.weight(1f), C.Red)
+            }
+            Row(Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                DayCell("الصافي", "${N(n.net)} ج", Modifier.weight(1f), C.Ok)
+                DayCell("أوردرات", "${n.orders} • ${n.pieces} قطعة", Modifier.weight(1f))
+            }
+            Row(Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                DayCell("كاش", "${N(n.cash)} ج", Modifier.weight(1f))
+                DayCell("محافظ", "${N(n.wallet)} ج", Modifier.weight(1f))
+            }
+            Field(
+                "الفعلي في الدرج (اختياري)", counted, { counted = it },
+                Modifier.fillMaxWidth().padding(top = 12.dp), keyboard = KeyboardType.Decimal,
+            )
+            val c = counted.trim().toDoubleOrNull()
+            if (c != null) {
+                val diff = c - (n.openCash + n.net)
+                Text(
+                    "الفرق ${N(diff)} ج",
+                    color = if (diff >= 0) C.Ok else C.Red,
+                    fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(top = 6.dp),
+                )
+            }
+            Btn("اقفل اليوم", { vm.closeDay(counted) }, Modifier.fillMaxWidth().padding(top = 14.dp))
+            Btn("رجوع", { vm.dayEndOpen = false }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = 1, fontSize = 14.sp)
+        }
+    }
+}
+
+@Composable
+private fun DayCell(label: String, value: String, modifier: Modifier = Modifier, color: Color = C.Tx) {
+    Column(modifier) {
+        Text(label, color = C.Mut, fontSize = 12.sp)
+        Text(value, color = color, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 

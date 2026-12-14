@@ -47,7 +47,25 @@ fun SalesScreen(vm: StoreViewModel) {
     val wallet = sold.sumOf { it.wal ?: 0.0 }
     val cash = sum - wallet
 
+    val day by vm.openDay.collectAsStateWithLifecycle()
+
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp)) {
+        Row(
+            Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(12.dp)).background(C.Card)
+                .border(1.dp, C.Bd, RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                day?.let { "اليوم مفتوح من ${timeOf(it.open)}" } ?: "مفيش يوم مفتوح",
+                color = if (day == null) C.Amb else C.Ok, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.weight(1f),
+            )
+            Btn(
+                if (day == null) "بداية اليوم" else "اقفل اليوم",
+                { if (day == null) vm.dayAsk = true else vm.dayEndOpen = true },
+                kind = 1, fontSize = 13.sp,
+            )
+        }
         Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf("today" to "النهارده", "week" to "الأسبوع ده", "month" to "الشهر ده", "year" to "السنة دي", "all" to "الكل")
                 .forEach { (k, label) -> Chip(label, range == k) { range = k } }

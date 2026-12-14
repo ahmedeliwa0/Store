@@ -337,6 +337,7 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
     var chooser by mutableStateOf<String?>(null)
     var dayAsk by mutableStateOf(false)
     var expenseOpen by mutableStateOf(false)
+    var dayEndOpen by mutableStateOf(false)
 
     val openDay = repo.days.map { list -> list.firstOrNull { it.close == 0L } }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
@@ -481,6 +482,41 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** The open day's numbers, from the moment it opened to now. */
+    fun dayNumbers(): DayNumbers {
+        val d = openDay.value ?: return DayNumbers()
+        val now = System.currentTimeMillis()
+        val inDay = sales.value.filter { it.ts in d.open..now }
+        val sold = inDay.filter { it.ret == 0L }
+        val back = sales.value.filter { it.ret in d.open..now && it.ret > 0 }
+        val sum = sold.sumOf { it.price }
+        val rtn = back.sumOf { it.refund }
+        val wallet = sold.sumOf { it.wal ?: 0.0 }
+        return DayNumbers(
+            sum = sum,
+            rtn = rtn,
+            net = sum - rtn,
+            orders = sold.map { it.oid }.distinct().size,
+            pieces = sold.size,
+            disc = sold.sumOf { it.list - it.price },
+            cash = sum - wallet,
+            wallet = wallet,
+            openCash = d.openCash,
+            open = d.open,
+        )
+    }
+
+    fun closeDay(cashCount: String) {
+        val d = openDay.value ?: return
+        val n = dayNumbers()
+        val counted = cashCount.trim().toDoubleOrNull()
+        viewModelScope.launch {
+            repo.closeDay(d, counted, n.sum, n.rtn, n.net, n.orders, n.pieces, n.disc, n.cash, n.wallet)
+            dayEndOpen = false
+            toast("اتقفل اليوم")
+        }
+    }
+
     fun addExpense(amount: String, title: String, cat: String) {
         val a = amount.trim().toDoubleOrNull()
         if (a == null || a <= 0) {
@@ -501,6 +537,8 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
             p == "editor" -> openEditor(list.firstOrNull()?.id)
             p == "editor-new" -> openEditor(null)
             p == "detail" -> list.firstOrNull()?.let { push(Route.Detail(it.id)) }
+            p == "sales" -> tab = 1
+            p == "order" -> push(Route.Order)
         }
     }
 }
@@ -516,4 +554,18 @@ data class OrderCalc(
     val orig: Double,
     val fixedSum: Double,
     val pieces: Int,
+)
+
+
+data class DayNumbers(
+    val sum: Double = 0.0,
+    val rtn: Double = 0.0,
+    val net: Double = 0.0,
+    val orders: Int = 0,
+    val pieces: Int = 0,
+    val disc: Double = 0.0,
+    val cash: Double = 0.0,
+    val wallet: Double = 0.0,
+    val openCash: Double = 0.0,
+    val open: Long = 0L,
 )
