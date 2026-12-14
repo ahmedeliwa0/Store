@@ -64,10 +64,13 @@ object Seed {
         val bmp = Bitmap.createBitmap(600, 600, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bmp)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        val hues = intArrayOf(0xFF2F5FA8, 0xFF8A5A3B, 0xFF2F7D6B, 0xFFA4417A, 0xFF22314F, 0xFFC0392B, 0xFF6B7D3A, 0xFFE0752E)
-        paint.color = hues[(idx + k) % hues.size].toInt()
+        val hues = intArrayOf(
+            0xFF2F5FA8.toInt(), 0xFF8A5A3B.toInt(), 0xFF2F7D6B.toInt(), 0xFFA4417A.toInt(),
+            0xFF22314F.toInt(), 0xFFC0392B.toInt(), 0xFF6B7D3A.toInt(), 0xFFE0752E.toInt(),
+        )
+        paint.color = hues[(idx + k) % hues.size]
         canvas.drawRect(0f, 0f, 600f, 600f, paint)
-        paint.color = 0x33FFFFFF
+        paint.color = 0x33FFFFFF.toInt()
         canvas.drawCircle(300f, 300f + k * 40f, 220f, paint)
         paint.color = Color.WHITE
         paint.textSize = 54f

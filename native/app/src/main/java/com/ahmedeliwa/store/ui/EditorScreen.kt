@@ -156,7 +156,7 @@ fun EditorScreen(vm: StoreViewModel) {
                 lists.locs.forEach { l ->
                     Chip(l, d.loc == l) { d.loc = if (d.loc == l) "" else l }
                 }
-                Chip("+ مكان", false, { addLocOpen = !addLocOpen })
+                Chip("+ مكان") { addLocOpen = !addLocOpen }
             }
             if (addLocOpen) {
                 Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -174,7 +174,7 @@ fun EditorScreen(vm: StoreViewModel) {
                 lists.grps.forEach { g ->
                     Chip(g.n, d.grp == g.k) { d.grp = if (d.grp == g.k) "" else g.k }
                 }
-                Chip("+ قسم", false, { addGrpOpen = !addGrpOpen })
+                Chip("+ قسم") { addGrpOpen = !addGrpOpen }
             }
             if (addGrpOpen) {
                 Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -192,7 +192,7 @@ fun EditorScreen(vm: StoreViewModel) {
                 Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                         listOf("size" to "مقاس", "age" to "عمر", "both" to "مقاس وعمر").forEach { (k, label) ->
-                            Chip(label, r.t == k, { r.t = k }, fontSize = 11.sp)
+                            Chip(label, r.t == k, fontSize = 11.sp) { r.t = k }
                         }
                         Spacer(Modifier.weight(1f))
                         Box(
@@ -233,7 +233,7 @@ fun EditorScreen(vm: StoreViewModel) {
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                lists.sizes().forEach { s -> Chip("+ $s", false, { vm.addPresetSize(s) }, fontSize = 12.5.sp) }
+                lists.sizes().forEach { s -> Chip("+ $s", fontSize = 12.5.sp) { vm.addPresetSize(s) } }
             }
             Btn("+ مقاس", { vm.addRow() }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = 1, fontSize = 14.sp)
 

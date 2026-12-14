@@ -45,7 +45,7 @@ object PhotoCodec {
             if (b64.length < MAX_CHARS) return "data:image/jpeg;base64,$b64"
             if (scaled !== src) scaled.recycle()
         }
-        "data:image/jpeg;base64,$best"
+        return "data:image/jpeg;base64,$best"
     }
 
     private fun scaleTo(src: Bitmap, side: Int): Bitmap {
