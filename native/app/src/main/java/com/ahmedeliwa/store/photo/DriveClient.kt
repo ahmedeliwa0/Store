@@ -47,7 +47,7 @@ class DriveClient(private val ctx: Context) {
             put("mimeType", "application/vnd.google-apps.folder")
         }.toString()
         val out = request("https://www.googleapis.com/drive/v3/files?fields=id", "POST", body.toByteArray(), "application/json")
-        return JSONObject(out).getString("id")
+        return JSONObject(String(out, Charsets.UTF_8)).getString("id")
     }
 
     /** Uploads one picture and returns its Drive file id. */
@@ -68,7 +68,7 @@ class DriveClient(private val ctx: Context) {
             "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id",
             "POST", body, "multipart/related; boundary=$boundary",
         )
-        JSONObject(out).getString("id")
+        JSONObject(String(out, Charsets.UTF_8)).getString("id")
     }
 
     suspend fun download(id: String): ByteArray = withContext(Dispatchers.IO) {
