@@ -183,6 +183,48 @@ jobs:
           gh release edit "$TAG" --notes "$NOTES"
           echo "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/store.apk"
 
+  # The same frame on Android 15. From API 35 the system draws the page under the status
+  # bar for an app built on targetSdk 35+, which is the phone's case and not the API 34
+  # emulator's, so this is the only place the strip above the tabs can be seen.
+  layout:
+    name: edge-to-edge frame (API 35)
+    needs: apk
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: store-apk
+          path: dist
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Install, launch, check the frame
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: |
+            set -x
+            adb install -r dist/store.apk
+            adb shell am start -W -n com.ahmedeliwa.store/.MainActivity
+            sleep 20
+            node scripts/e2e-layout.mjs
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: layout-shots
+          path: |
+            shot-layout-*.png
+
   # Boots a phone emulator, installs the APK that was just built and takes screenshots, so a
   # build that installs but shows a blank page is caught here instead of on his phone.
   smoke:
@@ -225,6 +267,8 @@ jobs:
             node scripts/e2e-exit.mjs
             # المعرض: كروت تلات أعمدة، والضغطة الطويلة بتفتح الدايرة بأربع أزرار
             node scripts/e2e-gallery.mjs
+            # الفريم: التابات في مكانها ومفيش محتوى بيتحرك فوقها، والسحب بين التابات
+            node scripts/e2e-layout.mjs
             # الجرد: تطبيق الفروق لازم يكتب في items بالعدد اللي اتعده
             node scripts/e2e-stocktake.mjs
             # مسح الباركود من صورة: الباركود التجريبي بيتحط في معرض الجهاز، والتطبيق لازم

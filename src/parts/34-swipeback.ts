@@ -26,8 +26,31 @@
 
   const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
   const IN=28;        /* مسافة النظام اللي بياخدها على الحرف */
-  const BAND=150;     /* عرض شريط السحب من كل ناحية */
   const START=14;     /* أقل حركة أفقية نعتبرها سحب */
+
+  /* جوه الـ APK الشاشة بتبقى الفريم كله (بما فيه شريط الحالة)، فالسحبة بتتظبط
+     على حرف الشاشة نفسه زي أي تطبيق: شريط ضيق على الحرف، ومش بتبدأ من الشريط
+     اللي فوق أو تحت الفريم. الويب سايب زي ما هو (شريط واسع زي الأول). */
+  const CAP=(window as any).Capacitor;
+  const APK=!!(CAP&&typeof CAP.isNativePlatform==='function'&&CAP.isNativePlatform());
+  const BAND=APK?34:150;   /* عرض شريط السحب من كل ناحية */
+  let ins={top:0,bottom:0};
+  function readInsets(){
+    try{
+      const d=document.createElement('div');
+      d.style.cssText='position:fixed;left:0;top:0;width:0;height:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)';
+      document.body.appendChild(d);
+      const cs=getComputedStyle(d);
+      ins={top:parseFloat(cs.paddingTop)||0,bottom:parseFloat(cs.paddingBottom)||0};
+      d.remove();
+    }catch(e){ins={top:0,bottom:0}}
+  }
+  if(APK){readInsets();window.addEventListener('resize',readInsets,{passive:true})}
+  /* نقطة البداية لازم تكون جوه الفريم اللي بيتشاف، مش في شريط الحالة اللي فوقه */
+  function inFrame(y:number){
+    if(!APK)return true;
+    return y>=ins.top&&y<=window.innerHeight-ins.bottom;
+  }
   let t=null;
 
   function scrim(){
@@ -76,6 +99,7 @@
     passive:true,
     canStart:function(ev){
       if(RM)return false;
+      if(!inFrame(ev.startY))return false;
       const sd=side(ev.startX);
       if(!sd)return false;
       const target=ev.event&&ev.event.target;

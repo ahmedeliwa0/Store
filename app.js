@@ -8352,8 +8352,31 @@ function miniGesture(o) {
   document.head.appendChild(st);
   const RM = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
   const IN = 28;
-  const BAND = 150;
   const START = 14;
+  const CAP = window.Capacitor;
+  const APK = !!(CAP && typeof CAP.isNativePlatform === "function" && CAP.isNativePlatform());
+  const BAND = APK ? 34 : 150;
+  let ins = { top: 0, bottom: 0 };
+  function readInsets() {
+    try {
+      const d = document.createElement("div");
+      d.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)";
+      document.body.appendChild(d);
+      const cs = getComputedStyle(d);
+      ins = { top: parseFloat(cs.paddingTop) || 0, bottom: parseFloat(cs.paddingBottom) || 0 };
+      d.remove();
+    } catch (e) {
+      ins = { top: 0, bottom: 0 };
+    }
+  }
+  if (APK) {
+    readInsets();
+    window.addEventListener("resize", readInsets, { passive: true });
+  }
+  function inFrame(y) {
+    if (!APK) return true;
+    return y >= ins.top && y <= window.innerHeight - ins.bottom;
+  }
   let t = null;
   function scrim() {
     let s = document.getElementById("swscrim");
@@ -8406,6 +8429,7 @@ function miniGesture(o) {
     passive: true,
     canStart: function(ev) {
       if (RM) return false;
+      if (!inFrame(ev.startY)) return false;
       const sd = side(ev.startX);
       if (!sd) return false;
       const target = ev.event && ev.event.target;
