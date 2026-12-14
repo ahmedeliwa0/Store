@@ -250,6 +250,61 @@ private fun DayCell(label: String, value: String, modifier: Modifier = Modifier,
     }
 }
 
+/** Taking an order back: which units came back and how much went to the
+    customer. The pieces go back into the stock and the cloud keeps their
+    pictures. */
+@Composable
+fun ReturnHost(vm: StoreViewModel) {
+    val oid = vm.retOpen ?: return
+    val lines = vm.orderLines(oid).filter { it.ret == 0L }
+    var picked by remember(oid) { mutableStateOf(setOf<String>()) }
+    var amount by remember(oid) { mutableStateOf("") }
+    val chosen = lines.filter { picked.contains(it.id) }
+    val suggested = chosen.sumOf { it.price }
+    Dialog(onDismissRequest = { vm.retOpen = null }) {
+        Column(
+            Modifier.clip(RoundedCornerShape(18.dp)).background(C.Bg).border(1.dp, C.Bd, RoundedCornerShape(18.dp))
+                .padding(18.dp)
+        ) {
+            Text("مرتجع", color = C.Tx, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+            if (lines.isEmpty()) {
+                Text("الأوردر ده كله اترجع", color = C.Mut, fontSize = 13.sp, modifier = Modifier.padding(top = 10.dp))
+            }
+            lines.forEach { s ->
+                val on = picked.contains(s.id)
+                Row(
+                    Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(10.dp))
+                        .background(if (on) C.Ac2 else C.Card)
+                        .border(1.dp, if (on) C.Ac else C.Bd, RoundedCornerShape(10.dp))
+                        .clickable { picked = if (on) picked - s.id else picked + s.id }
+                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(s.name, color = C.Tx, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                        Text(listOfNotNull(s.size, s.color.takeIf { c -> c.isNotBlank() }).joinToString(" • "), color = C.Mut, fontSize = 12.sp)
+                    }
+                    Text("${N(s.price)} ج", color = C.Ac, fontSize = 13.5.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+            if (lines.isNotEmpty()) {
+                Field(
+                    "المبلغ اللي رجع للعميل", amount, { amount = it },
+                    Modifier.fillMaxWidth().padding(top = 12.dp),
+                    placeholder = "${N(suggested)}", keyboard = KeyboardType.Decimal,
+                )
+                Btn(
+                    "سجّل المرتجع • ${N(amount.trim().toDoubleOrNull() ?: suggested)} ج",
+                    { vm.saveReturn(chosen, amount) },
+                    Modifier.fillMaxWidth().padding(top = 12.dp),
+                    enabled = chosen.isNotEmpty(),
+                )
+            }
+            Btn("رجوع", { vm.retOpen = null }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = 1, fontSize = 14.sp)
+        }
+    }
+}
+
 /** One expense: what it cost, what it was, and which kind. */
 @Composable
 fun ExpenseHost(vm: StoreViewModel) {

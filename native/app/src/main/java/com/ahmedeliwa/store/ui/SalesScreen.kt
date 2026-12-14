@@ -2,6 +2,8 @@ package com.ahmedeliwa.store.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -66,7 +68,10 @@ fun SalesScreen(vm: StoreViewModel) {
                 kind = 1, fontSize = 13.sp,
             )
         }
-        Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
             listOf("today" to "النهارده", "week" to "الأسبوع ده", "month" to "الشهر ده", "year" to "السنة دي", "all" to "الكل")
                 .forEach { (k, label) -> Chip(label, range == k) { range = k } }
         }
@@ -118,7 +123,11 @@ fun SalesScreen(vm: StoreViewModel) {
         } else {
             orders.take(30).forEach { (_, rows) ->
                 val total = rows.sumOf { it.price }
-                Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    Modifier.fillMaxWidth().clickable { vm.retOpen = rows.first().oid }
+                        .padding(vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Column(Modifier.weight(1f)) {
                         Text(rows.first().name + if (rows.size > 1) " +${rows.size - 1}" else "", color = C.Tx, fontSize = 14.sp, maxLines = 1)
                         Text("${rows.size} قطعة • ${timeOf(rows.minOf { it.ts })}", color = C.Mut, fontSize = 12.sp)

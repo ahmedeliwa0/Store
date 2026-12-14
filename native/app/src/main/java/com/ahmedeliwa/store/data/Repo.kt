@@ -58,6 +58,13 @@ class StoreRepo(private val db: AppDatabase) {
         moves.forEach { m -> adjustStock(m.itemId, m.sizeIndex, m.color, -m.n) }
     }
 
+    /** Pieces that came back: their sale rows carry the return, and the pieces
+        go back into the stock they came from. */
+    suspend fun saveReturn(rows: List<SaleEntity>, moves: List<StockMove>) {
+        db.sales().update(rows)
+        moves.forEach { m -> adjustStock(m.itemId, m.sizeIndex, m.color, m.n) }
+    }
+
     /** One size (and colour) of one piece gains or loses a number of pieces. */
     suspend fun adjustStock(itemId: String, sizeIndex: Int, color: String, delta: Int) {
         val e = db.items().byId(itemId) ?: return

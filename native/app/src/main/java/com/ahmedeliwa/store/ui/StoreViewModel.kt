@@ -19,6 +19,7 @@ import com.ahmedeliwa.store.data.StockMove
 import com.ahmedeliwa.store.data.alloc
 import com.ahmedeliwa.store.data.lpOf
 import com.ahmedeliwa.store.data.sameLine
+import com.ahmedeliwa.store.data.splitC
 import com.ahmedeliwa.store.data.Grp
 import com.ahmedeliwa.store.data.Item
 import com.ahmedeliwa.store.data.Lists
@@ -338,6 +339,7 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
     var dayAsk by mutableStateOf(false)
     var expenseOpen by mutableStateOf(false)
     var dayEndOpen by mutableStateOf(false)
+    var retOpen by mutableStateOf<String?>(null)
 
     val openDay = repo.days.map { list -> list.firstOrNull { it.close == 0L } }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
@@ -479,6 +481,43 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
             clearOrder()
             toast("اتباع ${units.size} قطعة بإجمالي ${N(total)} ج")
             popToGallery()
+        }
+    }
+
+    fun orderLines(oid: String): List<SaleEntity> = sales.value.filter { it.oid == oid }
+
+    /** What came back: the picked units carry the return and go back into the
+        stock, and the refund is split across them in whole piastres. */
+    fun saveReturn(picked: List<SaleEntity>, refundTotal: String) {
+        if (picked.isEmpty()) {
+            toast("اختار حاجة ترجع")
+            return
+        }
+        val total = refundTotal.trim().toDoubleOrNull() ?: picked.sumOf { it.price }
+        if (total < 0) {
+            toast("المبلغ غلط")
+            return
+        }
+        val parts = splitC(total, picked.size)
+        val now = System.currentTimeMillis()
+        val rows = mutableListOf<SaleEntity>()
+        val moves = mutableListOf<StockMove>()
+        picked.forEachIndexed { i, s ->
+            rows.add(s.copy(ret = now, refund = parts[i]))
+            val it = item(s.itemId)
+            val idx = it?.sizes?.indexOfFirst { r -> r.s == s.size && (s.st == "both" || r.t == s.st) } ?: -1
+            if (it != null && idx >= 0) moves.add(StockMove(s.itemId, idx, s.color, 1))
+        }
+        viewModelScope.launch {
+            repo.saveReturn(rows, moves)
+            /* a piece back in the shop keeps its picture: the 90-day deadline goes */
+            rows.map { it.itemId }.distinct().forEach { id ->
+                item(id)?.photos?.forEach { ref ->
+                    if (PhotoStore.isCloud(ref)) PhotoCloud.expire(PhotoStore.cloudId(ref), 0)
+                }
+            }
+            retOpen = null
+            toast("اتسجل المرتجع وخُصم ${N(total)} ج")
         }
     }
 

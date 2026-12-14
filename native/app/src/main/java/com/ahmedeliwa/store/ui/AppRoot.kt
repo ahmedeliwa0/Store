@@ -44,6 +44,7 @@ fun AppRoot(vm: StoreViewModel) {
                     ChooserHost(vm)
                     DayHost(vm)
                     DayEndHost(vm)
+                    ReturnHost(vm)
                     ExpenseHost(vm)
                     ToolsHost(vm)
                     ToastHost(vm)
