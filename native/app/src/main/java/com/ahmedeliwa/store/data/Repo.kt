@@ -26,6 +26,52 @@ class StoreRepo(private val db: AppDatabase) {
 
     suspend fun saveLists(l: Lists) = db.cfg().put(CfgEntity(LISTS_KEY, listsToJson(l)))
 
+    /* ---------- the shop's day ---------- */
+
+    val sales: Flow<List<SaleEntity>> = db.sales().observe()
+    val expenses: Flow<List<ExpenseEntity>> = db.expenses().observe()
+    val days: Flow<List<DayEntity>> = db.days().observe()
+
+    suspend fun openDay(): DayEntity? = db.days().openDay()
+
+    suspend fun startDay(cash: Double): DayEntity {
+        val d = DayEntity(uid("d"), System.currentTimeMillis(), cash, 0L, null, 0, 0.0, 0.0, 0.0, 0, 0, 0.0, 0.0, 0.0)
+        db.days().upsert(d)
+        return d
+    }
+
+    suspend fun closeDay(d: DayEntity, closeCash: Double?, sum: Double, rtn: Double, net: Double,
+                         orders: Int, pieces: Int, disc: Double, cash: Double, wallet: Double) {
+        db.days().upsert(
+            d.copy(close = System.currentTimeMillis(), closeCash = closeCash, sum = sum, rtn = rtn,
+                net = net, orders = orders, pieces = pieces, disc = disc, cash = cash, wallet = wallet)
+        )
+    }
+
+    suspend fun addExpense(amount: Double, cat: String, title: String, note: String) {
+        db.expenses().insert(ExpenseEntity(uid("x"), amount, cat, title, note, System.currentTimeMillis()))
+    }
+
+    /** Writes the order's units as sale rows and takes them out of the pieces. */
+    suspend fun saveOrder(rows: List<SaleEntity>, moves: List<StockMove>) {
+        db.sales().insertAll(rows)
+        moves.forEach { m -> adjustStock(m.itemId, m.sizeIndex, m.color, -m.n) }
+    }
+
+    /** One size (and colour) of one piece gains or loses a number of pieces. */
+    suspend fun adjustStock(itemId: String, sizeIndex: Int, color: String, delta: Int) {
+        val e = db.items().byId(itemId) ?: return
+        val item = e.toItem()
+        val sizes = item.sizes.mapIndexed { i, r ->
+            if (i != sizeIndex) r else {
+                val cq = if (r.cq.isEmpty()) r.cq else r.cq.map { c -> if (c.c == color) c.copy(q = (c.q + delta).coerceAtLeast(0)) else c }
+                val q = if (cq.isEmpty()) (r.q + delta).coerceAtLeast(0) else cq.sumOf { it.q }
+                r.copy(q = q, cq = cq)
+            }
+        }
+        save(item.copy(sizes = sizes))
+    }
+
     companion object {
         const val LISTS_KEY = "lists"
     }
@@ -67,3 +113,6 @@ private fun ItemEntity.toItem() = Item(
     sizes = sizesFromJson(sizesJson),
     updatedAt = updatedAt,
 )
+
+
+data class StockMove(val itemId: String, val sizeIndex: Int, val color: String, val n: Int)

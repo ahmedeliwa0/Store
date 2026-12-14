@@ -11,12 +11,22 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.ahmedeliwa.store.StoreApp
 import com.ahmedeliwa.store.data.ColorQty
+import com.ahmedeliwa.store.data.DayEntity
+import com.ahmedeliwa.store.data.ExpenseEntity
+import com.ahmedeliwa.store.data.OrdLine
+import com.ahmedeliwa.store.data.SaleEntity
+import com.ahmedeliwa.store.data.StockMove
+import com.ahmedeliwa.store.data.alloc
+import com.ahmedeliwa.store.data.lpOf
+import com.ahmedeliwa.store.data.sameLine
 import com.ahmedeliwa.store.data.Grp
 import com.ahmedeliwa.store.data.Item
 import com.ahmedeliwa.store.data.Lists
 import com.ahmedeliwa.store.data.SizeRow
+import com.ahmedeliwa.store.data.N
 import com.ahmedeliwa.store.data.photosToJson
 import com.ahmedeliwa.store.data.uid
+import com.ahmedeliwa.store.photo.PhotoCloud
 import com.ahmedeliwa.store.photo.PhotoCodec
 import com.ahmedeliwa.store.photo.PhotoStore
 import com.ahmedeliwa.store.photo.Photos
@@ -29,6 +39,7 @@ sealed interface Route {
     data object Gallery : Route
     data class Detail(val id: String) : Route
     data class Editor(val id: String?) : Route
+    data object Order : Route
 }
 
 data class ItemsState(val list: List<Item> = emptyList(), val ready: Boolean = false)
@@ -314,6 +325,175 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /* ---------- the order the shop is ringing up ---------- */
+
+    val ord = mutableStateListOf<OrdLine>()
+    var ordAuto by mutableStateOf(true)
+    var ordTotalText by mutableStateOf("")
+    var ordPay by mutableStateOf("cash")
+    var ordWalletText by mutableStateOf("")
+    var custName by mutableStateOf("")
+    var custPhone by mutableStateOf("")
+    var chooser by mutableStateOf<String?>(null)
+    var dayAsk by mutableStateOf(false)
+    var expenseOpen by mutableStateOf(false)
+
+    val openDay = repo.days.map { list -> list.firstOrNull { it.close == 0L } }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    val sales = repo.sales.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList<SaleEntity>())
+    val expenses = repo.expenses.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList<ExpenseEntity>())
+    val days = repo.days.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList<DayEntity>())
+
+    fun startDay(cash: String) {
+        viewModelScope.launch {
+            repo.startDay(cash.trim().toDoubleOrNull() ?: 0.0)
+            dayAsk = false
+            toast("اتفتح اليوم")
+        }
+    }
+
+    /** The shop asked to sell a piece: an open day first, then which size and colour. */
+    fun sell(itemId: String) {
+        if (openDay.value == null) {
+            dayAsk = true
+            return
+        }
+        chooser = itemId
+    }
+
+    fun addLine(itemId: String, i: Int, c: String) {
+        val it = item(itemId) ?: return
+        val row = it.sizes.getOrNull(i) ?: return
+        val avail = if (row.cq.isEmpty()) row.q else row.cq.firstOrNull { e -> e.c == c }?.q ?: 0
+        val ex = ord.firstOrNull { sameLine(it, itemId, i, c) }
+        if (ex == null) {
+            if (avail < 1) {
+                toast("المقاس ده خلص")
+                return
+            }
+            ord.add(OrdLine(itemId, i, c, 1, ""))
+        } else if (ex.n < avail) {
+            ord[ord.indexOf(ex)] = ex.copy(n = ex.n + 1)
+        } else {
+            toast("ده كل المتاح")
+            return
+        }
+        chooser = null
+    }
+
+    fun bumpLine(index: Int, delta: Int) {
+        val l = ord.getOrNull(index) ?: return
+        val it = item(l.id) ?: return
+        val row = it.sizes.getOrNull(l.i) ?: return
+        val avail = if (row.cq.isEmpty()) row.q else row.cq.firstOrNull { e -> e.c == l.c }?.q ?: 0
+        val n = (l.n + delta).coerceAtLeast(1).coerceAtMost(maxOf(1, avail))
+        ord[index] = l.copy(n = n)
+    }
+
+    fun removeLine(index: Int) {
+        if (index in ord.indices) ord.removeAt(index)
+    }
+
+    fun setLinePrice(index: Int, p: String) {
+        val l = ord.getOrNull(index) ?: return
+        ord[index] = l.copy(p = p)
+    }
+
+    fun orderCalc(): OrderCalc {
+        val lines = ord.mapNotNull { l -> item(l.id)?.let { l to it } }
+        val typed = lines.filter { (l, _) -> (l.p.trim().toDoubleOrNull() ?: -1.0) >= 0 }
+        val free = lines.filter { (l, _) -> (l.p.trim().toDoubleOrNull() ?: -1.0) < 0 }
+        val fixedSum = typed.sumOf { (l, _) -> (l.p.trim().toDoubleOrNull() ?: 0.0) * l.n }
+        val freeOrig = free.sumOf { (l, it) -> lpOf(it, l) * l.n }
+        val orig = lines.sumOf { (l, it) -> lpOf(it, l) * l.n }
+        val total = when {
+            lines.isEmpty() -> 0.0
+            free.isEmpty() -> fixedSum
+            ordAuto -> fixedSum + freeOrig
+            else -> ordTotalText.trim().toDoubleOrNull() ?: 0.0
+        }
+        return OrderCalc(lines, total, orig, fixedSum, lines.sumOf { it.first.n })
+    }
+
+    fun clearOrder() {
+        ord.clear()
+        ordTotalText = ""
+        ordWalletText = ""
+        custName = ""
+        custPhone = ""
+        ordAuto = true
+        ordPay = "cash"
+    }
+
+    fun saveOrder() {
+        val c = orderCalc()
+        if (c.lines.isEmpty()) {
+            toast("الأوردر فاضي")
+            return
+        }
+        if (ordPay == "split") {
+            val w = ordWalletText.trim().toDoubleOrNull() ?: 0.0
+            if (w > c.total + 0.004) {
+                toast("مبلغ المحفظة أكبر من الإجمالي")
+                return
+            }
+        }
+        val units = alloc(c.lines, c.total)
+        val oid = uid("o")
+        val ts = System.currentTimeMillis()
+        var walletLeft = Math.round((ordWalletText.trim().toDoubleOrNull() ?: 0.0) * 100)
+        val rows = mutableListOf<SaleEntity>()
+        val moves = mutableListOf<StockMove>()
+        units.forEachIndexed { n, u ->
+            val l = u.first
+            val it = u.second
+            val cents = u.third
+            val row = it.sizes.getOrNull(l.i)
+            val wal = if (ordPay != "split") null else {
+                val take = minOf(walletLeft, Math.round(cents).toInt())
+                walletLeft -= take
+                take / 100.0
+            }
+            rows.add(
+                SaleEntity(
+                    id = uid("s"), oid = oid, itemId = it.id, name = it.name,
+                    color = l.c.ifBlank { it.color }, code = it.code,
+                    size = row?.s ?: "", st = row?.t ?: "size",
+                    list = lpOf(it, l), price = cents / 100.0, cost = it.cost,
+                    ts = ts + n, pay = ordPay, wal = wal, ret = 0L, refund = 0.0, exch = 0,
+                    cname = custName.trim(), cphone = custPhone.trim(),
+                )
+            )
+            moves.add(StockMove(it.id, l.i, l.c, 1))
+        }
+        val total = c.total
+        viewModelScope.launch {
+            repo.saveOrder(rows, moves)
+            /* a sold piece's picture lives 90 days on the cloud, then goes */
+            rows.map { it.itemId }.distinct().forEach { id ->
+                item(id)?.photos?.forEach { ref ->
+                    if (PhotoStore.isCloud(ref)) PhotoCloud.expire(PhotoStore.cloudId(ref), 90)
+                }
+            }
+            clearOrder()
+            toast("اتباع ${units.size} قطعة بإجمالي ${N(total)} ج")
+            popToGallery()
+        }
+    }
+
+    fun addExpense(amount: String, title: String, cat: String) {
+        val a = amount.trim().toDoubleOrNull()
+        if (a == null || a <= 0) {
+            toast("اكتب المبلغ")
+            return
+        }
+        viewModelScope.launch {
+            repo.addExpense(a, cat, title.trim(), "")
+            expenseOpen = false
+            toast("اتسجل المصروف")
+        }
+    }
+
     fun openPending(list: List<Item>) {
         val p = pendingScreen ?: return
         pendingScreen = null
@@ -328,3 +508,12 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
 /** 120.0 reads as "120", 12.5 stays "12.5". */
 fun trimNumber(v: Double): String =
     if (v == Math.floor(v) && !v.isInfinite()) v.toLong().toString() else v.toString()
+
+
+data class OrderCalc(
+    val lines: List<Pair<OrdLine, Item>>,
+    val total: Double,
+    val orig: Double,
+    val fixedSum: Double,
+    val pieces: Int,
+)

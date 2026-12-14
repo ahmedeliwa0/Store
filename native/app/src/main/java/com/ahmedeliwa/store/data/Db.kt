@@ -63,13 +63,103 @@ interface CfgDao {
     suspend fun put(e: CfgEntity)
 }
 
-@Database(entities = [ItemEntity::class, CfgEntity::class], version = 1, exportSchema = false)
+@Entity(tableName = "sales")
+data class SaleEntity(
+    @PrimaryKey val id: String,
+    val oid: String,
+    val itemId: String,
+    val name: String,
+    val color: String,
+    val code: String,
+    val size: String,
+    val st: String,
+    val list: Double,
+    val price: Double,
+    val cost: Double?,
+    val ts: Long,
+    val pay: String,
+    val wal: Double?,
+    val ret: Long,
+    val refund: Double,
+    val exch: Int,
+    val cname: String,
+    val cphone: String,
+)
+
+@Entity(tableName = "expenses")
+data class ExpenseEntity(
+    @PrimaryKey val id: String,
+    val amount: Double,
+    val cat: String,
+    val title: String,
+    val note: String,
+    val ts: Long,
+)
+
+@Entity(tableName = "days")
+data class DayEntity(
+    @PrimaryKey val id: String,
+    val open: Long,
+    val openCash: Double,
+    val close: Long,
+    val closeCash: Double?,
+    val auto: Int,
+    val sum: Double,
+    val rtn: Double,
+    val net: Double,
+    val orders: Int,
+    val pieces: Int,
+    val disc: Double,
+    val cash: Double,
+    val wallet: Double,
+)
+
+@Dao
+interface SaleDao {
+    @Query("SELECT * FROM sales ORDER BY ts DESC")
+    fun observe(): Flow<List<SaleEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(rows: List<SaleEntity>)
+}
+
+@Dao
+interface ExpenseDao {
+    @Query("SELECT * FROM expenses ORDER BY ts DESC")
+    fun observe(): Flow<List<ExpenseEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insert(e: ExpenseEntity)
+}
+
+@Dao
+interface DayDao {
+    @Query("SELECT * FROM days ORDER BY open DESC")
+    fun observe(): Flow<List<DayEntity>>
+
+    @Query("SELECT * FROM days WHERE close = 0 ORDER BY open DESC LIMIT 1")
+    suspend fun openDay(): DayEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(e: DayEntity)
+}
+
+@Database(
+    entities = [ItemEntity::class, CfgEntity::class, SaleEntity::class, ExpenseEntity::class, DayEntity::class],
+    version = 2,
+    exportSchema = false,
+)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun items(): ItemDao
     abstract fun cfg(): CfgDao
+    abstract fun sales(): SaleDao
+    abstract fun expenses(): ExpenseDao
+    abstract fun days(): DayDao
 
     companion object {
         fun build(ctx: Context): AppDatabase =
-            Room.databaseBuilder(ctx, AppDatabase::class.java, "store.db").build()
+            Room.databaseBuilder(ctx, AppDatabase::class.java, "store.db")
+                .fallbackToDestructiveMigration()
+                .build()
     }
 }

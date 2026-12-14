@@ -89,6 +89,9 @@ fun DetailScreen(vm: StoreViewModel, id: String) {
                     }
                 }
 
+                if (item.total > 0) {
+                    Btn("بيع", { vm.sell(item.id) }, Modifier.fillMaxWidth().padding(top = 16.dp), fontSize = 16.sp)
+                }
                 Row(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Btn("تعديل", { vm.openEditor(item.id) }, Modifier.weight(1f), kind = 1, fontSize = 14.sp)
                     Btn("إغلاق", { vm.pop() }, Modifier.weight(1f), kind = 1, fontSize = 14.sp)

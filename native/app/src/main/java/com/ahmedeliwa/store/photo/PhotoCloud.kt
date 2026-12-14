@@ -46,6 +46,31 @@ object PhotoCloud {
         }.getOrNull()
     }
 
+    /** A sold piece's picture is kept `days` days and then goes; days = 0 takes
+        the deadline off again for a piece that comes back. */
+    suspend fun expire(id: String, days: Int): Boolean = withContext(Dispatchers.IO) {
+        val key = BuildConfig.PHOTO_KEY
+        if (key.isBlank()) return@withContext false
+        runCatching {
+            val body = JSONObject().put("id", id).put("days", days).toString().toByteArray()
+            val conn = (URL("$BASE/expire").openConnection() as HttpURLConnection).apply {
+                requestMethod = "POST"
+                doOutput = true
+                connectTimeout = 20000
+                readTimeout = 40000
+                setRequestProperty("Content-Type", "application/json")
+                setRequestProperty("x-store-key", key)
+                setFixedLengthStreamingMode(body.size)
+            }
+            try {
+                conn.outputStream.use { it.write(body) }
+                conn.responseCode in 200..299
+            } finally {
+                conn.disconnect()
+            }
+        }.getOrDefault(false)
+    }
+
     suspend fun download(id: String): ByteArray? = withContext(Dispatchers.IO) {
         runCatching {
             val conn = (URL(url(id)).openConnection() as HttpURLConnection).apply {

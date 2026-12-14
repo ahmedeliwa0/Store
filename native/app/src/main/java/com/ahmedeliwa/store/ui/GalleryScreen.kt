@@ -53,6 +53,7 @@ fun GalleryScreen(vm: StoreViewModel) {
         Header(vm)
         when (vm.tab) {
             0 -> GalleryBody(vm, state, lists)
+            1 -> SalesScreen(vm)
             else -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text("جاري التجهيز…", color = C.Mut, fontSize = 15.sp)
             }
@@ -132,6 +133,18 @@ private fun GalleryBody(vm: StoreViewModel, state: ItemsState, lists: Lists) {
         item(span = { GridItemSpan(maxLineSpan) }) {
             Row(Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
                 Btn("+ قطعة جديدة", { vm.openEditor(null) }, fontSize = 14.sp, modifier = Modifier.height(40.dp))
+            }
+        }
+        if (vm.ord.isNotEmpty()) {
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Box(Modifier.fillMaxWidth().padding(bottom = 4.dp), contentAlignment = Alignment.CenterEnd) {
+                    Btn(
+                        "أوردر (${vm.ord.sumOf { it.n }})",
+                        { vm.push(Route.Order) },
+                        fontSize = 14.sp,
+                        modifier = Modifier.height(40.dp),
+                    )
+                }
             }
         }
         if (visible.isEmpty()) {
