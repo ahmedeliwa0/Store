@@ -23,10 +23,11 @@ object Fs {
     private const val DOCS = "https://firestore.googleapis.com/v1/projects/store-8d97b/databases/(default)/documents"
     private const val IDENT = "https://identitytoolkit.googleapis.com/v1/accounts"
     private const val TOKENS = "https://securetoken.googleapis.com/v1/token"
-    /* The shop's Firebase key is limited to the web app's own address, so the
-       phone says who it is the same way the page does. Nothing is hidden by
-       this: the key is already in the page's own source. The proper fix, when
-       the shop wants it, is an Android key in the Firebase console. */
+    /* TEMPORARY. The shop's Firebase key is limited to the web app's own
+       address, so until the Android app's own key exists in the Firebase
+       console the phone says who it is the same way the page does. Remove this
+       the moment the Android key is added: an Android app gets its own key,
+       with its own package and signing fingerprint, and needs none of this. */
     private const val ORIGIN = "https://ahmedeliwa0.github.io/"
 
     /** what Firebase itself said went wrong, kept as its own code so the screen

@@ -38,6 +38,26 @@ jobs:
           yes | "$SDKM" --licenses > /dev/null || true
           "$SDKM" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
+      # The signing fingerprint, printed where the key actually lives. This is
+      # public information (it goes in the Firebase console so the app can sign
+      # in), so only the fingerprints are printed — never the password.
+      - name: Signing fingerprint
+        env:
+          STORE_KEYSTORE_B64: ${{ secrets.STORE_KEYSTORE_B64 }}
+          STORE_KEYSTORE_PASS: ${{ secrets.STORE_KEYSTORE_PASS }}
+          STORE_KEY_ALIAS: ${{ secrets.STORE_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          if [ -z "${STORE_KEYSTORE_B64:-}" ]; then
+            echo "no release keystore on this repo"; exit 0
+          fi
+          umask 077
+          printf '%s' "$STORE_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/fp.jks"
+          keytool -list -v -keystore "$RUNNER_TEMP/fp.jks" -storepass "$STORE_KEYSTORE_PASS" \
+            | grep -E "Alias name|SHA1:|SHA256:" || true
+          rm -f "$RUNNER_TEMP/fp.jks"
+          echo "package: com.ahmedeliwa.store.native"
+
       - name: Unit tests
         working-directory: native
         run: gradle --no-daemon --stacktrace :app:testDebugUnitTest
