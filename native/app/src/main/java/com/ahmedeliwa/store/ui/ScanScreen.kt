@@ -85,7 +85,7 @@ fun ScanScreen(vm: StoreViewModel) {
 @Composable
 private fun CameraPreview(modifier: Modifier, onCode: (String) -> Unit) {
     val ctx = LocalContext.current
-    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val owner = LocalLifecycleOwner.current
     val previewView = remember {
         PreviewView(ctx).apply { scaleType = PreviewView.ScaleType.FILL_CENTER }
     }
@@ -130,7 +130,7 @@ private fun CameraPreview(modifier: Modifier, onCode: (String) -> Unit) {
                     }
                 }
                 provider.unbindAll()
-                provider.bindToLifecycle(lifecycle, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis)
+                provider.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis)
             }
         }, main)
         onDispose {
