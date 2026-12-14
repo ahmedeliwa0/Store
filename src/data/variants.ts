@@ -31,6 +31,9 @@ function saveSz(x,SC){const o={s:x.s.trim(),t:x.t||'size'};if(x.t==='both'){o.a=
 function coverH(l){if(!l.length)return '<div class="ph">بدون صورة</div>';if(l.length===1)return `<img class="ph" src="${esc(l[0])}" alt="">`;
   const sh=l.slice(0,4),c=sh.length===2?2:2,more=l.length-4;
   return `<div class="ph" style="position:relative;display:grid;grid-template-columns:repeat(${c},minmax(0,1fr));grid-auto-rows:1fr;gap:2px;overflow:hidden;background:var(--bd)">${sh.map((u,i)=>`<img src="${esc(u)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;min-height:0;${sh.length===3&&i===0?'grid-row:span 2;':''}">`).join('')}${more>0?`<span style="position:absolute;bottom:4px;inset-inline-start:4px;background:rgba(0,0,0,.65);color:#fff;border-radius:9px;padding:1px 7px;font-size:12px;font-weight:700">+${more}</span>`:''}</div>`}
+/* the piece's photos: the array is the one place they live now, and `photo`
+   is the single field a document saved before the change still carries, so
+   an old piece keeps its picture until its next save moves it into the array */
 function photosOf(it){return it.photos&&it.photos.length?it.photos:(it.photo?[it.photo]:[])}
 function gal(it){const p=photosOf(it);if(!p.length)return '';
   if(p.length===1)return `<img class="ph" style="border-radius:12px;max-height:300px" src="${esc(p[0])}" alt="">`;

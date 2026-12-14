@@ -511,6 +511,135 @@ function createTools(pg) {
   return { toolsSheet: toolsSheet3 };
 }
 
+// src/data/variants.ts
+var payLbl = (a) => {
+  const p = a[0].pay;
+  if (p === "wallet") return "محفظة إلكترونية";
+  if (p === "split") {
+    const w = a.reduce((t2, x) => t2 + (+x.wal || 0), 0), t = a.reduce((t2, x) => t2 + (+x.price || 0), 0);
+    return "مقسّم: كاش " + N(t - w) + " + محفظة " + N(w);
+  }
+  return "كاش";
+};
+var tlab = (t) => t === "age" ? "عمر" : t === "both" ? "مقاس وعمر" : "مقاس";
+var bothP = (a, b) => [a && "مقاس " + a, b && "عمر " + b].filter(Boolean).join(" • ");
+var szS = (t, s) => {
+  if (t !== "both") return tlab(t) + " " + s;
+  s = String(s);
+  const k = s.lastIndexOf(" / ");
+  return k < 0 ? "مقاس وعمر " + s : bothP(s.slice(0, k), s.slice(k + 3));
+};
+var hasAB = (x) => x.t === "both" && (x.a != null || x.b != null);
+var szT = (x) => hasAB(x) ? bothP(x.a, x.b) : szS(x.t, x.s);
+var szH2 = (x) => hasAB(x) ? [x.a && `<span class="mut">مقاس</span> <b>${esc2(x.a)}</b>`, x.b && `<span class="mut">عمر</span> <b>${esc2(x.b)}</b>`].filter(Boolean).join(' <span class="mut">•</span> ') : x.t === "both" ? `<span class="mut">${esc2(szS(x.t, x.s))}</span>` : `<span class="mut">${tlab(x.t)}</span> <b>${esc2(x.s)}</b>`;
+var cpS2 = (x) => {
+  const o = { ...x };
+  if (x.cq) o.cq = x.cq.map((e) => ({ ...e }));
+  return o;
+};
+var cqGet = (x, c) => {
+  const e = (x.cq || []).find((e2) => e2.c === c);
+  return e ? e.q : 0;
+};
+var cqAdd = (x, c, d) => {
+  x.cq = x.cq || [];
+  const e = x.cq.find((e2) => e2.c === c);
+  if (e) e.q = Math.max(0, e.q + d);
+  else x.cq.push({ c, q: Math.max(0, d) });
+};
+function avail(it, i, c) {
+  const x = it.sizes[i];
+  if (!x) return 0;
+  return x.cq && x.cq.some((e) => e.c === c) ? cqGet(x, c) : x.q;
+}
+function rowData(r) {
+  const cq = [...r.querySelectorAll(".cqi")].map((i) => {
+    const pv = r.querySelector('.cqp[data-c="' + i.dataset.c + '"]'), o2 = { c: i.dataset.c, q: Math.max(0, +i.value || 0) };
+    if (pv && pv.value !== "" && +pv.value >= 0) o2.pr = +pv.value;
+    return o2;
+  }), sq = r.querySelector(".sq");
+  const t = r.querySelector(".st").value, ss = r.querySelector(".ss"), sa = r.querySelector(".sa"), sb = r.querySelector(".sb");
+  const a = sa ? sa.value : ss ? ss.value : "", b = sb ? sb.value : "";
+  const o = { s: t === "both" ? [a.trim(), b.trim()].filter(Boolean).join(" / ") : sa ? a || b : a, t, q: cq.length ? cq.reduce((x, e) => x + e.q, 0) : +(sq && sq.value) || 0 };
+  if (t === "both") {
+    o.a = a;
+    o.b = b;
+  }
+  if (cq.length) o.cq = cq;
+  const sp = r.querySelector(".spr");
+  if (sp && sp.value !== "" && +sp.value >= 0) o.pr = +sp.value;
+  return o;
+}
+function saveSz(x, SC) {
+  const o = { s: x.s.trim(), t: x.t || "size" };
+  if (x.t === "both") {
+    o.a = (x.a || "").trim();
+    o.b = (x.b || "").trim();
+  }
+  if (SC.length) {
+    o.cq = SC.map((c, i) => {
+      const cur = x.cq ? x.cq.find((e) => e.c === c) : null, e2 = { c, q: Math.max(0, cur ? cur.q : i ? 0 : +x.q || 0) };
+      if (cur && cur.pr != null && cur.pr !== "") e2.pr = +cur.pr;
+      return e2;
+    });
+    o.q = o.cq.reduce((a, e) => a + e.q, 0);
+  } else o.q = Math.max(0, +x.q || 0);
+  if (x.pr != null && x.pr !== "" && !isNaN(+x.pr) && +x.pr >= 0) o.pr = +x.pr;
+  return o;
+}
+function coverH(l) {
+  if (!l.length) return '<div class="ph">بدون صورة</div>';
+  if (l.length === 1) return `<img class="ph" src="${esc2(l[0])}" alt="">`;
+  const sh = l.slice(0, 4), c = sh.length === 2 ? 2 : 2, more = l.length - 4;
+  return `<div class="ph" style="position:relative;display:grid;grid-template-columns:repeat(${c},minmax(0,1fr));grid-auto-rows:1fr;gap:2px;overflow:hidden;background:var(--bd)">${sh.map((u, i) => `<img src="${esc2(u)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;min-height:0;${sh.length === 3 && i === 0 ? "grid-row:span 2;" : ""}">`).join("")}${more > 0 ? `<span style="position:absolute;bottom:4px;inset-inline-start:4px;background:rgba(0,0,0,.65);color:#fff;border-radius:9px;padding:1px 7px;font-size:12px;font-weight:700">+${more}</span>` : ""}</div>`;
+}
+function photosOf(it) {
+  return it.photos && it.photos.length ? it.photos : it.photo ? [it.photo] : [];
+}
+function gal2(it) {
+  const p = photosOf(it);
+  if (!p.length) return "";
+  if (p.length === 1) return `<img class="ph" style="border-radius:12px;max-height:300px" src="${esc2(p[0])}" alt="">`;
+  return `<div style="position:relative"><div class="gal" id="gal">${p.map((u) => `<img src="${esc2(u)}" alt="">`).join("")}</div><div id="gcn" style="direction:ltr;unicode-bidi:isolate;position:absolute;bottom:8px;left:8px;background:#000a;color:#fff;border-radius:10px;padding:2px 10px;font-size:13px">1 / ${p.length}</div><button class="btn g" id="gnx" style="position:absolute;top:45%;left:6px;padding:6px 14px;opacity:.85">‹</button><button class="btn g" id="gpv" style="position:absolute;top:45%;right:6px;padding:6px 14px;opacity:.85">›</button></div>`;
+}
+function colorsOf(it) {
+  return (it && it.color || "").split(/[,،\/]|\sو\s/).map((x) => x.trim()).filter(Boolean);
+}
+function lineGroups(units) {
+  const L = /* @__PURE__ */ new Map();
+  units.forEach((x) => {
+    const k = [x.itemId, x.color, x.size].join("|");
+    if (!L.has(k)) L.set(k, { units: [] });
+    L.get(k).units.push(x);
+  });
+  return [...L.values()];
+}
+function lineLabel(x) {
+  return esc2(szS(x.st, x.size) + (x.color ? " • " + x.color : ""));
+}
+
+// src/data/photo.ts
+var PHOTO_MAX_CHARS = 12e3;
+var ITEM_PHOTOS_MAX_CHARS = 4e5;
+var LADDER = [[360, 0.7], [360, 0.58], [360, 0.48], [320, 0.44], [288, 0.4], [256, 0.38], [224, 0.36]];
+function encodePhoto(src, budget = PHOTO_MAX_CHARS) {
+  const w = src.width || 0;
+  const h = src.height || 0;
+  const max = Math.max(w, h) || 1;
+  const c = document.createElement("canvas");
+  const g = c.getContext("2d");
+  let last = "";
+  for (const [dim, q2] of LADDER) {
+    const k = Math.min(1, dim / max);
+    c.width = Math.max(1, Math.round((w || max) * k));
+    c.height = Math.max(1, Math.round((h || max) * k));
+    if (g) g.drawImage(src, 0, 0, c.width, c.height);
+    last = c.toDataURL("image/jpeg", q2);
+    if (last.length <= budget) return last;
+  }
+  return last;
+}
+
 // src/screens/backup.ts
 function createBackup(pg) {
   const $3 = pg.$;
@@ -533,7 +662,7 @@ function createBackup(pg) {
     const d = /* @__PURE__ */ new Date(), nm = "jard-almahal-backup-" + d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") + ".json";
     pg.toast("جاري تجهيز النسخة مع الصور…");
     const urls = /* @__PURE__ */ new Set();
-    [...pg.items(), ...pg.stk()].forEach((o) => [o.photo, ...o.photos || []].forEach((u) => {
+    [...pg.items(), ...pg.stk()].forEach((o) => photosOf(o).forEach((u) => {
       if (u && !/^data:/.test(u)) urls.add(u);
     }));
     const photos = {};
@@ -580,13 +709,7 @@ function createBackup(pg) {
     const small = (du) => new Promise((r) => {
       const im = new Image();
       im.onerror = () => r(du);
-      im.onload = () => {
-        const k = Math.min(1, 360 / Math.max(im.width, im.height)), c = document.createElement("canvas");
-        c.width = Math.round(im.width * k);
-        c.height = Math.round(im.height * k);
-        c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
-        r(c.toDataURL("image/jpeg", 0.7));
-      };
+      im.onload = () => r(encodePhoto(im));
       im.src = du;
     });
     let as = null;
@@ -1508,7 +1631,7 @@ function createShape(pg) {
     document.querySelectorAll("[data-svi]").forEach((r) => r.onclick = () => addVariant(vs[+r.dataset.svi]));
   }
   function newItemWithCode2(code) {
-    pg.setEd({ id: null, name: "", code, cat: "", color: "", price: "", photo: "", sizes: [{ s: "", q: 1 }] });
+    pg.setEd({ id: null, name: "", code, cat: "", color: "", price: "", photos: [], sizes: [{ s: "", q: 1 }] });
     pg.drawEd();
   }
   function printLabelItem2(it) {
@@ -1551,113 +1674,6 @@ function createShape(pg) {
     }, 200);
   }
   return { scanForOrder: scanForOrder2, openScanResult: openScanResult2, newItemWithCode: newItemWithCode2, printLabelItem: printLabelItem2 };
-}
-
-// src/data/variants.ts
-var payLbl = (a) => {
-  const p = a[0].pay;
-  if (p === "wallet") return "محفظة إلكترونية";
-  if (p === "split") {
-    const w = a.reduce((t2, x) => t2 + (+x.wal || 0), 0), t = a.reduce((t2, x) => t2 + (+x.price || 0), 0);
-    return "مقسّم: كاش " + N(t - w) + " + محفظة " + N(w);
-  }
-  return "كاش";
-};
-var tlab = (t) => t === "age" ? "عمر" : t === "both" ? "مقاس وعمر" : "مقاس";
-var bothP = (a, b) => [a && "مقاس " + a, b && "عمر " + b].filter(Boolean).join(" • ");
-var szS = (t, s) => {
-  if (t !== "both") return tlab(t) + " " + s;
-  s = String(s);
-  const k = s.lastIndexOf(" / ");
-  return k < 0 ? "مقاس وعمر " + s : bothP(s.slice(0, k), s.slice(k + 3));
-};
-var hasAB = (x) => x.t === "both" && (x.a != null || x.b != null);
-var szT = (x) => hasAB(x) ? bothP(x.a, x.b) : szS(x.t, x.s);
-var szH2 = (x) => hasAB(x) ? [x.a && `<span class="mut">مقاس</span> <b>${esc2(x.a)}</b>`, x.b && `<span class="mut">عمر</span> <b>${esc2(x.b)}</b>`].filter(Boolean).join(' <span class="mut">•</span> ') : x.t === "both" ? `<span class="mut">${esc2(szS(x.t, x.s))}</span>` : `<span class="mut">${tlab(x.t)}</span> <b>${esc2(x.s)}</b>`;
-var cpS2 = (x) => {
-  const o = { ...x };
-  if (x.cq) o.cq = x.cq.map((e) => ({ ...e }));
-  return o;
-};
-var cqGet = (x, c) => {
-  const e = (x.cq || []).find((e2) => e2.c === c);
-  return e ? e.q : 0;
-};
-var cqAdd = (x, c, d) => {
-  x.cq = x.cq || [];
-  const e = x.cq.find((e2) => e2.c === c);
-  if (e) e.q = Math.max(0, e.q + d);
-  else x.cq.push({ c, q: Math.max(0, d) });
-};
-function avail(it, i, c) {
-  const x = it.sizes[i];
-  if (!x) return 0;
-  return x.cq && x.cq.some((e) => e.c === c) ? cqGet(x, c) : x.q;
-}
-function rowData(r) {
-  const cq = [...r.querySelectorAll(".cqi")].map((i) => {
-    const pv = r.querySelector('.cqp[data-c="' + i.dataset.c + '"]'), o2 = { c: i.dataset.c, q: Math.max(0, +i.value || 0) };
-    if (pv && pv.value !== "" && +pv.value >= 0) o2.pr = +pv.value;
-    return o2;
-  }), sq = r.querySelector(".sq");
-  const t = r.querySelector(".st").value, ss = r.querySelector(".ss"), sa = r.querySelector(".sa"), sb = r.querySelector(".sb");
-  const a = sa ? sa.value : ss ? ss.value : "", b = sb ? sb.value : "";
-  const o = { s: t === "both" ? [a.trim(), b.trim()].filter(Boolean).join(" / ") : sa ? a || b : a, t, q: cq.length ? cq.reduce((x, e) => x + e.q, 0) : +(sq && sq.value) || 0 };
-  if (t === "both") {
-    o.a = a;
-    o.b = b;
-  }
-  if (cq.length) o.cq = cq;
-  const sp = r.querySelector(".spr");
-  if (sp && sp.value !== "" && +sp.value >= 0) o.pr = +sp.value;
-  return o;
-}
-function saveSz(x, SC) {
-  const o = { s: x.s.trim(), t: x.t || "size" };
-  if (x.t === "both") {
-    o.a = (x.a || "").trim();
-    o.b = (x.b || "").trim();
-  }
-  if (SC.length) {
-    o.cq = SC.map((c, i) => {
-      const cur = x.cq ? x.cq.find((e) => e.c === c) : null, e2 = { c, q: Math.max(0, cur ? cur.q : i ? 0 : +x.q || 0) };
-      if (cur && cur.pr != null && cur.pr !== "") e2.pr = +cur.pr;
-      return e2;
-    });
-    o.q = o.cq.reduce((a, e) => a + e.q, 0);
-  } else o.q = Math.max(0, +x.q || 0);
-  if (x.pr != null && x.pr !== "" && !isNaN(+x.pr) && +x.pr >= 0) o.pr = +x.pr;
-  return o;
-}
-function coverH(l) {
-  if (!l.length) return '<div class="ph">بدون صورة</div>';
-  if (l.length === 1) return `<img class="ph" src="${esc2(l[0])}" alt="">`;
-  const sh = l.slice(0, 4), c = sh.length === 2 ? 2 : 2, more = l.length - 4;
-  return `<div class="ph" style="position:relative;display:grid;grid-template-columns:repeat(${c},minmax(0,1fr));grid-auto-rows:1fr;gap:2px;overflow:hidden;background:var(--bd)">${sh.map((u, i) => `<img src="${esc2(u)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;min-height:0;${sh.length === 3 && i === 0 ? "grid-row:span 2;" : ""}">`).join("")}${more > 0 ? `<span style="position:absolute;bottom:4px;inset-inline-start:4px;background:rgba(0,0,0,.65);color:#fff;border-radius:9px;padding:1px 7px;font-size:12px;font-weight:700">+${more}</span>` : ""}</div>`;
-}
-function photosOf(it) {
-  return it.photos && it.photos.length ? it.photos : it.photo ? [it.photo] : [];
-}
-function gal2(it) {
-  const p = photosOf(it);
-  if (!p.length) return "";
-  if (p.length === 1) return `<img class="ph" style="border-radius:12px;max-height:300px" src="${esc2(p[0])}" alt="">`;
-  return `<div style="position:relative"><div class="gal" id="gal">${p.map((u) => `<img src="${esc2(u)}" alt="">`).join("")}</div><div id="gcn" style="direction:ltr;unicode-bidi:isolate;position:absolute;bottom:8px;left:8px;background:#000a;color:#fff;border-radius:10px;padding:2px 10px;font-size:13px">1 / ${p.length}</div><button class="btn g" id="gnx" style="position:absolute;top:45%;left:6px;padding:6px 14px;opacity:.85">‹</button><button class="btn g" id="gpv" style="position:absolute;top:45%;right:6px;padding:6px 14px;opacity:.85">›</button></div>`;
-}
-function colorsOf(it) {
-  return (it && it.color || "").split(/[,،\/]|\sو\s/).map((x) => x.trim()).filter(Boolean);
-}
-function lineGroups(units) {
-  const L = /* @__PURE__ */ new Map();
-  units.forEach((x) => {
-    const k = [x.itemId, x.color, x.size].join("|");
-    if (!L.has(k)) L.set(k, { units: [] });
-    L.get(k).units.push(x);
-  });
-  return [...L.values()];
-}
-function lineLabel(x) {
-  return esc2(szS(x.st, x.size) + (x.color ? " • " + x.color : ""));
 }
 
 // src/data/sales-math.ts
@@ -3163,7 +3179,7 @@ var normCode = (s) => String(s || "").replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦
 function createToStock(pg) {
   async function toStock2(it) {
     const { id, photo, photos, ...rest } = it;
-    await pg.db().collection("stock").doc(pg.uid("k")).set({ photo: pg.photosOf(it)[0] || "", photos: pg.photosOf(it), note: it.name, ts: Date.now(), itemId: id, item: rest });
+    await pg.db().collection("stock").doc(pg.uid("k")).set({ photos: pg.photosOf(it), note: it.name, ts: Date.now(), itemId: id, item: rest });
     await pg.db().collection("items").doc(id).delete();
   }
   return { toStock: toStock2 };
@@ -3364,11 +3380,11 @@ function createStockScreen(d) {
     if (s.code) return d.toast("القطعة دي ليها كود وعدد، مينفعش تتجمع");
     const old = d.photosOf(t), np = [...old, ...d.photosOf(s)], { id: _, ...sd } = s;
     try {
-      await d.db().collection("stock").doc(b).update({ photo: np[0], photos: np });
+      await d.db().collection("stock").doc(b).update({ photos: np });
       await d.db().collection("stock").doc(a).delete();
       d.toast("اتجمّعوا (" + np.length + " صور)", async () => {
         await d.db().collection("stock").doc(a).set(sd);
-        await d.db().collection("stock").doc(b).update({ photo: old[0] || "", photos: old });
+        await d.db().collection("stock").doc(b).update({ photos: old });
       });
     } catch (e) {
       d.toast("فشل، جرب تاني");
@@ -3415,23 +3431,23 @@ function createStockScreen(d) {
       if (mode === "new") {
         const k = d.uid("k");
         created.push(k);
-        await d.db().collection("stock").doc(k).set({ photo: picked[0], photos: picked, note: "", ts: t });
+        await d.db().collection("stock").doc(k).set({ photos: picked, note: "", ts: t });
       } else if (mode === "each") await Promise.all(picked.map((p, j) => {
         const k = d.uid("k");
         created.push(k);
-        return d.db().collection("stock").doc(k).set({ photo: p, photos: [p], note: "", ts: t + j });
+        return d.db().collection("stock").doc(k).set({ photos: [p], note: "", ts: t + j });
       }));
       else if (mode === "to") {
         tOld = d.photosOf(tg);
         const np = [...tOld, ...picked];
-        await d.db().collection("stock").doc(tg.id).update({ photo: np[0], photos: np });
+        await d.db().collection("stock").doc(tg.id).update({ photos: np });
       }
-      if (rest.length) await d.db().collection("stock").doc(xid).update({ photo: rest[0], photos: rest });
+      if (rest.length) await d.db().collection("stock").doc(xid).update({ photos: rest });
       else await d.db().collection("stock").doc(xid).delete();
       d.toast(mode === "del" ? "اتحذفت " + picked.length + (picked.length === 1 ? " صورة" : " صور") : "اتنقلت " + picked.length + (picked.length === 1 ? " صورة" : " صور"), async () => {
         await d.db().collection("stock").doc(xid).set(xd);
         await Promise.all(created.map((k) => d.db().collection("stock").doc(k).delete()));
-        if (tOld) await d.db().collection("stock").doc(tg.id).update({ photo: tOld[0] || "", photos: tOld });
+        if (tOld) await d.db().collection("stock").doc(tg.id).update({ photos: tOld });
       });
       return true;
     } catch (e) {
@@ -3506,7 +3522,7 @@ function createStockScreen(d) {
         if (ex) {
           n = (+ex.qty || 1) + add;
           await d.db().collection("stock").doc(ex.id).update({ qty: n });
-        } else await d.db().collection("stock").doc(d.uid("k")).set({ code, qty: add, photo: "", photos: [], note: "", ts: Date.now() });
+        } else await d.db().collection("stock").doc(d.uid("k")).set({ code, qty: add, photos: [], note: "", ts: Date.now() });
         cnt += add;
         d.hap(10);
         st.style.color = ex ? "var(--amb)" : "var(--ac)";
@@ -3620,7 +3636,7 @@ function createStockScreen(d) {
     const items2 = d.draft().items;
     await Promise.all(items2.map((e) => e.p));
     const docs = groups.map((l) => l.map((i) => items2[i]).filter((e) => e && e.d)).filter((l) => l.length), total = groups.reduce((a, l) => a + l.length, 0), ok = docs.reduce((a, l) => a + l.length, 0), t = Date.now();
-    await Promise.all(docs.map((l, j) => d.db().collection("stock").doc(d.uid("k")).set({ photo: l[0].d, photos: l.map((e) => e.d), note: "", ts: t + j })));
+    await Promise.all(docs.map((l, j) => d.db().collection("stock").doc(d.uid("k")).set({ photos: l.map((e) => e.d), note: "", ts: t + j })));
     return { boxes: docs.length, photos: ok, bad: total - ok };
   }
   function draftSingle() {
@@ -3872,7 +3888,7 @@ function createStockScreen(d) {
     d.initGal();
     d.$("#sx").onclick = d.close;
     kcShowBind(id);
-    const phs = x.photos && x.photos.length ? x.photos : x.photo ? [x.photo] : [];
+    const phs = d.photosOf(x);
     d.$("#se").onclick = () => {
       d.setEd({ ...it ? JSON.parse(JSON.stringify(it)) : { name: x.note || "", code: x.code || "", cat: "", color: "", price: "", sizes: [{ s: "", q: +x.qty || 1 }] }, id: null, photos: [...phs], stockId: id });
       drawEd();
@@ -4310,7 +4326,7 @@ function createSheets(d) {
   }
   function edit2(id) {
     const it = id ? d.items().find((i) => i.id === id) : null;
-    ed = it ? JSON.parse(JSON.stringify(it)) : { id: null, name: "", code: "", cat: "", color: "", price: "", photo: "", sizes: [{ s: "", q: 1 }] };
+    ed = it ? JSON.parse(JSON.stringify(it)) : { id: null, name: "", code: "", cat: "", color: "", price: "", photos: [], sizes: [{ s: "", q: 1 }] };
     drawEd3();
   }
   function sync() {
@@ -4651,13 +4667,13 @@ function createSheets(d) {
       ed.name = ed.cat || "";
       if (!ed.name.trim()) return toast2("اكتب الاسم");
       if (ed.price === "" || +ed.price < 0) return toast2("اكتب السعر");
-      if (JSON.stringify(ed.photos || []).length > 2e5) return toast2("الصور كتيرة، شيل بعضها");
+      if (JSON.stringify(ed.photos || []).length > ITEM_PHOTOS_MAX_CHARS) return toast2("الصور كتيرة، شيل بعضها");
       const SC = [...ed.cols || [], ...ed.cl && ed.cl.trim() ? [ed.cl.trim()] : []];
       const sizes = ed.sizes.filter((x) => x.s.trim()).map((x) => saveSz2(x, SC));
       const id = ed.id || ed.restoreId || ed.saveId || (ed.saveId = uid2("i"));
       if (ed.stockId) {
         try {
-          const itm = { name: ed.name.trim(), code: (ed.code || "").trim(), cat: ed.cat.trim(), color: SC.join("، "), price: +ed.price, ...cstO(ed), sizes, loc: ed.loc || "", grp: ed.grp || "" }, ph = ed.photos || [], base = { photo: ph[0] || "", photos: ph, note: itm.name, item: itm };
+          const itm = { name: ed.name.trim(), code: (ed.code || "").trim(), cat: ed.cat.trim(), color: SC.join("، "), price: +ed.price, ...cstO(ed), sizes, loc: ed.loc || "", grp: ed.grp || "" }, ph = ed.photos || [], base = { photos: ph, note: itm.name, item: itm };
           if (ed.stockNew) await d.db().collection("stock").doc(ed.stockId).set({ ...base, ts: Date.now() });
           else await d.db().collection("stock").doc(ed.stockId).update(base);
           toast2("اتحفظت");
@@ -4668,7 +4684,7 @@ function createSheets(d) {
         return;
       }
       try {
-        await d.db().collection("items").doc(id).set({ name: ed.name.trim(), code: (ed.code || "").trim(), cat: ed.cat.trim(), color: [...ed.cols || [], ...ed.cl && ed.cl.trim() ? [ed.cl.trim()] : []].join("، "), price: +ed.price, ...cstO(ed), photo: (ed.photos || [])[0] || "", photos: ed.photos || [], sizes, loc: ed.loc || "", grp: ed.grp || "" });
+        await d.db().collection("items").doc(id).set({ name: ed.name.trim(), code: (ed.code || "").trim(), cat: ed.cat.trim(), color: [...ed.cols || [], ...ed.cl && ed.cl.trim() ? [ed.cl.trim()] : []].join("، "), price: +ed.price, ...cstO(ed), photos: ed.photos || [], sizes, loc: ed.loc || "", grp: ed.grp || "" });
         if (ed.fromStock) await d.db().collection("stock").doc(ed.fromStock).delete();
         toast2("اتحفظت");
         close3();
@@ -4709,15 +4725,7 @@ function createSheets(d) {
             }
           } catch (e) {
           }
-          const fr = new FileReader();
-          fr.onload = () => res(fr.result);
-          fr.onerror = rej;
-          const c2 = document.createElement("canvas");
-          const k2 = Math.min(1, 360 / Math.max(c.width, c.height));
-          c2.width = c.width * k2;
-          c2.height = c.height * k2;
-          c2.getContext("2d").drawImage(c, 0, 0, c2.width, c2.height);
-          c2.toBlob((b2) => fr.readAsDataURL(b2), "image/jpeg", 0.7);
+          res(encodePhoto(im));
         }, "image/jpeg", 0.8);
       };
       im.onerror = rej;
@@ -4736,13 +4744,6 @@ function createSheets(d) {
           c.width = Math.round(im.width * k);
           c.height = Math.round(im.height * k);
           c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
-          const small = () => {
-            const k2 = Math.min(1, 360 / Math.max(c.width, c.height)), c2 = document.createElement("canvas");
-            c2.width = Math.round(c.width * k2);
-            c2.height = Math.round(c.height * k2);
-            c2.getContext("2d").drawImage(c, 0, 0, c2.width, c2.height);
-            return c2.toDataURL("image/jpeg", 0.7);
-          };
           const to = (ms, v) => new Promise((r, j) => setTimeout(() => v ? j(new Error("t")) : r(null), ms));
           c.toBlob(async (b) => {
             try {
@@ -4754,7 +4755,7 @@ function createSheets(d) {
               }
             } catch (e) {
             }
-            res(small());
+            res(encodePhoto(im));
           }, "image/jpeg", 0.8);
         };
         im.src = fr.result;
@@ -4799,6 +4800,7 @@ function createSheets(d) {
     drawEd: drawEd3,
     photo,
     photoNew: photoNew2,
+    encodePhoto,
     ask: ask2,
     initGal: initGal2,
     getEd: () => ed,
@@ -7609,6 +7611,8 @@ Object.assign(window, {
   fd,
   szRows,
   lineSum,
+  /* the photo encoder, so a test can drive it the way the form does */
+  encodePhoto,
   openDay,
   autoClose,
   noDay,

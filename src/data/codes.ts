@@ -15,7 +15,7 @@ export interface ToStockDeps {
 
 export function createToStock(pg: ToStockDeps) {
 async function toStock(it){const {id,photo,photos,...rest}=it;
-  await pg.db().collection('stock').doc(pg.uid('k')).set({photo:pg.photosOf(it)[0]||'',photos:pg.photosOf(it),note:it.name,ts:Date.now(),itemId:id,item:rest});
+  await pg.db().collection('stock').doc(pg.uid('k')).set({photos:pg.photosOf(it),note:it.name,ts:Date.now(),itemId:id,item:rest});
   await pg.db().collection('items').doc(id).delete()}
   return { toStock };
 }

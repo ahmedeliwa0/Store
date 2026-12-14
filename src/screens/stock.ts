@@ -131,8 +131,8 @@ async function stkMerge(a,b){const s=d.stk().find(x=>x.id===a),t=d.stk().find(x=
   if(s.item)return d.toast('القطعة دي ليها تفاصيل، افتحها وانقلها للمعرض الأول');
   if(s.code)return d.toast('القطعة دي ليها كود وعدد، مينفعش تتجمع');
   const old=d.photosOf(t),np=[...old,...d.photosOf(s)],{id:_,...sd}=s;
-  try{await d.db().collection('stock').doc(b).update({photo:np[0],photos:np});await d.db().collection('stock').doc(a).delete();
-    d.toast('اتجمّعوا ('+np.length+' صور)',async()=>{await d.db().collection('stock').doc(a).set(sd);await d.db().collection('stock').doc(b).update({photo:old[0]||'',photos:old})})}
+  try{await d.db().collection('stock').doc(b).update({photos:np});await d.db().collection('stock').doc(a).delete();
+    d.toast('اتجمّعوا ('+np.length+' صور)',async()=>{await d.db().collection('stock').doc(a).set(sd);await d.db().collection('stock').doc(b).update({photos:old})})}
   catch(e){d.toast('فشل، جرب تاني')}}
 async function stkDelIds(ids){if(d.ROLE()==='staff')return d.toast('مش مسموح للموظف');
   const snap=ids.map(id=>d.stk().find(x=>x.id===id)).filter(Boolean).map(x=>{const {id,...d}=x;return[id,d]});
@@ -154,13 +154,13 @@ async function boxMove(x,idxs,mode,tg){
   if(!rest.length&&x.item){d.toast('القطعة دي ليها تفاصيل، سيب فيها صورة واحدة على الأقل');return false}
   const {id:xid,...xd}=x,created=[],t=Date.now();let tOld=null;
   try{
-    if(mode==='new'){const k=d.uid('k');created.push(k);await d.db().collection('stock').doc(k).set({photo:picked[0],photos:picked,note:'',ts:t})}
-    else if(mode==='each')await Promise.all(picked.map((p,j)=>{const k=d.uid('k');created.push(k);return d.db().collection('stock').doc(k).set({photo:p,photos:[p],note:'',ts:t+j})}));
-    else if(mode==='to'){tOld=d.photosOf(tg);const np=[...tOld,...picked];await d.db().collection('stock').doc(tg.id).update({photo:np[0],photos:np})}
-    if(rest.length)await d.db().collection('stock').doc(xid).update({photo:rest[0],photos:rest});else await d.db().collection('stock').doc(xid).delete();
+    if(mode==='new'){const k=d.uid('k');created.push(k);await d.db().collection('stock').doc(k).set({photos:picked,note:'',ts:t})}
+    else if(mode==='each')await Promise.all(picked.map((p,j)=>{const k=d.uid('k');created.push(k);return d.db().collection('stock').doc(k).set({photos:[p],note:'',ts:t+j})}));
+    else if(mode==='to'){tOld=d.photosOf(tg);const np=[...tOld,...picked];await d.db().collection('stock').doc(tg.id).update({photos:np})}
+    if(rest.length)await d.db().collection('stock').doc(xid).update({photos:rest});else await d.db().collection('stock').doc(xid).delete();
     d.toast(mode==='del'?'اتحذفت '+picked.length+(picked.length===1?' صورة':' صور'):'اتنقلت '+picked.length+(picked.length===1?' صورة':' صور'),async()=>{
       await d.db().collection('stock').doc(xid).set(xd);await Promise.all(created.map(k=>d.db().collection('stock').doc(k).delete()));
-      if(tOld)await d.db().collection('stock').doc(tg.id).update({photo:tOld[0]||'',photos:tOld})});
+      if(tOld)await d.db().collection('stock').doc(tg.id).update({photos:tOld})});
     return true}catch(e){d.toast('فشل، جرب تاني');return false}}
 function boxOpen(id,sel){const x=d.stk().find(i=>i.id===id);if(!x)return d.close();const ph=d.photosOf(x);sel=sel||new Set();const ns=sel.size;
   d.sheet(`<div class="nm" style="font-size:18px">${d.esc((x.item&&x.item.name)||x.note||'مربع')} (${ph.length} ${ph.length===1?'صورة':'صور'})</div><div class="sub" style="margin-top:2px">اضغط على الصور اللي عايزها وبعدين اختار</div>
@@ -188,7 +188,7 @@ function kcBind(){const inp=d.$('#kc'),kq=d.$('#kq'),btn=d.$('#kca'),st=d.$('#kc
     const add=Math.min(100000,Math.max(1,Math.floor(+d.normCode(kq.value))||1));inp.value='';kq.value='';inp.focus();const k=code.toLowerCase(),ex=d.stk().find(s=>s.code&&String(s.code).toLowerCase()===k);
     try{let n=add;
       if(ex){n=(+ex.qty||1)+add;await d.db().collection('stock').doc(ex.id).update({qty:n})}
-      else await d.db().collection('stock').doc(d.uid('k')).set({code,qty:add,photo:'',photos:[],note:'',ts:Date.now()});
+      else await d.db().collection('stock').doc(d.uid('k')).set({code,qty:add,photos:[],note:'',ts:Date.now()});
       cnt+=add;d.hap(10);st.style.color=ex?'var(--amb)':'var(--ac)';
       st.textContent=(ex?'اتكرر الكود ':'كود جديد ')+(ex?ex.code:code)+' • العدد '+n+' • اتسجل '+cnt+' قطعة'}
     catch(e){st.style.color='var(--red)';st.textContent='الحفظ فشل، جرب تاني'}};
@@ -209,7 +209,7 @@ function draftAdd(files){if(!d.draft())d.setDraft({items:[],G:null,mode:null,cam
 function draftClear(){if(d.draft())d.draft().items.forEach(e=>{try{URL.revokeObjectURL(e.u)}catch(x){}});d.setDraft(null)}
 async function draftSave(groups){const items=d.draft().items;await Promise.all(items.map(e=>e.p));
   const docs=groups.map(l=>l.map(i=>items[i]).filter(e=>e&&e.d)).filter(l=>l.length),total=groups.reduce((a,l)=>a+l.length,0),ok=docs.reduce((a,l)=>a+l.length,0),t=Date.now();
-  await Promise.all(docs.map((l,j)=>d.db().collection('stock').doc(d.uid('k')).set({photo:l[0].d,photos:l.map(e=>e.d),note:'',ts:t+j})));
+  await Promise.all(docs.map((l,j)=>d.db().collection('stock').doc(d.uid('k')).set({photos:l.map(e=>e.d),note:'',ts:t+j})));
   return{boxes:docs.length,photos:ok,bad:total-ok}}
 function draftSingle(){d.close();d.toast('جاري حفظ الصورة…');draftSave([[0]]).then(r=>{draftClear();d.toast(r.photos?'اتضافت صورة':'الصورة فشلت')}).catch(()=>d.toast('الحفظ فشل، افتح إضافة وكمّل'))}
 function stkAdd(){
@@ -292,7 +292,7 @@ function stkShow(id){const x=d.stk().find(i=>i.id===id);if(!x)return d.close();c
   <div style="display:flex;gap:8px;margin-top:14px"><button class="btn grow" id="sm">نقل للمعرض</button><button class="btn g grow" id="se">${it?'تعديل التفاصيل':'إضافة التفاصيل'}</button></div>
   <div style="display:flex;gap:8px;margin-top:10px"><button class="btn g grow" id="sx">إغلاق</button><button class="btn r" id="sd">حذف</button></div>`);
   d.initGal();d.$('#sx').onclick=d.close;kcShowBind(id);
-  const phs=x.photos&&x.photos.length?x.photos:(x.photo?[x.photo]:[]);
+  const phs=d.photosOf(x);
   d.$('#se').onclick=()=>{d.setEd({...(it?JSON.parse(JSON.stringify(it)):{name:x.note||'',code:x.code||'',cat:'',color:'',price:'',sizes:[{s:'',q:+x.qty||1}]}),id:null,photos:[...phs],stockId:id});drawEd()};
   d.$('#sd').onclick=()=>d.ask('تحذف القطعة دي من المخزون؟','أيوه، احذف',()=>d.delDoc('stock',id));
   d.$('#sm').onclick=()=>{if(it){d.setEd({...JSON.parse(JSON.stringify(it)),id:null,restoreId:x.itemId,photos:[...phs],fromStock:id})}else d.setEd({id:null,name:x.note||'',code:x.code||'',cat:'',color:'',price:'',photos:[...phs],sizes:[{s:'',q:+x.qty||1}],fromStock:id});drawEd()};

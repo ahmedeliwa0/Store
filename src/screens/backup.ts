@@ -6,6 +6,12 @@
    toast, the sheet and the confirm dialog come in as well. Behaviour is
    unchanged. */
 
+/* the piece's photos, wherever they are kept: the array today, the single
+   photo field older documents still carry, and the photo encoder, so a
+   restored picture is the same size as a freshly picked one */
+import { photosOf } from '../data/variants';
+import { encodePhoto } from '../data/photo';
+
 export interface BackupDeps {
   $: (sel: string) => any;
   items: () => any[];
@@ -40,7 +46,7 @@ async function doBackup(){
   if(!dl)return pg.toast('الحفظ مش متاح هنا');
   const d=new Date(),nm='jard-almahal-backup-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.json';
   pg.toast('جاري تجهيز النسخة مع الصور…');
-  const urls=new Set();[...pg.items(),...pg.stk()].forEach(o=>[o.photo,...(o.photos||[])].forEach(u=>{if(u&&!/^data:/.test(u))urls.add(u)}));
+  const urls=new Set();[...pg.items(),...pg.stk()].forEach(o=>photosOf(o).forEach(u=>{if(u&&!/^data:/.test(u))urls.add(u)}));
   const photos={};let bad=0;const ul=[...urls];
   for(let i=0;i<ul.length;i+=6)await Promise.all(ul.slice(i,i+6).map(async u=>{try{const r=await Promise.race([fetch(u),new Promise((_,j)=>setTimeout(()=>j(0),15000))]);if(!r.ok)throw 0;const b=await r.blob();photos[u]=await new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(f.result);f.onerror=rej;f.readAsDataURL(b)})}catch(e){bad++}}));
   if(bad)pg.toast(bad+' صورة ماقدرتش أحفظها (الرابط مش شغال)');
@@ -49,7 +55,7 @@ async function doBackup(){
 async function fixPhotos(P,L){
   const ks=Object.keys(P||{});if(!ks.length)return;pg.toast('جاري استرجاع الصور…');
   const map={},blobOf=du=>{const[h,b]=du.split(','),m=(h.match(/:(.*?);/)||[])[1]||'image/jpeg',s=atob(b),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return new Blob([a],{type:m})};
-  const small=du=>new Promise(r=>{const im=new Image();im.onerror=()=>r(du);im.onload=()=>{const k=Math.min(1,360/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);r(c.toDataURL('image/jpeg',.7))};im.src=du});
+  const small=du=>new Promise(r=>{const im=new Image();im.onerror=()=>r(du);im.onload=()=>r(encodePhoto(im));im.src=du});
   let as=null;if(navigator.onLine){try{as=await Promise.race([window.claude.use('assets'),new Promise(r=>setTimeout(()=>r(null),6000))])}catch(e){}}
   for(let i=0;i<ks.length;i+=4)await Promise.all(ks.slice(i,i+4).map(async u=>{
     try{if(navigator.onLine){const r=await Promise.race([fetch(u),new Promise((_,j)=>setTimeout(()=>j(0),8000))]);if(r.ok){map[u]=u;return}}}catch(e){}

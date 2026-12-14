@@ -1,5 +1,8 @@
 /* the cost field of the draft, from the money module */
 import { cstO } from '../data/money';
+/* how a picked photo becomes the string that is saved, and how much of one
+   document the photos may take */
+import { encodePhoto, ITEM_PHOTOS_MAX_CHARS } from '../data/photo';
 
 /* The item editor and every sheet that slides up over the page.
 
@@ -149,7 +152,7 @@ function show(id){
 }
 function edit(id){
   const it=id?d.items().find(i=>i.id===id):null;
-  ed=it?JSON.parse(JSON.stringify(it)):{id:null,name:'',code:'',cat:'',color:'',price:'',photo:'',sizes:[{s:'',q:1}]};
+  ed=it?JSON.parse(JSON.stringify(it)):{id:null,name:'',code:'',cat:'',color:'',price:'',photos:[],sizes:[{s:'',q:1}]};
   drawEd();
 }
 function sync(){if(!ed||!$('#ec'))return;ed.code=$('#ecd').value;ed.cat=$('#ec').value;ed.name=ed.cat;ed.cl=$('#ecl').value;ed.price=$('#epr').value;if($('#ecs'))ed.cost=$('#ecs').value;
@@ -209,12 +212,12 @@ function drawEd(){
   $('#cn').onclick=()=>ed.id?show(ed.id):ed.stockId&&!ed.stockNew?stkShow(ed.stockId):close();
   const svRun=async()=>{sync();
     {const seen=new Set();for(const x of ed.sizes){const bt=x.t==='both',k=(bt?'b|'+String(x.a!=null?x.a:String(x.s).split(' / ')[0]).trim()+'|'+String(x.b!=null?x.b:(String(x.s).split(' / ')[1]||'')).trim():(x.t==='age'?'a|':'s|')+String(x.s).trim()).toLowerCase();if(!bt&&!String(x.s).trim())continue;if(seen.has(k))return toast('المقاس '+(bt?(x.a!=null?x.a:String(x.s).split(' / ')[0])+' / '+(x.b!=null?x.b:(String(x.s).split(' / ')[1]||'')):x.s)+' متكرر — ادمجه في صف واحد');seen.add(k)}}
-    ed.name=(ed.cat||'');if(!ed.name.trim())return toast('اكتب الاسم');if(ed.price===''||+ed.price<0)return toast('اكتب السعر');if(JSON.stringify(ed.photos||[]).length>200000)return toast('الصور كتيرة، شيل بعضها');
+    ed.name=(ed.cat||'');if(!ed.name.trim())return toast('اكتب الاسم');if(ed.price===''||+ed.price<0)return toast('اكتب السعر');if(JSON.stringify(ed.photos||[]).length>ITEM_PHOTOS_MAX_CHARS)return toast('الصور كتيرة، شيل بعضها');
     const SC=[...(ed.cols||[]),...(ed.cl&&ed.cl.trim()?[ed.cl.trim()]:[])];const sizes=ed.sizes.filter(x=>x.s.trim()).map(x=>saveSz(x,SC));
     const id=ed.id||ed.restoreId||ed.saveId||(ed.saveId=uid('i'));
-    if(ed.stockId){try{const itm={name:ed.name.trim(),code:(ed.code||'').trim(),cat:ed.cat.trim(),color:SC.join('، '),price:+ed.price,...cstO(ed),sizes,loc:ed.loc||'',grp:ed.grp||''},ph=ed.photos||[],base={photo:ph[0]||'',photos:ph,note:itm.name,item:itm};
+    if(ed.stockId){try{const itm={name:ed.name.trim(),code:(ed.code||'').trim(),cat:ed.cat.trim(),color:SC.join('، '),price:+ed.price,...cstO(ed),sizes,loc:ed.loc||'',grp:ed.grp||''},ph=ed.photos||[],base={photos:ph,note:itm.name,item:itm};
       if(ed.stockNew)await d.db().collection('stock').doc(ed.stockId).set({...base,ts:Date.now()});else await d.db().collection('stock').doc(ed.stockId).update(base);toast('اتحفظت');close()}catch(e){toast('الحفظ فشل، جرب تاني')}return}
-    try{await d.db().collection('items').doc(id).set({name:ed.name.trim(),code:(ed.code||'').trim(),cat:ed.cat.trim(),color:[...(ed.cols||[]),...(ed.cl&&ed.cl.trim()?[ed.cl.trim()]:[])].join('، '),price:+ed.price,...cstO(ed),photo:(ed.photos||[])[0]||'',photos:ed.photos||[],sizes,loc:ed.loc||'',grp:ed.grp||''});if(ed.fromStock)await d.db().collection('stock').doc(ed.fromStock).delete();toast('اتحفظت');close()}
+    try{await d.db().collection('items').doc(id).set({name:ed.name.trim(),code:(ed.code||'').trim(),cat:ed.cat.trim(),color:[...(ed.cols||[]),...(ed.cl&&ed.cl.trim()?[ed.cl.trim()]:[])].join('، '),price:+ed.price,...cstO(ed),photos:ed.photos||[],sizes,loc:ed.loc||'',grp:ed.grp||''});if(ed.fromStock)await d.db().collection('stock').doc(ed.fromStock).delete();toast('اتحفظت');close()}
     catch(e){toast('الحفظ فشل، جرب تاني')}};
   /* ضغطة سريعة مرتين كانت بتحفظ القطعة مرتين: كل نداء كان بياخد رقم جديد.
      القفل ده متزامن (قبل أي await)، والرقم بيتخزن على المسودة فإعادة المحاولة
@@ -228,9 +231,7 @@ function photo(file){return new Promise((res,rej)=>{const im=new Image();im.onlo
   c.getContext('2d').drawImage(im,0,0,c.width,c.height);
   c.toBlob(async b=>{try{if(!navigator.onLine)throw 0;const a=await window.claude.use('assets');
     if(a){const r=await a.upload(b);return res(r.url)}}catch(e){}
-    const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=rej;
-    const c2=document.createElement('canvas');const k2=Math.min(1,360/Math.max(c.width,c.height));c2.width=c.width*k2;c2.height=c.height*k2;
-    c2.getContext('2d').drawImage(c,0,0,c2.width,c2.height);c2.toBlob(b2=>fr.readAsDataURL(b2),'image/jpeg',.7)},'image/jpeg',.8)};
+    res(encodePhoto(im))},'image/jpeg',.8)};
   im.onerror=rej;im.src=URL.createObjectURL(file)})}
 
 function photoNew(file){return new Promise((res,rej)=>{
@@ -238,12 +239,11 @@ function photoNew(file){return new Promise((res,rej)=>{
   fr.onload=()=>{const im=new Image();im.onerror=()=>rej(new Error('decode'));
     im.onload=()=>{const k=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement('canvas');
       c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-      const small=()=>{const k2=Math.min(1,360/Math.max(c.width,c.height)),c2=document.createElement('canvas');c2.width=Math.round(c.width*k2);c2.height=Math.round(c.height*k2);c2.getContext('2d').drawImage(c,0,0,c2.width,c2.height);return c2.toDataURL('image/jpeg',.7)};
       const to=(ms,v)=>new Promise((r,j)=>setTimeout(()=>v?j(new Error('t')):r(null),ms));
       c.toBlob(async b=>{
         try{if(!navigator.onLine)throw 0;const a=await Promise.race([window.claude.use('assets'),to(6000)]);
           if(a&&b){const r=await Promise.race([a.upload(b),to(12000,1)]);if(r&&r.url)return res(r.url)}}catch(e){}
-        res(small())},'image/jpeg',.8)};
+        res(encodePhoto(im))},'image/jpeg',.8)};
     im.src=fr.result};
   fr.readAsDataURL(file)})}
 
@@ -257,7 +257,7 @@ function initGal(){const g=$('#gal');if(!g)return;const n=g.children.length,dir=
   $('#gnx').onclick=()=>go(cur()+1);$('#gpv').onclick=()=>go(cur()-1)}
 
 return {
-  sheet, closeNow, close, show, edit, sync, fitIn, drawEd, photo, photoNew, ask, initGal,
+  sheet, closeNow, close, show, edit, sync, fitIn, drawEd, photo, photoNew, encodePhoto, ask, initGal,
   getEd: () => ed,
   setEd: (v: any) => { ed = v; },
 };

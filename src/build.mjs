@@ -80,6 +80,7 @@ import { createRules } from './screens/rules';
 import { createOrder } from './screens/order';
 import { createGallery } from './screens/gallery';
 import { createReturns } from './screens/returns';
+import { encodePhoto } from './data/photo';
 /* The sheets and the piece form. It owns the draft, so the page reads it with
    getEd() and writes it with setEd(); the rest of the page's names come in as
    thunks because most of them are declared after this point. */
@@ -556,6 +557,8 @@ Object.assign(window, {
   spOf, cstO, lpOf, cqPrGet, r2, dv, alloc, walOf, payTot, splitC,
   payLbl, tlab, bothP, szS, hasAB, szT, szH, cpS, cqGet, cqAdd, avail, rowData, saveSz, coverH, photosOf, gal, colorsOf, lineGroups, lineLabel,
   costOf, profitOf, exSum, toLocal, monthWeeks, eod, dayKey, fd, szRows, lineSum,
+  /* the photo encoder, so a test can drive it the way the form does */
+  encodePhoto: encodePhoto,
   openDay, autoClose, noDay, daySum, dayBar, dayStart, dayEnd, dRange, dayBody, dayLog, dayShifts, repText, repLabel, copyTxt, ordW,
   expList, expSheet, ECATS, saleDetail, retDetail, okey, buildNums, rng, ywRow, dayChips,
   renderSales, upd, bindWk, salesList, orderRow, profTab, fixList, dy, SYNC, FIREBASE, IC, ic, THEME, THM, applyTheme, setTheme, toast, delDoc, STATE, animAll, normCode, toStock, TABS, goTab, movePill, LISTS, LOW, LOCS, GRPS, allLocs, allGrps, grpName, addRow, renLRow, renRow, szPr, $, hap,

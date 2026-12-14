@@ -116,7 +116,7 @@ function openScanResult(code){
 
 /* كود جديد مش موجود في المخزون: نفتح شاشة الإضافة والكود متكتوب جاهز */
 function newItemWithCode(code){
-  pg.setEd({id:null,name:'',code:code,cat:'',color:'',price:'',photo:'',sizes:[{s:'',q:1}]});
+  pg.setEd({id:null,name:'',code:code,cat:'',color:'',price:'',photos:[],sizes:[{s:'',q:1}]});
   pg.drawEd()}
 
 /* ملصق قطعة واحدة (كل مقاس ولون بكوده) */
