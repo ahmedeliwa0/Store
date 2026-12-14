@@ -8,6 +8,12 @@ import kotlinx.coroutines.flow.map
     later without the screens changing. */
 class StoreRepo(private val db: AppDatabase) {
 
+    /** filled by the app: every write here also queues the same change for the
+        shop's database, and the phone never waits for it */
+    var sync: Sync? = null
+
+    private suspend fun queued(coll: String, doc: String, op: String = "set") = sync?.enqueue(coll, doc, op)
+
     val items: Flow<List<Item>> = db.items().observe().map { list -> list.map { it.toItem() } }
 
     val lists: Flow<Lists> = db.cfg().observe(LISTS_KEY).map { it?.v?.let(::listsFromJson) ?: Lists() }
@@ -17,14 +23,21 @@ class StoreRepo(private val db: AppDatabase) {
     suspend fun save(item: Item) {
         val now = System.currentTimeMillis()
         db.items().upsert(item.copy(updatedAt = now).toEntity(now))
+        queued("items", item.id)
     }
 
-    suspend fun delete(id: String) = db.items().delete(id)
+    suspend fun delete(id: String) {
+        db.items().delete(id)
+        queued("items", id, "delete")
+    }
 
     /** Pieces with at least one picture that has not reached Drive yet. */
     suspend fun pendingPhotos(): List<Item> = db.items().pendingPhotos().map { it.toItem() }
 
-    suspend fun saveLists(l: Lists) = db.cfg().put(CfgEntity(LISTS_KEY, listsToJson(l)))
+    suspend fun saveLists(l: Lists) {
+        db.cfg().put(CfgEntity(LISTS_KEY, listsToJson(l)))
+        queued("cfg", LISTS_KEY)
+    }
 
     /* ---------- the shop's day ---------- */
 
@@ -36,19 +49,26 @@ class StoreRepo(private val db: AppDatabase) {
 
     val stock: Flow<List<StockEntity>> = db.stock().observe()
 
-    suspend fun saveStock(e: StockEntity) = db.stock().upsert(e)
+    suspend fun saveStock(e: StockEntity) {
+        db.stock().upsert(e)
+        queued("stock", e.id)
+    }
 
     suspend fun stockCount(): Int = db.stock().count()
 
     suspend fun stockBox(id: String): StockEntity? = db.stock().byId(id)
 
-    suspend fun deleteStock(id: String) = db.stock().delete(id)
+    suspend fun deleteStock(id: String) {
+        db.stock().delete(id)
+        queued("stock", id, "delete")
+    }
 
     suspend fun openDay(): DayEntity? = db.days().openDay()
 
     suspend fun startDay(cash: Double): DayEntity {
         val d = DayEntity(uid("d"), System.currentTimeMillis(), cash, 0L, null, 0, 0.0, 0.0, 0.0, 0, 0, 0.0, 0.0, 0.0)
         db.days().upsert(d)
+        queued("days", d.id)
         return d
     }
 
@@ -58,15 +78,19 @@ class StoreRepo(private val db: AppDatabase) {
             d.copy(close = System.currentTimeMillis(), closeCash = closeCash, sum = sum, rtn = rtn,
                 net = net, orders = orders, pieces = pieces, disc = disc, cash = cash, wallet = wallet)
         )
+        queued("days", d.id)
     }
 
     suspend fun addExpense(amount: Double, cat: String, title: String, note: String) {
-        db.expenses().insert(ExpenseEntity(uid("x"), amount, cat, title, note, System.currentTimeMillis()))
+        val x = ExpenseEntity(uid("x"), amount, cat, title, note, System.currentTimeMillis())
+        db.expenses().insert(x)
+        queued("expenses", x.id)
     }
 
     /** Writes the order's units as sale rows and takes them out of the pieces. */
     suspend fun saveOrder(rows: List<SaleEntity>, moves: List<StockMove>) {
         db.sales().insertAll(rows)
+        rows.forEach { queued("sales", it.id) }
         moves.forEach { m -> adjustStock(m.itemId, m.sizeIndex, m.color, -m.n) }
     }
 
@@ -74,6 +98,7 @@ class StoreRepo(private val db: AppDatabase) {
         go back into the stock they came from. */
     suspend fun saveReturn(rows: List<SaleEntity>, moves: List<StockMove>) {
         db.sales().update(rows)
+        rows.forEach { queued("sales", it.id) }
         moves.forEach { m -> adjustStock(m.itemId, m.sizeIndex, m.color, m.n) }
     }
 
@@ -101,7 +126,7 @@ fun Item.blob(): String = norm(
         .joinToString(" ")
 )
 
-private fun Item.toEntity(now: Long) = ItemEntity(
+fun Item.toEntity(now: Long) = ItemEntity(
     id = id,
     name = name,
     code = code,
@@ -119,7 +144,7 @@ private fun Item.toEntity(now: Long) = ItemEntity(
     updatedAt = if (updatedAt > 0) updatedAt else now,
 )
 
-private fun ItemEntity.toItem() = Item(
+fun ItemEntity.toItem() = Item(
     id = id,
     name = name,
     code = code,

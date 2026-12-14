@@ -53,6 +53,32 @@ interface ItemDao {
     suspend fun delete(id: String)
 }
 
+/** Documents that changed on this phone and have not reached the shop's
+    database yet: the shop never waits for the network to save. */
+@Entity(tableName = "outbox")
+data class OutboxEntity(
+    @PrimaryKey val id: String,
+    val coll: String,
+    val doc: String,
+    val op: String,
+    val ts: Long,
+)
+
+@Dao
+interface OutboxDao {
+    @Query("SELECT * FROM outbox ORDER BY ts ASC")
+    suspend fun all(): List<OutboxEntity>
+
+    @Query("SELECT COUNT(*) FROM outbox WHERE id = :id")
+    suspend fun has(id: String): Int
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun put(e: OutboxEntity)
+
+    @Query("DELETE FROM outbox WHERE id = :id")
+    suspend fun remove(id: String)
+}
+
 @Entity(tableName = "cfg")
 data class CfgEntity(@PrimaryKey val k: String, val v: String)
 
@@ -60,6 +86,9 @@ data class CfgEntity(@PrimaryKey val k: String, val v: String)
 interface CfgDao {
     @Query("SELECT * FROM cfg WHERE k = :k")
     fun observe(k: String): Flow<CfgEntity?>
+
+    @Query("SELECT * FROM cfg WHERE k = :k")
+    suspend fun byId(k: String): CfgEntity?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun put(e: CfgEntity)
@@ -149,6 +178,9 @@ interface SaleDao {
     @Query("SELECT * FROM sales ORDER BY ts DESC")
     fun observe(): Flow<List<SaleEntity>>
 
+    @Query("SELECT * FROM sales WHERE id = :id")
+    suspend fun byId(id: String): SaleEntity?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(rows: List<SaleEntity>)
 
@@ -161,6 +193,9 @@ interface ExpenseDao {
     @Query("SELECT * FROM expenses ORDER BY ts DESC")
     fun observe(): Flow<List<ExpenseEntity>>
 
+    @Query("SELECT * FROM expenses WHERE id = :id")
+    suspend fun byId(id: String): ExpenseEntity?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(e: ExpenseEntity)
 }
@@ -170,6 +205,9 @@ interface DayDao {
     @Query("SELECT * FROM days ORDER BY open DESC")
     fun observe(): Flow<List<DayEntity>>
 
+    @Query("SELECT * FROM days WHERE id = :id")
+    suspend fun byId(id: String): DayEntity?
+
     @Query("SELECT * FROM days WHERE close = 0 ORDER BY open DESC LIMIT 1")
     suspend fun openDay(): DayEntity?
 
@@ -178,8 +216,8 @@ interface DayDao {
 }
 
 @Database(
-    entities = [ItemEntity::class, CfgEntity::class, SaleEntity::class, ExpenseEntity::class, DayEntity::class, StockEntity::class],
-    version = 4,
+    entities = [ItemEntity::class, CfgEntity::class, SaleEntity::class, ExpenseEntity::class, DayEntity::class, StockEntity::class, OutboxEntity::class],
+    version = 5,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -189,6 +227,8 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun expenses(): ExpenseDao
     abstract fun days(): DayDao
     abstract fun stock(): StockDao
+
+    abstract fun outbox(): OutboxDao
 
     companion object {
         fun build(ctx: Context): AppDatabase =

@@ -95,6 +95,7 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
     /* ---------- who is signed in ---------- */
 
     private val session = SessionStore(app)
+    private val sync = (app as StoreApp).sync
     private var sess: Fs.Session? = null
 
     /** a stored account means the shop opens with no network and no typing */
@@ -129,6 +130,7 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
             viewModelScope.launch {
                 runCatching { Fs.refresh(st) }.onSuccess {
                     sess = it
+                    sync.session = it
                     session.save(it)
                     checkRole()
                 }
@@ -148,6 +150,7 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
             try {
                 val s = Fs.signIn(email, pass)
                 sess = s
+                sync.session = s
                 session.save(s)
                 myUid = s.uid
                 myEmail = s.email
@@ -176,6 +179,14 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
                     role = r
                     session.saveRole(r)
                     gate = ""
+                    /* the shop's real documents land on this phone once, then
+                       every change made here goes up behind the screens */
+                    viewModelScope.launch {
+                        busy = "بجيب بيانات المتجر…"
+                        runCatching { sync.pull() }
+                        sync.kick()
+                        busy = null
+                    }
                 } else {
                     /* no document yet: the app may only register it as pending,
                        exactly like the web app, never promote itself */
