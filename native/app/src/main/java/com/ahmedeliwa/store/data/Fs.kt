@@ -18,7 +18,7 @@ import java.net.URLEncoder
     needs Google Play services or a google-services.json file. */
 object Fs {
 
-    private const val KEY = "AIzaSyC6NThOIKYL_xUFI27Wxc108BMVXDvcDyA"
+    private val KEY: String get() = com.ahmedeliwa.store.BuildConfig.FB_KEY
     const val PROJECT = "store-8d97b"
     private const val DOCS = "https://firestore.googleapis.com/v1/projects/store-8d97b/databases/(default)/documents"
     private const val IDENT = "https://identitytoolkit.googleapis.com/v1/accounts"
@@ -29,6 +29,24 @@ object Fs {
        the moment the Android key is added: an Android app gets its own key,
        with its own package and signing fingerprint, and needs none of this. */
     private const val ORIGIN = "https://ahmedeliwa0.github.io/"
+
+    /** who this app is, for the Android key in the Firebase console: the
+        package and the fingerprint of the certificate that signed it. */
+    private var pkg: String = ""
+    private var cert: String = ""
+
+    fun identify(ctx: android.content.Context) {
+        runCatching {
+            val pm = ctx.packageManager
+            val name = ctx.packageName
+            @Suppress("DEPRECATION")
+            val info = pm.getPackageInfo(name, android.content.pm.PackageManager.GET_SIGNATURES)
+            val sig = info.signatures?.firstOrNull() ?: return@runCatching
+            val md = java.security.MessageDigest.getInstance("SHA-1")
+            cert = md.digest(sig.toByteArray()).joinToString("") { "%02X".format(it) }
+            pkg = name
+        }
+    }
 
     /** what Firebase itself said went wrong, kept as its own code so the screen
         can say it in Arabic the way the web app does */
@@ -129,6 +147,10 @@ object Fs {
             if (token != null) c.setRequestProperty("Authorization", "Bearer $token")
             c.setRequestProperty("Referer", ORIGIN)
             c.setRequestProperty("Origin", ORIGIN.removeSuffix("/"))
+            if (pkg.isNotEmpty()) {
+                c.setRequestProperty("X-Android-Package", pkg)
+                c.setRequestProperty("X-Android-Cert", cert)
+            }
             if (body != null) {
                 c.doOutput = true
                 c.setRequestProperty(

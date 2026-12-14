@@ -2,6 +2,7 @@ package com.ahmedeliwa.store
 
 import android.app.Application
 import com.ahmedeliwa.store.data.AppDatabase
+import com.ahmedeliwa.store.data.Fs
 import com.ahmedeliwa.store.data.StoreRepo
 import com.ahmedeliwa.store.data.Sync
 import com.ahmedeliwa.store.photo.PhotoRepo
@@ -24,6 +25,7 @@ class StoreApp : Application() {
         repo = StoreRepo(db)
         sync = Sync(db, CoroutineScope(SupervisorJob() + Dispatchers.IO))
         repo.sync = sync
+        Fs.identify(this)
         Photos.repo = PhotoRepo(this)
         /* the phone is not an archive: the oldest downloaded pictures go first,
            and Drive still has them */

@@ -22,6 +22,11 @@ android {
            pictures on the phone */
         val photoKey = (project.findProperty("storePhotoKey") as String?) ?: System.getenv("STORE_PHOTO_KEY") ?: ""
         buildConfigField("String", "PHOTO_KEY", "\"$photoKey\"")
+        /* the shop's Firebase key: the web app's key until the Android app has
+           its own in the Firebase console, then the CI fills this in */
+        val fbKey = (project.findProperty("fbKey") as String?) ?: System.getenv("STORE_FB_KEY")
+            ?: "AIzaSyC6NThOIKYL_xUFI27Wxc108BMVXDvcDyA"
+        buildConfigField("String", "FB_KEY", "\"$fbKey\"")
     }
 
     signingConfigs {
