@@ -119,6 +119,12 @@ jobs:
             adb shell am start -W -n com.ahmedeliwa.store.native/com.ahmedeliwa.store.MainActivity --es screen scan
             sleep 9
             adb exec-out screencap -p > shot-scan.png
+            # first launch with no account: the sign-in screen the shop's owner sees
+            adb shell am force-stop com.ahmedeliwa.store.native
+            adb shell pm clear com.ahmedeliwa.store.native > /dev/null
+            adb shell am start -W -n com.ahmedeliwa.store.native/com.ahmedeliwa.store.MainActivity
+            sleep 8
+            adb exec-out screencap -p > shot-login.png
             adb logcat -d -s StoreSeed:V > seed.txt || true
 
       - uses: actions/upload-artifact@v4

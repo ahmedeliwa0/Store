@@ -12,6 +12,8 @@ import androidx.lifecycle.viewModelScope
 import com.ahmedeliwa.store.StoreApp
 import com.ahmedeliwa.store.data.ColorQty
 import com.ahmedeliwa.store.data.DayEntity
+import com.ahmedeliwa.store.data.Fs
+import com.ahmedeliwa.store.data.SessionStore
 import com.ahmedeliwa.store.data.ExpenseEntity
 import com.ahmedeliwa.store.data.OrdLine
 import com.ahmedeliwa.store.data.SaleEntity
@@ -89,6 +91,137 @@ class Draft(val id: String?, val fromStock: String? = null) {
 class StoreViewModel(app: Application) : AndroidViewModel(app) {
 
     private val repo = (app as StoreApp).repo
+
+    /* ---------- who is signed in ---------- */
+
+    private val session = SessionStore(app)
+    private var sess: Fs.Session? = null
+
+    /** a stored account means the shop opens with no network and no typing */
+    var signedIn by mutableStateOf(session.stored() != null)
+    var role by mutableStateOf(session.role())
+    var myUid by mutableStateOf(session.stored()?.uid ?: "")
+    var myEmail by mutableStateOf(session.stored()?.email ?: "")
+    var loginBusy by mutableStateOf(false)
+    var loginError by mutableStateOf("")
+    /** "" when the account is active, otherwise why it is not */
+    var gate by mutableStateOf("")
+    /** debug builds photograph the screens without an account */
+    var debugBypass by mutableStateOf(false)
+
+    val isAdmin: Boolean get() = role != "staff"
+
+    val gateText: String
+        get() = when (gate) {
+            "pending-new" -> "دخلت بحساب $myEmail — اتسجل حسابك، بس لسه محتاج تفعيل من صاحب المحل."
+            "pending" -> "دخلت بحساب $myEmail — الحساب متسجل بصلاحية بانتظار التفعيل، والتفعيل بيتم من صاحب المحل."
+            "none" -> "دخلت بحساب $myEmail — مفيش صلاحية متسجلة للحساب ده."
+            "offline" -> "مش قادر أوصل لقاعدة البيانات. اتأكد من النت وجرب تاني."
+            else -> ""
+        }
+
+    init {
+        val st = session.stored()
+        if (st != null) {
+            sess = st
+            myUid = st.uid
+            myEmail = st.email
+            viewModelScope.launch {
+                runCatching { Fs.refresh(st) }.onSuccess {
+                    sess = it
+                    session.save(it)
+                    checkRole()
+                }
+            }
+        }
+    }
+
+    fun signIn(email: String, pass: String) {
+        if (loginBusy) return
+        loginError = ""
+        if (email.isBlank() || pass.isEmpty()) {
+            loginError = "اكتب الإيميل وكلمة السر"
+            return
+        }
+        loginBusy = true
+        viewModelScope.launch {
+            try {
+                val s = Fs.signIn(email, pass)
+                sess = s
+                session.save(s)
+                myUid = s.uid
+                myEmail = s.email
+                signedIn = true
+                checkRole()
+            } catch (e: Fs.Failure) {
+                loginError = loginMessage(e.code)
+            } catch (e: Exception) {
+                loginError = "مفيش اتصال بالنت"
+            } finally {
+                loginBusy = false
+            }
+        }
+    }
+
+    /** asks the shop's own users document what this account may do */
+    fun checkRole() {
+        val s = sess ?: return
+        if (loginBusy) return
+        loginBusy = true
+        viewModelScope.launch {
+            try {
+                val doc = Fs.get(s, "users", s.uid)
+                val r = doc?.optString("role") ?: ""
+                if (r == "admin" || r == "staff") {
+                    role = r
+                    session.saveRole(r)
+                    gate = ""
+                } else {
+                    /* no document yet: the app may only register it as pending,
+                       exactly like the web app, never promote itself */
+                    if (doc == null) {
+                        runCatching {
+                            Fs.set(
+                                s, "users", s.uid,
+                                mapOf("role" to "pending", "email" to s.email, "ts" to System.currentTimeMillis()),
+                            )
+                        }
+                    }
+                    role = "pending"
+                    gate = if (doc == null) "pending-new" else r.ifEmpty { "none" }
+                }
+            } catch (e: Exception) {
+                gate = "offline"
+            } finally {
+                loginBusy = false
+            }
+        }
+    }
+
+    fun signOut() {
+        session.clear()
+        sess = null
+        signedIn = false
+        role = ""
+        gate = ""
+        myUid = ""
+        myEmail = ""
+        loginError = ""
+        popToGallery()
+        tab = 0
+    }
+
+    private fun loginMessage(code: String): String = when (code) {
+        "EMAIL_NOT_FOUND" -> "الإيميل ده مش متسجل"
+        "INVALID_PASSWORD" -> "كلمة السر غلط"
+        "INVALID_LOGIN_CREDENTIALS", "INVALID_EMAIL" -> "كلمة السر غلط (أو الإيميل مش مظبوط)"
+        "USER_DISABLED" -> "الحساب ده متوقف"
+        "TOO_MANY_ATTEMPTS_TRY_LATER" -> "محاولات كتير. استنى شوية وجرّب تاني"
+        "OPERATION_NOT_ALLOWED" -> "تسجيل الدخول بالإيميل مش مفعّل في Firebase"
+        "INVALID_API_KEY", "API_KEY_INVALID" -> "إعدادات Firebase غلط"
+        "NETWORK_ERROR" -> "مفيش اتصال بالنت"
+        else -> "الدخول فشل ($code)"
+    }
 
     val items = repo.items.map { ItemsState(it, true) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, ItemsState())

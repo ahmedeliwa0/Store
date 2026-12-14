@@ -34,6 +34,14 @@ fun AppRoot(vm: StoreViewModel) {
             }
 
             Surface(color = C.Bg, modifier = Modifier.fillMaxSize()) {
+                if (!vm.signedIn && !vm.debugBypass) {
+                    LoginScreen(vm)
+                    return@Surface
+                }
+                if (vm.gate.isNotEmpty()) {
+                    GateScreen(vm)
+                    return@Surface
+                }
                 Box(Modifier.fillMaxSize().background(C.Bg)) {
                     when (val r = vm.route) {
                         is Route.Gallery -> GalleryScreen(vm)

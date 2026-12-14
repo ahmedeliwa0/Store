@@ -27,6 +27,9 @@ class MainActivity : ComponentActivity() {
                 val repo = (application as StoreApp).repo
                 lifecycleScope.launch { Seed.load(this@MainActivity, repo) }
             }
+            if (intent.getBooleanExtra("seed", false) || intent.getStringExtra("screen") != null) {
+                vm.debugBypass = true
+            }
             intent.getStringExtra("screen")?.let { vm.pendingScreen = it }
         }
 

@@ -285,6 +285,7 @@ fun ToolsHost(vm: StoreViewModel) {
         ) {
             Text("الأدوات", color = C.Tx, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
             Text("صور القطع على السحابة، ونسخة على كل موبايل", color = C.Mut, fontSize = 13.sp, modifier = Modifier.padding(top = 10.dp))
+            Btn("تسجيل خروج", { vm.toolsOpen = false; vm.signOut() }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = 1, fontSize = 16.sp)
             Btn("إغلاق", { vm.toolsOpen = false }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = 1, fontSize = 14.sp)
             Text("v${BuildConfig.VERSION_NAME}", color = C.Mut, fontSize = 11.sp, modifier = Modifier.padding(top = 12.dp))
         }
