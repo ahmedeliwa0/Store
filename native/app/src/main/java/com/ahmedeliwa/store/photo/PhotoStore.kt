@@ -31,7 +31,7 @@ object PhotoStore {
 
     fun fileFor(ctx: Context, ref: String): File? = when {
         ref.startsWith("drv:") -> File(dir(ctx), "drv_" + safe(driveId(ref)) + ".jpg")
-        ref.startsWith("local:") -> File(dir(ctx), safe(ref.removePrefix("local:")))
+        ref.startsWith("local:") -> File(dir(ctx), ref.removePrefix("local:").replace(Regex("[^A-Za-z0-9._-]"), "_"))
         else -> null
     }
 
