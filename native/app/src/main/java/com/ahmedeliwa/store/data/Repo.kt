@@ -32,6 +32,16 @@ class StoreRepo(private val db: AppDatabase) {
     val expenses: Flow<List<ExpenseEntity>> = db.expenses().observe()
     val days: Flow<List<DayEntity>> = db.days().observe()
 
+    /* ---------- the boxes kept aside ---------- */
+
+    val stock: Flow<List<StockEntity>> = db.stock().observe()
+
+    suspend fun saveStock(e: StockEntity) = db.stock().upsert(e)
+
+    suspend fun stockBox(id: String): StockEntity? = db.stock().byId(id)
+
+    suspend fun deleteStock(id: String) = db.stock().delete(id)
+
     suspend fun openDay(): DayEntity? = db.days().openDay()
 
     suspend fun startDay(cash: Double): DayEntity {

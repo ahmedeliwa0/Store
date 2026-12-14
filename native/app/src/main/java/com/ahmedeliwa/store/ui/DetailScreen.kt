@@ -97,6 +97,12 @@ fun DetailScreen(vm: StoreViewModel, id: String) {
                     Btn("إغلاق", { vm.pop() }, Modifier.weight(1f), kind = 1, fontSize = 14.sp)
                 }
                 Btn(
+                    "إرسال للمخزون",
+                    { vm.itemToStock(item.id) },
+                    Modifier.fillMaxWidth().padding(top = 8.dp),
+                    kind = 1, fontSize = 14.sp,
+                )
+                Btn(
                     "حذف",
                     { vm.askDelete(item.id) },
                     Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 24.dp),

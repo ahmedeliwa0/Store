@@ -110,6 +110,10 @@ jobs:
             adb shell am start -W -n com.ahmedeliwa.store.native/com.ahmedeliwa.store.MainActivity --es screen order
             sleep 8
             adb exec-out screencap -p > shot-order.png
+            adb shell am force-stop com.ahmedeliwa.store.native
+            adb shell am start -W -n com.ahmedeliwa.store.native/com.ahmedeliwa.store.MainActivity --es screen stock
+            sleep 8
+            adb exec-out screencap -p > shot-stock.png
             adb logcat -d -s StoreSeed:V > seed.txt || true
 
       - uses: actions/upload-artifact@v4

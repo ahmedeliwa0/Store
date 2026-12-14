@@ -115,6 +115,31 @@ data class DayEntity(
     val wallet: Double,
 )
 
+@Entity(tableName = "stock")
+data class StockEntity(
+    @PrimaryKey val id: String,
+    val photosJson: String,
+    val note: String,
+    val ts: Long,
+    val qty: Int,
+    val code: String,
+)
+
+@Dao
+interface StockDao {
+    @Query("SELECT * FROM stock ORDER BY ts DESC")
+    fun observe(): Flow<List<StockEntity>>
+
+    @Query("SELECT * FROM stock WHERE id = :id")
+    suspend fun byId(id: String): StockEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(e: StockEntity)
+
+    @Query("DELETE FROM stock WHERE id = :id")
+    suspend fun delete(id: String)
+}
+
 @Dao
 interface SaleDao {
     @Query("SELECT * FROM sales ORDER BY ts DESC")
@@ -149,8 +174,8 @@ interface DayDao {
 }
 
 @Database(
-    entities = [ItemEntity::class, CfgEntity::class, SaleEntity::class, ExpenseEntity::class, DayEntity::class],
-    version = 2,
+    entities = [ItemEntity::class, CfgEntity::class, SaleEntity::class, ExpenseEntity::class, DayEntity::class, StockEntity::class],
+    version = 3,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -159,6 +184,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun sales(): SaleDao
     abstract fun expenses(): ExpenseDao
     abstract fun days(): DayDao
+    abstract fun stock(): StockDao
 
     companion object {
         fun build(ctx: Context): AppDatabase =

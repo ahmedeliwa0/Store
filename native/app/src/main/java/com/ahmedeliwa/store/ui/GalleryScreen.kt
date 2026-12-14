@@ -54,9 +54,7 @@ fun GalleryScreen(vm: StoreViewModel) {
         when (vm.tab) {
             0 -> GalleryBody(vm, state, lists)
             1 -> SalesScreen(vm)
-            else -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("جاري التجهيز…", color = C.Mut, fontSize = 15.sp)
-            }
+            else -> StockScreen(vm)
         }
     }
 }

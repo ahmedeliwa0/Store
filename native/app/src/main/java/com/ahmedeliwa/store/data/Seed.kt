@@ -62,6 +62,19 @@ object Seed {
             )
         }
         repo.saveLists(Lists(locs = listOf("رف ١", "رف ٢"), grps = listOf(Grp("c1", "صيف")), sz = listOf("S", "M", "L", "XL", "XXL")))
+        /* two boxes waiting in the stock, so the tab has something to show */
+        (0 until 2).forEach { i ->
+            val refs = (0 until 2).map { k ->
+                PhotoStore.saveNew(ctx, PhotoCodec.encode(draw("صندوق " + (i + 1), 8 + i, k)))
+            }
+            repo.saveStock(
+                StockEntity(
+                    uid("k"), photosToJson(refs),
+                    if (i == 0) "شوية بلوزات" else "",
+                    System.currentTimeMillis() + i, i + 2, "",
+                )
+            )
+        }
     }
 
     private fun draw(name: String, idx: Int, k: Int): Bitmap {

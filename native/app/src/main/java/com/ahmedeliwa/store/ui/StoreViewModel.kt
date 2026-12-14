@@ -25,6 +25,8 @@ import com.ahmedeliwa.store.data.Item
 import com.ahmedeliwa.store.data.Lists
 import com.ahmedeliwa.store.data.SizeRow
 import com.ahmedeliwa.store.data.N
+import com.ahmedeliwa.store.data.StockEntity
+import com.ahmedeliwa.store.data.photosFromJson
 import com.ahmedeliwa.store.data.photosToJson
 import com.ahmedeliwa.store.data.uid
 import com.ahmedeliwa.store.photo.PhotoCloud
@@ -47,7 +49,7 @@ data class ItemsState(val list: List<Item> = emptyList(), val ready: Boolean = f
 
 /** The piece as the form holds it: text fields stay text, so a half-typed price
     never becomes a number behind the shop's back. */
-class Draft(val id: String?) {
+class Draft(val id: String?, val fromStock: String? = null) {
     val photos = mutableStateListOf<String>()
     var name by mutableStateOf("")
     var code by mutableStateOf("")
@@ -260,8 +262,10 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
             photos = d.photos.toList(),
             sizes = rows,
         )
+        val fromStock = d.fromStock
         viewModelScope.launch {
             repo.save(item)
+            if (fromStock != null) repo.deleteStock(fromStock)
             toast("اتحفظت")
             pop()
             syncPending()
@@ -340,6 +344,79 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
     var expenseOpen by mutableStateOf(false)
     var dayEndOpen by mutableStateOf(false)
     var retOpen by mutableStateOf<String?>(null)
+    var stockBoxOpen by mutableStateOf<String?>(null)
+
+    val stock = repo.stock.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList<StockEntity>())
+
+    /** A new box of photographs the shop keeps aside. */
+    fun addStockBox(uris: List<Uri>) {
+        if (uris.isEmpty()) return
+        val ctx = getApplication<Application>()
+        viewModelScope.launch {
+            val refs = mutableListOf<String>()
+            uris.forEachIndexed { i, uri ->
+                busy = "جاري تجهيز الصورة ${i + 1} من ${uris.size}…"
+                runCatching { PhotoCodec.fromUriPair(ctx, uri) }.onSuccess { (bytes, small) ->
+                    val ref = PhotoStore.saveNew(ctx, bytes)
+                    PhotoStore.saveThumb(ctx, ref, small)
+                    refs.add(ref)
+                }
+            }
+            busy = null
+            if (refs.isEmpty()) {
+                toast("الصور فشلت")
+                return@launch
+            }
+            repo.saveStock(StockEntity(uid("k"), photosToJson(refs), "", System.currentTimeMillis(), 0, ""))
+            toast("اتعمل صندوق")
+            syncPending()
+        }
+    }
+
+    fun setBoxNote(id: String, note: String) {
+        val b = stock.value.firstOrNull { it.id == id } ?: return
+        viewModelScope.launch { repo.saveStock(b.copy(note = note)) }
+    }
+
+    fun bumpBox(id: String, delta: Int) {
+        val b = stock.value.firstOrNull { it.id == id } ?: return
+        viewModelScope.launch { repo.saveStock(b.copy(qty = (b.qty + delta).coerceAtLeast(0))) }
+    }
+
+    fun deleteBox(id: String) {
+        viewModelScope.launch {
+            repo.deleteStock(id)
+            stockBoxOpen = null
+            toast("اتحذف الصندوق")
+        }
+    }
+
+    /** A box becomes a piece: the form opens with its pictures, and saving it
+        takes the box away. */
+    fun boxToGallery(boxId: String) {
+        val box = stock.value.firstOrNull { it.id == boxId } ?: return
+        val d = Draft(null, fromStock = boxId)
+        d.photos.addAll(photosFromJson(box.photosJson))
+        d.name = box.note
+        d.code = box.code
+        d.rows.add(Draft.Row())
+        draft = d
+        stockBoxOpen = null
+        push(Route.Editor(null))
+    }
+
+    /** A piece leaves the gallery and waits in a box. */
+    fun itemToStock(itemId: String) {
+        val it = item(itemId) ?: return
+        viewModelScope.launch {
+            repo.saveStock(
+                StockEntity(uid("k"), photosToJson(it.photos), it.name, System.currentTimeMillis(), it.total, it.code)
+            )
+            repo.delete(itemId)
+            toast("اتحول للمخزون")
+            popToGallery()
+        }
+    }
 
     val openDay = repo.days.map { list -> list.firstOrNull { it.close == 0L } }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
@@ -578,6 +655,7 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
             p == "detail" -> list.firstOrNull()?.let { push(Route.Detail(it.id)) }
             p == "sales" -> tab = 1
             p == "order" -> push(Route.Order)
+            p == "stock" -> tab = 2
         }
     }
 }
