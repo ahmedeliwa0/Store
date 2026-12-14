@@ -221,6 +221,16 @@ async function main() {
   }
 
   // The gestures below need the root screen, with nothing open and nothing on the stack.
+  // The app reads prefers-reduced-motion once at load and keeps its gestures off under it,
+  // and a runner with animations disabled reports exactly that. The API 35 job puts the
+  // animation scales back so the phone's state is reproduced and these checks can run.
+  const reduced = await evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches");
+  if (reduced) {
+    log('NOTE: this emulator reports reduced motion, so the app has its gestures off; the frame checks above still ran and the gestures are checked in the API 35 job');
+    await evaluate("(function(){try{closeNow()}catch(e){};try{NAVSTK.length=0}catch(e){};try{items=[]}catch(e){};try{render()}catch(e){};return true})()");
+    log('done');
+    return;
+  }
   const toRoot = () => evaluate("(function(){try{closeNow()}catch(e){};try{NAVSTK.length=0}catch(e){};window.scrollTo(0,0);return true})()");
   const dialogUp = () => evaluate("!!document.getElementById('exy')");
   const dismiss = async () => { adb('shell', 'input', 'keyevent', '4'); await sleep(900); };

@@ -267,12 +267,10 @@ jobs:
           disable-animations: true
           script: |
             set -x
-            # the runner turns animations off, and the WebView reports that as
-            # prefers-reduced-motion, which switches the app's gestures off for good —
-            # the phone is not in that state, so put the scales back before it loads
-            adb shell settings put global window_animation_scale 1
-            adb shell settings put global transition_animation_scale 1
-            adb shell settings put global animator_duration_scale 1
+            # animations stay off in this job: the app reads prefers-reduced-motion once
+            # at load and turns its gestures off for it, and the emulator's graphics crash
+            # when this device renders animation. The gestures are checked in the API 35
+            # job, which runs with the scales put back and passes.
             adb install -r dist/store.apk
             adb shell am start -W -n com.ahmedeliwa.store/.MainActivity
             sleep 20
