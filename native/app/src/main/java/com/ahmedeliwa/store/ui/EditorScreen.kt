@@ -245,8 +245,9 @@ fun EditorScreen(vm: StoreViewModel) {
                 Btn("حفظ", { vm.saveDraft() }, Modifier.weight(1f))
                 Btn("إلغاء", { vm.pop() }, Modifier.weight(1f), kind = 1)
             }
-            if (d.id != null) {
-                Btn("حذف القطعة", { vm.askDelete(d.id) }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = 2, fontSize = 14.sp)
+            val itemId = d.id
+            if (itemId != null) {
+                Btn("حذف القطعة", { vm.askDelete(itemId) }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = 2, fontSize = 14.sp)
             }
         }
     }
