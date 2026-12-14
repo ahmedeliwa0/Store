@@ -8369,12 +8369,9 @@ function miniGesture(o) {
       ins = { top: 0, bottom: 0 };
     }
   }
-  if (APK) {
-    readInsets();
-    window.addEventListener("resize", readInsets, { passive: true });
-  }
   function inFrame(y) {
     if (!APK) return true;
+    readInsets();
     return y >= ins.top && y <= window.innerHeight - ins.bottom;
   }
   let t = null;

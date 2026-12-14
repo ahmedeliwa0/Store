@@ -45,10 +45,11 @@
       d.remove();
     }catch(e){ins={top:0,bottom:0}}
   }
-  if(APK){readInsets();window.addEventListener('resize',readInsets,{passive:true})}
-  /* نقطة البداية لازم تكون جوه الفريم اللي بيتشاف، مش في شريط الحالة اللي فوقه */
+  /* نقطة البداية لازم تكون جوه الفريم اللي بيتشاف، مش في شريط الحالة اللي فوقه.
+     المسافة بتتقري مع كل سحبة: الشاشة بتتغير (دوران، شريط حالة بيظهر ويختفي). */
   function inFrame(y:number){
     if(!APK)return true;
+    readInsets();
     return y>=ins.top&&y<=window.innerHeight-ins.bottom;
   }
   let t=null;
