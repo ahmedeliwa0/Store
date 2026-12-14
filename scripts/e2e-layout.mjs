@@ -4,9 +4,12 @@
 // On Android 15 the system draws the page under the status bar for an app built on
 // targetSdk 35+ (this one is 36). The page then took that inset twice — once as padding
 // on html, once as the sticky header's top — so while scrolling, content moved through
-// the strip above the tabs, and the tabs floated over the page instead of sitting at the
-// top of the frame. The API 34 emulator is not edge to edge, so only this check on
-// API 35 can see it.
+// the strip above the tabs and the tabs floated over the page. The web never showed it
+// (a browser has no status bar inside the page), and the API 34 emulator never showed it
+// either (it is not edge to edge), which is why it reached the phone.
+//
+// The API 35 job turns on Android's display-cutout emulation before installing, so this
+// check runs with a real status-bar inset and sees exactly what the phone sees.
 //
 // It also holds the two gestures apart: the back/exit swipe belongs to the screen edge
 // and must not start in the status bar strip above the frame, and a horizontal drag
@@ -153,59 +156,45 @@ async function main() {
       innerHeight:Math.round(innerHeight)
     })})()`).then(JSON.parse);
 
-  // If this WebView can be told the screen has a status bar inset (CDP), the phone's
-  // edge-to-edge condition can be reproduced even on an emulator without a cutout.
-  const emulateInsets = async (topInset, bottomInset) => {
-    try {
-      await c.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: topInset, bottom: bottomInset, left: 0, right: 0 } });
-    } catch (e) {
-      log('NOTE: this WebView cannot emulate safe-area insets:', e.message);
-      return 0;
-    }
-    await sleep(300);
-    const got = await frame();
-    log('emulated inset reads', JSON.stringify(got.inset));
-    return got.inset.top;
-  };
+  const scrollDown = () => evaluate('window.scrollTo(0,Math.min(260,document.documentElement.scrollHeight-innerHeight-10))');
+  const scrollTop = () => evaluate('window.scrollTo(0,0)');
 
-  const checkFrame = async (when) => {
-    await evaluate('window.scrollTo(0,0)');
+  // 1) the tab bar sits at the top of the frame, below whatever the status bar takes,
+  //    and the header covers the first pixel of the frame while the page scrolls
+  const checkFrame = async (when, inset) => {
+    await scrollTop();
     await sleep(300);
     const atTop = await frame();
     log(when + ' at the top:', JSON.stringify(atTop));
     if (atTop.tabsTop === null || atTop.headerTop === null) fail('the header or the tab bar is not on the page');
-    if (atTop.tabsTop < atTop.inset.top - 0.5) fail(when + ': the tab bar is under the status bar (tabs at ' + atTop.tabsTop + ', status bar ' + atTop.inset.top + ')');
+    if (atTop.tabsTop < inset - 0.5) fail(when + ': the tab bar is under the status bar (tabs at ' + atTop.tabsTop + ', status bar ' + inset + ')');
     if (atTop.headerTop < -0.5) fail(when + ': the header starts above the frame at ' + atTop.headerTop);
-    await shot('shot-layout-top' + (when === 'phone inset' ? '-inset' : '') + '.png');
+    await shot('shot-layout-top.png');
 
-    await evaluate('window.scrollTo(0,Math.min(260,document.documentElement.scrollHeight-innerHeight-10))');
+    await scrollDown();
     await sleep(400);
     const scrolled = await frame();
     log(when + ' scrolled:', JSON.stringify(scrolled));
     if (scrolled.scrollY < 100) fail('the page did not scroll, so this check proves nothing');
     if (scrolled.headerTop > 0.5) fail(when + ': the header stops ' + scrolled.headerTop + 'px below the top of the frame; content moves above the tabs there');
     if (scrolled.topPixel !== 'header') fail(when + ': the first pixel of the frame is not the header but ' + scrolled.topPixel + '; content is painted above the tabs');
-    await shot('shot-layout-scrolled' + (when === 'phone inset' ? '-inset' : '') + '.png');
-    await evaluate('window.scrollTo(0,0)');
+    await shot('shot-layout-scrolled.png');
+    await scrollTop();
     await sleep(250);
     return { atTop, scrolled };
   };
 
-  // 1) as shipped, on this device's own insets
-  const base = await checkFrame('device');
-  const insetTop = base.atTop.inset.top;
-
-  // 2) the phone's case: a real status bar inset. Where the emulator reports one itself
-  //    this changes nothing; where it reports none (no cutout), it is emulated here.
-  const emulated = insetTop > 0 ? insetTop : await emulateInsets(36, 24);
-  if (emulated > 0) {
-    await checkFrame('phone inset');
+  const shipped = await checkFrame('as shipped', 0);
+  const insetTop = shipped.atTop.inset.top;
+  log('status bar inset the page reads:', insetTop);
+  if (!insetTop) {
+    log('NOTE: this emulator reports no status bar inset, so the page has nothing to get wrong here; the API 35 job enables a cutout so this is not the phone\'s case');
   } else {
-    log('NOTE: no status bar inset could be produced on this emulator, so the strip above the tabs was not exercised');
+    await checkFrame('with the status bar', insetTop);
   }
 
-  // 3) the same measurement with the shell's frame fix switched off, which is what the
-  //    page did before it: the header stops at the inset and content moves above the tabs.
+  // 2) the same measurement with the shell's frame fix switched off, which is what the
+  //    page did before: the header stops at the inset and content moves above the tabs.
   const old = await evaluate(`(function(){
     const st=document.getElementById('shell-frame');
     if(!st) return 'no-shell-frame';
@@ -219,10 +208,13 @@ async function main() {
     return JSON.stringify(out);
   })()`);
   log('with the shell frame switched off (the old page):', old);
-  if (old !== 'no-shell-frame') {
+  if (old === 'no-shell-frame') fail('the shell did not add its frame style, so the APK is running an old native.js');
+  if (insetTop) {
     const o = JSON.parse(old);
-    if (emulated > 0 && o.headerTop <= 0.5 && o.topPixel === 'header') {
-      log('NOTE: the old page measured the same here, so this device cannot show the difference');
+    if (o.headerTop <= 0.5 || o.topPixel === 'header') {
+      log('NOTE: the old page measured the same here; this device cannot show the difference');
+    } else {
+      log('confirmed: without the fix the header stops at ' + o.headerTop + 'px and the first pixel is ' + o.topPixel);
     }
   }
 
@@ -231,45 +223,60 @@ async function main() {
   const dialogUp = () => evaluate("!!document.getElementById('exy')");
   const dismiss = async () => { adb('shell', 'input', 'keyevent', '4'); await sleep(900); };
 
-  // A real touch from adb; the WebView's own pipeline is the fallback, because an injected
-  // touch does not always reach the page's pointer listeners on this emulator.
+  // A real touch from adb; the WebView's own touch pipeline is the fallback, because an
+  // injected touch does not always reach the page's pointer listeners on an emulator.
+  // Only one of the two is ever sent for a gesture: a second swipe would answer the very
+  // question the first one asked.
+  const adbSwipe = async (x0, y0, x1, y1, ms) => {
+    adb('shell', 'input', 'swipe', String(px(x0)), String(px(y0)), String(px(x1)), String(px(y1)), String(ms));
+    await sleep(800);
+  };
   const cdpSwipe = async (x0, y0, x1, y1, ms) => {
-    const steps = 12;
-    await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x0, y: y0, id: 1 }] });
+    const X0 = px(x0), Y0 = px(y0), X1 = px(x1), Y1 = px(y1), steps = 12;
+    await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: X0, y: Y0, id: 1 }] });
     for (let i = 1; i <= steps; i++) {
-      await c.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: Math.round(x0 + (x1 - x0) * i / steps), y: Math.round(y0 + (y1 - y0) * i / steps), id: 1 }] });
+      await c.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: Math.round(X0 + (X1 - X0) * i / steps), y: Math.round(Y0 + (Y1 - Y0) * i / steps), id: 1 }] });
       await sleep(Math.max(8, Math.round(ms / steps)));
     }
     await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await sleep(800);
   };
-  const swipe = async (x0, y0, x1, y1, ms) => {
-    adb('shell', 'input', 'swipe', String(px(x0)), String(px(y0)), String(px(x1)), String(px(y1)), String(ms));
-    await sleep(700);
-    return cdpSwipe(px(x0), px(y0), px(x1), px(y1), ms);
+  // Run one gesture, look at the result, and only try the other pipeline if the page did
+  // not react at all.
+  const gesture = async (x0, y0, x1, y1, ms, check, what) => {
+    await adbSwipe(x0, y0, x1, y1, ms);
+    if (await check()) return 'adb';
+    await cdpSwipe(x0, y0, x1, y1, ms);
+    if (await check()) return 'webview';
+    fail(what);
   };
 
   // 3) a swipe started in the status bar strip is outside the frame: no exit question
-  if (emulated > 0) {
+  if (insetTop > 0) {
     await toRoot();
-    const y = Math.max(2, Math.round(emulated / 2));
-    log('swipe inside the status bar strip at y=' + y + ' (inset ' + emulated + ')');
-    await swipe(40, y, dims.w * 0.7, y, 220);
-    await sleep(700);
-    if (await dialogUp()) fail('a swipe started above the frame (in the status bar strip) still asked to leave');
+    const y = Math.max(2, Math.round(insetTop / 2));
+    log('swipe inside the status bar strip at y=' + y + ' (status bar ' + insetTop + ')');
+    await adbSwipe(40, y, dims.w * 0.7, y, 220);
+    if (await dialogUp()) {
+      await dismiss();
+      fail('a swipe started above the frame, in the status bar strip, still asked to leave');
+    }
+    await cdpSwipe(40, y, dims.w * 0.7, y, 220);
+    if (await dialogUp()) {
+      await dismiss();
+      fail('a swipe started above the frame, in the status bar strip, still asked to leave');
+    }
     log('PASS: a swipe above the frame does nothing');
   } else {
-    log('NOTE: this device reports no status bar inset, so the strip above the frame cannot be tested here');
+    log('NOTE: no status bar inset on this device, so the strip above the frame was not exercised');
   }
 
   // 4) a swipe from the screen edge inside the frame still asks to leave
   await toRoot();
   const fy = Math.round(dims.h * 0.55);
-  await swipe(40, fy, dims.w * 0.7, fy, 240);
-  if (!await dialogUp()) {
-    await swipe(40, fy, dims.w * 0.7, fy, 320);
-  }
-  if (!await dialogUp()) fail('a swipe from the edge inside the frame did not ask to leave');
-  log('PASS: the edge swipe still works inside the frame');
+  const via = await gesture(40, fy, dims.w * 0.7, fy, 240, dialogUp,
+    'a swipe from the edge inside the frame did not ask to leave');
+  log('PASS: the edge swipe still works inside the frame (through ' + via + ')');
   await shot('shot-layout-edge-swipe.png');
   await dismiss();
   await toRoot();
@@ -282,17 +289,15 @@ async function main() {
     const x0 = Math.round(dims.w * (dir < 0 ? 0.72 : 0.28));
     const x1 = Math.round(dims.w * (dir < 0 ? 0.28 : 0.72));
     log('dragging ' + (dir < 0 ? 'left' : 'right') + ' from ' + x0 + ' to ' + x1 + ' at y=' + y);
-    await swipe(x0, y, x1, y, 260);
-    await sleep(900);
-    const after = await tabNow();
-    log('tab: ' + before + ' -> ' + after);
-    return { before, after };
+    const want = dir < 0 ? 'sales' : 'inv';
+    const how = await gesture(x0, y, x1, y, 260, async () => (await tabNow()) === want,
+      'dragging ' + (dir < 0 ? 'left' : 'right') + ' did not change the tab (now ' + (await tabNow()) + ', wanted ' + want + ')');
+    log('tab: ' + before + ' -> ' + want + ' (through ' + how + ')');
+    return want;
   };
-  const left = await dragTab(-1);
-  if (left.after !== 'sales') fail('a left drag did not move the gallery to the transactions tab: ' + left.before + ' -> ' + left.after);
+  await dragTab(-1);
   await shot('shot-layout-tab-drag.png');
-  const right = await dragTab(1);
-  if (right.after !== 'inv') fail('a right drag did not go back to the gallery: ' + right.before + ' -> ' + right.after);
+  await dragTab(1);
   log('PASS: dragging the screen left and right changes the tab');
 
   // A drag must not open the piece it started on.
@@ -305,10 +310,13 @@ async function main() {
     const r=c.getBoundingClientRect();
     return JSON.stringify({x:Math.round(r.left+r.width/2),y:Math.round(r.top+r.height/2)})})()`));
   if (card.none) fail('no card to start the drag on');
-  await swipe(card.x, card.y, card.x + dims.w * 0.4, card.y, 260);
-  await sleep(800);
-  const sheet = await evaluate("!!document.querySelector('#modal .sh')");
-  if (sheet) fail('a drag that changed the tab also opened the piece under the finger');
+  const cardSwipe = async () => {
+    await adbSwipe(card.x, card.y, card.x - dims.w * 0.4, card.y, 260);
+    const sheet = await evaluate("!!document.querySelector('#modal .sh')");
+    if (!sheet) { await cdpSwipe(card.x, card.y, card.x - dims.w * 0.4, card.y, 260); }
+    return await evaluate("!!document.querySelector('#modal .sh')");
+  };
+  if (await cardSwipe()) fail('a drag that changed the tab also opened the piece under the finger');
   log('PASS: the drag that changes the tab does not open the piece under the finger');
 
   // Leave the app the way the next check expects it.

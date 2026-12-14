@@ -213,6 +213,11 @@ jobs:
           disable-animations: true
           script: |
             set -x
+            # A display cutout is what gives the page a real status bar inset, which is
+            # what Android 15 does to an app built on targetSdk 35+. Without one this
+            # emulator reports zero insets and the bug cannot be seen at all.
+            adb shell cmd overlay enable com.android.internal.display.cutout.emulation.tall || true
+            adb shell cmd overlay list | grep -i cutout || true
             adb install -r dist/store.apk
             adb shell am start -W -n com.ahmedeliwa.store/.MainActivity
             sleep 20
