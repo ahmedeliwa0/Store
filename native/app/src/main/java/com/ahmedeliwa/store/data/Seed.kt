@@ -7,6 +7,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.util.Log
 import com.ahmedeliwa.store.photo.PhotoCodec
+import com.ahmedeliwa.store.photo.PhotoStore
 
 /** Demo pieces for a fresh install, used by the emulator build to photograph
     the screens. Never runs when the shop already has pieces. */
@@ -34,8 +35,11 @@ object Seed {
             Demo("بلوزة صوف", "1008", 260.0, listOf("موف", "كريمي"), listOf("S", "M"), 1),
         )
         demo.forEachIndexed { idx, d ->
-            val photos = (0 until d.photos).map { k -> PhotoCodec.encode(draw(d.name, idx, k)) }
-            photos.forEach { Log.i("StoreSeed", "photo chars=${it.length}") }
+            val photos = (0 until d.photos).map { k ->
+                val bytes = PhotoCodec.encode(draw(d.name, idx, k))
+                Log.i("StoreSeed", "photo bytes=${bytes.size}")
+                PhotoStore.saveNew(ctx, bytes)
+            }
             repo.save(
                 Item(
                     id = "i${idx + 1}",

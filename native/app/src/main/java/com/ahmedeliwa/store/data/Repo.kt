@@ -21,6 +21,9 @@ class StoreRepo(private val db: AppDatabase) {
 
     suspend fun delete(id: String) = db.items().delete(id)
 
+    /** Pieces with at least one picture that has not reached Drive yet. */
+    suspend fun pendingPhotos(): List<Item> = db.items().pendingPhotos().map { it.toItem() }
+
     suspend fun saveLists(l: Lists) = db.cfg().put(CfgEntity(LISTS_KEY, listsToJson(l)))
 
     companion object {

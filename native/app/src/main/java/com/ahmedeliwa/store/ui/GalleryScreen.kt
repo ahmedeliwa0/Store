@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -77,6 +78,11 @@ private fun Header(vm: StoreViewModel) {
                     Text(label, color = if (vm.tab == i) C.Ac else C.Mut, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                 }
             }
+            Box(
+                Modifier.width(44.dp).clip(RoundedCornerShape(9.dp)).clickable { vm.toolsOpen = true }
+                    .padding(vertical = 10.dp),
+                contentAlignment = Alignment.Center,
+            ) { Text("⚙", color = C.Mut, fontSize = 16.sp, maxLines = 1) }
         }
         Text("v${BuildConfig.VERSION_NAME}", color = C.Mut, fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp))
     }

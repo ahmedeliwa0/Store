@@ -17,7 +17,10 @@ import com.ahmedeliwa.store.data.Lists
 import com.ahmedeliwa.store.data.SizeRow
 import com.ahmedeliwa.store.data.photosToJson
 import com.ahmedeliwa.store.data.uid
+import com.ahmedeliwa.store.photo.DriveAuth
 import com.ahmedeliwa.store.photo.PhotoCodec
+import com.ahmedeliwa.store.photo.PhotoStore
+import com.ahmedeliwa.store.photo.Photos
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -84,6 +87,10 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
     var draft by mutableStateOf<Draft?>(null)
     var busy by mutableStateOf<String?>(null)
     var pendingScreen by mutableStateOf<String?>(null)
+    var driveConnected by mutableStateOf(false)
+    var driveError by mutableStateOf<String?>(null)
+    var toolsOpen by mutableStateOf(false)
+    var connectDrive: (() -> Unit)? = null
 
     class Confirm(val message: String, val ok: String, val run: () -> Unit)
 
@@ -167,18 +174,20 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
     fun addPhoto(uris: List<Uri>) {
         val d = draft ?: return
         if (uris.isEmpty()) return
+        val ctx = getApplication<Application>()
         viewModelScope.launch {
             var ok = 0
             uris.forEach { uri ->
                 busy = "جاري تجهيز الصورة ${ok + 1} من ${uris.size}…"
-                runCatching { PhotoCodec.fromUri(getApplication(), uri) }
-                    .onSuccess {
-                        d.photos.add(it)
+                runCatching { PhotoCodec.fromUri(ctx, uri) }
+                    .onSuccess { bytes ->
+                        d.photos.add(PhotoStore.saveNew(ctx, bytes))
                         ok++
                     }
                     .onFailure { toast("الصورة فشلت (${it.message ?: ""})") }
             }
             busy = null
+            syncPending()
         }
     }
 
@@ -245,6 +254,7 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
             repo.save(item)
             toast("اتحفظت")
             pop()
+            syncPending()
         }
     }
 
@@ -277,6 +287,51 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
         val k = "c" + System.currentTimeMillis().toString(36)
         viewModelScope.launch { repo.saveLists(l.copy(grps = l.grps + Grp(k, n))) }
         draft?.grp = k
+    }
+
+    fun onDriveConnected() {
+        driveConnected = true
+        driveError = null
+        toast("درايف اتوصل")
+        syncPending()
+    }
+
+    fun onDriveError(message: String) {
+        driveConnected = false
+        driveError = message
+    }
+
+    /** Every picture that only lives on this phone goes up to the shop's Drive,
+        and the piece is rewritten to point at the Drive file instead. A picture
+        that cannot go up stays where it is and is tried again next time. */
+    fun syncPending() {
+        if (!DriveAuth.connected()) return
+        val ctx = getApplication<Application>()
+        viewModelScope.launch {
+            val pending = runCatching { repo.pendingPhotos() }.getOrDefault(emptyList())
+            var moved = 0
+            for (item in pending) {
+                var changed = false
+                val refs = item.photos.map { ref ->
+                    if (!ref.startsWith("local:")) ref else {
+                        val up = Photos.repo?.upload(ref, uploadName(item, ref))
+                        if (up == null) ref else {
+                            changed = true
+                            moved++
+                            up
+                        }
+                    }
+                }
+                if (changed) repo.save(item.copy(photos = refs))
+            }
+            if (moved > 0) toast("اترفع $moved صورة على درايف")
+            runCatching { PhotoStore.trim(ctx) }
+        }
+    }
+
+    private fun uploadName(item: Item, ref: String): String {
+        val clean = item.name.ifBlank { "قطعة" }.replace(Regex("[\\\\/:*?\"<>|]"), "-").take(40)
+        return clean + "-" + ref.removePrefix("local:").takeLast(12)
     }
 
     fun openPending(list: List<Item>) {

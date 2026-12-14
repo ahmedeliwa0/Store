@@ -41,6 +41,9 @@ interface ItemDao {
     @Query("SELECT COUNT(*) FROM items")
     suspend fun count(): Int
 
+    @Query("SELECT * FROM items WHERE photosJson LIKE '%local:%'")
+    suspend fun pendingPhotos(): List<ItemEntity>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(e: ItemEntity)
 

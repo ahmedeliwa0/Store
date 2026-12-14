@@ -7,26 +7,38 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.File
 
-/** The pictures are base64 text in the database, so they are decoded once and
-    kept in a small memory cache instead of being read again on every scroll. */
+/** Pictures on screen: decoded once into memory, backed by the files the app
+    keeps in its own storage. A picture that is on Drive but not on this phone
+    yet is downloaded the first time it is needed and then kept. */
 object PhotoCache {
+
     private val cache = LruCache<String, ImageBitmap>(80)
 
-    fun peek(key: String): ImageBitmap? = cache.get(key)
+    fun peek(ref: String): ImageBitmap? = cache.get(ref)
 
-    suspend fun load(key: String): ImageBitmap? = withContext(Dispatchers.IO) {
-        peek(key) ?: run {
-            val bmp = decode(key) ?: return@withContext null
-            cache.put(key, bmp)
+    suspend fun load(ref: String): ImageBitmap? = withContext(Dispatchers.IO) {
+        peek(ref) ?: run {
+            val bmp = read(ref) ?: run {
+                Photos.repo?.ensure(ref)
+                read(ref)
+            } ?: return@withContext null
+            cache.put(ref, bmp)
             bmp
         }
     }
 
-    private fun decode(dataUrl: String): ImageBitmap? = runCatching {
-        val comma = dataUrl.indexOf(',')
-        val text = if (dataUrl.startsWith("data:") && comma > 0) dataUrl.substring(comma + 1) else dataUrl
-        val bytes = Base64.decode(text, Base64.DEFAULT)
-        BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
+    private fun read(ref: String): ImageBitmap? = runCatching {
+        if (PhotoStore.isLegacy(ref)) {
+            val comma = ref.indexOf(',')
+            val text = if (comma > 0) ref.substring(comma + 1) else ref
+            val bytes = Base64.decode(text, Base64.DEFAULT)
+            BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
+        } else {
+            val f: File? = Photos.repo?.file(ref)
+            if (f == null || !f.exists()) null
+            else BitmapFactory.decodeFile(f.absolutePath)?.asImageBitmap()
+        }
     }.getOrNull()
 }

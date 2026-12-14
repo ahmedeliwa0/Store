@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import com.ahmedeliwa.store.BuildConfig
 import com.ahmedeliwa.store.photo.PhotoCache
 import kotlinx.coroutines.delay
 
@@ -271,4 +272,35 @@ fun ExitDialog(vm: StoreViewModel, onExit: () -> Unit) {
 @Composable
 fun Divider(modifier: Modifier = Modifier) {
     Box(modifier.fillMaxWidth().height(1.dp).background(C.Bd))
+}
+
+/** The tools sheet: whether the shop's Drive is connected, and the way to
+    connect it. Pictures go there; the phone keeps a copy. */
+@Composable
+fun ToolsHost(vm: StoreViewModel) {
+    if (!vm.toolsOpen) return
+    Dialog(onDismissRequest = { vm.toolsOpen = false }) {
+        Column(
+            Modifier.clip(RoundedCornerShape(18.dp)).background(C.Bg)
+                .border(1.dp, C.Bd, RoundedCornerShape(18.dp)).padding(18.dp)
+        ) {
+            Text("الأدوات", color = C.Tx, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+            Text("صور القطع على درايف المحل", color = C.Mut, fontSize = 13.sp, modifier = Modifier.padding(top = 10.dp))
+            Text(
+                if (vm.driveConnected) "درايف مربوط ✓" else "درايف مش مربوط — الصور بتتخزن على الموبايل بس",
+                color = if (vm.driveConnected) C.Ok else C.Amb,
+                fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+            val err = vm.driveError
+            if (err != null) {
+                Text(err, color = C.Red, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+            }
+            if (!vm.driveConnected) {
+                Btn("اربط درايف", { vm.connectDrive?.invoke() }, Modifier.fillMaxWidth().padding(top = 10.dp), fontSize = 15.sp)
+            }
+            Btn("إغلاق", { vm.toolsOpen = false }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = 1, fontSize = 14.sp)
+            Text("v${BuildConfig.VERSION_NAME}", color = C.Mut, fontSize = 11.sp, modifier = Modifier.padding(top = 12.dp))
+        }
+    }
 }

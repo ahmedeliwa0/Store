@@ -5,7 +5,6 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.net.Uri
-import android.util.Base64
 import androidx.exifinterface.media.ExifInterface
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -14,45 +13,45 @@ import java.io.IOException
 import kotlin.math.max
 import kotlin.math.roundToInt
 
-/** Turns a camera or gallery picture into the small JPEG the app keeps.
+/** Turns a camera or gallery picture into the file the app keeps.
 
-    The piece is stored as a data URL inside the piece document, exactly like the
-    web app, because the shop's Firebase plan has no file storage. So the ladder
-    below is the whole budget: the longest side stays 360px and the quality steps
-    down until the picture fits in MAX_CHARS of base64 text. */
+    The picture itself goes to the shop's Drive, so it can be a real one: the
+    longest side stays 1024px and the quality steps down until the JPEG fits in
+    MAX_BYTES. The phone keeps its own copy of that same file. */
 object PhotoCodec {
 
-    /** the whole base64 string, not the JPEG bytes: what Firestore measures */
-    const val MAX_CHARS = 12_000
+    const val MAX_BYTES = 140_000
 
-    private val LADDER = listOf(
-        360 to 70, 360 to 58, 360 to 48, 320 to 44, 288 to 40, 256 to 38, 224 to 36,
-    )
+    private val LADDER = listOf(1024 to 80, 1024 to 70, 900 to 65, 800 to 60, 640 to 55, 512 to 50)
 
-    suspend fun fromUri(ctx: Context, uri: Uri): String = withContext(Dispatchers.IO) {
+    suspend fun fromUri(ctx: Context, uri: Uri): ByteArray = withContext(Dispatchers.IO) {
         val bmp = decode(ctx, uri) ?: throw IOException("decode")
         encode(bmp)
     }
 
-    fun encode(src: Bitmap): String {
-        var best = ""
+    fun encode(src: Bitmap): ByteArray {
+        var best = ByteArray(0)
         for ((side, quality) in LADDER) {
             val scaled = scaleTo(src, side)
             val bytes = ByteArrayOutputStream()
             scaled.compress(Bitmap.CompressFormat.JPEG, quality, bytes)
-            val b64 = Base64.encodeToString(bytes.toByteArray(), Base64.NO_WRAP)
-            best = b64
-            if (b64.length < MAX_CHARS) return "data:image/jpeg;base64,$b64"
+            best = bytes.toByteArray()
+            if (best.size <= MAX_BYTES) return best
             if (scaled !== src) scaled.recycle()
         }
-        return "data:image/jpeg;base64,$best"
+        return best
     }
 
     private fun scaleTo(src: Bitmap, side: Int): Bitmap {
         val longest = max(src.width, src.height)
         if (longest <= side) return src
         val k = side.toFloat() / longest
-        return Bitmap.createScaledBitmap(src, (src.width * k).roundToInt().coerceAtLeast(1), (src.height * k).roundToInt().coerceAtLeast(1), true)
+        return Bitmap.createScaledBitmap(
+            src,
+            (src.width * k).roundToInt().coerceAtLeast(1),
+            (src.height * k).roundToInt().coerceAtLeast(1),
+            true,
+        )
     }
 
     private fun decode(ctx: Context, uri: Uri): Bitmap? {
@@ -60,7 +59,7 @@ object PhotoCodec {
         ctx.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
         var sample = 1
-        while (bounds.outWidth / (sample * 2) >= 720 && bounds.outHeight / (sample * 2) >= 720) sample *= 2
+        while (bounds.outWidth / (sample * 2) >= 1600 && bounds.outHeight / (sample * 2) >= 1600) sample *= 2
         val opts = BitmapFactory.Options().apply { inSampleSize = sample }
         val bmp = ctx.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, opts) } ?: return null
         val degrees = runCatching {

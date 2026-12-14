@@ -40,6 +40,7 @@ fun AppRoot(vm: StoreViewModel) {
                         is Route.Detail -> DetailScreen(vm, r.id)
                         is Route.Editor -> EditorScreen(vm)
                     }
+                    ToolsHost(vm)
                     ToastHost(vm)
                     BusyHost(vm)
                     ConfirmHost(vm)
