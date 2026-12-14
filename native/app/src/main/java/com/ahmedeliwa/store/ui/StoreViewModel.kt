@@ -12,6 +12,10 @@ import androidx.lifecycle.viewModelScope
 import com.ahmedeliwa.store.StoreApp
 import com.ahmedeliwa.store.data.ColorQty
 import com.ahmedeliwa.store.data.DayEntity
+import com.ahmedeliwa.store.data.DraftPiece
+import com.ahmedeliwa.store.data.DraftRow
+import com.ahmedeliwa.store.data.DraftSave
+import com.ahmedeliwa.store.data.mapDraft
 import com.ahmedeliwa.store.data.Fs
 import com.ahmedeliwa.store.data.SessionStore
 import com.ahmedeliwa.store.data.ExpenseEntity
@@ -58,6 +62,9 @@ data class ItemsState(val list: List<Item> = emptyList(), val ready: Boolean = f
 /** The piece as the form holds it: text fields stay text, so a half-typed price
     never becomes a number behind the shop's back. */
 class Draft(val id: String?, val fromStock: String? = null) {
+    /** the id a new piece will get, fixed when the form opens so a retry after
+        a failed save writes the same document instead of a second piece */
+    val newId: String = uid("i")
     val photos = mutableStateListOf<String>()
     var name by mutableStateOf("")
     var code by mutableStateOf("")
@@ -355,71 +362,44 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
 
     fun saveDraft() {
         val d = draft ?: return
-        val name = d.name.trim()
-        if (name.isEmpty()) {
-            toast("اكتب الاسم")
-            return
-        }
-        val price = d.price.trim().toDoubleOrNull()
-        if (price == null || price < 0) {
-            toast("اكتب السعر")
-            return
-        }
         if (photosToJson(d.photos.toList()).length > 400_000) {
             toast("الصور كتيرة، شيل بعضها")
             return
         }
-        val colors = d.colors.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
-        val rows = mutableListOf<SizeRow>()
-        val seen = mutableSetOf<String>()
-        for (r in d.rows) {
-            val both = r.t == "both"
-            val s = if (both) listOf(r.a.trim(), r.b.trim()).filter { it.isNotEmpty() }.joinToString(" / ")
-            else r.s.trim()
-            if (s.isEmpty()) continue
-            val key = if (both) "b|${r.a.trim().lowercase()}|${r.b.trim().lowercase()}"
-            else (if (r.t == "age") "a|" else "s|") + s.lowercase()
-            if (!seen.add(key)) {
-                toast("المقاس $s متكرر — ادمجه في صف واحد")
-                return
-            }
-            val cq = if (colors.isNotEmpty()) colors.map { c ->
-                val q = (r.cq[c] ?: "").toIntOrNull() ?: 0
-                ColorQty(c, q.coerceAtLeast(0), r.cqPr[c]?.toDoubleOrNull()?.takeIf { it >= 0 })
-            } else emptyList()
-            rows.add(
-                SizeRow(
-                    s = s,
-                    t = r.t,
-                    a = if (both) r.a.trim() else "",
-                    b = if (both) r.b.trim() else "",
-                    q = if (colors.isNotEmpty()) cq.sumOf { it.q } else (r.q.toIntOrNull() ?: 0).coerceAtLeast(0),
-                    cq = cq,
-                    pr = r.pr.trim().toDoubleOrNull()?.takeIf { it >= 0 },
-                )
+        val old = d.id?.let { item(it) }
+        val res = mapDraft(
+            DraftPiece(
+                id = d.id,
+                name = d.name,
+                code = d.code,
+                colors = d.colors.toList(),
+                price = d.price,
+                cost = d.cost,
+                loc = d.loc,
+                grp = d.grp,
+                photos = d.photos.toList(),
+                rows = d.rows.map { r ->
+                    DraftRow(
+                        t = r.t, s = r.s, a = r.a, b = r.b, q = r.q, pr = r.pr,
+                        cq = r.cq.toMap(), cqPr = r.cqPr.toMap(),
+                    )
+                },
+                oldBc = old?.bc ?: "",
+                newId = d.newId,
             )
-        }
-        val item = ensureCodes(Item(
-            id = d.id ?: uid("i"),
-            name = name,
-            code = d.code.trim(),
-            cat = name,
-            color = colors.joinToString("، "),
-            price = price,
-            cost = d.cost.trim().toDoubleOrNull()?.takeIf { it >= 0 },
-            loc = d.loc,
-            grp = d.grp,
-            photos = d.photos.toList(),
-            sizes = rows,
-            bc = d.id?.let { old -> item(old)?.bc } ?: "",
-        ))
-        val fromStock = d.fromStock
-        viewModelScope.launch {
-            repo.save(item)
-            if (fromStock != null) repo.deleteStock(fromStock)
-            toast("اتحفظت")
-            pop()
-            syncPending()
+        )
+        when (res) {
+            is DraftSave.Bad -> toast(res.message)
+            is DraftSave.Ok -> {
+                val fromStock = d.fromStock
+                viewModelScope.launch {
+                    repo.save(res.item)
+                    if (fromStock != null) repo.deleteStock(fromStock)
+                    toast("اتحفظت")
+                    pop()
+                    syncPending()
+                }
+            }
         }
     }
 
