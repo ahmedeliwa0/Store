@@ -23,7 +23,10 @@ object Seed {
     )
 
     suspend fun load(ctx: Context, repo: StoreRepo) {
-        if (repo.count() > 0) return
+        if (repo.count() > 0) {
+            seedStock(ctx, repo)
+            return
+        }
         val demo = listOf(
             Demo("تيشيرت قطن", "1001", 120.0, listOf("أسود", "أبيض"), listOf("M", "L", "XL"), 1),
             Demo("بنطلون جينز", "1002", 350.0, listOf("كحلي", "أزرق فاتح"), listOf("38", "40", "42", "44"), 2),
@@ -62,7 +65,12 @@ object Seed {
             )
         }
         repo.saveLists(Lists(locs = listOf("رف ١", "رف ٢"), grps = listOf(Grp("c1", "صيف")), sz = listOf("S", "M", "L", "XL", "XXL")))
-        /* two boxes waiting in the stock, so the tab has something to show */
+        seedStock(ctx, repo)
+    }
+
+    /** Two boxes waiting in the stock, so the tab has something to show. */
+    private suspend fun seedStock(ctx: Context, repo: StoreRepo) {
+        if (repo.stockCount() > 0) return
         (0 until 2).forEach { i ->
             val refs = (0 until 2).map { k ->
                 PhotoStore.saveNew(ctx, PhotoCodec.encode(draw("صندوق " + (i + 1), 8 + i, k)))

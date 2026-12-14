@@ -133,6 +133,9 @@ interface StockDao {
     @Query("SELECT * FROM stock WHERE id = :id")
     suspend fun byId(id: String): StockEntity?
 
+    @Query("SELECT COUNT(*) FROM stock")
+    suspend fun count(): Int
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(e: StockEntity)
 

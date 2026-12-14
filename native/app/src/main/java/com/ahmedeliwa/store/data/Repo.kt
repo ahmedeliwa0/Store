@@ -38,6 +38,8 @@ class StoreRepo(private val db: AppDatabase) {
 
     suspend fun saveStock(e: StockEntity) = db.stock().upsert(e)
 
+    suspend fun stockCount(): Int = db.stock().count()
+
     suspend fun stockBox(id: String): StockEntity? = db.stock().byId(id)
 
     suspend fun deleteStock(id: String) = db.stock().delete(id)
