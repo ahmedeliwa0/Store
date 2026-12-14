@@ -54,7 +54,7 @@ fun SalesScreen(vm: StoreViewModel) {
         }
 
         Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(C.Card.border(1.dp, C.Bd, RoundedCornerShape(14.dp)).padding(14.dp)
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(C.Card).border(1.dp, C.Bd, RoundedCornerShape(14.dp)).padding(14.dp)
         ) {
             Text("إجمالي المبيعات", color = C.Mut, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
             Text("${N(sum)} ج", color = C.Tx, fontSize = 30.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 2.dp))
