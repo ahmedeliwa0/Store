@@ -218,6 +218,11 @@ jobs:
             # emulator reports zero insets and the bug cannot be seen at all.
             adb shell cmd overlay enable com.android.internal.display.cutout.emulation.tall || true
             adb shell cmd overlay list | grep -i cutout || true
+            # the runner turns animations off, and the WebView reports that as
+            # prefers-reduced-motion, which switches the app's gestures off for good
+            adb shell settings put global window_animation_scale 1
+            adb shell settings put global transition_animation_scale 1
+            adb shell settings put global animator_duration_scale 1
             adb install -r dist/store.apk
             adb shell am start -W -n com.ahmedeliwa.store/.MainActivity
             sleep 20
@@ -262,6 +267,12 @@ jobs:
           disable-animations: true
           script: |
             set -x
+            # the runner turns animations off, and the WebView reports that as
+            # prefers-reduced-motion, which switches the app's gestures off for good —
+            # the phone is not in that state, so put the scales back before it loads
+            adb shell settings put global window_animation_scale 1
+            adb shell settings put global transition_animation_scale 1
+            adb shell settings put global animator_duration_scale 1
             adb install -r dist/store.apk
             adb shell am start -W -n com.ahmedeliwa.store/.MainActivity
             sleep 20
