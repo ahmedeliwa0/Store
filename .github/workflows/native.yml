@@ -91,6 +91,13 @@ jobs:
             adb shell am start -W -n com.ahmedeliwa.store.native/com.ahmedeliwa.store.MainActivity --es screen editor
             sleep 8
             adb exec-out screencap -p > shot-editor.png
+            # the sizes part of the form sits below the fold; scroll to it
+            adb shell input swipe 160 520 160 140 300
+            sleep 2
+            adb exec-out screencap -p > shot-editor-sizes.png
+            adb shell input swipe 160 520 160 140 300
+            sleep 2
+            adb exec-out screencap -p > shot-editor-sizes2.png
             adb logcat -d -s StoreSeed:V > seed.txt || true
 
       - uses: actions/upload-artifact@v4
