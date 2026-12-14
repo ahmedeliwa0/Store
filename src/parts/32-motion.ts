@@ -12,41 +12,29 @@
   const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
   const st=document.createElement('style');st.id='motion';
   st.textContent=`
-  /* ---- الشاشات: push و pop بدل ظهور مفاجئ ---- */
+  /* ---- لغة حركة واحدة في كل التطبيق ----
+     fade + ارتفاع بسيط (≤ 10px) بمنحنى ease-out ناعم، من غير سلايد جانبي ولا
+     scale على الشاشات. نفس الحركة للتابات والرجوع والفتح، عشان الإحساس يبقى واحد. */
+  :root{--mo-ease:cubic-bezier(.22,1,.36,1);--mo-in:.3s;--mo-out:.18s}
   #view.fadein>*{animation:none!important}
-  @keyframes vpush{from{opacity:.4;transform:translate3d(-16px,0,0)}to{opacity:1;transform:none}}
-  @keyframes vpop{from{opacity:.4;transform:translate3d(16px,0,0)}to{opacity:1;transform:none}}
-  #view.pushin{animation:vpush .22s cubic-bezier(.22,.72,.3,1) both}
-  #view.popin{animation:vpop .22s cubic-bezier(.22,.72,.3,1) both}
+  /* مفيش أي تغيير في الشفافية على الشاشة: التبديل لحظي، من غير وميض */
+  #view.pushin,#view.popin{animation:none!important}
 
-  /* ---- الشيتات: تطلع من تحت، وتنزل مع الصبع ---- */
-  @keyframes shin{from{transform:translate3d(0,100%,0)}to{transform:none}}
-  @keyframes ovout{to{opacity:0}}
-  .sh{animation:shin .26s cubic-bezier(.2,.9,.25,1) both;will-change:transform}
+  /* ---- الشيتات: تطلع بهدوء، وتنزل مع الصبع ---- */
+  @keyframes shin{from{transform:translate3d(0,32px,0)}to{transform:none}}
+  .ov,.ovin,.ov.closing{animation:none!important;transition:none!important}
+  .sh{animation:shin .32s var(--mo-ease) both;will-change:transform}
   .sh.drag{animation:none!important;transition:none!important}
-  .sh.settle{transition:transform .18s cubic-bezier(.2,.9,.25,1)}
-  .ov.closing{animation:ovout .16s ease both}
+  .sh.settle{transition:transform .22s var(--mo-ease)}
 
-  /* ---- لمس: كل سطح بيدّي رد فعل ---- */
+  /* ---- لمس: رد فعل خفيف، من غير تكبير/تصغير واضح ---- */
   .row:active,.sale:active{background:rgba(255,255,255,.05)}
   :root[data-jt=light] .row:active,:root[data-jt=light] .sale:active{background:rgba(20,18,50,.05)}
-  .btn:active,.chip:active,.fab:active{transform:scale(.965)}
-  .card:active{transform:scale(.985)}
-  .tabs button:active{transform:scale(.97)}
+  .btn,.chip,.fab,.card,.tabs button{transition:transform .2s var(--mo-ease),opacity .2s ease,background .2s ease,border-color .2s ease,color .2s ease}
+  .btn:active,.chip:active,.fab:active{transform:scale(.975)}
+  .card:active{transform:scale(.99)}
+  .tabs button:active{transform:none}
   .row,.sale,.card,.chip,.btn,.fab,.sc,.tag,.tabs button{-webkit-tap-highlight-color:transparent}
-
-  /* ---- القوائم: دخول متتابع من غير ما نلمس الماركب ---- */
-  @keyframes rise{from{opacity:0;transform:translate3d(0,10px,0)}to{opacity:1;transform:none}}
-  /* first paint is never delayed: the class lands one frame after the app
-     has drawn, so what he opens to is readable at once */
-  .motion-live #grid>*,.motion-live #sgrid>*,.motion-live #slist>*{animation:rise .26s cubic-bezier(.22,.72,.3,1) both}
-  .motion-live #grid>*:nth-child(1),.motion-live #sgrid>*:nth-child(1),.motion-live #slist>*:nth-child(1){animation-delay:0ms}
-  .motion-live #grid>*:nth-child(2),.motion-live #sgrid>*:nth-child(2),.motion-live #slist>*:nth-child(2){animation-delay:26ms}
-  .motion-live #grid>*:nth-child(3),.motion-live #sgrid>*:nth-child(3),.motion-live #slist>*:nth-child(3){animation-delay:52ms}
-  .motion-live #grid>*:nth-child(4),.motion-live #sgrid>*:nth-child(4),.motion-live #slist>*:nth-child(4){animation-delay:78ms}
-  .motion-live #grid>*:nth-child(5),.motion-live #sgrid>*:nth-child(5),.motion-live #slist>*:nth-child(5){animation-delay:104ms}
-  .motion-live #grid>*:nth-child(6),.motion-live #sgrid>*:nth-child(6),.motion-live #slist>*:nth-child(6){animation-delay:130ms}
-  .motion-live #grid>*:nth-child(n+7),.motion-live #sgrid>*:nth-child(n+7),.motion-live #slist>*:nth-child(n+7){animation-delay:150ms}
 
   /* ---- هيكل عظمي بدل شاشة فاضية ---- */
   @keyframes sk{to{background-position:-200% 0}}
@@ -54,8 +42,7 @@
     background-size:200% 100%;animation:sk 1.1s linear infinite;border-radius:12px}
 
   @media(prefers-reduced-motion:reduce){
-    #view.pushin,#view.popin,.sh,.ov.closing,.skel,
-    .motion-live #grid>*,.motion-live #sgrid>*,.motion-live #slist>*{animation:none!important}
+    #view.pushin,#view.popin,.sh,.skel{animation:none!important}
     .sh.settle{transition:none!important}
   }`;
   document.head.appendChild(st);
@@ -133,42 +120,34 @@
     });
   }).observe(document.body,{childList:true,subtree:true});
 
-  /* ---- اتجاه الحركة: تقدّم لقدام ولا رجوع لورا ---- */
-  const ORD=['inv','sales','stk'];
-  function idx(t){try{return ORD.indexOf(t)}catch(e){return -1}}
-  function mark(back){
-    const v=document.getElementById('view');
-    if(!v)return;
-    v.classList.remove('pushin','popin');
-    void v.offsetWidth;
-    v.classList.add(back?'popin':'pushin');
-  }
+  /* ---- دخول الشاشة: نفس الحركة لقدام ولورا ---- */
+  function mark(){}
+  window.__motionIn=mark;
   document.addEventListener('click',function(e){
     const t=e.target&&e.target.closest?e.target.closest('.tabs button'):null;
     if(!t)return;
-    const was=idx(tab);
-    setTimeout(function(){mark(idx(tab)<was&&was>=0)},0);
+    setTimeout(mark,0);
   },true);
-  window.addEventListener('popstate',function(){mark(true)});
+  /* الرجوع (زرار، سحب، popstate) مفيهوش أي حركة للصفحة: مفيش إعادة رسم لشاشة ما اتغيرتش */
 
   /* ---- خروج الشيت: نفس إحساس السحب، من زرار الرجوع والخلفية ----
      The app closes a sheet by wiping #modal, and the nav stack reads #modal
      right after, so the real node has to go at once. We animate a clone on
      top of it instead: the app sees a closed sheet, the eye sees it leave. */
-  if(!RM){
+  if(false){
     const ghostOut=function(){
       const ov=document.querySelector('#modal .ov');
       if(!ov)return;
       const g=ov.cloneNode(true);
-      g.style.cssText='position:fixed;inset:0;z-index:60;pointer-events:none;margin:0';
+      g.style.cssText='position:fixed;inset:0;z-index:60;pointer-events:none;margin:0;animation:none';
       const gs=g.querySelector('.sh');
-      if(gs){gs.classList.add('settle');gs.style.transform='none'}
+      if(gs){gs.classList.add('settle');gs.style.transform='none';gs.style.animation='none'}
       document.body.appendChild(g);
       requestAnimationFrame(function(){
-        if(gs)gs.style.transform='translate3d(0,100%,0)';
+        if(gs){gs.style.transform='translate3d(0,18px,0)';gs.style.opacity='0'}
         g.classList.add('closing');
       });
-      setTimeout(function(){try{g.remove()}catch(e){}},240);
+      setTimeout(function(){try{g.remove()}catch(e){}},260);
     };
     const wrap=function(fn){
       return function(){
@@ -181,55 +160,72 @@
     try{ if(typeof SHEETS==='object'&&SHEETS&&typeof SHEETS.closeNow==='function')SHEETS.closeNow=wrap(SHEETS.closeNow) }catch(e){}
   }
 
-  /* ---- سحب الشيت لتحت: يتبع الصبع، ويهبط لو عدّ النص ---- */
+  /* ---- سحب الشيت لتحت: يتبع الصبع، ويهبط لو عدّ النص ----
+     محرك الإيماءات بتاعنا (٣١) بيمسك دورة حياة الصبع؛ الشيت بس بيقرر
+     معنى الحركة. */
   let drag=null;
-  const nearEdge=x=>x<=26||x>=window.innerWidth-26;
-  document.addEventListener('touchstart',function(e){
-    if(RM||!e.touches||e.touches.length!==1)return;
-    const t=e.touches[0];
-    const sh=e.target&&e.target.closest?e.target.closest('.sh'):null;
-    if(!sh||nearEdge(t.clientX))return;
-    if(e.target.closest('input,select,textarea'))return;
-    if(sh.scrollTop>0)return;
-    drag={sh:sh,ov:sh.parentElement,y:t.clientY,x:t.clientX,t:Date.now(),dy:0,on:false};
-  },{passive:true});
-  document.addEventListener('touchmove',function(e){
-    if(!drag||!e.touches||e.touches.length!==1)return;
-    const dy=e.touches[0].clientY-drag.y, dx=Math.abs(e.touches[0].clientX-drag.x);
-    if(!drag.on){
-      if(dy<8||dy<dx)return;
-      if(drag.sh.scrollTop>0){drag=null;return}
-      drag.on=true;drag.sh.classList.add('drag');
-    }
-    drag.dy=Math.max(0,dy);
-    drag.sh.style.transform='translate3d(0,'+drag.dy+'px,0)';
-    if(drag.ov)drag.ov.style.opacity=String(Math.max(.25,1-drag.dy/420));
-    if(e.cancelable)e.preventDefault();
-  },{passive:false});
   function endDrag(){
     if(!drag)return;
     const d=drag;drag=null;
     if(!d.on)return;
     const dt=Math.max(1,Date.now()-d.t);
     const fast=d.dy/dt>0.55;
+    /* لازم الأنيميشن يتقفل قبل ما نشيل .drag، وإلا حركة الفتح بتتعاد من الأول
+       والشيت بيقفز لفوق ويرجع (ده كان الزغللة) */
+    d.sh.style.animation='none';
     d.sh.classList.remove('drag');
+    const ease='cubic-bezier(.22,1,.36,1)';
     if(d.dy>110||(fast&&d.dy>40)){
-      d.sh.classList.add('settle');
-      d.sh.style.transform='translate3d(0,100%,0)';
-      if(d.ov)d.ov.classList.add('closing');
+      const T=260;
+      d.sh.style.transition='transform '+T+'ms '+ease;
+      d.sh.style.transform='translate3d(0,'+(d.sh.offsetHeight+8)+'px,0)';
+      if(d.ov){d.ov.style.transition='background '+T+'ms linear';d.ov.style.background='rgba(0,0,0,0)'}
       setTimeout(function(){
-        try{ if(typeof stepBack==='function'&&stepBack())return; }catch(e){}
+        /* نقفل بنفس زرار «رجوع» اللي جوه الشيت: بيقفل الشيت ده بس.
+           stepBack كان ساعات يرجّع للتاب اللي قبله (المعاملات) بدل ما يقفل القطعة. */
+        const bk=document.getElementById("sback");
+        if(bk){bk.click();return}
         try{ closeNow() }catch(e){}
-      },160);
+      },T);
     }else{
-      d.sh.classList.add('settle');
+      d.sh.style.transition='transform .28s '+ease;
       d.sh.style.transform='';
-      if(d.ov)d.ov.style.opacity='';
-      setTimeout(function(){d.sh.classList.remove('settle')},200);
+      if(d.ov){d.ov.style.transition='background .28s linear';d.ov.style.background=''}
+      setTimeout(function(){d.sh.style.transition='';if(d.ov)d.ov.style.transition=''},300);
     }
   }
-  document.addEventListener('touchend',endDrag,{passive:true});
-  document.addEventListener('touchcancel',endDrag,{passive:true});
+  miniGesture({
+    el:document.body,
+    gestureName:'sheetdrag',
+    threshold:8,
+    passive:true,
+    canStart:function(ev){
+      if(RM)return false;
+      const target=ev.event&&ev.event.target;
+      const sh=target&&target.closest?target.closest('.sh'):null;
+      if(!sh)return false;
+      if(ev.startX<=26||ev.startX>=window.innerWidth-26)return false;
+      if(target.closest('input,select,textarea'))return false;
+      if(sh.scrollTop>0)return false;
+      drag={sh:sh,ov:sh.parentElement,y:ev.startY,x:ev.startX,t:Date.now(),dy:0,on:false};
+      return true;
+    },
+    onMove:function(ev){
+      if(!drag)return;
+      const dy=ev.deltaY, dx=Math.abs(ev.deltaX);
+      if(!drag.on){
+        if(dy<8||dy<dx)return;
+        if(drag.sh.scrollTop>0){drag=null;return}
+        drag.on=true;drag.sh.classList.add('drag');
+        if(drag.ov){drag.ov.style.transition='none';const m=/,\s*([0-9.]+)\)$/.exec(getComputedStyle(drag.ov).backgroundColor||'');drag.a=m?parseFloat(m[1]):.45}
+        if(ev.lock)ev.lock();
+      }
+      drag.dy=Math.max(0,dy);
+      drag.sh.style.transform='translate3d(0,'+drag.dy+'px,0)';
+      if(drag.ov)drag.ov.style.background='rgba(0,0,0,'+(drag.a*(1-Math.min(1,drag.dy/Math.max(200,drag.sh.offsetHeight))))+')';
+    },
+    onEnd:endDrag
+  });
 
   /* ---- رجوع واحد لكل ضغطة: الضغط المزدوج مايسيبش شاشة نصها متحرك ---- */
   try{

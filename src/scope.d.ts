@@ -275,6 +275,9 @@ declare var OWNER_UID: any;
 /* created by the build head from src/parts/33-exit.ts */
 declare function rootSwipe(): void;
 declare function exitSwipe(): boolean;
+/* our own gesture engine, defined in parts/31-gesture */
+declare var miniGesture: any;
+
 /* the page state, defined on the page from src/data/state.ts */
 declare var db: any;
 declare var items: any;

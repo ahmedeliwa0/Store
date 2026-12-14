@@ -4,5 +4,5 @@
    index.html as app.js?v=<version> so a new build is never served from a stale
    cache. Keeping both off this one value is what stops them drifting apart. */
 
-export const APP_VER = '3.15';
-export const BUILD_STAMP = '2026-12-14 01:25';
+export const APP_VER = '3.16';
+export const BUILD_STAMP = '2026-12-14 02:45';
