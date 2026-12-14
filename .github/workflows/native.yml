@@ -1,0 +1,102 @@
+name: Store native (Kotlin)
+
+# The native app lives in native/. This workflow compiles it, runs the unit
+# tests, and then installs the debug APK on an emulator to photograph the
+# screens, so a build that installs but draws nothing is caught here instead of
+# on the shop's phone.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [native]
+    paths:
+      - 'native/**'
+      - '.github/workflows/native.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: compile + unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Android SDK packages
+        run: |
+          SDKM="$(command -v sdkmanager || echo "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager")"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Unit tests
+        working-directory: native
+        run: gradle --no-daemon --stacktrace :app:testDebugUnitTest
+
+      - name: Build debug APK
+        working-directory: native
+        run: gradle --no-daemon --stacktrace :app:assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: store-native-debug
+          path: native/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+  screens:
+    name: emulator screenshots
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: store-native-debug
+          path: dist
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Install, launch, photograph
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: |
+            set -x
+            adb install -r dist/app-debug.apk
+            adb shell am start -W -n com.ahmedeliwa.store.native/com.ahmedeliwa.store.MainActivity --ez seed true
+            sleep 10
+            adb exec-out screencap -p > shot-gallery.png
+            adb shell am force-stop com.ahmedeliwa.store.native
+            adb shell am start -W -n com.ahmedeliwa.store.native/com.ahmedeliwa.store.MainActivity --es screen detail
+            sleep 8
+            adb exec-out screencap -p > shot-detail.png
+            adb shell am force-stop com.ahmedeliwa.store.native
+            adb shell am start -W -n com.ahmedeliwa.store.native/com.ahmedeliwa.store.MainActivity --es screen editor
+            sleep 8
+            adb exec-out screencap -p > shot-editor.png
+            adb logcat -d -s StoreSeed:V > seed.txt || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-screens
+          path: |
+            shot-*.png
+            seed.txt
