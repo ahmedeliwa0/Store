@@ -136,6 +136,8 @@ async function main() {
   await waitFor("document.querySelectorAll('#grid .card[data-id]').length>0", 15000, 'the gallery cards');
 
   const frame = () => evaluate(`(function(){
+    /* the login lock comes back on its own when the app hears from Firestore again */
+    const lk=document.getElementById('lock'); if(lk) lk.style.display='none';
     const h=document.querySelector('header'), t=document.querySelector('.tabs');
     const probe=document.createElement('div');
     probe.style.cssText='position:fixed;left:0;top:0;width:0;height:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)';
