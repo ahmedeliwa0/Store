@@ -108,9 +108,11 @@ async function main() {
   await waitFor("typeof render==='function' && typeof items!=='undefined' && typeof goTab==='function'",
     30000, 'the app script and the shell');
 
-  // The emulator runs with animations off, which the WebView reports as reduced motion —
-  // and the app turns its gestures off for that. The phone is not in that state.
-  await c.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
+  // The app reads prefers-reduced-motion once, when it loads, and keeps its gestures off
+  // under it — so emulating the media query afterwards would change nothing. Read it here,
+  // before anything else touches it, and let the gesture checks below know.
+  const reduced = await evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches");
+  log('reduced motion at load:', reduced);
 
   const dims = JSON.parse(await evaluate('JSON.stringify({w:window.innerWidth,h:window.innerHeight,dpr:window.devicePixelRatio||1})'));
   const px = (v) => Math.round(v * dims.dpr);
@@ -221,10 +223,8 @@ async function main() {
   }
 
   // The gestures below need the root screen, with nothing open and nothing on the stack.
-  // The app reads prefers-reduced-motion once at load and keeps its gestures off under it,
-  // and a runner with animations disabled reports exactly that. The API 35 job puts the
-  // animation scales back so the phone's state is reproduced and these checks can run.
-  const reduced = await evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches");
+  // A runner with animations disabled reports reduced motion, and the app then has its
+  // gestures off; the API 35 job puts the animation scales back, so they run there.
   if (reduced) {
     log('NOTE: this emulator reports reduced motion, so the app has its gestures off; the frame checks above still ran and the gestures are checked in the API 35 job');
     await evaluate("(function(){try{closeNow()}catch(e){};try{NAVSTK.length=0}catch(e){};try{items=[]}catch(e){};try{render()}catch(e){};return true})()");
