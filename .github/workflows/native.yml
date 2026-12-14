@@ -131,7 +131,8 @@ jobs:
           ls -l "$APK"
           APKSIGNER="${ANDROID_HOME}/build-tools/35.0.0/apksigner"
           "$APKSIGNER" verify --print-certs "$APK" | tee certs.txt
-          grep -qi "61:27:75:D7:29:A7:5C:D8:E7:83:FE:35:CA:32:DC:2B:C7:BE:14:07" certs.txt \
+          # apksigner prints the digest without colons, so it is compared that way
+          grep -qi "612775d729a75cd8e783fe35ca32dc2bc7be1407" certs.txt \
             || { echo "::error::the APK is not signed with the shop's release key"; exit 1; }
           cp "$APK" store-native-v4.0.apk
 
