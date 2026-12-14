@@ -228,6 +228,9 @@ async function main() {
   if (reduced) {
     log('NOTE: this emulator reports reduced motion, so the app has its gestures off; the frame checks above still ran and the gestures are checked in the API 35 job');
     await evaluate("(function(){try{closeNow()}catch(e){};try{NAVSTK.length=0}catch(e){};try{items=[]}catch(e){};try{render()}catch(e){};return true})()");
+    try { c.ws.close(); } catch (e) {}
+    adb('shell', 'am', 'force-stop', PKG);
+    log('app closed for the next check');
     log('done');
     return;
   }
@@ -331,8 +334,12 @@ async function main() {
   if (await cardSwipe()) fail('a drag that changed the tab also opened the piece under the finger');
   log('PASS: the drag that changes the tab does not open the piece under the finger');
 
-  // Leave the app the way the next check expects it.
+  // Leave the app the way the next check expects it: closed, so the check after this one
+  // starts it and gets its own WebView devtools socket instead of inheriting this session's.
   await evaluate("(function(){try{closeNow()}catch(e){};try{NAVSTK.length=0}catch(e){};try{items=[]}catch(e){};try{goTab('inv')}catch(e){};try{render()}catch(e){};return true})()");
+  try { c.ws.close(); } catch (e) {}
+  adb('shell', 'am', 'force-stop', PKG);
+  log('app closed for the next check');
   log('done');
 }
 
