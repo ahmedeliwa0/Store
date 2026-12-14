@@ -441,7 +441,7 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
         val units = alloc(c.lines, c.total)
         val oid = uid("o")
         val ts = System.currentTimeMillis()
-        var walletLeft = Math.round((ordWalletText.trim().toDoubleOrNull() ?: 0.0) * 100)
+        var walletLeft = Math.round((ordWalletText.trim().toDoubleOrNull() ?: 0.0) * 100).toInt()
         val rows = mutableListOf<SaleEntity>()
         val moves = mutableListOf<StockMove>()
         units.forEachIndexed { n, u ->
