@@ -67,6 +67,12 @@ function client(url) {
     ws.addEventListener('open', res);
     ws.addEventListener('error', () => rej(new Error('websocket failed')));
   });
+  // A renderer that dies takes the socket with it, and node then runs out of work and
+  // exits 0 - a check that never finished would report success. Fail loudly instead.
+  ws.addEventListener('close', () => {
+    for (const p of waiting.values()) p.reject(new Error('the WebView closed the devtools socket'));
+    waiting.clear();
+  });
   const send = (method, params = {}) => new Promise((resolve, reject) => {
     const mid = ++id;
     waiting.set(mid, { resolve, reject });
