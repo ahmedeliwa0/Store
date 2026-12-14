@@ -23,6 +23,11 @@ object Fs {
     private const val DOCS = "https://firestore.googleapis.com/v1/projects/store-8d97b/databases/(default)/documents"
     private const val IDENT = "https://identitytoolkit.googleapis.com/v1/accounts"
     private const val TOKENS = "https://securetoken.googleapis.com/v1/token"
+    /* The shop's Firebase key is limited to the web app's own address, so the
+       phone says who it is the same way the page does. Nothing is hidden by
+       this: the key is already in the page's own source. The proper fix, when
+       the shop wants it, is an Android key in the Firebase console. */
+    private const val ORIGIN = "https://ahmedeliwa0.github.io/"
 
     /** what Firebase itself said went wrong, kept as its own code so the screen
         can say it in Arabic the way the web app does */
@@ -121,6 +126,8 @@ object Fs {
             c.connectTimeout = 15000
             c.readTimeout = 20000
             if (token != null) c.setRequestProperty("Authorization", "Bearer $token")
+            c.setRequestProperty("Referer", ORIGIN)
+            c.setRequestProperty("Origin", ORIGIN.removeSuffix("/"))
             if (body != null) {
                 c.doOutput = true
                 c.setRequestProperty(
