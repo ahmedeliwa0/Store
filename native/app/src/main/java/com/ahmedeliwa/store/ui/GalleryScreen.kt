@@ -14,14 +14,21 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -83,42 +90,60 @@ private fun GalleryBody(vm: StoreViewModel, state: ItemsState, lists: Lists) {
     }
     val cats = state.list.map { it.cat }.filter { it.isNotBlank() }.groupingBy { it }.eachCount().toList()
 
-    Column(Modifier.fillMaxSize().padding(horizontal = 14.dp)) {
-        Field("", vm.query, { vm.query = it }, Modifier.fillMaxWidth(), placeholder = "ابحث بالاسم أو الكود أو اللون أو المقاس…")
-        Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            Chip("الكل (${state.list.sumOf { it.total }})", vm.catFilter.isEmpty()) { vm.catFilter = "" }
-            cats.forEach { (cat, n) ->
-                Chip("$cat ($n)", vm.catFilter == cat) { vm.catFilter = if (vm.catFilter == cat) "" else cat }
+    val gridState = rememberLazyGridState()
+    /* The pieces can land in the list one by one (the demo fill on a fresh
+       install does). A lazy grid keeps whatever it was showing in place when
+       rows are added above it, which would open the shop mid-list, so the first
+       fill goes back to the top. */
+    var wasEmpty by remember { mutableStateOf(true) }
+    LaunchedEffect(visible.size) {
+        if (wasEmpty && visible.isNotEmpty()) gridState.scrollToItem(0)
+        wasEmpty = visible.isEmpty()
+    }
+
+    LazyVerticalGrid(
+        state = gridState,
+        columns = GridCells.Fixed(3),
+        modifier = Modifier.fillMaxSize().navigationBarsPadding(),
+        contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 0.dp, bottom = 24.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            Field("", vm.query, { vm.query = it }, Modifier.fillMaxWidth(), placeholder = "ابحث بالاسم أو الكود أو اللون أو المقاس…")
+        }
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Chip("الكل (${state.list.sumOf { it.total }})", vm.catFilter.isEmpty()) { vm.catFilter = "" }
+                cats.forEach { (cat, n) ->
+                    Chip("$cat ($n)", vm.catFilter == cat) { vm.catFilter = if (vm.catFilter == cat) "" else cat }
+                }
             }
         }
-        Row(Modifier.padding(bottom = 10.dp)) {
-            Btn("+ قطعة جديدة", { vm.openEditor(null) }, fontSize = 14.sp, modifier = Modifier.height(40.dp))
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            Row(Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
+                Btn("+ قطعة جديدة", { vm.openEditor(null) }, fontSize = 14.sp, modifier = Modifier.height(40.dp))
+            }
         }
         if (visible.isEmpty()) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-                Text(
-                    when {
-                        !state.ready -> "جاري التحميل…"
-                        state.list.isEmpty() -> "لسه مفيش قطع. دوس \"قطعة جديدة\"."
-                        else -> "مفيش نتائج"
-                    },
-                    color = C.Mut, fontSize = 14.sp, modifier = Modifier.padding(top = 40.dp),
-                )
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Box(Modifier.fillMaxWidth().padding(top = 40.dp), contentAlignment = Alignment.Center) {
+                    Text(
+                        when {
+                            !state.ready -> "جاري التحميل…"
+                            state.list.isEmpty() -> "لسه مفيش قطع. دوس \"قطعة جديدة\"."
+                            else -> "مفيش نتائج"
+                        },
+                        color = C.Mut, fontSize = 14.sp,
+                    )
+                }
             }
         } else {
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(3),
-                modifier = Modifier.fillMaxSize(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-                contentPadding = PaddingValues(bottom = 24.dp),
-            ) {
-                items(visible, key = { it.id }) { item ->
-                    ItemCard(item) { vm.push(Route.Detail(item.id)) }
-                }
+            items(visible, key = { it.id }) { item ->
+                ItemCard(item) { vm.push(Route.Detail(item.id)) }
             }
         }
     }
