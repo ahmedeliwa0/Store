@@ -682,6 +682,7 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
             p == "sales" -> tab = 1
             p == "order" -> push(Route.Order)
             p == "stock" -> tab = 2
+            p == "scan" -> push(Route.Scan)
         }
     }
 }

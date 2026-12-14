@@ -44,7 +44,7 @@ object Seed {
                 PhotoStore.saveNew(ctx, bytes)
             }
             repo.save(
-                Item(
+                ensureCodes(Item(
                     id = "i${idx + 1}",
                     name = d.name,
                     code = d.code,
@@ -61,7 +61,7 @@ object Seed {
                         }
                         SizeRow(s = s, q = cq.sumOf { it.q }, cq = cq)
                     },
-                )
+                ))
             )
         }
         repo.saveLists(Lists(locs = listOf("رف ١", "رف ٢"), grps = listOf(Grp("c1", "صيف")), sz = listOf("S", "M", "L", "XL", "XXL")))
