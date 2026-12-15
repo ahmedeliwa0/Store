@@ -362,6 +362,10 @@ fun ToolsHost(vm: StoreViewModel) {
                 }
             }
             Text("صور القطع على السحابة، ونسخة على كل موبايل", color = C.Mut, fontSize = 13.sp, modifier = Modifier.padding(top = 10.dp))
+            if (vm.isAdmin) {
+                Btn("المستخدمين والصلاحيات", { vm.toolsOpen = false; vm.usersOpen = true; vm.loadUsers() }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = 1, fontSize = 16.sp)
+            }
+            Btn("نسخة احتياطية", { vm.toolsOpen = false; vm.exportBackup() }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = 1, fontSize = 16.sp)
             Btn("جرد المخزون", { vm.toolsOpen = false; vm.counted.clear(); vm.countOpen = true }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = 1, fontSize = 16.sp)
             Btn("تسجيل خروج", { vm.toolsOpen = false; vm.signOut() }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = 1, fontSize = 16.sp)
             Btn("إغلاق", { vm.toolsOpen = false }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = 1, fontSize = 14.sp)

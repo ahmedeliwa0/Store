@@ -35,6 +35,13 @@ import com.ahmedeliwa.store.data.Grp
 import com.ahmedeliwa.store.data.Item
 import com.ahmedeliwa.store.data.Lists
 import com.ahmedeliwa.store.data.SizeRow
+import org.json.JSONArray
+import org.json.JSONObject
+import com.ahmedeliwa.store.data.itemFields
+import com.ahmedeliwa.store.data.stockFields
+import com.ahmedeliwa.store.data.saleFields
+import com.ahmedeliwa.store.data.dayFields
+import com.ahmedeliwa.store.data.expenseFields
 import com.ahmedeliwa.store.data.N
 import com.ahmedeliwa.store.data.StockEntity
 import com.ahmedeliwa.store.data.photosFromJson
@@ -289,6 +296,83 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
         }
         counted.clear()
         countOpen = false
+    }
+
+    /* ---------- the users and their roles (the owner only) ---------- */
+
+    class UserRow(val uid: String, val email: String, val role: String)
+
+    var usersOpen by mutableStateOf(false)
+    var usersBusy by mutableStateOf(false)
+    var usersError by mutableStateOf("")
+    var users by mutableStateOf<List<UserRow>>(emptyList())
+
+    fun roleLabel(r: String): String = when (r) {
+        "admin" -> "مسؤول"
+        "staff" -> "موظف"
+        "pending" -> "بانتظار التفعيل"
+        else -> "بدون صلاحية"
+    }
+
+    fun loadUsers() {
+        val s = sess ?: return
+        usersBusy = true
+        usersError = ""
+        viewModelScope.launch {
+            try {
+                val list = Fs.list(s, "users").map {
+                    UserRow(it.optString("_id"), it.optString("email"), it.optString("role"))
+                }.sortedBy { r -> when (r.role) { "pending" -> 0; "admin" -> 1; else -> 2 } }
+                users = list
+            } catch (e: Exception) {
+                usersError = "مش قادر أقرأ المستخدمين"
+            } finally {
+                usersBusy = false
+            }
+        }
+    }
+
+    fun setUserRole(uid: String, role: String) {
+        val s = sess ?: return
+        if (uid == s.uid) {
+            toast("مش تقدر تغيّر صلاحيتك بنفسك")
+            return
+        }
+        viewModelScope.launch {
+            runCatching { Fs.set(s, "users", uid, mapOf("role" to role)) }
+                .onSuccess { toast("اتغيّرت لـ " + roleLabel(role)); loadUsers() }
+                .onFailure { toast("فشل تغيير الصلاحية") }
+        }
+    }
+
+    /* ---------- the backup: everything the shop has, in one file ---------- */
+
+    var pendingJson by mutableStateOf<Pair<String, String>?>(null)
+
+    fun exportBackup() {
+        viewModelScope.launch {
+            val data = JSONObject()
+            data.put("app", "إدارة المتجر")
+            data.put("version", com.ahmedeliwa.store.BuildConfig.VERSION_NAME)
+            data.put("ts", System.currentTimeMillis())
+            val itemsArr = JSONArray()
+            items.value.list.forEach { itemsArr.put(JSONObject(itemFields(it))) }
+            data.put("items", itemsArr)
+            val stockArr = JSONArray()
+            stock.value.forEach { stockArr.put(JSONObject(stockFields(it))) }
+            data.put("stock", stockArr)
+            val salesArr = JSONArray()
+            sales.value.forEach { salesArr.put(JSONObject(saleFields(it))) }
+            data.put("sales", salesArr)
+            val daysArr = JSONArray()
+            days.value.forEach { daysArr.put(JSONObject(dayFields(it))) }
+            data.put("days", daysArr)
+            val expArr = JSONArray()
+            expenses.value.forEach { expArr.put(JSONObject(expenseFields(it))) }
+            data.put("expenses", expArr)
+            val name = "jard-backup-" + java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date()) + ".json"
+            pendingJson = name to data.toString()
+        }
     }
 
     /* ---------- the theme ---------- */

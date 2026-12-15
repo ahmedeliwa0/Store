@@ -88,6 +88,7 @@ fun AppRoot(vm: StoreViewModel) {
                     ConfirmHost(vm)
                     LowHost(vm)
                     CountHost(vm)
+                    UsersHost(vm)
                     CsvHost(vm)
                     if (vm.askExit) ExitDialog(vm) { (ctx as? Activity)?.finish() }
                 }
