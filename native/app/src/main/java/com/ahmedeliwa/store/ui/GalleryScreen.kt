@@ -261,38 +261,55 @@ private fun GalleryBody(vm: StoreViewModel, state: ItemsState, lists: Lists) {
 
         val ring = vm.ring
         if (ring != null) {
-            val d = androidx.compose.ui.platform.LocalDensity.current
-            val reach = with(d) { 66.dp.toPx() }
-            val half = with(d) { 27.dp.toPx() }
-            Box(Modifier.fillMaxSize().clickable(
+            val dens = androidx.compose.ui.platform.LocalDensity.current
+            val piece = vm.item(ring.id)
+            /* the web dims the page behind the ring and puts the piece's own
+               picture in the middle of it */
+            Box(Modifier.fillMaxSize().background(Color(0xAD04040A)).clickable(
                 interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
                 indication = null,
             ) { vm.ringClose() })
+            Box(
+                Modifier.offset {
+                    androidx.compose.ui.unit.IntOffset(
+                        with(dens) { (ring.cx - 27f).dp.roundToPx() },
+                        with(dens) { (ring.cy - 27f).dp.roundToPx() },
+                    )
+                }.size(54.dp).clip(CircleShape).background(C.ImgBg)
+                    .border(1.dp, C.Bd, CircleShape),
+            ) { Cover(piece?.photos ?: emptyList(), Modifier.fillMaxSize()) }
             listOf(
                 com.ahmedeliwa.store.R.drawable.ic_cart to "بيع",
                 com.ahmedeliwa.store.R.drawable.ic_pen to "تعديل",
                 com.ahmedeliwa.store.R.drawable.ic_bar to "باركود",
                 com.ahmedeliwa.store.R.drawable.ic_copy to "كود",
             ).forEachIndexed { i, (icon, label) ->
-                val a = Math.toRadians(if (i == 0) 225.0 else if (i == 1) 315.0 else if (i == 2) 45.0 else 135.0)
-                val cx = ring.cx + (Math.cos(a) * reach).toFloat()
-                val cy = ring.cy + (Math.sin(a) * reach).toFloat()
-                Box(
-                    Modifier.offset { androidx.compose.ui.unit.IntOffset((cx - half).toInt(), (cy - half).toInt()) }
-                        .size(54.dp).clip(CircleShape)
-                        .background(if (ring.hot == i) C.Ac else C.Card)
-                        .border(1.dp, if (ring.hot == i) C.Ac else C.Bd, CircleShape)
+                val a = Math.toRadians(ring.angs.getOrElse(i) { -90.0 + i * 90.0 })
+                val bx = ring.cx + (Math.cos(a) * ring.r).toFloat()
+                val by = ring.cy + (Math.sin(a) * ring.r).toFloat()
+                val on = ring.hot == i
+                Column(
+                    Modifier.offset {
+                        androidx.compose.ui.unit.IntOffset(
+                            with(dens) { (bx - 30f).dp.roundToPx() },
+                            with(dens) { (by - 30f).dp.roundToPx() },
+                        )
+                    }.size(60.dp).clip(CircleShape)
+                        .background(if (on) C.Ac else C.Card)
+                        .border(1.dp, if (on) C.Ac else C.Bd, CircleShape)
                         .clickable {
-                            vm.ring = StoreViewModel.Ring(ring.id, ring.cx, ring.cy, i)
+                            vm.ring = StoreViewModel.Ring(ring.id, ring.cx, ring.cy, i, ring.r, ring.angs)
                             vm.ringPick()
                         },
-                    contentAlignment = Alignment.Center,
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     androidx.compose.material3.Icon(
                         androidx.compose.ui.res.painterResource(icon), contentDescription = label,
-                        tint = if (ring.hot == i) Color.White else C.Tx,
-                        modifier = Modifier.size(22.dp),
+                        tint = if (on) Color.White else C.Tx,
+                        modifier = Modifier.size(20.dp),
                     )
+                    Text(label, color = if (on) Color.White else C.Tx, fontSize = 9.sp, maxLines = 1)
                 }
             }
         }
@@ -349,6 +366,8 @@ private fun SearchRow(vm: StoreViewModel) {
 @Composable
 private fun ItemCard(item: Item, vm: StoreViewModel, onClick: () -> Unit) {
     var origin by remember { mutableStateOf(Offset.Zero) }
+    val dens = androidx.compose.ui.platform.LocalDensity.current
+    val cfg = androidx.compose.ui.platform.LocalConfiguration.current
     Column(
         Modifier.fillMaxWidth()
             .clip(RoundedCornerShape(12.dp)).background(C.Card)
@@ -356,10 +375,20 @@ private fun ItemCard(item: Item, vm: StoreViewModel, onClick: () -> Unit) {
             .onGloballyPositioned { origin = it.positionInRoot() }
             .pointerInput(item.id) {
                 detectDragGesturesAfterLongPress(
-                    onDragStart = { o -> vm.ringOpen(item.id, origin.x + o.x, origin.y + o.y) },
+                    onDragStart = { o ->
+                        with(dens) {
+                            vm.ringOpen(
+                                item.id,
+                                (origin.x + o.x).toDp().value, (origin.y + o.y).toDp().value,
+                                cfg.screenWidthDp.toFloat(), cfg.screenHeightDp.toFloat(),
+                            )
+                        }
+                    },
                     onDrag = { change, _ ->
                         val p = change.position
-                        vm.ringMove(origin.x + p.x, origin.y + p.y)
+                        with(dens) {
+                            vm.ringMove((origin.x + p.x).toDp().value, (origin.y + p.y).toDp().value)
+                        }
                     },
                     onDragEnd = { vm.ringPick() },
                     onDragCancel = { vm.ringClose() },

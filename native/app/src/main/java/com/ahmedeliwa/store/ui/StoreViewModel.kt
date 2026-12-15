@@ -63,17 +63,73 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-/* the four corners the ring puts its buttons on, and how far the finger has to
-   leave the middle before one of them counts as chosen */
-private val RING_ANG = listOf(225.0, 315.0, 45.0, 135.0)
-const val RING_REACH = 34f
+/* the long-press ring, ported from src/screens/gallery.ts: the buttons sit on a
+   ring around the finger, and when the card is near an edge the ring is packed
+   into the arc that keeps every button fully on screen. Everything here is in
+   dp — the screens convert the finger's pixels once. */
+private const val RING_BR = 30f      /* half a button: the buttons are 60dp */
+private const val RING_HYST = 14f    /* how much closer another button must be */
 
-private fun angleDiff(a: Double, b: Double): Double {
-    var d = (a - b) % 360.0
-    if (d > 180) d -= 360.0
-    if (d < -180) d += 360.0
-    return d
+private fun ringBtnPos(cx: Float, cy: Float, r: Float, deg: Double): Pair<Float, Float> {
+    val a = Math.toRadians(deg)
+    return (cx + (Math.cos(a) * r).toFloat()) to (cy + (Math.sin(a) * r).toFloat())
 }
+
+/** the radius and the angles that keep all n buttons on screen */
+private fun ringLayout(x: Float, y: Float, n: Int, w: Float, h: Float): Pair<Float, List<Double>> {
+    val pad = 6f
+    val step = 2
+    var r = minOf(84f, maxOf(56f, minOf(w, h) / 2f - RING_BR - 14f))
+    for (t in 0 until 4) {
+        val ok = ArrayList<Boolean>()
+        var d = -180
+        while (d < 180) {
+            val a = Math.toRadians(d.toDouble())
+            val bx = x + (Math.cos(a) * r).toFloat()
+            val by = y + (Math.sin(a) * r).toFloat()
+            ok.add(bx - RING_BR >= pad && bx + RING_BR <= w - pad && by - RING_BR >= pad && by + RING_BR <= h - pad)
+            d += step
+        }
+        val N = ok.size
+        var bs = -1
+        var bl = 0
+        if (ok.all { it }) { bs = 0; bl = N } else for (i in 0 until N) {
+            if (!ok[i]) continue
+            var j = 0
+            while (j < N && ok[(i + j) % N]) j++
+            if (j > bl) { bl = j; bs = i }
+        }
+        if (bl >= n) {
+            val angs = ArrayList<Double>()
+            if (bl >= N - 1) {
+                for (k in 0 until n) angs.add(-90.0 + k * (360.0 / n))
+            } else {
+                val a0 = bs * step - 180.0
+                val span = (bl - 1) * step.toDouble()
+                val inset = minOf(10.0, span / 6)
+                val from = a0 + inset
+                val to = a0 + span - inset
+                for (k in 0 until n) angs.add(if (n == 1) from else from + (to - from) * k / (n - 1))
+            }
+            return r to angs
+        }
+        r = maxOf(46f, r - 12f)
+    }
+    val angs = ArrayList<Double>()
+    for (k in 0 until n) angs.add(-90.0 + k * (360.0 / n))
+    return r to angs
+}
+
+/** كل انتقال في التطبيق بيتسجل هنا لحظة حدوثه: التبويب، والتبويب الفرعي،
+    وأي شيت مفتوح. زرار الرجوع (أو سحب الحرف) بيرجع للّي قبله بالظبط، زي
+    سجل التنقل في الويب — نفس فكرة src/parts/26-nav.ts. */
+data class NavSnap(
+    val tab: Int, val stab: String, val sview: String, val routes: List<Route>,
+    val tools: Boolean, val low: Boolean, val count: Boolean, val users: Boolean,
+    val reports: Boolean, val days: Boolean, val labels: Boolean, val csv: Boolean,
+    val adv: Boolean, val rules: Boolean, val filters: Boolean, val exp: Boolean,
+    val dayEnd: Boolean, val stockEdit: Boolean, val sizes: Boolean, val saleKey: String?,
+)
 
 sealed interface Route {
     data object Gallery : Route
@@ -169,7 +225,13 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
         val label: String,
     )
 
-    var lowOpen by mutableStateOf(false)
+    private var _lowOpen by mutableStateOf(false)
+
+    var lowOpen: Boolean
+
+        get() = _lowOpen
+
+        set(v) { if (v == _lowOpen) return; navPush(); _lowOpen = v }
     var lowQuery by mutableStateOf("")
 
     /** what the web app's banner counts: a size, or a colour of a size, at one
@@ -227,7 +289,13 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
 
     /* ---------- the ready sizes the form offers ---------- */
 
-    var sizesEditOpen by mutableStateOf(false)
+    private var _sizesEditOpen by mutableStateOf(false)
+
+    var sizesEditOpen: Boolean
+
+        get() = _sizesEditOpen
+
+        set(v) { if (v == _sizesEditOpen) return; navPush(); _sizesEditOpen = v }
     var sizesDraft by mutableStateOf("")
 
     fun openSizesEdit() {
@@ -248,7 +316,13 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
     /* ---------- the stock count: the shop types what it counted, the
        difference goes back into the pieces ---------- */
 
-    var countOpen by mutableStateOf(false)
+    private var _countOpen by mutableStateOf(false)
+
+    var countOpen: Boolean
+
+        get() = _countOpen
+
+        set(v) { if (v == _countOpen) return; navPush(); _countOpen = v }
     var countQuery by mutableStateOf("")
     val counted = mutableStateMapOf<String, String>()
 
@@ -344,7 +418,13 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
 
     class UserRow(val uid: String, val email: String, val role: String)
 
-    var usersOpen by mutableStateOf(false)
+    private var _usersOpen by mutableStateOf(false)
+
+    var usersOpen: Boolean
+
+        get() = _usersOpen
+
+        set(v) { if (v == _usersOpen) return; navPush(); _usersOpen = v }
     var usersBusy by mutableStateOf(false)
     var usersError by mutableStateOf("")
     var users by mutableStateOf<List<UserRow>>(emptyList())
@@ -645,39 +725,81 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
     private val stack = mutableStateListOf<Route>(Route.Gallery)
     val route: Route get() = stack.last()
 
-    var tab by mutableStateOf(0)
+    private var _tab by mutableStateOf(0)
+
+    var tab: Int
+
+        get() = _tab
+
+        set(v) { if (v == _tab) return; navPush(); _tab = v }
     var query by mutableStateOf("")
     var catFilter by mutableStateOf("")
 
     /* ---------- the gallery's filters ---------- */
     val filters = FilterState()
-    var filterSheetOpen by mutableStateOf(false)
+    private var _filterSheetOpen by mutableStateOf(false)
+    var filterSheetOpen: Boolean
+        get() = _filterSheetOpen
+        set(v) { if (v == _filterSheetOpen) return; navPush(); _filterSheetOpen = v }
 
     /* ---------- the sales screen (المعاملات) ---------- */
     var range by mutableStateOf("today")
     var wday by mutableStateOf(-1)
     var ywk by mutableStateOf(-1)
-    var stab by mutableStateOf("e")
-    var sview by mutableStateOf("n")
+    private var _stab by mutableStateOf("e")
+    var stab: String
+        get() = _stab
+        set(v) { if (v == _stab) return; navPush(); _stab = v }
+    private var _sview by mutableStateOf("n")
+    var sview: String
+        get() = _sview
+        set(v) { if (v == _sview) return; navPush(); _sview = v }
     var payF by mutableStateOf("all")
     var editSales by mutableStateOf(false)
     var sq2 by mutableStateOf("")
 
     /* ---------- the sheets the tools button opens ---------- */
-    var expOpen by mutableStateOf(false)
+    private var _expOpen by mutableStateOf(false)
+    var expOpen: Boolean
+        get() = _expOpen
+        set(v) { if (v == _expOpen) return; navPush(); _expOpen = v }
     var expEditId by mutableStateOf<String?>(null)
     var expAmount by mutableStateOf("")
     var expCat by mutableStateOf("")
     var expTitle by mutableStateOf("")
     var expNote by mutableStateOf("")
-    var reportOpen by mutableStateOf(false)
-    var labelsOpen by mutableStateOf(false)
-    var daysOpen by mutableStateOf(false)
-    var csvOpen by mutableStateOf(false)
-    var advOpen by mutableStateOf(false)
-    var saleKey by mutableStateOf<String?>(null)
-    var dayEndSheet by mutableStateOf(false)
-    var stockEditOpen by mutableStateOf(false)
+    private var _reportOpen by mutableStateOf(false)
+    var reportOpen: Boolean
+        get() = _reportOpen
+        set(v) { if (v == _reportOpen) return; navPush(); _reportOpen = v }
+    private var _labelsOpen by mutableStateOf(false)
+    var labelsOpen: Boolean
+        get() = _labelsOpen
+        set(v) { if (v == _labelsOpen) return; navPush(); _labelsOpen = v }
+    private var _daysOpen by mutableStateOf(false)
+    var daysOpen: Boolean
+        get() = _daysOpen
+        set(v) { if (v == _daysOpen) return; navPush(); _daysOpen = v }
+    private var _csvOpen by mutableStateOf(false)
+    var csvOpen: Boolean
+        get() = _csvOpen
+        set(v) { if (v == _csvOpen) return; navPush(); _csvOpen = v }
+    private var _advOpen by mutableStateOf(false)
+    var advOpen: Boolean
+        get() = _advOpen
+        set(v) { if (v == _advOpen) return; navPush(); _advOpen = v }
+    private var _saleKey by mutableStateOf<String?>(null)
+    var saleKey: String?
+        get() = _saleKey
+        set(v) { if (v == _saleKey) return; navPush(); _saleKey = v }
+    private var _dayEndSheet by mutableStateOf(false)
+    var dayEndSheet: Boolean
+        get() = _dayEndSheet
+        set(v) { if (v == _dayEndSheet) return; navPush(); _dayEndSheet = v }
+    private var _stockEditOpen by mutableStateOf(false)
+    var stockEditOpen: Boolean
+        get() = _stockEditOpen
+        set(v) { if (v == _stockEditOpen) return; navPush(); _stockEditOpen = v }
     var stockSelMode by mutableStateOf(false)
     val stockSel = mutableStateListOf<String>()
 
@@ -693,7 +815,13 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    var rulesOpen by mutableStateOf(false)
+    private var _rulesOpen by mutableStateOf(false)
+
+    var rulesOpen: Boolean
+
+        get() = _rulesOpen
+
+        set(v) { if (v == _rulesOpen) return; navPush(); _rulesOpen = v }
 
     /** The label sheet: a pdf of every size and colour, handed to the phone's printer. */
     fun printLabels(list: List<Item>) {
@@ -926,7 +1054,10 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
     var draft by mutableStateOf<Draft?>(null)
     var busy by mutableStateOf<String?>(null)
     var pendingScreen by mutableStateOf<String?>(null)
-    var toolsOpen by mutableStateOf(false)
+    private var _toolsOpen by mutableStateOf(false)
+    var toolsOpen: Boolean
+        get() = _toolsOpen
+        set(v) { if (v == _toolsOpen) return; navPush(); _toolsOpen = v }
 
     class Confirm(val message: String, val ok: String, val run: () -> Unit)
 
@@ -938,14 +1069,48 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
 
     /** one step back; false when the shop is on the first screen and the app
         should ask before leaving */
+    /** آخر الشاشات اللي اتفتحت، من غير إعادة رسم: مجرد قائمة في الذاكرة */
+    private val navStack = ArrayList<NavSnap>()
+
+    private fun snap() = NavSnap(
+        _tab, _stab, _sview, stack.toList(),
+        _toolsOpen, _lowOpen, _countOpen, _usersOpen, _reportOpen, _daysOpen, _labelsOpen,
+        _csvOpen, _advOpen, _rulesOpen, _filterSheetOpen, _expOpen, _dayEndSheet, _stockEditOpen,
+        _sizesEditOpen, _saleKey,
+    )
+
+    /** بيتنادى قبل أي انتقال، وبيسجّل الشاشة اللي إحنا فيها دلوقتي */
+    fun navPush() {
+        if (navStack.size > 80) navStack.removeAt(0)
+        navStack.add(snap())
+    }
+
+    private fun navRestore(n: NavSnap) {
+        _tab = n.tab; _stab = n.stab; _sview = n.sview
+        stack.clear(); stack.addAll(n.routes)
+        _toolsOpen = n.tools; _lowOpen = n.low; _countOpen = n.count; _usersOpen = n.users
+        _reportOpen = n.reports; _daysOpen = n.days; _labelsOpen = n.labels; _csvOpen = n.csv
+        _advOpen = n.adv; _rulesOpen = n.rules; _filterSheetOpen = n.filters; _expOpen = n.exp
+        _dayEndSheet = n.dayEnd; _stockEditOpen = n.stockEdit; _sizesEditOpen = n.sizes
+        _saleKey = n.saleKey
+    }
+
+    /** الرجوع: يرجع للشاشة اللي اتفتحنا منها، ولو مفيش سجل يقفل آخر مسار */
     fun pop(): Boolean {
-        if (stack.size <= 1) return false
-        val leaving = stack.removeAt(stack.size - 1)
-        if (leaving is Route.Editor) draft = null
-        return true
+        while (navStack.isNotEmpty()) {
+            val n = navStack.removeAt(navStack.size - 1)
+            if (n != snap()) { navRestore(n); return true }
+        }
+        if (stack.size > 1) {
+            val leaving = stack.removeAt(stack.size - 1)
+            if (leaving is Route.Editor) draft = null
+            return true
+        }
+        return false
     }
 
     fun popToGallery() {
+        navStack.clear()
         while (stack.size > 1) stack.removeAt(stack.size - 1)
         draft = null
     }
@@ -1144,30 +1309,40 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
     /* ---------- the ring the shop opens with a long press on a piece ----------
        Four actions around the finger, the same four the web app shows: sell,
        edit, the piece's codes, and copy its code. */
-    data class Ring(val id: String, val cx: Float, val cy: Float, val hot: Int = -1)
+    data class Ring(
+        val id: String, val cx: Float, val cy: Float, val hot: Int = -1,
+        val r: Float = 66f, val angs: List<Double> = listOf(225.0, 315.0, 45.0, 135.0),
+    )
 
-    var ring by mutableStateOf<Ring?>(null)
-
-    fun ringOpen(id: String, cx: Float, cy: Float) {
-        ring = Ring(id, cx, cy)
+    fun ringOpen(id: String, x: Float, y: Float, w: Float, h: Float) {
+        val cx = x.coerceIn(34f, maxOf(34f, w - 34f))
+        val cy = y.coerceIn(34f, maxOf(34f, h - 34f))
+        val (r, angs) = ringLayout(cx, cy, 4, w, h)
+        ring = Ring(id, cx, cy, -1, r, angs)
     }
 
-    fun ringMove(cx: Float, cy: Float) {
+    fun ringMove(x: Float, y: Float) {
         val r = ring ?: return
-        ring = r.copy(cx = cx, cy = cy, hot = ringAt(cx, cy))
+        val h = ringAt(x, y)
+        if (h != r.hot) ring = r.copy(hot = h)
     }
 
-    /** which of the four buttons the finger is over, -1 for none */
-    fun ringAt(cx: Float, cy: Float): Int {
+    /** which button the finger is on: nearest centre, a dead zone, and a little
+        hysteresis so a finger resting between two does not flicker */
+    fun ringAt(x: Float, y: Float): Int {
         val r = ring ?: return -1
-        val dx = cx - r.cx
-        val dy = cy - r.cy
-        if (dx * dx + dy * dy < (RING_REACH * RING_REACH)) return -1
         var best = -1
-        var bestD = Double.MAX_VALUE
-        RING_ANG.forEachIndexed { i, a ->
-            val d = Math.abs(angleDiff(Math.toDegrees(Math.atan2(dy.toDouble(), dx.toDouble())), a))
-            if (d < bestD) { bestD = d; best = i }
+        var bd = Float.MAX_VALUE
+        r.angs.forEachIndexed { k, deg ->
+            val (bx, by) = ringBtnPos(r.cx, r.cy, r.r, deg)
+            val d = Math.hypot((x - bx).toDouble(), (y - by).toDouble()).toFloat()
+            if (d < bd) { bd = d; best = k }
+        }
+        if (bd > RING_BR + 24f) return -1
+        if (r.hot >= 0 && best != r.hot) {
+            val (hx, hy) = ringBtnPos(r.cx, r.cy, r.r, r.angs[r.hot])
+            val dh = Math.hypot((x - hx).toDouble(), (y - hy).toDouble()).toFloat()
+            if (bd > dh - RING_HYST) return r.hot
         }
         return best
     }
@@ -1176,23 +1351,38 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
         ring = null
     }
 
+    /** every button walks the same path a tap does: the piece screen opens
+        first, and the sheet it leads to takes its place on top */
     fun ringPick() {
         val r = ring ?: return
         val id = r.id
         val hot = r.hot
         ring = null
         when (hot) {
-            0 -> chooser = id
-            1 -> openEditor(id)
-            2 -> push(Route.Detail(id))
-            3 -> item(id)?.let { copyText(it.bc.ifBlank { it.code }.ifBlank { it.name }) }
+            0 -> { push(Route.Detail(id)); chooser = id }
+            1 -> { push(Route.Detail(id)); openEditor(id) }
+            2 -> {
+                push(Route.Detail(id))
+                item(id)?.let { printLabels(listOf(it)) }
+            }
+            3 -> copyCode(id)
         }
     }
 
-    fun copyText(t: String) {
+    /** the piece's own code, with the web's two refusals */
+    fun copyCode(id: String) {
+        val it = item(id)
+        val c = it?.code?.trim().orEmpty()
+        if (c.isEmpty()) { toast("القطعة دي ملهاش كود"); return }
+        runCatching { copyText("اتنسخ الكود: $c", c) }.onFailure { toast("مش قادر أنسخ الكود") }
+    }
+
+    fun copyText(t: String) = copyText("اتنسخ", t)
+
+    fun copyText(msg: String, t: String) {
         val cm = getApplication<Application>().getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
         cm.setPrimaryClip(android.content.ClipData.newPlainText("store", t))
-        toast("اتنسخ")
+        toast(msg)
     }
     var dayAsk by mutableStateOf(false)
     var expenseOpen by mutableStateOf(false)

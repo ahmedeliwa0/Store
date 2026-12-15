@@ -40,12 +40,6 @@ import com.ahmedeliwa.store.data.norm
 
 /** The card colours the web app uses inside the accounts panel: one dark plate
     per number, one hero plate for the biggest number. */
-private val SC_BG = Color(0xFF14141D)
-private val SC_BD = Color(0xFF26263A)
-private val SC_LB = Color(0xFF8B8BA3)
-private val SC_TX = Color(0xFFE9E9F2)
-private val HERO_BG = Color(0xFF181826)
-private val HERO_BD = Color(0xFF2C2C42)
 
 @Composable
 fun SalesScreen(vm: StoreViewModel) {
@@ -159,35 +153,35 @@ fun SalesScreen(vm: StoreViewModel) {
 private fun AccountsCards(sum: Double, rtn: Double, disc: Double, expSum: Double, pieces: Int, cash: Double, wallet: Double) {
     Column(Modifier.padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(HERO_BG)
-                .border(1.dp, HERO_BD, RoundedCornerShape(14.dp)).padding(16.dp)
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(C.HeroBg)
+                .border(1.dp, C.HeroBd, RoundedCornerShape(14.dp)).padding(16.dp)
         ) {
-            Text("إجمالي المبيعات", color = SC_LB, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-            Text("${N(sum)} ج", color = SC_TX, fontSize = 34.sp, fontWeight = FontWeight.Bold)
-            Text("خصم ${N(disc)} ج", color = SC_LB, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+            Text("إجمالي المبيعات", color = C.ScLb, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            Text("${N(sum)} ج", color = C.ScTx, fontSize = 34.sp, fontWeight = FontWeight.Bold)
+            Text("خصم ${N(disc)} ج", color = C.ScLb, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             StatCard("الصافي بعد المصاريف", "${N(sum - rtn - expSum)} ج", Modifier.weight(1f), big = true)
-            StatCard("إجمالي المرتجعات", "${N(rtn)} ج", Modifier.weight(1f), color = Color(0xFFE9A6B3))
+            StatCard("إجمالي المرتجعات", "${N(rtn)} ج", Modifier.weight(1f), color = C.NegTx)
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             StatCard("عدد القطع", "$pieces", Modifier.weight(1f))
-            StatCard("المصاريف", "${N(expSum)} ج", Modifier.weight(1f), color = Color(0xFFE8AE88))
+            StatCard("المصاريف", "${N(expSum)} ج", Modifier.weight(1f), color = C.ExpTx)
         }
         Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(SC_BG)
-                .border(1.dp, SC_BD, RoundedCornerShape(14.dp)).padding(horizontal = 14.dp, vertical = 12.dp)
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(C.ScBg)
+                .border(1.dp, C.ScBd, RoundedCornerShape(14.dp)).padding(horizontal = 14.dp, vertical = 12.dp)
         ) {
-            Text("الفلوس بعد المرتجعات", color = SC_LB, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
-            Text("${N(sum - rtn)} ج", color = SC_TX, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+            Text("الفلوس بعد المرتجعات", color = C.ScLb, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
+            Text("${N(sum - rtn)} ج", color = C.ScTx, fontSize = 17.sp, fontWeight = FontWeight.Bold)
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 Row(verticalAlignment = Alignment.Bottom) {
-                    Text("كاش ", color = SC_LB, fontSize = 12.sp)
-                    Text("${N(cash)} ج", color = SC_TX, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Text("كاش ", color = C.ScLb, fontSize = 12.sp)
+                    Text("${N(cash)} ج", color = C.ScTx, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 }
                 Row(verticalAlignment = Alignment.Bottom) {
-                    Text("محافظ ", color = SC_LB, fontSize = 12.sp)
-                    Text("${N(wallet)} ج", color = SC_TX, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Text("محافظ ", color = C.ScLb, fontSize = 12.sp)
+                    Text("${N(wallet)} ج", color = C.ScTx, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -195,13 +189,30 @@ private fun AccountsCards(sum: Double, rtn: Double, disc: Double, expSum: Double
 }
 
 @Composable
-fun StatCard(label: String, value: String, modifier: Modifier = Modifier, big: Boolean = false, color: Color = SC_TX) {
+fun StatCard(label: String, value: String, modifier: Modifier = Modifier, big: Boolean = false,
+             color: Color? = null) {
     Column(
-        modifier.clip(RoundedCornerShape(14.dp)).background(SC_BG)
-            .border(1.dp, SC_BD, RoundedCornerShape(14.dp)).padding(horizontal = 14.dp, vertical = 12.dp)
+        modifier.clip(RoundedCornerShape(14.dp)).background(if (big) C.BigBg else C.ScBg)
+            .border(1.dp, if (big) C.BigBd else C.ScBd, RoundedCornerShape(14.dp))
+            .padding(horizontal = 14.dp, vertical = 12.dp)
     ) {
-        Text(label, color = SC_LB, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
-        Text(value, color = color, fontSize = if (big) 21.sp else 17.sp, fontWeight = FontWeight.Bold)
+        Text(label, color = C.ScLb, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
+        Text(value, color = color ?: if (big) C.BigTx else C.ScTx,
+            fontSize = if (big) 21.sp else 17.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+/** A sales sub-tab: the web paints each one in its own colour when it is on. */
+@Composable
+fun StabChip(key: String, label: String, on: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Box(
+        modifier.clip(RoundedCornerShape(20.dp))
+            .background(if (on) C.stabBg(key) else C.Card)
+            .border(1.dp, if (on) C.stabBd(key) else C.Bd, RoundedCornerShape(20.dp))
+            .clickable { onClick() }
+            .padding(horizontal = 14.dp, vertical = 6.dp),
+    ) {
+        Text(label, color = if (on) C.stabTx(key) else C.Tx, fontSize = 14.sp, maxLines = 1)
     }
 }
 
@@ -216,7 +227,7 @@ private fun AccountsButtons(vm: StoreViewModel, expCount: Int) {
             Btn("نسخ التقرير", { vm.copyText(vm.reportText(vm.rng())) }, kind = 1, fontSize = 13.sp)
         }
         Row(Modifier.fillMaxWidth()) {
-            Chip("المصاريف ($expCount)", true) {}
+            StabChip("e", "المصاريف ($expCount)", true) {}
         }
         Box(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 8.dp), contentAlignment = Alignment.CenterEnd) {
             Btn("+ إضافة مصروف", { vm.openExpense(null) }, fontSize = 13.sp)
@@ -258,8 +269,8 @@ private fun OrdersHeader(vm: StoreViewModel, keeps: List<SaleEntity>, back: List
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Chip("المبيعات (${keeps.map { okey(it) }.toSet().size})", vm.stab == "s") { vm.stab = "s" }
-            Chip("المرتجعات (${back.map { okey(it) }.toSet().size})", vm.stab == "r") { vm.stab = "r" }
+            StabChip("s", "المبيعات (${keeps.map { okey(it) }.toSet().size})", vm.stab == "s") { vm.stab = "s" }
+            StabChip("r", "المرتجعات (${back.map { okey(it) }.toSet().size})", vm.stab == "r") { vm.stab = "r" }
         }
         Box(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 8.dp), contentAlignment = Alignment.CenterEnd) {
             Btn(if (vm.editSales) "تم" else "تعديل المبيعات", { vm.editSales = !vm.editSales }, kind = 1, fontSize = 13.sp)
@@ -420,7 +431,7 @@ private fun ExpenseList(vm: StoreViewModel, list: List<ExpenseEntity>, t: String
                     }
                     Text(Period.dy(e.ts) + if (e.note.isNotBlank()) " • ${e.note}" else "", color = C.Mut, fontSize = 13.sp)
                 }
-                Text("−${N(e.amount)} ج", color = Color(0xFFFF9A62), fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Text("−${N(e.amount)} ج", color = C.Xp, fontSize = 15.sp, fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -438,12 +449,12 @@ private fun ProfitCards(vm: StoreViewModel, list: List<ExpenseEntity>) {
     val tot = list.sumOf { it.amount }
     Column(Modifier.padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(HERO_BG)
-                .border(1.dp, HERO_BD, RoundedCornerShape(14.dp)).padding(16.dp)
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(C.HeroBg)
+                .border(1.dp, C.HeroBd, RoundedCornerShape(14.dp)).padding(16.dp)
         ) {
-            Text("الربح الإجمالي (بيع − شراء)", color = SC_LB, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-            Text("${N(profit)} ج", color = SC_TX, fontSize = 34.sp, fontWeight = FontWeight.Bold)
-            Text("النسبة ${if (rev > 0) Math.round(profit / rev * 100) else 0}%", color = SC_LB, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+            Text("الربح الإجمالي (بيع − شراء)", color = C.ScLb, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            Text("${N(profit)} ج", color = C.ScTx, fontSize = 34.sp, fontWeight = FontWeight.Bold)
+            Text("النسبة ${if (rev > 0) Math.round(profit / rev * 100) else 0}%", color = C.ScLb, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             StatCard("مصاريف عادية", "${N(tot)} ج", Modifier.weight(1f))
@@ -478,7 +489,7 @@ private fun FixedExpenseList(vm: StoreViewModel, list: List<ExpenseEntity>) {
                                 Text(e.title.ifBlank { e.cat }, color = C.Tx, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                                 Text(Period.dy(e.ts), color = C.Mut, fontSize = 13.sp)
                             }
-                            Text("−${N(e.amount)} ج", color = Color(0xFFFF9A62), fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                            Text("−${N(e.amount)} ج", color = C.Xp, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }

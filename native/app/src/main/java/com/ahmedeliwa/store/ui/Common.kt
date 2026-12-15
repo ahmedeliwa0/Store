@@ -370,15 +370,29 @@ fun ConfirmHost(vm: StoreViewModel) {
 
 @Composable
 fun ExitDialog(vm: StoreViewModel, onExit: () -> Unit) {
-    Sheet(onDismiss = { vm.askExit = false }) {
-        Column {
-            Text("تخرج من التطبيق؟", color = C.Tx, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-            Row(Modifier.padding(top = 16.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Btn("أيوه، اخرج", {
-                    vm.askExit = false
-                    onExit()
-                }, Modifier.weight(1f), kind = 2)
-                Btn("رجوع", { vm.askExit = false }, Modifier.weight(1f), kind = 1)
+    /* a small message in the middle of the screen, not a sheet: the app is
+       asking one question, and the sheet's empty height read as a screen */
+    androidx.compose.ui.window.Dialog(
+        onDismissRequest = { vm.askExit = false },
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        Box(Modifier.fillMaxSize().background(Color(0x99000000)), contentAlignment = Alignment.Center) {
+            Column(
+                Modifier.padding(horizontal = 28.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp))
+                    .background(C.Card).border(1.dp, C.Bd, RoundedCornerShape(18.dp))
+                    .padding(horizontal = 18.dp, vertical = 16.dp),
+            ) {
+                Text("تخرج من التطبيق؟", color = C.Tx, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                Row(
+                    Modifier.fillMaxWidth().padding(top = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Btn("أيوه، اخرج", {
+                        vm.askExit = false
+                        onExit()
+                    }, Modifier.weight(1f), kind = 2)
+                    Btn("رجوع", { vm.askExit = false }, Modifier.weight(1f), kind = 1)
+                }
             }
         }
     }
