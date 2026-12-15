@@ -305,7 +305,7 @@ fun ReturnHost(vm: StoreViewModel) {
                     val n = minOf(q(key), units.size)
                     repeat(n) { picked.add(units[it]) }
                 }
-                vm.saveReturn(picked, N(total).replace(",", ""))
+                vm.saveReturn(picked, total.toString())
             }, Modifier.fillMaxWidth().padding(top = 12.dp), enabled = total > 0)
             Btn("رجوع", { vm.retOpen = null }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = 1, fontSize = 14.sp)
         }

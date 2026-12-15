@@ -209,7 +209,8 @@ fun ExpenseSheet(vm: StoreViewModel) {
 
 /** A plain number/text box the sheets use, with the web's look. */
 @Composable
-fun AmountField(value: String, onChange: (String) -> Unit, number: Boolean = true, placeholder: String = "") {
+fun AmountField(value: String, onChange: (String) -> Unit, modifier: Modifier = Modifier,
+                number: Boolean = true, placeholder: String = "") {
     BasicTextField(
         value = value,
         onValueChange = onChange,
@@ -219,7 +220,7 @@ fun AmountField(value: String, onChange: (String) -> Unit, number: Boolean = tru
         keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
             keyboardType = if (number) KeyboardType.Decimal else KeyboardType.Text
         ),
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(9.dp)).background(C.Card)
+        modifier = modifier.fillMaxWidth().clip(RoundedCornerShape(9.dp)).background(C.Card)
             .border(1.dp, C.Bd, RoundedCornerShape(9.dp)).padding(horizontal = 10.dp, vertical = 6.dp),
         decorationBox = { inner ->
             Box {
