@@ -130,7 +130,8 @@ fun SalesScreen(vm: StoreViewModel) {
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(label, color = if (vm.sview == k) C.Ac else C.Tx, fontSize = 16.sp,
-                            fontWeight = FontWeight.SemiBold, maxLines = 1, modifier = Modifier)
+                            fontWeight = FontWeight.SemiBold, maxLines = 2,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier)
                     }
                 }
             }
