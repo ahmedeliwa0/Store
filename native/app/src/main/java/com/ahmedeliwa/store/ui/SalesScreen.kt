@@ -95,6 +95,42 @@ fun SalesScreen(vm: StoreViewModel) {
             )
         }
 
+        /* the profit, the same numbers and the same boxes as the web's tab:
+           what each sold piece made over its purchase price, minus the shop's
+           expenses, with the fixed ones kept apart */
+        var profit = 0.0
+        var soldBase = 0.0
+        var noCost = 0
+        inRange.forEach { r ->
+            val c = r.cost
+            if (c == null) {
+                if (r.ret == 0L) noCost++
+            } else if (r.ret > 0) {
+                profit += r.price - r.refund
+            } else {
+                profit += r.price - c
+                soldBase += r.price
+            }
+        }
+        val fixedCats = listOf("إيجار", "كهرباء ومياه", "مرتبات", "إنترنت وتليفون")
+        val fixed = spent.filter { it.cat in fixedCats }.sumOf { it.amount }
+        val allExp = spent.sumOf { it.amount }
+
+        Column(Modifier.fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            ScBox(
+                "الربح الإجمالي (بيع − شراء)", "${N(profit)} ج", hero = true,
+                note = if (soldBase > 0) "النسبة ${Math.round(profit / soldBase * 100)}%" else "النسبة —",
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ScBox("مصاريف عادية", "${N(allExp - fixed)} ج", Modifier.weight(1f))
+                ScBox("مصاريف ثابتة", "${N(fixed)} ج", Modifier.weight(1f))
+            }
+            ScBox("صافي الربح بعد كل التكاليف", "${N(profit - allExp)} ج", wide = true)
+            if (noCost > 0) {
+                Text("$noCost قطعة من غير سعر شراء مش داخلة في الربح", color = C.Mut, fontSize = 12.sp)
+            }
+        }
+
         Row(Modifier.fillMaxWidth().padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("المصاريف", color = C.Tx, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             Btn("+ مصروف", { vm.expenseOpen = true }, kind = 1, fontSize = 13.sp)
