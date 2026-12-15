@@ -29,7 +29,7 @@ fun UsersHost(vm: StoreViewModel) {
             Text("الصلاحية بتتقرأ من مستند users/{uid} في القاعدة، مش من الجهاز", color = C.Mut, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
             Text(
                 "عشان تضيف موظف: خليه يسجّل دخول بحسابه مرة واحدة، وبعدها اسمه يظهر هنا «بانتظار التفعيل» — اضغط «فعّله موظف» وهو يشتغل على طول.",
-                color = C.Mut, fontSize = 12.5.sp, lineHeight = 20.sp,
+                color = C.Mut, fontSize = 12.5.sp,
                 modifier = Modifier.padding(top = 8.dp).clip(RoundedCornerShape(10.dp)).background(C.Card)
                     .border(1.dp, C.Bd, RoundedCornerShape(10.dp)).padding(9.dp),
             )
