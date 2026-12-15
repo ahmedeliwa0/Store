@@ -1478,6 +1478,22 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
             p == "shortages" -> lowOpen = true
             p == "users" -> usersOpen = true
             p == "ring" -> list.firstOrNull()?.let { ringOpen(it.id, 160f, 300f) }
+            p == "tools" -> toolsOpen = true
+            p == "reports" -> reportOpen = true
+            p == "days" -> daysOpen = true
+            p == "labels" -> labelsOpen = true
+            p == "csv" -> csvOpen = true
+            p == "advanced" -> advOpen = true
+            p == "rules" -> rulesOpen = true
+            p == "count" -> countOpen = true
+            p == "expense" -> openExpense(null)
+            p == "filters" -> filterSheetOpen = true
+            p == "sales-orders" -> { tab = 1; sview = "o" }
+            p == "sales-profit" -> { tab = 1; sview = "p" }
+            p == "sale-detail" -> { tab = 1; saleKey = sales.value.firstOrNull()?.let { okey(it) } }
+            p == "return" -> { tab = 1; retOpen = sales.value.firstOrNull { it.ret == 0L }?.let { okey(it) } }
+            p == "day-end" -> dayEndOpen = true
+            p == "edit-sales" -> { tab = 1; sview = "o"; editSales = true }
         }
     }
 }

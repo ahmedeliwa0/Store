@@ -344,11 +344,20 @@ jobs:
             sleep 10
             adb exec-out screencap -p > shot-users.png
 
+            # every sheet the app opens, photographed one by one so the whole
+            # set can be held next to the web page
+            for sc in tools reports days labels csv advanced rules count expense filters sales-orders sales-profit sale-detail return day-end edit-sales; do
+              adb shell am force-stop com.ahmedeliwa.store.native
+              adb shell am start -W -n com.ahmedeliwa.store.native/com.ahmedeliwa.store.MainActivity --es screen "$sc" > /dev/null
+              sleep 7
+              adb exec-out screencap -p > "shot-$sc.png"
+            done
+
             # and the signed release build, the one that gets installed: it has
             # to open and draw the shop's screens, not only compile
             adb shell pm clear com.ahmedeliwa.store.native > /dev/null
             adb uninstall com.ahmedeliwa.store.native || true
-            adb install -r rel/store-native-v4.0.apk
+            adb install -r rel/store-native-v*.apk
             adb shell am start -W -n com.ahmedeliwa.store.native/com.ahmedeliwa.store.MainActivity --ez seed true
             sleep 10
             adb exec-out screencap -p > shot-release-gallery.png
