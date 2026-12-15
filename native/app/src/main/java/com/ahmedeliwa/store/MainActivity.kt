@@ -30,6 +30,7 @@ class MainActivity : ComponentActivity() {
             if (intent.getBooleanExtra("seed", false) || intent.getStringExtra("screen") != null) {
                 vm.debugBypass = true
             }
+            intent.getStringExtra("theme")?.let { vm.chooseTheme(it) }
             intent.getStringExtra("screen")?.let { vm.pendingScreen = it }
         }
 
