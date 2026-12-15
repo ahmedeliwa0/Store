@@ -126,13 +126,14 @@ fun Chip(text: String, on: Boolean = false, modifier: Modifier = Modifier,
     }
 }
 
-/** kind 0: the save button (the shop's orange), 1: grey, 2: red outline */
+/** kind 0: the app's own button (the violet), 1: the grey one, 2: the red
+    outline, 3: the shop's orange (the piece form and the new-piece button) */
 @Composable
 fun Btn(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, kind: Int = 0,
         enabled: Boolean = true, fontSize: TextUnit = 16.sp) {
-    val bg = when (kind) { 1 -> C.Card; 2 -> Color.Transparent; else -> C.AddBg }
+    val bg = when (kind) { 1 -> C.Card; 2 -> Color.Transparent; 3 -> C.AddBg; else -> C.Ac }
     val fg = when (kind) { 1 -> C.Tx; 2 -> C.Red; else -> Color.White }
-    val bd = when (kind) { 1 -> C.Bd; 2 -> C.Red; else -> C.AddBd }
+    val bd = when (kind) { 1 -> C.Bd; 2 -> C.Red; 3 -> C.AddBd; else -> C.Ac }
     Box(
         modifier.alpha(if (enabled) 1f else 0.4f)
             .clip(RoundedCornerShape(11.dp)).background(bg)

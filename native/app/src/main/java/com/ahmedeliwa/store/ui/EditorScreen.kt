@@ -129,7 +129,10 @@ fun EditorScreen(vm: StoreViewModel) {
                 Field("الكود", d.code, { d.code = it }, Modifier.weight(1f))
             }
 
-            SectionLabel("الألوان")
+            Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("الألوان", color = C.Mut, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                Chip(if (d.cqP) "أسعار لكل لون ✓" else "سعر لكل لون", d.cqP, fontSize = 12.sp) { d.cqP = !d.cqP }
+            }
             if (d.colors.isNotEmpty()) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     d.colors.toList().forEach { c ->
@@ -247,24 +250,20 @@ fun EditorScreen(vm: StoreViewModel) {
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Chip(if (d.cqP) "أسعار لكل لون ✓" else "سعر لكل لون", d.cqP, fontSize = 12.5.sp) { d.cqP = !d.cqP }
                 Chip("المقاسات الجاهزة ✎", false, fontSize = 12.5.sp) { vm.openSizesEdit() }
                 lists.sizes().forEach { s -> Chip("+ $s", fontSize = 12.5.sp) { vm.addPresetSize(s) } }
             }
             Btn("+ مقاس", { vm.addRow() }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = 1, fontSize = 14.sp)
 
-            Spacer(Modifier.height(16.dp))
-        }
-
-        Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Btn("حفظ", { vm.saveDraft() }, Modifier.weight(1f))
+            Row(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Btn("حفظ", { vm.saveDraft() }, Modifier.weight(1f), kind = 3)
                 Btn("إلغاء", { vm.pop() }, Modifier.weight(1f), kind = 1)
             }
             val itemId = d.id
             if (itemId != null) {
-                Btn("حذف القطعة", { vm.askDelete(itemId) }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = 2, fontSize = 14.sp)
+                Btn("حذف القطعة", { vm.askDelete(itemId) }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = 2, fontSize = 14.sp)
             }
+            Spacer(Modifier.height(24.dp))
         }
     }
     }

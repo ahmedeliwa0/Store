@@ -214,7 +214,7 @@ private fun GalleryBody(vm: StoreViewModel, state: ItemsState, lists: Lists) {
 
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Row(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 10.dp)) {
-                    Btn("+ قطعة جديدة", { vm.openEditor(null) }, fontSize = 14.sp)
+                    Btn("+ قطعة جديدة", { vm.openEditor(null) }, kind = 3, fontSize = 14.sp)
                 }
             }
 
