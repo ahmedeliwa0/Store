@@ -123,6 +123,55 @@ fun ReportsSheet(vm: StoreViewModel) {
                 Text("خصم ${N(disc)} • مرتجع ${N(refund)}", color = C.Mut, fontSize = 12.sp)
             }
 
+            val buckets = repBuckets(from, to, sales, exps)
+            if (buckets.isNotEmpty()) {
+                FormLabel("مبيعات ومصاريف")
+                val rows = buckets.map { b ->
+                    val inB: (Long) -> Boolean = { it >= b.from && it < b.to }
+                    Triple(b.label, sales.filter { inB(it.ts) }.sumOf { it.price }, exps.filter { inB(it.ts) }.sumOf { it.amount })
+                }
+                val mx = maxOf(1.0, rows.maxOfOrNull { maxOf(it.second, it.third) } ?: 1.0)
+                Row(
+                    Modifier.fillMaxWidth().height(96.dp).padding(top = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.Bottom,
+                ) {
+                    rows.forEach { (_, sl, ex2) ->
+                        Row(Modifier.weight(1f), verticalAlignment = Alignment.Bottom) {
+                            Box(Modifier.weight(1f).height((maxOf(1, Math.round(sl / mx * 84)).toInt()).dp).background(C.Ac))
+                            Box(Modifier.weight(1f).height((maxOf(1, Math.round(ex2 / mx * 84)).toInt()).dp).background(C.Amb.copy(alpha = 0.85f)))
+                        }
+                    }
+                }
+                Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(rows.first().first, color = C.Mut, fontSize = 11.sp)
+                    Text(rows.last().first, color = C.Mut, fontSize = 11.sp)
+                }
+                Row(Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("■", color = C.Ac, fontSize = 11.sp)
+                    Text("مبيعات", color = C.Mut, fontSize = 11.sp)
+                    Text("■", color = C.Amb, fontSize = 11.sp)
+                    Text("مصاريف", color = C.Mut, fontSize = 11.sp)
+                }
+
+                FormLabel("الفترة")
+                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                    listOf("الفترة", "قطع", "مبيعات", "مصاريف", "الصافي").forEachIndexed { i, h ->
+                        Text(h, color = C.Mut, fontSize = 12.sp, modifier = Modifier.weight(if (i == 0) 1.6f else 1f))
+                    }
+                }
+                rows.forEach { (label, sl, ex2) ->
+                    Divider()
+                    Row(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
+                        Text(label, color = C.Tx, fontSize = 12.5.sp, modifier = Modifier.weight(1.6f), maxLines = 1)
+                        Text("", color = C.Tx, fontSize = 12.5.sp, modifier = Modifier.weight(1f))
+                        Text(N(sl), color = C.Tx, fontSize = 12.5.sp, modifier = Modifier.weight(1f))
+                        Text(N(ex2), color = C.Amb, fontSize = 12.5.sp, modifier = Modifier.weight(1f))
+                        Text(N(sl - ex2), color = if (sl - ex2 >= 0) C.Ok else C.Red, fontSize = 12.5.sp, modifier = Modifier.weight(1f))
+                    }
+                }
+            }
+
             FormLabel("أكتر حاجة بتتباع (بالعدد)")
             if (best.isEmpty()) {
                 Box(Modifier.fillMaxWidth().padding(vertical = 20.dp), contentAlignment = Alignment.Center) {
@@ -257,4 +306,50 @@ fun DaysSheet(vm: StoreViewModel) {
             }
         }
     }
+}
+
+/** One column of the report: a day, or a month when the range is long. */
+class Bucket(val from: Long, val to: Long, val label: String)
+
+/** The bars and the table group the range by day, or by month when it is long. */
+fun repBuckets(from: Long, to: Long, sales: List<SaleEntity>, exps: List<com.ahmedeliwa.store.data.ExpenseEntity>): List<Bucket> {
+    val now = System.currentTimeMillis()
+    val endMs = if (to == Long.MAX_VALUE) now else to - 1
+    var startMs = from
+    if (startMs == 0L) {
+        val all = sales.map { it.ts } + exps.map { it.ts }
+        startMs = all.minOrNull() ?: now
+    }
+    val out = ArrayList<Bucket>()
+    if (endMs - startMs <= 92L * 86400000L) {
+        var d = Period.startOfDay(startMs)
+        while (d <= endMs) {
+            val c = java.util.Calendar.getInstance()
+            c.timeInMillis = d
+            val day = c.get(java.util.Calendar.DAY_OF_MONTH)
+            val mon = c.get(java.util.Calendar.MONTH) + 1
+            c.add(java.util.Calendar.DAY_OF_MONTH, 1)
+            out.add(Bucket(d, c.timeInMillis, "$day/$mon"))
+            d = c.timeInMillis
+        }
+        return out.takeLast(26)
+    }
+    val c = java.util.Calendar.getInstance()
+    c.timeInMillis = startMs
+    c.set(java.util.Calendar.DAY_OF_MONTH, 1)
+    c.set(java.util.Calendar.HOUR_OF_DAY, 0)
+    c.set(java.util.Calendar.MINUTE, 0)
+    c.set(java.util.Calendar.SECOND, 0)
+    c.set(java.util.Calendar.MILLISECOND, 0)
+    var d = c.timeInMillis
+    while (d <= endMs) {
+        val n = java.util.Calendar.getInstance()
+        n.timeInMillis = d
+        n.add(java.util.Calendar.MONTH, 1)
+        val m = java.util.Calendar.getInstance()
+        m.timeInMillis = d
+        out.add(Bucket(d, n.timeInMillis, "${MONTHS[m.get(java.util.Calendar.MONTH)]} ${String.format("%02d", m.get(java.util.Calendar.YEAR) % 100)}"))
+        d = n.timeInMillis
+    }
+    return out.takeLast(26)
 }
