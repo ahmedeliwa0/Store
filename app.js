@@ -518,15 +518,15 @@ function createSettings(pg) {
   const role = () => pg.ROLE();
   const admin = () => role() === "admin";
   const roleLbl = () => role() === "admin" ? "مسؤول" : role() === "staff" ? "موظف" : role() === "pending" ? "موقوف" : role() === "none" ? "مش محددة" : "";
-  const row = (key, title, danger = false, id = "") => `<button class="setrow${danger ? " danger" : ""}" ${key ? `data-setrow="${key}"` : ""}${id ? ` id="${id}"` : ""}>${title}</button>`;
-  const head = (title, back) => `<div class="sethead">${back ? `<button class="setback" id="setback">${pg.ic("arrow")}</button>` : `<span class="setgear">${pg.ic("gear")}</span>`}<div class="setttl">${title}</div></div>`;
+  const row = (key, title, danger = false, id = "", gear = false) => `<button class="setrow${danger ? " danger" : ""}" ${key ? `data-setrow="${key}"` : ""}${id ? ` id="${id}"` : ""}>${gear ? `<span class="setgear">${pg.ic("gear")}</span>` : ""}<span>${title}</span></button>`;
+  const head = (title, back) => back ? `<div class="sethead"><button class="setback" id="setback">${pg.ic("arrow")}</button><div class="setttl">${title}</div></div>` : "";
   function listPage() {
     const n = pg.days().filter((d) => d.close).length;
     return head("الإعدادات", false) + `<div class="setlist">
         ${row("account", "الحساب")}
         ${row("data", "البيانات والتقارير")}
         ${row("theme", "المظهر")}
-        ${admin() ? row("adv", "إعدادات متقدمة") : ""}
+        ${admin() ? row("adv", "إعدادات متقدمة", false, "", true) : ""}
         ${row("out", "تسجيل خروج", true)}
       </div>
       <div class="setver">الإصدار ${pg.esc(pg.APP_VER())}</div>`;
@@ -567,7 +567,7 @@ function createSettings(pg) {
       el.className = "setpg";
       document.body.appendChild(el);
     }
-    el.innerHTML = body();
+    el.innerHTML = `<div class="setpanel">${body()}</div>`;
     bind();
   }
   function bind() {

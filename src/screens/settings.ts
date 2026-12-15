@@ -41,11 +41,12 @@ export function createSettings(pg: SettingsDeps) {
     : role() === 'pending' ? 'موقوف' : role() === 'none' ? 'مش محددة' : '';
 
   /* صف نص، زي دراور يومي: مفيش كارت ولا إطار ولا سهم */
-  const row = (key: string, title: string, danger = false, id = '') =>
-    `<button class="setrow${danger ? ' danger' : ''}" ${key ? `data-setrow="${key}"` : ''}${id ? ` id="${id}"` : ''}>${title}</button>`;
+  const row = (key: string, title: string, danger = false, id = '', gear = false) =>
+    `<button class="setrow${danger ? ' danger' : ''}" ${key ? `data-setrow="${key}"` : ''}${id ? ` id="${id}"` : ''}>${gear ? `<span class="setgear">${pg.ic('gear')}</span>` : ''}<span>${title}</span></button>`;
 
+  /* عنوان الصفحات الفرعية بس — القايمة نفسها من غير عنوان، زي اللوح المرجعي */
   const head = (title: string, back: boolean) =>
-    `<div class="sethead">${back ? `<button class="setback" id="setback">${pg.ic('arrow')}</button>` : `<span class="setgear">${pg.ic('gear')}</span>`}<div class="setttl">${title}</div></div>`;
+    back ? `<div class="sethead"><button class="setback" id="setback">${pg.ic('arrow')}</button><div class="setttl">${title}</div></div>` : '';
 
   function listPage() {
     const n = pg.days().filter((d: any) => d.close).length;
@@ -54,7 +55,7 @@ export function createSettings(pg: SettingsDeps) {
         ${row('account', 'الحساب')}
         ${row('data', 'البيانات والتقارير')}
         ${row('theme', 'المظهر')}
-        ${admin() ? row('adv', 'إعدادات متقدمة') : ''}
+        ${admin() ? row('adv', 'إعدادات متقدمة', false, '', true) : ''}
         ${row('out', 'تسجيل خروج', true)}
       </div>
       <div class="setver">الإصدار ${pg.esc(pg.APP_VER())}</div>`;
@@ -111,7 +112,7 @@ export function createSettings(pg: SettingsDeps) {
       el.className = 'setpg';
       document.body.appendChild(el);
     }
-    el.innerHTML = body();
+    el.innerHTML = `<div class="setpanel">${body()}</div>`;
     bind();
   }
 
