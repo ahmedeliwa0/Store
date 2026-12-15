@@ -16,7 +16,7 @@ on:
       - '.github/workflows/native.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -145,6 +145,37 @@ jobs:
           name: store-native-release
           path: store-native-*.apk
           if-no-files-found: error
+
+      # One rolling release, so the download link the shop gets never changes:
+      #   https://github.com/ahmedeliwa0/Store/releases/download/native/store-native.apk
+      - name: Publish the signed APK
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG=native
+          VER="$(grep -m1 'versionName = ' native/app/build.gradle.kts | sed 's/.*"\([^"]*\)".*/\1/')"
+          SHA="$(sha256sum store-native-v*.apk | cut -d' ' -f1)"
+          SIZE="$(stat -c%s store-native-v*.apk)"
+          cp store-native-v*.apk store-native.apk
+          NOTES="$(printf '%s\n' \
+            "تطبيق إدارة المتجر — نسخة native $VER" "" \
+            "| | |" "|---|---|" \
+            "| versionName | $VER |" \
+            "| sha256 | \`$SHA\` |" \
+            "| bytes | $SIZE |" \
+            "| commit | $GITHUB_SHA |" "" \
+            "ثبّت الملف على الموبايل (اسمح بالتثبيت من مصدر غير معروف).")"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "إدارة المتجر — native" --notes "$NOTES"
+          fi
+          for i in 1 2 3; do
+            if gh release upload "$TAG" store-native.apk store-native-v*.apk --clobber; then break; fi
+            echo "upload attempt $i failed, retrying in 5s"; sleep 5
+            [ "$i" = "3" ] && exit 1
+          done
+          gh release edit "$TAG" --notes "$NOTES"
+          echo "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/store-native.apk"
 
   screens:
     name: emulator screenshots
