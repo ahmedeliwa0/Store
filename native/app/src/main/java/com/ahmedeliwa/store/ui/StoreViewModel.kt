@@ -140,6 +140,74 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
             else -> ""
         }
 
+    /* ---------- the shortages: every size or colour with one left, or none ---------- */
+
+    class LowRow(
+        val itemId: String,
+        val name: String,
+        val code: String,
+        val loc: String,
+        val sizeIndex: Int,
+        val color: String,
+        val q: Int,
+        val label: String,
+    )
+
+    var lowOpen by mutableStateOf(false)
+
+    /** what the web app's banner counts: a size, or a colour of a size, at one
+        or none, sorted by how little is left */
+    fun lowRows(): List<LowRow> {
+        val out = ArrayList<LowRow>()
+        items.value.list.forEach { it ->
+            it.sizes.forEachIndexed { i, row ->
+                val cols = if (row.cq.isNotEmpty()) row.cq.map { c -> c.c } else listOf("")
+                cols.forEach { c ->
+                    val q = if (c.isNotEmpty()) (row.cq.firstOrNull { e -> e.c == c }?.q ?: 0) else row.q
+                    if (q <= 1) {
+                        out.add(
+                            LowRow(
+                                itemId = it.id, name = it.name, code = it.code, loc = it.loc,
+                                sizeIndex = i, color = c, q = q,
+                                label = rowLabel(row) + if (c.isNotEmpty()) " • $c" else "",
+                            )
+                        )
+                    }
+                }
+            }
+        }
+        return out.sortedWith(compareBy({ it.q }, { it.name }))
+    }
+
+    /** the reorder list as text, the same shape the web app copies */
+    fun lowText(rows: List<LowRow>): String {
+        val byItem = rows.groupBy { it.itemId }
+        return "النواقص (${rows.size}):\n" + byItem.values.joinToString("\n") { g ->
+            "• ${g.first().name} — " + g.joinToString(" / ") { "${it.label} (فاضل ${it.q})" }
+        }
+    }
+
+    /** a file the shop asked for: the screens hand it to the system's save dialog */
+    var pendingCsv by mutableStateOf<Pair<String, String>?>(null)
+
+    fun exportShortages(rows: List<LowRow>) {
+        val sb = StringBuilder("القطعة,الكود,القسم,المقاس,اللون,الفاضل\n")
+        rows.forEach { r ->
+            val it = item(r.itemId)
+            val size = it?.sizes?.getOrNull(r.sizeIndex)?.let { row -> rowLabel(row) } ?: ""
+            sb.append(csv(it?.name ?: r.name)).append(',')
+                .append(csv(it?.code ?: "")).append(',')
+                .append(csv(it?.loc ?: "")).append(',')
+                .append(csv(size)).append(',')
+                .append(csv(r.color)).append(',')
+                .append(r.q).append('\n')
+        }
+        pendingCsv = "jard-low-stock-" + java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date()) + ".csv" to sb.toString()
+    }
+
+    private fun csv(v: String): String =
+        if (v.contains(',') || v.contains('"') || v.contains('\n')) "\"" + v.replace("\"", "\"\"") + "\"" else v
+
     /* ---------- the theme ---------- */
 
     var theme by mutableStateOf("dark")

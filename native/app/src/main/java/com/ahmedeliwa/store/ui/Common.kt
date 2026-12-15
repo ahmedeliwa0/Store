@@ -234,6 +234,29 @@ fun Sheet(onDismiss: () -> Unit, tall: Boolean = false, content: @Composable () 
     }
 }
 
+/** The system's own save dialog for a CSV the shop asked for: no permission to
+    ask for, and the file lands wherever they choose. */
+@Composable
+fun CsvHost(vm: StoreViewModel) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val pending = vm.pendingCsv
+    val launcher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.CreateDocument("text/csv")
+    ) { uri ->
+        val data = vm.pendingCsv
+        vm.pendingCsv = null
+        if (uri != null && data != null) {
+            runCatching {
+                ctx.contentResolver.openOutputStream(uri)?.use { it.write(data.second.toByteArray()) }
+                vm.toast("اتحفظ الملف")
+            }.onFailure { vm.toast("الحفظ فشل") }
+        }
+    }
+    androidx.compose.runtime.LaunchedEffect(pending) {
+        if (pending != null) launcher.launch(pending.first)
+    }
+}
+
 @Composable
 fun ToastHost(vm: StoreViewModel) {
     val msg = vm.toastText

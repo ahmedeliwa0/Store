@@ -145,6 +145,9 @@ private fun GalleryBody(vm: StoreViewModel, state: ItemsState, lists: Lists) {
             }
         }
         item(span = { GridItemSpan(maxLineSpan) }) {
+            Box(Modifier.padding(top = 10.dp)) { LowBanner(vm) }
+        }
+        item(span = { GridItemSpan(maxLineSpan) }) {
             Row(
                 Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
