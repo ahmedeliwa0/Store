@@ -154,6 +154,12 @@ jobs:
           name: store-native-debug
           path: dist
 
+      # the file the shop actually installs: it has to open, not just build
+      - uses: actions/download-artifact@v4
+        with:
+          name: store-native-release
+          path: rel
+
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -234,6 +240,15 @@ jobs:
             adb shell input tap 160 423
             sleep 9
             adb exec-out screencap -p > shot-login-error.png
+            # and the signed release build, the one that gets installed: it has
+            # to open and draw the shop's screens, not only compile
+            adb shell pm clear com.ahmedeliwa.store.native > /dev/null
+            adb uninstall com.ahmedeliwa.store.native || true
+            adb install -r rel/store-native-v4.0.apk
+            adb shell am start -W -n com.ahmedeliwa.store.native/com.ahmedeliwa.store.MainActivity --ez seed true
+            sleep 10
+            adb exec-out screencap -p > shot-release-gallery.png
+            adb shell dumpsys package com.ahmedeliwa.store.native | grep -m3 -E 'versionName|versionCode|firstInstallTime' || true
             adb logcat -d -s StoreSeed:V > seed.txt || true
 
       - uses: actions/upload-artifact@v4
