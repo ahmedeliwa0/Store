@@ -234,6 +234,24 @@ fun Sheet(onDismiss: () -> Unit, tall: Boolean = false, content: @Composable () 
     }
 }
 
+/** المقاسات الجاهزة: the list of size buttons the form offers, edited here and
+    kept with the shop's lists. */
+@Composable
+fun SizesHost(vm: StoreViewModel) {
+    if (!vm.sizesEditOpen) return
+    Sheet(onDismiss = { vm.sizesEditOpen = false }) {
+        Column {
+            Text("المقاسات الجاهزة", color = C.Tx, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+            Text("الأزرار اللي بتظهر تحت الفورم — اكتبها مفصولة بفاصلة", color = C.Mut, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
+            Field("", vm.sizesDraft, { vm.sizesDraft = it }, Modifier.fillMaxWidth().padding(top = 10.dp), placeholder = "S، M، L، XL، XXL")
+            Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Btn("حفظ", { vm.saveSizesEdit() }, Modifier.weight(1f), fontSize = 16.sp)
+                Btn("إلغاء", { vm.sizesEditOpen = false }, Modifier.weight(1f), kind = 1, fontSize = 14.sp)
+            }
+        }
+    }
+}
+
 /** The system's own save dialog for a file the shop asked for (a CSV or a
     backup): no permission to ask for, and it lands wherever they choose. */
 @Composable

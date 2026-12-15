@@ -248,6 +248,7 @@ fun EditorScreen(vm: StoreViewModel) {
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Chip(if (d.cqP) "أسعار لكل لون ✓" else "سعر لكل لون", d.cqP, fontSize = 12.5.sp) { d.cqP = !d.cqP }
+                Chip("المقاسات الجاهزة ✎", false, fontSize = 12.5.sp) { vm.openSizesEdit() }
                 lists.sizes().forEach { s -> Chip("+ $s", fontSize = 12.5.sp) { vm.addPresetSize(s) } }
             }
             Btn("+ مقاس", { vm.addRow() }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = 1, fontSize = 14.sp)

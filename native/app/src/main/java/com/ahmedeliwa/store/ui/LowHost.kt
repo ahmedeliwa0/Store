@@ -54,13 +54,20 @@ fun LowBanner(vm: StoreViewModel) {
 @Composable
 fun LowHost(vm: StoreViewModel) {
     if (!vm.lowOpen) return
-    val rows = vm.lowRows()
+    val all = vm.lowRows()
+    val q = com.ahmedeliwa.store.data.norm(vm.lowQuery)
+    val rows = if (q.isEmpty()) all else all.filter {
+        com.ahmedeliwa.store.data.norm(it.name + " " + it.code + " " + it.label).contains(q)
+    }
     Sheet(onDismiss = { vm.lowOpen = false }, tall = true) {
         Column {
             Text("النواقص", color = C.Tx, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-            val zeros = rows.count { it.q <= 0 }
-            val ones = rows.size - zeros
-            val pieces = rows.map { it.itemId }.distinct().size
+            Box(Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                Field("", vm.lowQuery, { vm.lowQuery = it }, Modifier.fillMaxWidth(), placeholder = "ابحث بالاسم أو الكود أو المقاس…")
+            }
+            val zeros = all.count { it.q <= 0 }
+            val ones = all.size - zeros
+            val pieces = all.map { it.itemId }.distinct().size
             Text(
                 "المقاسات اللي خلصت ($zeros) أو فاضل منها واحد ($ones) — ${rows.size} مقاس في $pieces قطعة",
                 color = C.Mut, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp),

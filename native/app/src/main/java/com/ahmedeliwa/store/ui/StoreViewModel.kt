@@ -169,6 +169,7 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
     )
 
     var lowOpen by mutableStateOf(false)
+    var lowQuery by mutableStateOf("")
 
     /** what the web app's banner counts: a size, or a colour of a size, at one
         or none, sorted by how little is left */
@@ -223,6 +224,26 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
     private fun csv(v: String): String =
         if (v.contains(',') || v.contains('"') || v.contains('\n')) "\"" + v.replace("\"", "\"\"") + "\"" else v
 
+    /* ---------- the ready sizes the form offers ---------- */
+
+    var sizesEditOpen by mutableStateOf(false)
+    var sizesDraft by mutableStateOf("")
+
+    fun openSizesEdit() {
+        sizesDraft = lists.value.sizes().joinToString("، ")
+        sizesEditOpen = true
+    }
+
+    /** the list the shop typed, split on the Arabic or the Latin comma */
+    fun saveSizesEdit() {
+        val parts = sizesDraft.split("،", ",").map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+        viewModelScope.launch {
+            repo.saveLists(lists.value.copy(sz = parts))
+            toast("اتحفظت المقاسات الجاهزة")
+        }
+        sizesEditOpen = false
+    }
+
     /* ---------- the stock count: the shop types what it counted, the
        difference goes back into the pieces ---------- */
 
@@ -271,6 +292,19 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
             val d = v - r.recorded
             if (d > 0) d else 0
         })
+    }
+
+    /** fills the visible rows with their recorded numbers, so the shop only
+        types what actually changed */
+    fun countAllVisible() {
+        countRows().forEach { r ->
+            val k = countKey(r.item.id, r.sizeIndex, r.color)
+            if (counted[k] == null) counted[k] = r.recorded.toString()
+        }
+    }
+
+    fun countClear() {
+        counted.clear()
     }
 
     fun applyCount() {

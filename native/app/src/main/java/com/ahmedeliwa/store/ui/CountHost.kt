@@ -121,6 +121,10 @@ fun CountHost(vm: StoreViewModel) {
                     modifier = Modifier.padding(top = 14.dp),
                 )
             }
+            Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Btn("تحديد الكل", { vm.countAllVisible() }, Modifier.weight(1f), kind = 1, fontSize = 13.sp)
+                Btn("مسح التحديد", { vm.countClear() }, Modifier.weight(1f), kind = 1, fontSize = 13.sp)
+            }
             Btn("تطبيق الفروق", { vm.applyCount() }, Modifier.fillMaxWidth().padding(top = 10.dp), fontSize = 16.sp)
             Btn("إغلاق", { vm.countOpen = false }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = 1, fontSize = 14.sp)
         }
