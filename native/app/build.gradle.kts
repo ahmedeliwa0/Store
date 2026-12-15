@@ -15,8 +15,8 @@ android {
         applicationId = "com.ahmedeliwa.store.native"
         minSdk = 24
         targetSdk = 35
-        versionCode = 400
-        versionName = "4.0"
+        versionCode = 401
+        versionName = "4.1"
         /* the key the shop's photo worker wants for an upload; the CI fills it
            from the repo secret, and a build without it still runs, keeping the
            pictures on the phone */
