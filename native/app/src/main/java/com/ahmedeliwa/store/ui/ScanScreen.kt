@@ -61,6 +61,7 @@ fun ScanScreen(vm: StoreViewModel) {
         if (uri != null) vm.scanImage(uri)
     }
     LaunchedEffect(Unit) { if (!granted) ask.launch(Manifest.permission.CAMERA) }
+    var typed by remember { mutableStateOf("") }
 
     Column(Modifier.fillMaxSize().background(C.Bg).navigationBarsPadding()) {
         BackBar { vm.pop() }
@@ -70,6 +71,17 @@ fun ScanScreen(vm: StoreViewModel) {
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Text("التطبيق محتاج إذن الكاميرا عشان يمسح", color = C.Mut, fontSize = 14.sp)
             }
+        }
+        /* the web app also lets the shop type the code under the camera */
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Field("", typed, { typed = it }, Modifier.weight(1f), placeholder = "اكتب الكود هنا…")
+            Btn("بحث", {
+                val c = typed.trim()
+                if (c.isNotEmpty()) {
+                    typed = ""
+                    vm.handleScan(c)
+                }
+            }, kind = 1, fontSize = 14.sp)
         }
         Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Btn(
