@@ -35,6 +35,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.window.Dialog
 import com.ahmedeliwa.store.data.Item
 import com.ahmedeliwa.store.data.N
+import com.ahmedeliwa.store.data.SaleEntity
 import com.ahmedeliwa.store.data.OrdLine
 import com.ahmedeliwa.store.data.lpOf
 import com.ahmedeliwa.store.data.rowLabel

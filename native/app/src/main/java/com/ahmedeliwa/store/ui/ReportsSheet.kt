@@ -309,10 +309,10 @@ fun DaysSheet(vm: StoreViewModel) {
 }
 
 /** One column of the report: a day, or a month when the range is long. */
-class Bucket(val from: Long, val to: Long, val label: String)
+class RepBucket(val from: Long, val to: Long, val label: String)
 
 /** The bars and the table group the range by day, or by month when it is long. */
-fun repBuckets(from: Long, to: Long, sales: List<SaleEntity>, exps: List<com.ahmedeliwa.store.data.ExpenseEntity>): List<Bucket> {
+fun repBuckets(from: Long, to: Long, sales: List<SaleEntity>, exps: List<com.ahmedeliwa.store.data.ExpenseEntity>): List<RepBucket> {
     val now = System.currentTimeMillis()
     val endMs = if (to == Long.MAX_VALUE) now else to - 1
     var startMs = from
@@ -320,7 +320,7 @@ fun repBuckets(from: Long, to: Long, sales: List<SaleEntity>, exps: List<com.ahm
         val all = sales.map { it.ts } + exps.map { it.ts }
         startMs = all.minOrNull() ?: now
     }
-    val out = ArrayList<Bucket>()
+    val out = ArrayList<RepBucket>()
     if (endMs - startMs <= 92L * 86400000L) {
         var d = Period.startOfDay(startMs)
         while (d <= endMs) {
@@ -329,7 +329,7 @@ fun repBuckets(from: Long, to: Long, sales: List<SaleEntity>, exps: List<com.ahm
             val day = c.get(java.util.Calendar.DAY_OF_MONTH)
             val mon = c.get(java.util.Calendar.MONTH) + 1
             c.add(java.util.Calendar.DAY_OF_MONTH, 1)
-            out.add(Bucket(d, c.timeInMillis, "$day/$mon"))
+            out.add(RepBucket(d, c.timeInMillis, "$day/$mon"))
             d = c.timeInMillis
         }
         return out.takeLast(26)
@@ -348,7 +348,7 @@ fun repBuckets(from: Long, to: Long, sales: List<SaleEntity>, exps: List<com.ahm
         n.add(java.util.Calendar.MONTH, 1)
         val m = java.util.Calendar.getInstance()
         m.timeInMillis = d
-        out.add(Bucket(d, n.timeInMillis, "${MONTHS[m.get(java.util.Calendar.MONTH)]} ${String.format("%02d", m.get(java.util.Calendar.YEAR) % 100)}"))
+        out.add(RepBucket(d, n.timeInMillis, "${MONTHS[m.get(java.util.Calendar.MONTH)]} ${String.format("%02d", m.get(java.util.Calendar.YEAR) % 100)}"))
         d = n.timeInMillis
     }
     return out.takeLast(26)
