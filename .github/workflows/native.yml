@@ -258,10 +258,16 @@ jobs:
             sleep 10
             adb exec-out screencap -p > shot-light.png
 
-            # the shortages banner and the count panel
-            adb shell input tap 160 470
+            # the shortages list, from the banner over the gallery
+            adb shell input tap 160 400
             sleep 3
-            adb exec-out screencap -p > shot-light-panel.png
+            adb exec-out screencap -p > shot-shortages.png
+            adb shell input keyevent 4
+            sleep 1
+            # the tools panel, where the count, the users and the backup live
+            adb shell input tap 44 62
+            sleep 3
+            adb exec-out screencap -p > shot-tools.png
             adb shell am force-stop com.ahmedeliwa.store.native
 
             # the ring: a long press on a piece card has to open the four buttons
