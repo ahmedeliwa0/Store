@@ -63,63 +63,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-/* the long-press ring, ported from src/screens/gallery.ts: the buttons sit on a
-   ring around the finger, and when the card is near an edge the ring is packed
-   into the arc that keeps every button fully on screen. Everything here is in
-   dp — the screens convert the finger's pixels once. */
-private const val RING_BR = 30f      /* half a button: the buttons are 60dp */
-private const val RING_HYST = 14f    /* how much closer another button must be */
-
-private fun ringBtnPos(cx: Float, cy: Float, r: Float, deg: Double): Pair<Float, Float> {
-    val a = Math.toRadians(deg)
-    return (cx + (Math.cos(a) * r).toFloat()) to (cy + (Math.sin(a) * r).toFloat())
-}
-
-/** the radius and the angles that keep all n buttons on screen */
-private fun ringLayout(x: Float, y: Float, n: Int, w: Float, h: Float): Pair<Float, List<Double>> {
-    val pad = 6f
-    val step = 2
-    var r = minOf(84f, maxOf(56f, minOf(w, h) / 2f - RING_BR - 14f))
-    for (t in 0 until 4) {
-        val ok = ArrayList<Boolean>()
-        var d = -180
-        while (d < 180) {
-            val a = Math.toRadians(d.toDouble())
-            val bx = x + (Math.cos(a) * r).toFloat()
-            val by = y + (Math.sin(a) * r).toFloat()
-            ok.add(bx - RING_BR >= pad && bx + RING_BR <= w - pad && by - RING_BR >= pad && by + RING_BR <= h - pad)
-            d += step
-        }
-        val N = ok.size
-        var bs = -1
-        var bl = 0
-        if (ok.all { it }) { bs = 0; bl = N } else for (i in 0 until N) {
-            if (!ok[i]) continue
-            var j = 0
-            while (j < N && ok[(i + j) % N]) j++
-            if (j > bl) { bl = j; bs = i }
-        }
-        if (bl >= n) {
-            val angs = ArrayList<Double>()
-            if (bl >= N - 1) {
-                for (k in 0 until n) angs.add(-90.0 + k * (360.0 / n))
-            } else {
-                val a0 = bs * step - 180.0
-                val span = (bl - 1) * step.toDouble()
-                val inset = minOf(10.0, span / 6)
-                val from = a0 + inset
-                val to = a0 + span - inset
-                for (k in 0 until n) angs.add(if (n == 1) from else from + (to - from) * k / (n - 1))
-            }
-            return r to angs
-        }
-        r = maxOf(46f, r - 12f)
-    }
-    val angs = ArrayList<Double>()
-    for (k in 0 until n) angs.add(-90.0 + k * (360.0 / n))
-    return r to angs
-}
-
 /** كل انتقال في التطبيق بيتسجل هنا لحظة حدوثه: التبويب، والتبويب الفرعي،
     وأي شيت مفتوح. زرار الرجوع (أو سحب الحرف) بيرجع للّي قبله بالظبط، زي
     سجل التنقل في الويب — نفس فكرة src/parts/26-nav.ts. */
@@ -1320,78 +1263,6 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
     var custPhone by mutableStateOf("")
     var chooser by mutableStateOf<String?>(null)
 
-    /* ---------- the ring the shop opens with a long press on a piece ----------
-       Four actions around the finger, the same four the web app shows: sell,
-       edit, the piece's codes, and copy its code. */
-    var ring by mutableStateOf<Ring?>(null)
-
-    data class Ring(
-        val id: String, val cx: Float, val cy: Float, val hot: Int = -1,
-        val r: Float = 66f, val angs: List<Double> = listOf(225.0, 315.0, 45.0, 135.0),
-    )
-
-    fun openSettings() {
-        settingsPage = ""
-        toolsOpen = true
-    }
-
-    fun openCardMenu(id: String) { cardMenu = id }
-
-    fun ringOpen(id: String, x: Float, y: Float, w: Float, h: Float) {
-        val cx = x.coerceIn(34f, maxOf(34f, w - 34f))
-        val cy = y.coerceIn(34f, maxOf(34f, h - 34f))
-        val (r, angs) = ringLayout(cx, cy, 4, w, h)
-        ring = Ring(id, cx, cy, -1, r, angs)
-    }
-
-    fun ringMove(x: Float, y: Float) {
-        val r = ring ?: return
-        val h = ringAt(x, y)
-        if (h != r.hot) ring = r.copy(hot = h)
-    }
-
-    /** which button the finger is on: nearest centre, a dead zone, and a little
-        hysteresis so a finger resting between two does not flicker */
-    fun ringAt(x: Float, y: Float): Int {
-        val r = ring ?: return -1
-        var best = -1
-        var bd = Float.MAX_VALUE
-        r.angs.forEachIndexed { k, deg ->
-            val (bx, by) = ringBtnPos(r.cx, r.cy, r.r, deg)
-            val d = Math.hypot((x - bx).toDouble(), (y - by).toDouble()).toFloat()
-            if (d < bd) { bd = d; best = k }
-        }
-        if (bd > RING_BR + 24f) return -1
-        if (r.hot >= 0 && best != r.hot) {
-            val (hx, hy) = ringBtnPos(r.cx, r.cy, r.r, r.angs[r.hot])
-            val dh = Math.hypot((x - hx).toDouble(), (y - hy).toDouble()).toFloat()
-            if (bd > dh - RING_HYST) return r.hot
-        }
-        return best
-    }
-
-    fun ringClose() {
-        ring = null
-    }
-
-    /** every button walks the same path a tap does: the piece screen opens
-        first, and the sheet it leads to takes its place on top */
-    fun ringPick() {
-        val r = ring ?: return
-        val id = r.id
-        val hot = r.hot
-        ring = null
-        when (hot) {
-            0 -> { push(Route.Detail(id)); chooser = id }
-            1 -> { push(Route.Detail(id)); openEditor(id) }
-            2 -> {
-                push(Route.Detail(id))
-                item(id)?.let { printLabels(listOf(it)) }
-            }
-            3 -> copyCode(id)
-        }
-    }
-
     /** the piece's own code, with the web's two refusals */
     fun copyCode(id: String) {
         val it = item(id)
@@ -1745,7 +1616,6 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
             p == "scan" -> push(Route.Scan)
             p == "shortages" -> lowOpen = true
             p == "users" -> usersOpen = true
-            p == "ring" -> list.firstOrNull()?.let { ringOpen(it.id, 160f, 300f, 393f, 851f) }
             p == "tools" -> toolsOpen = true
             p == "reports" -> reportOpen = true
             p == "days" -> daysOpen = true
