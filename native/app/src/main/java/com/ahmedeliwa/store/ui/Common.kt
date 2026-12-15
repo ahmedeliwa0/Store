@@ -95,7 +95,8 @@ fun Cover(photos: List<String>, modifier: Modifier = Modifier) {
 
 @Composable
 fun Text(text: String, color: Color = C.Tx, fontSize: TextUnit = 14.sp, fontWeight: FontWeight? = null,
-         maxLines: Int = Int.MAX_VALUE, modifier: Modifier = Modifier) {
+         maxLines: Int = Int.MAX_VALUE, modifier: Modifier = Modifier,
+         textAlign: androidx.compose.ui.text.style.TextAlign? = null) {
     androidx.compose.material3.Text(
         text = text,
         color = color,
@@ -103,6 +104,7 @@ fun Text(text: String, color: Color = C.Tx, fontSize: TextUnit = 14.sp, fontWeig
         fontWeight = fontWeight,
         maxLines = maxLines,
         overflow = TextOverflow.Ellipsis,
+        textAlign = textAlign,
         modifier = modifier,
     )
 }
@@ -382,51 +384,4 @@ fun ExitDialog(vm: StoreViewModel, onExit: () -> Unit) {
 @Composable
 fun Divider(modifier: Modifier = Modifier) {
     Box(modifier.fillMaxWidth().height(1.dp).background(C.Bd))
-}
-
-/** The tools sheet: where the pictures live and the app's version. */
-@Composable
-fun ToolsHost(vm: StoreViewModel) {
-    if (!vm.toolsOpen) return
-    Sheet(onDismiss = { vm.toolsOpen = false }) {
-        Column {
-            Text("الأدوات", color = C.Tx, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-            Text("المظهر", color = C.Mut, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 14.dp))
-            Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(
-                    Triple("dark", com.ahmedeliwa.store.R.drawable.ic_moon, "داكن"),
-                    Triple("light", com.ahmedeliwa.store.R.drawable.ic_sun, "فاتح"),
-                    Triple("auto", com.ahmedeliwa.store.R.drawable.ic_auto, "تلقائي"),
-                ).forEach { (k, icon, label) ->
-                    val on = vm.theme == k
-                    Row(
-                        Modifier.weight(1f).clip(RoundedCornerShape(20.dp))
-                            .background(if (on) C.Ac2 else C.Card)
-                            .border(1.dp, if (on) C.Ac else C.Bd, RoundedCornerShape(20.dp))
-                            .clickable { vm.chooseTheme(k) }
-                            .padding(horizontal = 12.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center,
-                    ) {
-                        androidx.compose.material3.Icon(
-                            androidx.compose.ui.res.painterResource(icon), contentDescription = null,
-                            tint = if (on) C.Ac else C.Tx, modifier = Modifier.size(17.dp),
-                        )
-                        Text(label, color = if (on) C.Ac else C.Tx, fontSize = 15.sp,
-                            fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 6.dp), maxLines = 1)
-                    }
-                }
-            }
-            Text("صور القطع على السحابة، ونسخة على كل موبايل", color = C.Mut, fontSize = 13.sp, modifier = Modifier.padding(top = 10.dp))
-            if (vm.isAdmin) {
-                Btn("المستخدمين والصلاحيات", { vm.toolsOpen = false; vm.usersOpen = true; vm.loadUsers() }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = 1, fontSize = 16.sp)
-            }
-            Btn("نسخة احتياطية", { vm.toolsOpen = false; vm.exportBackup() }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = 1, fontSize = 16.sp)
-            Btn("استرجاع نسخة", { vm.toolsOpen = false; vm.restorePick = true }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = 1, fontSize = 16.sp)
-            Btn("جرد المخزون", { vm.toolsOpen = false; vm.counted.clear(); vm.countOpen = true }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = 1, fontSize = 16.sp)
-            Btn("تسجيل خروج", { vm.toolsOpen = false; vm.signOut() }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = 1, fontSize = 16.sp)
-            Btn("إغلاق", { vm.toolsOpen = false }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = 1, fontSize = 14.sp)
-            Text("v${BuildConfig.VERSION_NAME}", color = C.Mut, fontSize = 11.sp, modifier = Modifier.padding(top = 12.dp))
-        }
-    }
 }

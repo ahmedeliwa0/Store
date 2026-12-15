@@ -142,7 +142,7 @@ fun matchesF(it: Item, buckets: List<Bucket>, f: FilterState): Boolean {
     f.sel.forEach { (k, s) ->
         if (s.isNotEmpty()) {
             val vs = a[k] ?: emptyList()
-            if (vs.none { s.contains(it2) }) return false
+            if (vs.none { v -> s.contains(v) }) return false
         }
     }
     return true

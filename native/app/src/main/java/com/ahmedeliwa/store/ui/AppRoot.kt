@@ -91,6 +91,16 @@ fun AppRoot(vm: StoreViewModel) {
                     UsersHost(vm)
                     SizesHost(vm)
                     CsvHost(vm)
+                    FilterSheet(vm)
+                    StockEditSheet(vm)
+                    ExpenseSheet(vm)
+                    ReportsSheet(vm)
+                    DaysSheet(vm)
+                    SaleDetailSheet(vm)
+                    LabelsSheet(vm)
+                    CsvSheet(vm)
+                    AdvancedSheet(vm)
+                    RulesSheet(vm)
                     if (vm.askExit) ExitDialog(vm) { (ctx as? Activity)?.finish() }
                 }
             }

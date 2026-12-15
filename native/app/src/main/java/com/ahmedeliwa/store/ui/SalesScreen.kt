@@ -194,7 +194,7 @@ private fun AccountsCards(sum: Double, rtn: Double, disc: Double, expSum: Double
 }
 
 @Composable
-private fun StatCard(label: String, value: String, modifier: Modifier = Modifier, big: Boolean = false, color: Color = SC_TX) {
+fun StatCard(label: String, value: String, modifier: Modifier = Modifier, big: Boolean = false, color: Color = SC_TX) {
     Column(
         modifier.clip(RoundedCornerShape(14.dp)).background(SC_BG)
             .border(1.dp, SC_BD, RoundedCornerShape(14.dp)).padding(horizontal = 14.dp, vertical = 12.dp)

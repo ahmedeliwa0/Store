@@ -24,7 +24,6 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun LowBanner(vm: StoreViewModel) {
     val rows = vm.lowRows()
-    android.util.Log.i("StoreSeed", "low rows=${rows.size}")
     if (rows.isEmpty()) return
     val out = rows.count { it.q <= 0 }
     val low = rows.count { it.q > 0 }

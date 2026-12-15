@@ -49,6 +49,7 @@ import com.ahmedeliwa.store.data.expenseFromDoc
 import com.ahmedeliwa.store.data.dayFromDoc
 import com.ahmedeliwa.store.data.N
 import com.ahmedeliwa.store.data.StockEntity
+import com.ahmedeliwa.store.data.Seed
 import com.ahmedeliwa.store.data.photosFromJson
 import com.ahmedeliwa.store.data.photosToJson
 import com.ahmedeliwa.store.data.uid
@@ -662,6 +663,88 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
             stockSelMode = false
             toast("اتحذف من المخزون")
         }
+    }
+
+    var rulesOpen by mutableStateOf(false)
+
+    /** The label sheet: a pdf of every size and colour, handed to the phone's printer. */
+    fun printLabels(list: List<Item>) {
+        if (list.isEmpty()) { toast("مفيش قطع"); return }
+        viewModelScope.launch {
+            runCatching {
+                val ctx = getApplication<Application>()
+                val f = PdfLabels.build(ctx, list)
+                PdfLabels.print(ctx, f)
+            }.onFailure { toast("تجهيز الملصقات فشل") }
+        }
+    }
+
+    fun exportItemsCsv() {
+        val sb = StringBuilder("القطعة,الكود,النوع,القسم,السعر,الشراء,المتاح,الألوان,المقاسات\n")
+        items.value.list.forEach { it ->
+            sb.append(
+                listOf(
+                    csvCell(it.name), csvCell(it.code), csvCell(it.cat), csvCell(it.loc),
+                    N(it.price), it.cost?.let { c -> N(c) } ?: "", "${it.total}",
+                    csvCell(it.color),
+                    csvCell(it.sizes.joinToString(" | ") { r -> rowLabel(r) + ":" + r.q }),
+                ).joinToString(",")
+            ).append("\n")
+        }
+        pendingCsv = ("store-items.csv" to sb.toString())
+    }
+
+    fun exportSalesCsv() {
+        val sb = StringBuilder("التاريخ,الأوردر,القطعة,الكود,المقاس,اللون,السعر,الخصم,الدفع,مرتجع\n")
+        sales.value.sortedByDescending { it.ts }.forEach { s ->
+            sb.append(
+                listOf(
+                    csvCell(Period.fd(s.ts) + " " + Period.hm(s.ts)), csvCell(okey(s)), csvCell(s.name),
+                    csvCell(s.code), csvCell(s.size), csvCell(s.color),
+                    N(s.price), N(s.list - s.price), csvCell(s.pay), if (s.ret > 0) N(s.refund) else "",
+                ).joinToString(",")
+            ).append("\n")
+        }
+        pendingCsv = ("store-sales.csv" to sb.toString())
+    }
+
+    /** The demo pieces, only ever on an install that has none. */
+    fun seedDemo() {
+        viewModelScope.launch {
+            runCatching { Seed.load(getApplication(), repo) }
+            toast("جهزت البيانات التجريبية")
+        }
+    }
+
+    fun clearDemo() {
+        viewModelScope.launch {
+            val demo = items.value.list.filter { it.code in (1001..1008).map { n -> n.toString() } }
+            demo.forEach { repo.delete(it.id) }
+            toast(if (demo.isEmpty()) "مفيش بيانات تجريبية" else "اتمسحت البيانات التجريبية")
+        }
+    }
+
+    /** The report as a csv the owner can open in Excel. */
+    fun exportReportCsv(range: String, from: Long, to: Long) {
+        val inR: (Long) -> Boolean = { it in from..to }
+        val S = sales.value.filter { inR(it.ts) }
+        val K = S.filter { it.ret == 0L }
+        val RT = sales.value.filter { it.ret > 0 && inR(it.ret) }
+        val net = S.sumOf { it.price } - RT.sumOf { it.refund }
+        val ex = expenses.value.filter { inR(it.ts) }.sumOf { it.amount }
+        val cogs = K.sumOf { (it.cost ?: 0.0) }
+        val sb = StringBuilder("الفترة,قطع,مبيعات,ربح البضاعة,مصاريف,الصافي\n")
+        sb.append("${csvCell(Period.rangeLabel(range))},${K.size},${N(net)},${N(net - cogs)},${N(ex)},${N(net - cogs - ex)}\n")
+        sb.append("\nالقطعة,الكود,القطع,الإيراد\n")
+        K.groupBy { it.name }.forEach { (name, rows) ->
+            sb.append("${csvCell(name)},${csvCell(rows.first().code)},${rows.size},${N(rows.sumOf { it.price })}\n")
+        }
+        pendingCsv = ("store-report-$range.csv" to sb.toString())
+    }
+
+    private fun csvCell(v: String): String {
+        val s2 = v.replace("\"", "\"\"")
+        return if (s2.contains(",") || s2.contains("\n") || s2.contains("\"")) "\"$s2\"" else s2
     }
 
     /** The report text the sales screen copies, word for word from the web app. */
