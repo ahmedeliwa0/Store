@@ -20,8 +20,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.semantics.contentType
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -57,12 +58,12 @@ fun LoginScreen(vm: StoreViewModel) {
             Field(
                 value = email, onValue = { email = it }, hint = "الإيميل",
                 keyboard = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
-                ltr = true, type = androidx.compose.ui.autofill.ContentType.EmailAddress,
+                ltr = true, autofill = android.view.View.AUTOFILL_HINT_EMAIL_ADDRESS,
             )
             Field(
                 value = pass, onValue = { pass = it }, hint = "كلمة السر",
                 keyboard = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
-                secret = true, type = androidx.compose.ui.autofill.ContentType.Password,
+                secret = true, autofill = android.view.View.AUTOFILL_HINT_PASSWORD,
             )
             if (vm.loginError.isNotBlank()) {
                 Text(vm.loginError, color = C.Red, fontSize = 14.sp, textAlign = TextAlign.Center)
@@ -77,7 +78,12 @@ fun LoginScreen(vm: StoreViewModel) {
     }
 }
 
-/** One dark field, the way the web app draws them: a hint, no text under it. */
+/** One dark field, the way the web app draws them: a hint, no text under it.
+
+    It is a real Android text view under the Compose surface so that Google
+    Password Manager and the other managers can see what the field is for, offer
+    to fill the saved login and offer to save it — the same thing a web form
+    gets. A plain Compose field does not carry those hints. */
 @Composable
 private fun Field(
     value: String,
@@ -86,32 +92,51 @@ private fun Field(
     keyboard: KeyboardOptions,
     secret: Boolean = false,
     ltr: Boolean = false,
-    /* what the field is for, so Google Password Manager and any other manager
-       offers to fill it and to save the login, the way a web form does */
-    type: androidx.compose.ui.autofill.ContentType? = null,
+    autofill: String? = null,
 ) {
+    val ctx = LocalContext.current
     Box(
         Modifier.fillMaxWidth().background(C.Card, RoundedCornerShape(14.dp))
             .border(1.dp, C.Bd, RoundedCornerShape(14.dp)).padding(horizontal = 14.dp)
     ) {
-        BasicTextField(
-            value = value,
-            onValueChange = onValue,
-            singleLine = true,
-            textStyle = TextStyle(
-                color = C.Tx, fontSize = 16.sp,
-                textAlign = if (ltr) TextAlign.Start else TextAlign.Center,
-            ),
-            visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
-            keyboardOptions = keyboard,
-            modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp)
-                .then(if (type == null) Modifier else Modifier.semantics { contentType = type }),
-            decorationBox = { inner ->
-                if (value.isEmpty()) {
-                    Text(hint, color = C.Mut, fontSize = 15.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+        AndroidView(
+            factory = { c ->
+                android.widget.EditText(c).apply {
+                    background = null
+                    setPadding(0, 0, 0, 0)
+                    gravity = if (ltr) android.view.Gravity.CENTER_VERTICAL or android.view.Gravity.START
+                              else android.view.Gravity.CENTER
+                    textSize = 16f
+                    setTextColor(C.Tx.toArgb())
+                    setHintTextColor(C.Mut.toArgb())
+                    this.hint = hint
+                    isSingleLine = true
+                    inputType = if (secret)
+                        android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+                    else
+                        android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+                    imeOptions = when (keyboard.imeAction) {
+                        ImeAction.Done -> android.view.inputmethod.EditorInfo.IME_ACTION_DONE
+                        ImeAction.Next -> android.view.inputmethod.EditorInfo.IME_ACTION_NEXT
+                        else -> android.view.inputmethod.EditorInfo.IME_ACTION_NONE
+                    }
+                    importantForAutofill = android.view.View.IMPORTANT_FOR_AUTOFILL_YES
+                    if (autofill != null) setAutofillHints(autofill)
+                    addTextChangedListener(object : android.text.TextWatcher {
+                        override fun beforeTextChanged(t: CharSequence?, a: Int, b: Int, c: Int) {}
+                        override fun onTextChanged(t: CharSequence?, a: Int, b: Int, c: Int) {}
+                        override fun afterTextChanged(t: android.text.Editable?) { onValue(t?.toString() ?: "") }
+                    })
                 }
-                inner()
             },
+            update = { v ->
+                val t = v.text?.toString() ?: ""
+                if (t != value) {
+                    v.setText(value)
+                    v.setSelection(value.length)
+                }
+            },
+            modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
         )
     }
 }
