@@ -296,7 +296,7 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
     var theme by mutableStateOf("dark")
         private set
 
-    fun setTheme(t: String) {
+    fun chooseTheme(t: String) {
         theme = t
         C.mode = t
         viewModelScope.launch { runCatching { repo.saveCfg("theme", t) } }

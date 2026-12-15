@@ -347,7 +347,7 @@ fun ToolsHost(vm: StoreViewModel) {
                         Modifier.weight(1f).clip(RoundedCornerShape(20.dp))
                             .background(if (on) C.Ac2 else C.Card)
                             .border(1.dp, if (on) C.Ac else C.Bd, RoundedCornerShape(20.dp))
-                            .clickable { vm.setTheme(k) }
+                            .clickable { vm.chooseTheme(k) }
                             .padding(horizontal = 12.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.Center,
