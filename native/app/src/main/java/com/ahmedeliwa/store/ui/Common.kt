@@ -234,13 +234,14 @@ fun Sheet(onDismiss: () -> Unit, tall: Boolean = false, content: @Composable () 
     }
 }
 
-/** The system's own save dialog for a CSV the shop asked for: no permission to
-    ask for, and the file lands wherever they choose. */
+/** The system's own save dialog for a file the shop asked for (a CSV or a
+    backup): no permission to ask for, and it lands wherever they choose. */
 @Composable
 fun CsvHost(vm: StoreViewModel) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
-    val pending = vm.pendingCsv
-    val launcher = androidx.activity.compose.rememberLauncherForActivityResult(
+
+    val csv = vm.pendingCsv
+    val csvSaver = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.CreateDocument("text/csv")
     ) { uri ->
         val data = vm.pendingCsv
@@ -252,8 +253,25 @@ fun CsvHost(vm: StoreViewModel) {
             }.onFailure { vm.toast("الحفظ فشل") }
         }
     }
-    androidx.compose.runtime.LaunchedEffect(pending) {
-        if (pending != null) launcher.launch(pending.first)
+    androidx.compose.runtime.LaunchedEffect(csv) {
+        if (csv != null) csvSaver.launch(csv.first)
+    }
+
+    val json = vm.pendingJson
+    val jsonSaver = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        val data = vm.pendingJson
+        vm.pendingJson = null
+        if (uri != null && data != null) {
+            runCatching {
+                ctx.contentResolver.openOutputStream(uri)?.use { it.write(data.second.toByteArray()) }
+                vm.toast("اتحفظت النسخة")
+            }.onFailure { vm.toast("الحفظ فشل") }
+        }
+    }
+    androidx.compose.runtime.LaunchedEffect(json) {
+        if (json != null) jsonSaver.launch(json.first)
     }
 }
 
