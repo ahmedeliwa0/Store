@@ -1,9 +1,9 @@
 /* الإعدادات: صفحة كاملة، مش شيت.
 
-   القايمة الرأسية: الحساب (وجواه النسخة الاحتياطية)، البيانات والتقارير،
-   المظهر، إعدادات متقدمة، وتسجيل خروج آخر صف. كل صف بيفتح صفحة كاملة جوه نفس
-   الصفحة، والرجوع بيرجع خطوة واحدة: من الصفحة الفرعية للقايمة، ومن القايمة
-   للتاب اللي إحنا فيه.
+   قايمة صفوف نص بسيطة على خلفية الصفحة — من غير كروت ولا حدود ولا أسهم — زي
+   دراور يومي: الصفوف متباعدة بالتساوي، النص على اليمين، الترس جنب العنوان،
+   والإصدار آخر حاجة تحت. الصفوف الخمسة: الحساب، البيانات والتقارير، المظهر،
+   إعدادات متقدمة، وتسجيل خروج بالأحمر.
 
    المنطق كله بتاع غيره: النسخة الاحتياطية من backup.ts، والتقارير وCSV
    والملصقات والجرد من شاشاتها، والمستخدمين من users.ts. الملف ده عرض بس. */
@@ -40,69 +40,59 @@ export function createSettings(pg: SettingsDeps) {
   const roleLbl = () => role() === 'admin' ? 'مسؤول' : role() === 'staff' ? 'موظف'
     : role() === 'pending' ? 'موقوف' : role() === 'none' ? 'مش محددة' : '';
 
-  const chev = () => `<span class="mut" style="display:flex;transform:scaleX(-1)">${pg.ic('arrow')}</span>`;
-
-  /* a row of the list: a title, a line under it, and the arrow that says it
-     opens a page */
-  const row = (key: string, title: string, sub: string, danger = false) =>
-    `<button class="btn g" data-setrow="${key}" style="width:100%;display:flex;align-items:center;gap:10px;margin-top:8px;padding:14px;text-align:start">
-      <span style="flex:1 1 0;min-width:0">
-        <span class="nm" style="font-size:15px;display:block;${danger ? 'color:var(--red)' : ''}">${title}</span>
-        ${sub ? `<span class="sub" style="display:block;font-size:12px;margin-top:3px;font-weight:400">${sub}</span>` : ''}
-      </span>${danger ? '' : chev()}
-    </button>`;
+  /* صف نص، زي دراور يومي: مفيش كارت ولا إطار ولا سهم */
+  const row = (key: string, title: string, danger = false, id = '') =>
+    `<button class="setrow${danger ? ' danger' : ''}" ${key ? `data-setrow="${key}"` : ''}${id ? ` id="${id}"` : ''}>${title}</button>`;
 
   const head = (title: string, back: boolean) =>
-    `<div style="display:flex;align-items:center;gap:10px;padding:6px 0 10px">
-      ${back ? `<button class="btn g" id="setback" style="padding:8px 12px;transform:scaleX(-1)">${pg.ic('arrow')}</button>` : ''}
-      <div class="nm" style="font-size:19px">${title}</div>
-    </div>`;
+    `<div class="sethead">${back ? `<button class="setback" id="setback">${pg.ic('arrow')}</button>` : `<span class="setgear">${pg.ic('gear')}</span>`}<div class="setttl">${title}</div></div>`;
 
   function listPage() {
     const n = pg.days().filter((d: any) => d.close).length;
     return head('الإعدادات', false)
-      + row('account', 'الحساب', pg.EMAIL() ? pg.esc(pg.EMAIL()) + (roleLbl() ? ' • ' + roleLbl() : '') : 'النسخة الاحتياطية')
-      + row('data', 'البيانات والتقارير', `التقارير والنواقص وCSV والجرد والملصقات وسجل الأيام (${n})`)
-      + row('theme', 'المظهر', pg.THM() === 'dark' ? 'داكن' : pg.THM() === 'light' ? 'فاتح' : 'تلقائي')
-      + (admin() ? row('adv', 'إعدادات متقدمة', 'المستخدمين والصلاحيات') : '')
-      + row('out', 'تسجيل خروج', '', true);
+      + `<div class="setlist">
+        ${row('account', 'الحساب')}
+        ${row('data', 'البيانات والتقارير')}
+        ${row('theme', 'المظهر')}
+        ${admin() ? row('adv', 'إعدادات متقدمة') : ''}
+        ${row('out', 'تسجيل خروج', true)}
+      </div>
+      <div class="setver">الإصدار ${pg.esc(pg.APP_VER())}</div>`;
   }
 
   function accountPage() {
     return head('الحساب', true)
-      + `<div class="sub" style="margin-top:6px;font-size:12px;text-align:center">${pg.EMAIL() ? pg.esc(pg.EMAIL()) : 'بدون إيميل'}${roleLbl() ? ' • ' + roleLbl() : ''}</div>`
-      + `<div class="sub" style="margin-top:4px;font-size:11.5px;text-align:center;opacity:.65">الإصدار ${pg.esc(pg.APP_VER())}</div>`
-      + `<button class="btn g" id="setbk" style="width:100%;margin-top:16px;padding:16px;font-size:16px">حفظ نسخة احتياطية</button>`
-      + `<label class="btn g" id="setrl" style="display:block;position:relative;text-align:center;margin:10px 0 0;padding:16px;font-size:16px;color:var(--tx)">استرجاع من نسخة<input id="setrs" type="file" style="position:absolute;inset:0;opacity:0;width:100%;height:100%"></label>`;
+      + `<div class="setwho">${pg.EMAIL() ? pg.esc(pg.EMAIL()) : 'بدون إيميل'}${roleLbl() ? ' • ' + roleLbl() : ''}</div>`
+      + `<div class="setlist">
+        ${row('', 'حفظ نسخة احتياطية', false, 'setbk')}
+        <label class="setrow" id="setrl" style="position:relative;display:block">استرجاع من نسخة<input id="setrs" type="file" style="position:absolute;inset:0;opacity:0;width:100%;height:100%"></label>
+      </div>`;
   }
 
   function dataPage() {
+    const n = pg.days().filter((d: any) => d.close).length;
     return head('البيانات والتقارير', true)
-      + `<div class="sub" style="margin-top:4px;font-size:12px">كل حاجة بتطلع من هنا ملف أو شاشة</div>`
-      + `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px">
-          ${admin() ? `<button class="btn g" id="setrep" style="padding:14px;font-size:15px">📊 التقارير</button>` : ''}
-          <button class="btn g" id="setlow" style="padding:14px;font-size:15px">⚠️ النواقص</button>
-          <button class="btn g" id="setcsv" style="padding:14px;font-size:15px">📄 تصدير CSV</button>
-          <button class="btn g" id="setcnt" style="padding:14px;font-size:15px">🧮 جرد المخزون</button>
-          <button class="btn g" id="setlbl" style="padding:14px;font-size:15px">🏷️ ملصقات باركود</button>
-        </div>`
-      + `<button class="btn g" id="setdays" style="width:100%;margin-top:10px;padding:16px;font-size:16px">سجل الأيام (${pg.days().filter((d: any) => d.close).length})</button>`;
+      + `<div class="setlist">
+        ${admin() ? row('', 'التقارير', false, 'setrep') : ''}
+        ${row('', 'النواقص', false, 'setlow')}
+        ${row('', 'تصدير CSV', false, 'setcsv')}
+        ${row('', 'جرد المخزون', false, 'setcnt')}
+        ${row('', 'ملصقات باركود', false, 'setlbl')}
+        ${row('', `سجل الأيام (${n})`, false, 'setdays')}
+      </div>`;
   }
 
   function themePage() {
     const t = pg.THM();
-    const one = (k: string, i: string, lb: string) =>
-      `<button class="chip ${t === k ? 'on' : ''}" data-setth="${k}" style="flex:1 1 0;justify-content:center;padding:14px 10px;font-size:16px">${pg.ic(i)}${lb}</button>`;
+    const one = (k: string, lb: string) =>
+      `<button class="setrow${t === k ? ' on' : ''}" data-setth="${k}">${lb}${t === k ? '<span class="setdot">✓</span>' : ''}</button>`;
     return head('المظهر', true)
-      + `<div class="sub" style="margin-top:4px;font-size:12px">الوضع اللي بيفتح بيه التطبيق</div>`
-      + `<div class="chips" style="gap:8px;overflow:visible;flex-wrap:wrap;padding-top:12px">${one('dark', 'moon', 'داكن')}${one('light', 'sun', 'فاتح')}${one('auto', 'auto', 'تلقائي')}</div>`;
+      + `<div class="setlist">${one('dark', 'داكن')}${one('light', 'فاتح')}${one('auto', 'تلقائي')}</div>`;
   }
 
   function advPage() {
     return head('إعدادات متقدمة', true)
-      + `<div class="sub" style="margin-top:4px;font-size:12px">أدوات صاحب المحل. مش محتاجها في الشغل اليومي.</div>`
-      + `<button class="btn g" id="setusr" style="width:100%;margin-top:14px;padding:15px;font-size:15px;text-align:start">👥 المستخدمين والصلاحيات<div class="sub" style="font-weight:400;font-size:12px;margin-top:3px">مين يقدر يفتح التطبيق، ودور كل واحد</div></button>`
-      + `<div class="sub" style="margin-top:12px;font-size:12px">الصلاحية بتتقرأ من مستند users/{uid} في القاعدة.</div>`;
+      + `<div class="setlist">${row('', 'المستخدمين والصلاحيات', false, 'setusr')}</div>`;
   }
 
   function body() {
