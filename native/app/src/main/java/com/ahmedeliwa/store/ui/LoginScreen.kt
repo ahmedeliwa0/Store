@@ -20,8 +20,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.semantics.contentType
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -57,12 +55,12 @@ fun LoginScreen(vm: StoreViewModel) {
             Field(
                 value = email, onValue = { email = it }, hint = "الإيميل",
                 keyboard = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
-                ltr = true, type = androidx.compose.ui.autofill.ContentType.EmailAddress,
+                ltr = true,
             )
             Field(
                 value = pass, onValue = { pass = it }, hint = "كلمة السر",
                 keyboard = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
-                secret = true, type = androidx.compose.ui.autofill.ContentType.Password,
+                secret = true,
             )
             if (vm.loginError.isNotBlank()) {
                 Text(vm.loginError, color = C.Red, fontSize = 14.sp, textAlign = TextAlign.Center)
@@ -86,9 +84,6 @@ private fun Field(
     keyboard: KeyboardOptions,
     secret: Boolean = false,
     ltr: Boolean = false,
-    /* what the field is for, so Google Password Manager and any other manager
-       can offer to fill it and to save the login the way a web form does */
-    type: androidx.compose.ui.autofill.ContentType? = null,
 ) {
     Box(
         Modifier.fillMaxWidth().background(C.Card, RoundedCornerShape(14.dp))
@@ -104,11 +99,7 @@ private fun Field(
             ),
             visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
             keyboardOptions = keyboard,
-            modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp)
-                .then(
-                    if (type == null) Modifier
-                    else Modifier.semantics { contentType = type }
-                ),
+            modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
             decorationBox = { inner ->
                 if (value.isEmpty()) {
                     Text(hint, color = C.Mut, fontSize = 15.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
