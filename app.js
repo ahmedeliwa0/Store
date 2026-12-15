@@ -566,9 +566,43 @@ function createSettings(pg) {
       el.dir = "rtl";
       el.className = "setpg";
       document.body.appendChild(el);
+      el.addEventListener("click", (e) => {
+        if (e.target === el) close3();
+      });
+      let sx = 0, sy = 0, drag = false;
+      el.addEventListener("touchstart", (e) => {
+        const p = el.querySelector(".setpanel");
+        if (!p || !p.contains(e.target) || e.touches.length !== 1) return;
+        sx = e.touches[0].clientX;
+        sy = e.touches[0].clientY;
+        drag = true;
+      }, { passive: true });
+      el.addEventListener("touchmove", (e) => {
+        if (!drag || e.touches.length !== 1) return;
+        const dx = e.touches[0].clientX - sx, dy2 = Math.abs(e.touches[0].clientY - sy);
+        const p = el.querySelector(".setpanel");
+        if (!p) return;
+        if (dx > 8 && dx > dy2) {
+          p.style.transition = "none";
+          p.style.transform = "translateX(" + Math.min(dx, p.offsetWidth) + "px)";
+        }
+      }, { passive: true });
+      el.addEventListener("touchend", (e) => {
+        if (!drag) return;
+        drag = false;
+        const p = el.querySelector(".setpanel");
+        if (!p) return;
+        const dx = e.changedTouches[0].clientX - sx;
+        p.style.transition = "";
+        p.style.transform = "";
+        if (dx > 70) close3();
+      }, { passive: true });
     }
     el.innerHTML = `<div class="setpanel">${body()}</div>`;
     bind();
+    requestAnimationFrame(() => {
+      if (el) el.classList.add("in");
+    });
   }
   function bind() {
     const q2 = (s) => el.querySelector(s);
@@ -643,7 +677,11 @@ function createSettings(pg) {
   }
   function close3() {
     if (!el) return;
-    el.remove();
+    const node = el;
+    el = null;
+    page = "";
+    node.classList.remove("in");
+    setTimeout(() => node.remove(), 220);
     el = null;
     page = "";
   }

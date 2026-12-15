@@ -119,24 +119,25 @@ input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-ca
 img{pointer-events:none;-webkit-user-drag:none;user-drag:none}
 ::selection{background:transparent}
 input::selection,textarea::selection{background:var(--ac);color:var(--acx)}
-/* صفحة الإعدادات: لوح داكن بحواف مدورة فوق الشاشة، صفوف نص على اليمين
-   بمسافات واسعة، من غير كروت ولا حدود ولا أسهم. الترس جنب صف واحد، والإصدار
-   آخر حاجة تحت في نص اللوح. */
-.setpg{position:fixed;inset:0;z-index:80;box-sizing:border-box;background:rgba(0,0,0,.55);overflow:auto;-webkit-overflow-scrolling:touch;display:flex;justify-content:center;align-items:flex-start;padding:calc(10px + env(safe-area-inset-top,0px)) 12px calc(10px + env(safe-area-inset-bottom,0px))}
-.setpanel{width:100%;max-width:420px;min-height:calc(100vh - 20px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:26px 22px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;box-sizing:border-box}
-.sethead{display:flex;align-items:center;gap:8px;padding:0 0 18px}
-.setttl{font-size:19px;font-weight:800}
+/* صفحة الإعدادات: دراور بيتزحلق من يمين الشاشة بعرض ٦٠٪، حوافه اللي جوّه
+   مدورة، والباقي متعتم وراه. صفوف نص بس، من غير كروت ولا حدود ولا أسهم. */
+.setpg{position:fixed;inset:0;z-index:80;box-sizing:border-box;background:rgba(0,0,0,.45);display:flex;justify-content:flex-end;align-items:stretch;opacity:0;transition:opacity .2s}
+.setpg.in{opacity:1}
+.setpanel{width:60%;max-width:340px;min-width:200px;height:100%;box-sizing:border-box;background:var(--card);border-radius:20px 0 0 20px;padding:calc(26px + env(safe-area-inset-top,0px)) 16px calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;overflow:auto;transform:translateX(100%);transition:transform .22s cubic-bezier(.22,1,.36,1)}
+.setpg.in .setpanel{transform:none}
+.sethead{display:flex;align-items:center;gap:6px;padding:0 0 14px}
+.setttl{font-size:17px;font-weight:800}
 .setback{display:flex;align-items:center;justify-content:center;border:0;background:none;color:var(--tx);padding:4px;transform:scaleX(-1)}
 .setlist{display:flex;flex-direction:column}
-.setrow{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;text-align:right;border:0;background:none;color:var(--tx);font:inherit;font-size:18px;font-weight:500;padding:21px 0;line-height:1.35}
+.setrow{display:flex;align-items:center;justify-content:flex-start;gap:8px;width:100%;text-align:right;border:0;background:none;color:var(--tx);font:inherit;font-size:16px;font-weight:500;padding:19px 0;line-height:1.35}
 .setrow>span:first-child{order:-1}
 .setrow .setgear{display:flex;color:var(--tx);opacity:.9}
-.setrow .setgear .ic{width:20px;height:20px}
+.setrow .setgear .ic{width:18px;height:18px}
 .setrow.danger{color:var(--red);font-weight:700}
 .setrow.on{color:var(--ac);font-weight:700}
 .setdot{margin-inline-start:auto;color:var(--ac)}
-.setwho{color:var(--mut);font-size:13px;text-align:right;padding:0 0 12px}
-.setver{margin-top:auto;padding-top:26px;color:var(--mut);font-size:11.5px;opacity:.65;text-align:center}
+.setwho{color:var(--mut);font-size:12px;text-align:right;padding:0 0 10px;line-height:1.5}
+.setver{margin-top:auto;padding-top:22px;color:var(--mut);font-size:11px;opacity:.65;text-align:center}
 :root[data-jt=light]{--bg:#f6f5fb;--card:#fff;--tx:#1b1a2e;--mut:#55546a;--ac:#5b4ce0;--acx:#fff;--ac2:#ebe9ff;--bd:#dcdaea;--red:#d62f47;--amb:#a96b00;--ok:#1a7f3c;color-scheme:light}
 :root[data-jt=light] #view>.sc{background:#eaeefc;border-color:#b9c5f0}
 :root[data-jt=light] .chip[data-st="s"].on{background:#e5f0ff;border-color:#4a8bff;color:#1f63c9}
