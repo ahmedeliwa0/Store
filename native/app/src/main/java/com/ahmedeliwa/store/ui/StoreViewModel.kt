@@ -782,7 +782,7 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
         return L.joinToString("\n")
     }
 
-    fun setRange(r: String) { range = r; wday = -1; ywk = -1 }
+    fun chooseRange(r: String) { range = r; wday = -1; ywk = -1 }
 
     fun rng(): Pair<Long, Long> = Period.rng(range, wday, ywk, openDay.value?.open)
 

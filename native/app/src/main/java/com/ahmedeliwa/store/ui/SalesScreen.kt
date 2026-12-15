@@ -82,7 +82,7 @@ fun SalesScreen(vm: StoreViewModel) {
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 listOf("today", "week", "month", "year", "all").forEach { r ->
-                    Chip(Period.rangeLabel(r), vm.range == r) { vm.setRange(r) }
+                    Chip(Period.rangeLabel(r), vm.range == r) { vm.chooseRange(r) }
                 }
             }
         }
