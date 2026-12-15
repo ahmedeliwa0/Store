@@ -10,6 +10,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -42,7 +46,26 @@ fun AppRoot(vm: StoreViewModel) {
                     GateScreen(vm)
                     return@Surface
                 }
-                Box(Modifier.fillMaxSize().background(C.Bg)) {
+                /* the two soft glows the web page paints behind everything: a
+                   violet one at the top-right, a green one at the top-left */
+                Box(
+                    Modifier.fillMaxSize().background(C.Bg).drawBehind {
+                        drawRect(
+                            Brush.radialGradient(
+                                colors = listOf(Color(0x1A7466F7), Color.Transparent),
+                                center = Offset(size.width, -size.height * 0.05f),
+                                radius = size.width * 1.1f,
+                            )
+                        )
+                        drawRect(
+                            Brush.radialGradient(
+                                colors = listOf(Color(0x0D4CD68A), Color.Transparent),
+                                center = Offset(0f, 0f),
+                                radius = size.width * 0.9f,
+                            )
+                        )
+                    }
+                ) {
                     when (val r = vm.route) {
                         is Route.Gallery -> GalleryScreen(vm)
                         is Route.Detail -> DetailScreen(vm, r.id)

@@ -131,8 +131,8 @@ fun Btn(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, kind: 
     val bd = when (kind) { 1 -> C.Bd; 2 -> C.Red; else -> C.AddBd }
     Box(
         modifier.alpha(if (enabled) 1f else 0.4f)
-            .clip(RoundedCornerShape(9.dp)).background(bg)
-            .border(1.dp, bd, RoundedCornerShape(9.dp))
+            .clip(RoundedCornerShape(11.dp)).background(bg)
+            .border(1.dp, bd, RoundedCornerShape(11.dp))
             .clickable(enabled = enabled) { onClick() }
             .padding(horizontal = 14.dp, vertical = 7.dp),
         contentAlignment = Alignment.Center,
@@ -146,7 +146,8 @@ fun Field(label: String, value: String, onChange: (String) -> Unit, modifier: Mo
           placeholder: String = "", keyboard: KeyboardType = KeyboardType.Text) {
     Column(modifier) {
         if (label.isNotEmpty()) {
-            Text(label, color = C.Mut, fontSize = 13.sp, modifier = Modifier.padding(top = 10.dp, bottom = 4.dp))
+            Text(label, color = C.Mut, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(top = 10.dp, bottom = 4.dp))
         }
         BasicTextField(
             value = value,
@@ -155,8 +156,8 @@ fun Field(label: String, value: String, onChange: (String) -> Unit, modifier: Mo
             textStyle = TextStyle(color = C.Tx, fontSize = 16.sp),
             cursorBrush = SolidColor(C.Ac),
             keyboardOptions = KeyboardOptions(keyboardType = keyboard),
-            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(9.dp)).background(C.Card)
-                .border(1.dp, C.Bd, RoundedCornerShape(9.dp)).padding(horizontal = 10.dp, vertical = 6.dp),
+            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(11.dp)).background(C.Card)
+                .border(1.dp, C.Bd, RoundedCornerShape(11.dp)).padding(horizontal = 10.dp, vertical = 6.dp),
             decorationBox = { inner ->
                 Box {
                     if (value.isEmpty() && placeholder.isNotEmpty()) {
@@ -224,6 +225,7 @@ fun Sheet(onDismiss: () -> Unit, tall: Boolean = false, content: @Composable () 
                     .fillMaxHeight(if (tall) 0.97f else 0.92f)
                     .clip(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
                     .background(C.Bg)
+                    .border(1.dp, C.Bd, RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
                     .verticalScroll(rememberScrollState())
                     .navigationBarsPadding()
                     .padding(16.dp),

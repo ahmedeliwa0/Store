@@ -34,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -64,7 +65,8 @@ fun GalleryScreen(vm: StoreViewModel) {
 private fun Header(vm: StoreViewModel) {
     Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(C.Card)
+            Modifier.fillMaxWidth().shadow(4.dp, RoundedCornerShape(12.dp), clip = false)
+                .clip(RoundedCornerShape(12.dp)).background(C.Card)
                 .border(1.dp, C.Bd, RoundedCornerShape(12.dp)).padding(4.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
@@ -129,8 +131,8 @@ private fun GalleryBody(vm: StoreViewModel, state: ItemsState, lists: Lists) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Field("", vm.query, { vm.query = it }, Modifier.weight(1f), placeholder = "ابحث بالاسم أو الكود أو اللون أو المقاس…")
                 Box(
-                    Modifier.clip(RoundedCornerShape(9.dp)).background(C.Card)
-                        .border(1.dp, C.Bd, RoundedCornerShape(9.dp)).clickable { vm.push(Route.Scan) }
+                    Modifier.clip(RoundedCornerShape(11.dp)).background(C.Card)
+                        .border(1.dp, C.Bd, RoundedCornerShape(11.dp)).clickable { vm.push(Route.Scan) }
                         .padding(horizontal = 12.dp, vertical = 10.dp),
                     contentAlignment = Alignment.Center,
                 ) { Text("📷", color = C.Tx, fontSize = 16.sp) }
@@ -202,7 +204,8 @@ private fun GalleryBody(vm: StoreViewModel, state: ItemsState, lists: Lists) {
 @Composable
 private fun ItemCard(item: Item, onClick: () -> Unit) {
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(C.Card)
+        Modifier.fillMaxWidth().shadow(1.dp, RoundedCornerShape(12.dp), clip = false)
+            .clip(RoundedCornerShape(12.dp)).background(C.Card)
             .border(1.dp, C.Bd, RoundedCornerShape(12.dp)).clickable { onClick() }
     ) {
         Box(Modifier.fillMaxWidth().aspectRatio(1f)) {
