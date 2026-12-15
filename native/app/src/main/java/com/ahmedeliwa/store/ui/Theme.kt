@@ -5,6 +5,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
@@ -14,10 +17,10 @@ import androidx.compose.ui.unit.dp
 object C {
 
     /** "dark", "light" or "auto", the same three the web app offers */
-    var mode by androidx.compose.runtime.mutableStateOf("dark")
+    var mode by mutableStateOf("dark")
 
     /** whether the phone itself is in dark mode, for "auto" */
-    var systemDark by androidx.compose.runtime.mutableStateOf(true)
+    var systemDark by mutableStateOf(true)
 
     val isLight: Boolean get() = mode == "light" || (mode == "auto" && !systemDark)
 
