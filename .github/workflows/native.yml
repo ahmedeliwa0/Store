@@ -144,7 +144,8 @@ jobs:
           # apksigner prints the digest without colons, so it is compared that way
           grep -qi "612775d729a75cd8e783fe35ca32dc2bc7be1407" certs.txt \
             || { echo "::error::the APK is not signed with the shop's release key"; exit 1; }
-          cp "$APK" store-native-v4.0.apk
+          VER="$(grep -m1 'versionName = ' native/app/build.gradle.kts | sed 's/.*"\([^"]*\)".*/\1/')"
+          cp "$APK" "store-native-v$VER.apk"
 
       - uses: actions/upload-artifact@v4
         with:
