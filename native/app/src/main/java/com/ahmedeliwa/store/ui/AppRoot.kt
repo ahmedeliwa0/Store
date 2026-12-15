@@ -68,8 +68,10 @@ fun AppRoot(vm: StoreViewModel) {
                 ) {
                     when (val r = vm.route) {
                         is Route.Gallery -> GalleryScreen(vm)
-                        is Route.Detail -> DetailScreen(vm, r.id)
-                        is Route.Editor -> EditorScreen(vm)
+                        /* the piece and the form are panels over the gallery,
+                           the way the web app opens them */
+                        is Route.Detail -> { GalleryScreen(vm); DetailScreen(vm, r.id) }
+                        is Route.Editor -> { GalleryScreen(vm); EditorScreen(vm) }
                         is Route.Order -> OrderScreen(vm)
                         is Route.Scan -> ScanScreen(vm)
                     }

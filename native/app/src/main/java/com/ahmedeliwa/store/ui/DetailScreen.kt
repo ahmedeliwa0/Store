@@ -1,10 +1,12 @@
 package com.ahmedeliwa.store.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -21,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -34,7 +37,16 @@ import com.ahmedeliwa.store.data.rowLabel
 fun DetailScreen(vm: StoreViewModel, id: String) {
     val lists by vm.lists.collectAsStateWithLifecycle()
     val item = vm.item(id)
-    Column(Modifier.fillMaxSize().background(C.Bg).navigationBarsPadding()) {
+    /* the piece opens as a panel from the bottom over the gallery, the way the
+       web app opens it, with the shop still visible behind it */
+    Box(Modifier.fillMaxSize().background(Color(0xBB000000))) {
+    Column(
+        Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(0.92f)
+            .clip(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
+            .background(C.Bg)
+            .border(1.dp, C.Bd, RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
+            .navigationBarsPadding()
+    ) {
         BackBar { vm.pop() }
         if (item == null) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text("القطعة اتشالت", color = C.Mut) }
@@ -115,5 +127,6 @@ fun DetailScreen(vm: StoreViewModel, id: String) {
                 )
             }
         }
+    }
     }
 }

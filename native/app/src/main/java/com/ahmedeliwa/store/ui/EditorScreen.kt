@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -70,7 +71,15 @@ fun EditorScreen(vm: StoreViewModel) {
         if (ok) cameraUri?.let { vm.addPhoto(listOf(it)) }
     }
 
-    Column(Modifier.fillMaxSize().background(C.Bg).navigationBarsPadding().imePadding()) {
+    /* the form opens as a panel from the bottom, like the piece card */
+    Box(Modifier.fillMaxSize().background(Color(0xBB000000))) {
+    Column(
+        Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(0.97f)
+            .clip(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
+            .background(C.Bg)
+            .border(1.dp, C.Bd, RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
+            .navigationBarsPadding().imePadding()
+    ) {
         BackBar { vm.pop() }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
             Text(
@@ -250,5 +259,6 @@ fun EditorScreen(vm: StoreViewModel) {
                 Btn("حذف القطعة", { vm.askDelete(itemId) }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = 2, fontSize = 14.sp)
             }
         }
+    }
     }
 }
