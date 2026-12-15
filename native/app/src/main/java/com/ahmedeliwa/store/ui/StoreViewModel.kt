@@ -1263,6 +1263,14 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
     var custPhone by mutableStateOf("")
     var chooser by mutableStateOf<String?>(null)
 
+    /** the settings drawer, and the card whose long press opened the menu */
+    fun openSettings() {
+        settingsPage = ""
+        toolsOpen = true
+    }
+
+    fun openCardMenu(id: String) { cardMenu = id }
+
     /** the piece's own code, with the web's two refusals */
     fun copyCode(id: String) {
         val it = item(id)
