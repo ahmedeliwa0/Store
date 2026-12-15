@@ -747,6 +747,33 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
         return if (s2.contains(",") || s2.contains("\n") || s2.contains("\"")) "\"$s2\"" else s2
     }
 
+    /** The day's own report, the one the end-of-day sheet copies. */
+    fun dayReportText(counted: String): String {
+        val d = openDay.value ?: return ""
+        val n = dayNumbers()
+        val L = ArrayList<String>()
+        L.add("تقرير جرد المحل")
+        L.add("اليوم: " + Period.fd(d.open) + " • " + Period.hm(d.open) + " ← " + Period.hm(System.currentTimeMillis()))
+        L.add("")
+        L.add("الأوردرات: " + n.orders)
+        L.add("القطع: " + n.pieces)
+        L.add("إجمالي المبيعات: " + N(n.sum) + " ج")
+        if (n.rtn > 0) L.add("المرتجعات: " + N(n.rtn) + " ج")
+        L.add("الصافي بعد المرتجعات: " + N(n.net) + " ج")
+        L.add("كاش: " + N(n.cash) + " ج")
+        if (n.wallet > 0) L.add("محافظ إلكترونية: " + N(n.wallet) + " ج")
+        if (n.disc > 0.004) L.add("الخصم: " + N(n.disc) + " ج")
+        val c = counted.trim().toDoubleOrNull()
+        if (c != null) {
+            val exp = n.openCash + n.cash
+            L.add("")
+            L.add("المتوقع في الدرج (كاش): " + N(exp) + " ج")
+            L.add("الفعلي في الدرج: " + N(c) + " ج")
+            L.add("الفرق: " + N(c - exp) + " ج")
+        }
+        return L.joinToString("\n")
+    }
+
     /** The report text the sales screen copies, word for word from the web app. */
     fun reportText(r: Pair<Long, Long>): String {
         val (from, to) = r
@@ -1425,7 +1452,7 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
         val back = sales.value.filter { it.ret in d.open..now && it.ret > 0 }
         val sum = sold.sumOf { it.price }
         val rtn = back.sumOf { it.refund }
-        val wallet = sold.sumOf { it.wal ?: 0.0 }
+        val wallet = sold.sumOf { if (it.pay == "wallet") it.price else (it.wal ?: 0.0) }
         return DayNumbers(
             sum = sum,
             rtn = rtn,
@@ -1433,7 +1460,7 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
             orders = sold.map { it.oid }.distinct().size,
             pieces = sold.size,
             disc = sold.sumOf { it.list - it.price },
-            cash = sum - wallet,
+            cash = sold.sumOf { if (it.pay == "wallet") 0.0 else it.price - (it.wal ?: 0.0) },
             wallet = wallet,
             openCash = d.openCash,
             open = d.open,

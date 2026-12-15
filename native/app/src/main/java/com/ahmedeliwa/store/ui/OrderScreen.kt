@@ -31,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.window.Dialog
 import com.ahmedeliwa.store.data.Item
 import com.ahmedeliwa.store.data.N
@@ -189,61 +190,61 @@ fun DayHost(vm: StoreViewModel) {
     var cash by remember { mutableStateOf("") }
     Sheet(onDismiss = { vm.dayAsk = false }) {
         Column {
-            Text("مفيش يوم مفتوح", color = C.Tx, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-            Field("النقدية في الدرج", cash, { cash = it }, Modifier.fillMaxWidth().padding(top = 12.dp), keyboard = KeyboardType.Decimal)
-            Btn("بداية اليوم", { vm.startDay(cash) }, Modifier.fillMaxWidth().padding(top = 12.dp))
-            Btn("رجوع", { vm.dayAsk = false }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = 1, fontSize = 14.sp)
+            Text("بداية اليوم", color = C.Tx, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+            FormLabel("الفلوس اللي في الدرج دلوقتي")
+            AmountField(cash, { cash = it })
+            Btn("ابدأ اليوم", { vm.startDay(cash) }, Modifier.fillMaxWidth().padding(top = 14.dp))
         }
     }
 }
 
 /** Closing the day: the numbers as they stand, the cash actually counted in the
-    drawer, and the difference. */
+    drawer, and the difference — the same plate of numbers the web sheet shows. */
 @Composable
 fun DayEndHost(vm: StoreViewModel) {
     if (!vm.dayEndOpen) return
+    val openDay by vm.openDay.collectAsStateWithLifecycle()
     val n = vm.dayNumbers()
     var counted by remember { mutableStateOf("") }
-    Sheet(onDismiss = { vm.dayEndOpen = false }) {
+    Sheet(onDismiss = { vm.dayEndOpen = false }, tall = true) {
         Column {
-            Text("قفل اليوم", color = C.Tx, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-            Row(Modifier.fillMaxWidth().padding(top = 12.dp)) {
-                DayCell("مبيعات", "${N(n.sum)} ج", Modifier.weight(1f))
-                DayCell("مرتجع", "${N(n.rtn)} ج", Modifier.weight(1f), C.Red)
+            Text("نهاية اليوم", color = C.Tx, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+            Text("من ${openDay?.let { Period.dy(it.open) } ?: ""} لحد دلوقتي", color = C.Mut, fontSize = 13.sp)
+            Column(Modifier.padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    StatCard("عدد الأوردرات", "${n.orders}", Modifier.weight(1f))
+                    StatCard("عدد القطع", "${n.pieces}", Modifier.weight(1f))
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    StatCard("إجمالي المبيعات", "${N(n.sum)} ج", Modifier.weight(1f))
+                    StatCard("المرتجعات", "${N(n.rtn)} ج", Modifier.weight(1f), color = C.Red)
+                }
+                StatCard("الصافي", "${N(n.net)} ج", Modifier.fillMaxWidth(), big = true)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    StatCard("كاش", "${N(n.cash)} ج", Modifier.weight(1f))
+                    StatCard("محافظ إلكترونية", "${N(n.wallet)} ج", Modifier.weight(1f))
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    StatCard("الخصم", "${N(n.disc)} ج", Modifier.weight(1f))
+                    StatCard("رصيد البداية", "${N(n.openCash)} ج", Modifier.weight(1f))
+                }
             }
-            Row(Modifier.fillMaxWidth().padding(top = 8.dp)) {
-                DayCell("الصافي", "${N(n.net)} ج", Modifier.weight(1f), C.Ok)
-                DayCell("أوردرات", "${n.orders} • ${n.pieces} قطعة", Modifier.weight(1f))
-            }
-            Row(Modifier.fillMaxWidth().padding(top = 8.dp)) {
-                DayCell("كاش", "${N(n.cash)} ج", Modifier.weight(1f))
-                DayCell("محافظ", "${N(n.wallet)} ج", Modifier.weight(1f))
-            }
-            Field(
-                "الفعلي في الدرج (اختياري)", counted, { counted = it },
-                Modifier.fillMaxWidth().padding(top = 12.dp), keyboard = KeyboardType.Decimal,
-            )
+            Text("المتوقع في الدرج (كاش فقط): ${N(n.openCash + n.cash)} ج", color = C.Mut, fontSize = 13.sp,
+                modifier = Modifier.padding(top = 8.dp))
+            FormLabel("الموجود فعليا في الدرج")
+            AmountField(counted, { counted = it })
             val c = counted.trim().toDoubleOrNull()
             if (c != null) {
-                val diff = c - (n.openCash + n.net)
-                Text(
-                    "الفرق ${N(diff)} ج",
-                    color = if (diff >= 0) C.Ok else C.Red,
-                    fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.padding(top = 6.dp),
-                )
+                Text("الفرق: ${N(c - (n.openCash + n.cash))} ج", color = C.Tx, fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp))
             }
-            Btn("اقفل اليوم", { vm.closeDay(counted) }, Modifier.fillMaxWidth().padding(top = 14.dp))
-            Btn("رجوع", { vm.dayEndOpen = false }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = 1, fontSize = 14.sp)
+            Btn("نسخ تقرير اليوم", { vm.copyText(vm.dayReportText(counted)) }, Modifier.fillMaxWidth().padding(top = 14.dp), kind = 1)
+            Btn("إقفال اليوم", {
+                vm.confirm = StoreViewModel.Confirm("تقفل اليوم؟ هيتحفظ ملخصه في سجل الأيام.", "أيوه، اقفله") {
+                    vm.closeDay(counted)
+                }
+            }, Modifier.fillMaxWidth().padding(top = 10.dp), kind = 2)
         }
-    }
-}
-
-@Composable
-private fun DayCell(label: String, value: String, modifier: Modifier = Modifier, color: Color = C.Tx) {
-    Column(modifier) {
-        Text(label, color = C.Mut, fontSize = 12.sp)
-        Text(value, color = color, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 
