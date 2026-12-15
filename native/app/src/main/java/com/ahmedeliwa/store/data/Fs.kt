@@ -213,8 +213,12 @@ object Fs {
         if (v.has("booleanValue")) return v.optBoolean("booleanValue")
         if (v.has("timestampValue")) return v.optString("timestampValue")
         if (v.has("arrayValue")) {
+            /* kept as a JSONArray, so a document read from the network and one
+               read from this phone are read by exactly the same code */
             val a = v.optJSONObject("arrayValue")?.optJSONArray("values") ?: JSONArray()
-            return (0 until a.length()).map { plainValue(a.optJSONObject(it)) }
+            val out = JSONArray()
+            (0 until a.length()).forEach { i -> out.put(plainValue(a.optJSONObject(i))) }
+            return out
         }
         if (v.has("mapValue")) return plain(v.optJSONObject("mapValue")?.optJSONObject("fields") ?: JSONObject())
         return null
