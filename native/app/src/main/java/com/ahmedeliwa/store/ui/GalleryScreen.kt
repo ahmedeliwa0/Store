@@ -1,5 +1,11 @@
 package com.ahmedeliwa.store.ui
 
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -164,10 +170,48 @@ private fun GalleryBody(vm: StoreViewModel, state: ItemsState, lists: Lists) {
             }
         } else {
             items(visible, key = { it.id }) { item ->
-                ItemCard(item) { vm.push(Route.Detail(item.id)) }
+                ItemCard(item, vm) { vm.push(Route.Detail(item.id)) }
             }
         }
     }
+
+        val ring = vm.ring
+        if (ring != null) {
+            val d = androidx.compose.ui.platform.LocalDensity.current
+            val reach = with(d) { 66.dp.toPx() }
+            val half = with(d) { 27.dp.toPx() }
+            Box(Modifier.fillMaxSize().clickable(
+                interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                indication = null,
+            ) { vm.ringClose() })
+            listOf(
+                com.ahmedeliwa.store.R.drawable.ic_cart to "بيع",
+                com.ahmedeliwa.store.R.drawable.ic_pen to "تعديل",
+                com.ahmedeliwa.store.R.drawable.ic_bar to "باركود",
+                com.ahmedeliwa.store.R.drawable.ic_copy to "كود",
+            ).forEachIndexed { i, (icon, label) ->
+                val a = Math.toRadians(if (i == 0) 225.0 else if (i == 1) 315.0 else if (i == 2) 45.0 else 135.0)
+                val cx = ring.cx + (Math.cos(a) * reach).toFloat()
+                val cy = ring.cy + (Math.sin(a) * reach).toFloat()
+                Box(
+                    Modifier.offset { androidx.compose.ui.unit.IntOffset((cx - half).toInt(), (cy - half).toInt()) }
+                        .size(54.dp).clip(CircleShape)
+                        .background(if (ring.hot == i) C.Ac else C.Card)
+                        .border(1.dp, if (ring.hot == i) C.Ac else C.Bd, CircleShape)
+                        .clickable {
+                            vm.ring = StoreViewModel.Ring(ring.id, ring.cx, ring.cy, i)
+                            vm.ringPick()
+                        },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    androidx.compose.material3.Icon(
+                        androidx.compose.ui.res.painterResource(icon), contentDescription = label,
+                        tint = if (ring.hot == i) Color.White else C.Tx,
+                        modifier = Modifier.size(22.dp),
+                    )
+                }
+            }
+        }
 
         /* the two floating buttons the web app puts over the grid: the piece
            button at the start edge and the order button at the end edge */
@@ -202,11 +246,26 @@ private fun GalleryBody(vm: StoreViewModel, state: ItemsState, lists: Lists) {
 }
 
 @Composable
-private fun ItemCard(item: Item, onClick: () -> Unit) {
+private fun ItemCard(item: Item, vm: StoreViewModel, onClick: () -> Unit) {
+    var origin by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
     Column(
         Modifier.fillMaxWidth().shadow(1.dp, RoundedCornerShape(12.dp), clip = false)
             .clip(RoundedCornerShape(12.dp)).background(C.Card)
-            .border(1.dp, C.Bd, RoundedCornerShape(12.dp)).clickable { onClick() }
+            .border(1.dp, C.Bd, RoundedCornerShape(12.dp))
+            .onGloballyPositioned { origin = it.positionInRoot() }
+            .pointerInput(item.id) {
+                /* the web's ring: hold 420ms, drag to one of the four, let go */
+                detectDragGesturesAfterLongPress(
+                    onDragStart = { o -> vm.ringOpen(item.id, origin.x + o.x, origin.y + o.y) },
+                    onDrag = { change, _ ->
+                        val p = change.position
+                        vm.ringMove(origin.x + p.x, origin.y + p.y)
+                    },
+                    onDragEnd = { vm.ringPick() },
+                    onDragCancel = { vm.ringClose() },
+                )
+            }
+            .clickable { if (vm.ring == null) onClick() }
     ) {
         Box(Modifier.fillMaxWidth().aspectRatio(1f)) {
             Cover(item.photos, Modifier.fillMaxSize())

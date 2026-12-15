@@ -49,6 +49,18 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
+/* the four corners the ring puts its buttons on, and how far the finger has to
+   leave the middle before one of them counts as chosen */
+private val RING_ANG = listOf(225.0, 315.0, 45.0, 135.0)
+const val RING_REACH = 34f
+
+private fun angleDiff(a: Double, b: Double): Double {
+    var d = (a - b) % 360.0
+    if (d > 180) d -= 360.0
+    if (d < -180) d += 360.0
+    return d
+}
+
 sealed interface Route {
     data object Gallery : Route
     data class Detail(val id: String) : Route
@@ -471,6 +483,60 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
     var custName by mutableStateOf("")
     var custPhone by mutableStateOf("")
     var chooser by mutableStateOf<String?>(null)
+
+    /* ---------- the ring the shop opens with a long press on a piece ----------
+       Four actions around the finger, the same four the web app shows: sell,
+       edit, the piece's codes, and copy its code. */
+    class Ring(val id: String, val cx: Float, val cy: Float, val hot: Int = -1)
+
+    var ring by mutableStateOf<Ring?>(null)
+
+    fun ringOpen(id: String, cx: Float, cy: Float) {
+        ring = Ring(id, cx, cy)
+    }
+
+    fun ringMove(cx: Float, cy: Float) {
+        val r = ring ?: return
+        ring = r.copy(cx = cx, cy = cy, hot = ringAt(cx, cy))
+    }
+
+    /** which of the four buttons the finger is over, -1 for none */
+    fun ringAt(cx: Float, cy: Float): Int {
+        val r = ring ?: return -1
+        val dx = cx - r.cx
+        val dy = cy - r.cy
+        if (dx * dx + dy * dy < (RING_REACH * RING_REACH)) return -1
+        var best = -1
+        var bestD = Double.MAX_VALUE
+        RING_ANG.forEachIndexed { i, a ->
+            val d = Math.abs(angleDiff(Math.toDegrees(Math.atan2(dy.toDouble(), dx.toDouble())), a))
+            if (d < bestD) { bestD = d; best = i }
+        }
+        return best
+    }
+
+    fun ringClose() {
+        ring = null
+    }
+
+    fun ringPick() {
+        val r = ring ?: return
+        val id = r.id
+        val hot = r.hot
+        ring = null
+        when (hot) {
+            0 -> chooser = id
+            1 -> openEditor(id)
+            2 -> push(Route.Detail(id))
+            3 -> item(id)?.let { copyText(it.bc.ifBlank { it.code }.ifBlank { it.name }) }
+        }
+    }
+
+    fun copyText(t: String) {
+        val cm = getApplication<Application>().getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+        cm.setPrimaryClip(android.content.ClipData.newPlainText("store", t))
+        toast("اتنسخ")
+    }
     var dayAsk by mutableStateOf(false)
     var expenseOpen by mutableStateOf(false)
     var dayEndOpen by mutableStateOf(false)
