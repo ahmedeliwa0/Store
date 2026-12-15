@@ -206,6 +206,14 @@ fun ReportsSheet(vm: StoreViewModel) {
 
 /** تفاصيل الأوردر: the pieces, the money and how it was paid. */
 @Composable
+@Composable
+private fun KvRow(label: String, value: String, top: Int = 4) {
+    Row(Modifier.fillMaxWidth().padding(top = top.dp)) {
+        Text(label, color = C.Mut, fontSize = 14.sp, modifier = Modifier.weight(1f))
+        Text(value, color = C.Tx, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
 fun SaleDetailSheet(vm: StoreViewModel) {
     val key = vm.saleKey ?: return
     val sales by vm.sales.collectAsStateWithLifecycle()
@@ -223,12 +231,7 @@ fun SaleDetailSheet(vm: StoreViewModel) {
             Text("تفاصيل الأوردر ${nums[key] ?: ""}", color = C.Tx, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
             Text(Period.dy(mem.first().ts), color = C.Mut, fontSize = 13.sp)
 
-            fun kv(label: String, value: String, top: Int = 4) {
-                Row(Modifier.fillMaxWidth().padding(top = top.dp)) {
-                    Text(label, color = C.Mut, fontSize = 14.sp, modifier = Modifier.weight(1f))
-                    Text(value, color = C.Tx, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                }
-            }
+            fun kv(label: String, value: String, top: Int = 4) = KvRow(label, value, top)
 
             val first = mem.first()
             kv("طريقة الدفع", when (first.pay) {
