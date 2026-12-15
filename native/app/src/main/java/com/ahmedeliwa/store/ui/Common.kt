@@ -96,7 +96,8 @@ fun Cover(photos: List<String>, modifier: Modifier = Modifier) {
 @Composable
 fun Text(text: String, color: Color = C.Tx, fontSize: TextUnit = 14.sp, fontWeight: FontWeight? = null,
          maxLines: Int = Int.MAX_VALUE, modifier: Modifier = Modifier,
-         textAlign: androidx.compose.ui.text.style.TextAlign? = null) {
+         textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+         textDecoration: androidx.compose.ui.text.style.TextDecoration? = null) {
     androidx.compose.material3.Text(
         text = text,
         color = color,
@@ -105,6 +106,7 @@ fun Text(text: String, color: Color = C.Tx, fontSize: TextUnit = 14.sp, fontWeig
         maxLines = maxLines,
         overflow = TextOverflow.Ellipsis,
         textAlign = textAlign,
+        textDecoration = textDecoration,
         modifier = modifier,
     )
 }

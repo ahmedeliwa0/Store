@@ -24,6 +24,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -80,6 +82,9 @@ fun DayBar(vm: StoreViewModel, flush: Boolean = false) {
 fun ToolsHost(vm: StoreViewModel) {
     if (!vm.toolsOpen) return
     val days by vm.days.collectAsStateWithLifecycle()
+    /* an install that never managed to read the role shows the owner's tools
+       anyway once the sheet is opened and the read goes through */
+    androidx.compose.runtime.LaunchedEffect(Unit) { if (vm.role.isBlank()) vm.refreshRole() }
     val admin = vm.role == "admin"
     Sheet(onDismiss = { vm.toolsOpen = false }) {
         Column {
@@ -145,19 +150,23 @@ fun ToolsHost(vm: StoreViewModel) {
             ToolsBtn("تسجيل خروج", Modifier.fillMaxWidth().padding(top = 10.dp)) {
                 vm.toolsOpen = false; vm.signOut()
             }
+            /* the web's footer: the account and its role, then the version,
+               both centred, the version a touch smaller and dimmer */
             Text(
                 vm.myEmail.ifBlank { "بدون إيميل" } +
                     when (vm.role) { "admin" -> " • مسؤول"; "staff" -> " • موظف"; "pending" -> " • موقوف"; else -> "" },
-                color = C.Mut, fontSize = 12.sp, modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                color = C.Mut, fontSize = 12.sp, textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
             )
             Text("الإصدار ${BuildConfig.VERSION_NAME}", color = C.Mut.copy(alpha = 0.65f), fontSize = 11.5.sp,
-                modifier = Modifier.fillMaxWidth().padding(top = 6.dp))
+                textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 6.dp))
             if (admin) {
                 Box(Modifier.fillMaxWidth().padding(top = 14.dp).border(width = 0.dp, color = Color.Transparent)) {
                     Column {
                         Divider()
                         Box(Modifier.fillMaxWidth().padding(top = 10.dp), contentAlignment = Alignment.Center) {
                             Text("إعدادات متقدمة", color = C.Mut, fontSize = 12.sp,
+                                textDecoration = TextDecoration.Underline,
                                 modifier = Modifier.clickable { vm.toolsOpen = false; vm.advOpen = true }.padding(8.dp))
                         }
                     }

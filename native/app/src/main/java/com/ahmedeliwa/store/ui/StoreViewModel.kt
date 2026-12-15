@@ -503,11 +503,22 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
             myUid = st.uid
             myEmail = st.email
             viewModelScope.launch {
-                runCatching { Fs.refresh(st) }.onSuccess {
-                    sess = it
-                    sync.session = it
-                    session.save(it)
-                    checkRole()
+                /* the stored session opens the shop offline; the token is
+                   renewed behind the screens. A renewal that fails on the first
+                   try is retried, because the role the screens hang on is read
+                   with that token — without it the owner would see the staff
+                   view until the next launch. */
+                var done = false
+                for (i in 0 until 3) {
+                    if (done) break
+                    runCatching { Fs.refresh(st) }.onSuccess {
+                        sess = it
+                        sync.session = it
+                        session.save(it)
+                        done = true
+                        checkRole()
+                    }
+                    if (!done) kotlinx.coroutines.delay(1500L * (i + 1))
                 }
             }
         }
@@ -537,6 +548,23 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
                 loginError = "مفيش اتصال بالنت"
             } finally {
                 loginBusy = false
+            }
+        }
+    }
+
+    /** Reads the account's role again without ever showing the gate — used
+        when the tools sheet opens on an install whose role was never read. */
+    fun refreshRole() {
+        val s0 = sess ?: return
+        viewModelScope.launch {
+            val s = runCatching { Fs.refresh(s0) }.getOrNull() ?: s0
+            sess = s
+            sync.session = s
+            val r = runCatching { Fs.get(s, "users", s.uid)?.optString("role") ?: "" }.getOrNull() ?: ""
+            if (r == "admin" || r == "staff") {
+                role = r
+                session.saveRole(r)
+                gate = ""
             }
         }
     }

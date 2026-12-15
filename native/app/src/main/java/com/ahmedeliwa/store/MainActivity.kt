@@ -29,6 +29,10 @@ class MainActivity : ComponentActivity() {
             }
             if (intent.getBooleanExtra("seed", false) || intent.getStringExtra("screen") != null) {
                 vm.debugBypass = true
+                /* the photographs stand for the shop owner's own view — the same
+                   one the web's own screens show, role line and all */
+                if (vm.myEmail.isBlank()) vm.myEmail = "admin@gmail.com"
+                if (vm.role.isBlank()) vm.role = "admin"
             }
             intent.getStringExtra("theme")?.let { vm.chooseTheme(it) }
             intent.getStringExtra("screen")?.let { vm.pendingScreen = it }
