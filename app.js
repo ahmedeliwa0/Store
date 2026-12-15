@@ -6258,9 +6258,7 @@ function createGallery(pg) {
     ringClose();
     const it = pg.items().find((i) => i.id === id);
     if (!it) return;
-    const card = document.querySelector('#grid .card[data-id="' + id + '"]');
-    if (card) card.classList.add("lp");
-    const acts = [
+    ringActs = [
       { ic: "cart", lb: "بيع", run: () => {
         pg.show(id);
         pg.sellForm2(id);
@@ -6275,17 +6273,29 @@ function createGallery(pg) {
       } },
       { ic: "copy", lb: "كود", run: () => copyCode(it) }
     ];
-    const under = [it.code ? "كود " + pg.esc(it.code) : "", it.loc ? "القسم " + pg.esc(it.loc) : ""].filter(Boolean).join(" • ");
-    pg.sheet(`<div class="nm" style="font-size:17px">${pg.esc(it.name)}</div>${under ? `<div class="sub">${under}</div>` : ""}
-    <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px">
-      ${acts.map((a, k) => `<button class="btn g" data-lpa="${k}" style="display:flex;align-items:center;gap:10px;padding:15px;font-size:15px;text-align:start"><span style="display:flex">${pg.ic(a.ic)}</span><span>${a.lb}</span></button>`).join("")}
-    </div>`, () => {
-      if (card) card.classList.remove("lp");
+    const W = innerWidth, H = innerHeight;
+    ringCX = Math.min(Math.max(x, 34), W - 34);
+    ringCY = Math.min(Math.max(y, 34), H - 34);
+    const L = ringLayout(ringCX, ringCY, ringActs.length);
+    ringR = L.R;
+    ringAngs = L.angs;
+    const el = document.createElement("div");
+    el.id = "pie";
+    el.className = "pie";
+    el.innerHTML = `<div class="piesc"></div><div class="piering" style="left:${ringCX}px;top:${ringCY}px"><div class="piec">${pg.coverH(pg.photosOf(it))}</div>` + ringActs.map((a, k) => {
+      const b = ringBtn(k);
+      return `<button class="pieb" data-k="${k}" style="transform:translate(${Math.round(b.x - ringCX)}px,${Math.round(b.y - ringCY)}px)">${pg.ic(a.ic)}<span>${a.lb}</span></button>`;
+    }).join("") + `</div>`;
+    document.body.appendChild(el);
+    ringEl = el;
+    ringHot = -1;
+    requestAnimationFrame(() => {
+      if (ringEl === el) el.classList.add("on");
     });
-    document.querySelectorAll("[data-lpa]").forEach((b) => b.onclick = () => {
-      const a = acts[+b.dataset.lpa];
-      if (a && a.run) a.run();
-    });
+    window.addEventListener("pointermove", ringMove, { passive: false });
+    window.addEventListener("pointerup", ringUp, { passive: true });
+    window.addEventListener("pointercancel", ringCancel, { passive: true });
+    document.addEventListener("touchmove", ringBlock, { passive: false });
   }
   function lpInstall() {
     document.addEventListener("pointerdown", (e) => {
@@ -6434,7 +6444,7 @@ function createGallery(pg) {
       };
     });
   }
-  return { invLive: invLive2, renderInv: renderInv2, grid: grid2, ringOpen };
+  return { invLive: invLive2, renderInv: renderInv2, grid: grid2 };
 }
 
 // src/screens/returns.ts
@@ -7078,7 +7088,6 @@ var GALLERY = createGallery({
   bindF: () => bindF(),
   lowBanH: () => lowBanH(),
   lowBanBind: () => lowBanBind(),
-  sheet: (h, b, lg) => sheet(h, b, lg),
   show: (id) => show(id),
   edit: (id) => edit(id),
   openOrder: () => openOrder(),
@@ -7087,7 +7096,6 @@ var GALLERY = createGallery({
   scanSheet: (cb, t) => scanSheet(cb, t),
   findByCode: (c) => findByCode(c)
 });
-var cardActions = GALLERY.ringOpen;
 var invLive = GALLERY.invLive;
 var renderInv = GALLERY.renderInv;
 var grid = GALLERY.grid;

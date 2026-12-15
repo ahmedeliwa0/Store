@@ -40,7 +40,6 @@ export interface GalleryDeps {
   bindF: () => void;
   lowBanH: () => string;
   lowBanBind: () => void;
-  sheet: (h: string, back?: any, lg?: boolean) => void;
   show: (id: string) => void;
   edit: (id: string | null) => void;
   sellForm2: (id: string, i?: number) => void;
@@ -160,22 +159,33 @@ async function copyCode(it:any){
 function ringOpen(x:number,y:number,id:string){
   ringClose();
   const it=pg.items().find((i:any)=>i.id===id); if(!it)return;
-  /* الكارت اللي اتضغط عليه بيتحدد بإطار، والأوامر بتطلع في شيت من تحت —
-     مش أزرار عايمة فوق كروت تانية */
-  const card=document.querySelector('#grid .card[data-id="'+id+'"]');
-  if(card)card.classList.add('lp');
-  const acts:any[]=[
+  /* كل إجراء بيفتح شاشة بيمشي زي مسار الدوس بالظبط: شاشة القطعة بتتفتح
+     الأول (من غير ما تبان، الشيت اللي بعدها بيحل مكانها في نفس اللحظة)
+     عشان سجل الرجوع يبقى له نفس المستويات، وزرار الرجوع يشتغل زي العادي. */
+  ringActs=[
     {ic:'cart',lb:'بيع',run:()=>{pg.show(id);pg.sellForm2(id)}},
     {ic:'pen',lb:'تعديل',run:()=>{pg.show(id);pg.edit(id)}},
     {ic:'bar',lb:'باركود',run:()=>{pg.show(id);pg.printLabelItem(it)}},
     {ic:'copy',lb:'كود',run:()=>copyCode(it)},
   ];
-  const under=[it.code?('كود '+pg.esc(it.code)):'', it.loc?('القسم '+pg.esc(it.loc)):''].filter(Boolean).join(' • ');
-  pg.sheet(`<div class="nm" style="font-size:17px">${pg.esc(it.name)}</div>${under?`<div class="sub">${under}</div>`:''}
-    <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px">
-      ${acts.map((a,k)=>`<button class="btn g" data-lpa="${k}" style="display:flex;align-items:center;gap:10px;padding:15px;font-size:15px;text-align:start"><span style="display:flex">${pg.ic(a.ic)}</span><span>${a.lb}</span></button>`).join('')}
-    </div>`,()=>{ if(card)card.classList.remove('lp') });
-  document.querySelectorAll('[data-lpa]').forEach((b:any)=>b.onclick=()=>{const a=acts[+b.dataset.lpa];if(a&&a.run)a.run()});
+  const W=innerWidth,H=innerHeight;
+  /* المركز على صباعك: مش بنزح الحلقة كلها، بس بنمنع صورة القطعة إنها تتقطع */
+  ringCX=Math.min(Math.max(x,34),W-34); ringCY=Math.min(Math.max(y,34),H-34);
+  const L=ringLayout(ringCX,ringCY,ringActs.length);
+  ringR=L.R; ringAngs=L.angs;
+  const el=document.createElement('div'); el.id='pie'; el.className='pie';
+  el.innerHTML=`<div class="piesc"></div><div class="piering" style="left:${ringCX}px;top:${ringCY}px">`
+    +`<div class="piec">${pg.coverH(pg.photosOf(it))}</div>`
+    +ringActs.map((a,k)=>{const b=ringBtn(k);
+      return `<button class="pieb" data-k="${k}" style="transform:translate(${Math.round(b.x-ringCX)}px,${Math.round(b.y-ringCY)}px)">${pg.ic(a.ic)}<span>${a.lb}</span></button>`}).join('')
+    +`</div>`;
+  document.body.appendChild(el);
+  ringEl=el; ringHot=-1;
+  requestAnimationFrame(()=>{ if(ringEl===el)el.classList.add('on') });
+  window.addEventListener('pointermove',ringMove,{passive:false} as any);
+  window.addEventListener('pointerup',ringUp,{passive:true} as any);
+  window.addEventListener('pointercancel',ringCancel,{passive:true} as any);
+  document.addEventListener('touchmove',ringBlock,{passive:false} as any);
 }
 
 /* الضغطة الطويلة: مستمع واحد على الصفحة، مش على كل كارت، عشان إعادة رسم
@@ -268,5 +278,5 @@ function dots(cs){
   pg.morphGrid(g,tmp,'id',c=>{c.onclick=()=>{if(lpFired){lpFired=false;return}pg.show(c.dataset.id)}})}
 
 
-  return { invLive, renderInv, grid, ringOpen };
+  return { invLive, renderInv, grid };
 }

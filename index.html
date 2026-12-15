@@ -12,7 +12,7 @@ body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-appl
 input,select,textarea,button{font-family:inherit}
 .ic{width:1.2em;height:1.2em;vertical-align:-.22em;margin-inline-end:.4em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .sc b,.pr,.q{font-variant-numeric:tabular-nums}
-header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;padding:10px 14px 8px}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;padding:10px 14px 0}
 .tabs{position:relative;display:flex;gap:6px;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:4px}
 .tabs .pill{position:absolute;top:4px;bottom:4px;background:rgba(116,102,247,.16);border:1px solid rgba(116,102,247,.5);box-sizing:border-box;border-radius:9px;transition:left .32s cubic-bezier(.22,1,.36,1),width .32s cubic-bezier(.22,1,.36,1);z-index:0}
 .tabs button{position:relative;z-index:1;flex:1;border:0;background:none;color:var(--mut);padding:10px;border-radius:9px;font:inherit;font-weight:600;transition:color .25s}
@@ -40,8 +40,6 @@ input,select{width:100%;padding:6px 10px;border:1px solid var(--bd);border-radiu
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 @media(min-width:700px){.grid{grid-template-columns:repeat(5,1fr)}}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;overflow:hidden;cursor:pointer;position:relative}
-/* الكارت اللي اتضغط عليه طويلًا: إطار واضح حواليه وهو مفتوح عليه الأوامر */
-.card.lp{outline:2px solid var(--ac);outline-offset:1px;box-shadow:0 0 0 5px rgba(116,102,247,.22)}
 .ph{aspect-ratio:1;background:#1b1b26;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:13px;width:100%;object-fit:cover}
 /* لوحة الصورة على سطح التطبيق الغامق بدل الأبيض: كل كارت كان بيبقى بلوك منوّر */
 :root[data-jt=light] .ph{background:#ececf3}
