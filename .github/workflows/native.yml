@@ -297,11 +297,31 @@ jobs:
             adb exec-out screencap -p > shot-shortages.png
             adb shell input keyevent 4
             sleep 2
-            # the tools panel, where the count, the users and the backup live
+            # the tools panel, where the count, the users and the backup live —
+            # in the dark theme, the one the web shows
+            adb shell am force-stop com.ahmedeliwa.store.native
+            adb shell am start -W -n com.ahmedeliwa.store.native/com.ahmedeliwa.store.MainActivity --ez seed true --es theme dark
+            sleep 10
             adb shell input tap 44 62
             sleep 3
             adb exec-out screencap -p > shot-tools.png
+            # the sheet's own footer: the account with its role, the version and
+            # the advanced-settings link, which sit below the fold
+            adb shell input swipe 160 520 160 150 300
+            sleep 2
+            adb exec-out screencap -p > shot-tools-1.png
+            adb shell input swipe 160 520 160 150 300
+            sleep 2
+            adb exec-out screencap -p > shot-tools-2.png
+            adb shell input swipe 160 520 160 150 300
+            sleep 2
+            adb exec-out screencap -p > shot-tools-3.png
+            adb shell am force-stop com.ahmedeliwa.store.native
+            adb shell am start -W -n com.ahmedeliwa.store.native/com.ahmedeliwa.store.MainActivity --ez seed true --es theme dark
+            sleep 10
             # and the count itself
+            adb shell input tap 44 62
+            sleep 3
             adb shell input tap 160 409
             sleep 4
             adb exec-out screencap -p > shot-count.png
