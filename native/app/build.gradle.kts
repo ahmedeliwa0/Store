@@ -15,8 +15,8 @@ android {
         applicationId = "com.ahmedeliwa.store.native"
         minSdk = 24
         targetSdk = 35
-        versionCode = 401
-        versionName = "4.1"
+        versionCode = 402
+        versionName = "4.2"
         /* the key the shop's photo worker wants for an upload; the CI fills it
            from the repo secret, and a build without it still runs, keeping the
            pictures on the phone */
@@ -77,7 +77,7 @@ android {
 }
 
 dependencies {
-    implementation(platform("androidx.compose:compose-bom:2024.10.01"))
+    implementation(platform("androidx.compose:compose-bom:2025.04.00"))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.foundation:foundation")
