@@ -43,6 +43,7 @@ const SCREENS = [
   { name: 'days-log', open: ev => ev('daysSheet()') },
 ];
 
+SCREENS.push({ name: 'card-actions', open: ev => ev("tab='inv';render();cardActions(200,300,'it-tee')") });
 SCREENS.push({ name: 'sales-light', open: ev => ev("setTheme('light');tab='sales';stab='e';sview='n';render()") });
 SCREENS.push({ name: 'sales-orders-light', open: ev => ev("setTheme('light');tab='sales';stab='s';sview='o';render()") });
 SCREENS.push({ name: 'settings', open: ev => ev("openSettings('')"), get: ev => ev("document.getElementById('setpg')?document.getElementById('setpg').outerHTML:''") });

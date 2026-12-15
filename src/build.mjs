@@ -238,10 +238,12 @@ var GALLERY = createGallery({
   facetDefs: () => facetDefs(), FQV: (k) => FQV(k), matchesF: (it) => matchesF(it), searchBlob: (it) => searchBlob(it),
   dropF: (k) => dropF(k), toggleF: (k, v) => toggleF(k, v), fBar: () => fBar(), bindC: () => bindC(),
   fRows: () => fRows(), bindF: () => bindF(), lowBanH: () => lowBanH(), lowBanBind: () => lowBanBind(),
-  show: (id) => show(id), edit: (id) => edit(id), openOrder: () => openOrder(),
+  sheet: (h, b, lg) => sheet(h, b, lg), show: (id) => show(id), edit: (id) => edit(id), openOrder: () => openOrder(),
   sellForm2: (id, i) => sellForm2(id, i), printLabelItem: (it) => printLabelItem(it),
   scanSheet: (cb, t) => scanSheet(cb, t), findByCode: (c) => findByCode(c),
 });
+/* الضغطة الطويلة على الكارت: نفس اللي بيحصل بالإصبع، مكشوف للتصوير */
+var cardActions = GALLERY.ringOpen;
 var invLive = GALLERY.invLive;
 var renderInv = GALLERY.renderInv;
 var grid = GALLERY.grid;
