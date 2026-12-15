@@ -91,4 +91,7 @@ dependencies {
     implementation("com.google.mlkit:barcode-scanning:17.2.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
     testImplementation("junit:junit:4.13.2")
+    /* the real org.json for the unit tests: the phone's version is only a stub
+       on a desktop JVM, and the sync mapping is worth testing */
+    testImplementation("org.json:json:20240303")
 }
