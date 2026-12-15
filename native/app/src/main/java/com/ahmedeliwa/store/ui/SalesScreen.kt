@@ -258,12 +258,8 @@ private fun OrdersHeader(vm: StoreViewModel, keeps: List<SaleEntity>, back: List
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Box(Modifier.weight(1f)) {
-                Chip("المبيعات (${keeps.map { okey(it) }.toSet().size})", vm.stab == "s") { vm.stab = "s" }
-            }
-            Box(Modifier.weight(1f)) {
-                Chip("المرتجعات (${back.map { okey(it) }.toSet().size})", vm.stab == "r") { vm.stab = "r" }
-            }
+            Chip("المبيعات (${keeps.map { okey(it) }.toSet().size})", vm.stab == "s") { vm.stab = "s" }
+            Chip("المرتجعات (${back.map { okey(it) }.toSet().size})", vm.stab == "r") { vm.stab = "r" }
         }
         Box(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 8.dp), contentAlignment = Alignment.CenterEnd) {
             Btn(if (vm.editSales) "تم" else "تعديل المبيعات", { vm.editSales = !vm.editSales }, kind = 1, fontSize = 13.sp)
