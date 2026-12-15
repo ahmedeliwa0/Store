@@ -487,7 +487,7 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
     /* ---------- the ring the shop opens with a long press on a piece ----------
        Four actions around the finger, the same four the web app shows: sell,
        edit, the piece's codes, and copy its code. */
-    class Ring(val id: String, val cx: Float, val cy: Float, val hot: Int = -1)
+    data class Ring(val id: String, val cx: Float, val cy: Float, val hot: Int = -1)
 
     var ring by mutableStateOf<Ring?>(null)
 
