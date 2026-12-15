@@ -88,6 +88,16 @@ class StoreRepo(private val db: AppDatabase) {
         queued("days", d.id)
     }
 
+    suspend fun saveExpense(e: ExpenseEntity) {
+        db.expenses().insert(e)
+        queued("expenses", e.id)
+    }
+
+    suspend fun saveDay(d: DayEntity) {
+        db.days().upsert(d)
+        queued("days", d.id)
+    }
+
     suspend fun addExpense(amount: Double, cat: String, title: String, note: String) {
         val x = ExpenseEntity(uid("x"), amount, cat, title, note, System.currentTimeMillis())
         db.expenses().insert(x)

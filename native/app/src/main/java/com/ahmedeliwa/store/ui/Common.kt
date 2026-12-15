@@ -273,6 +273,24 @@ fun CsvHost(vm: StoreViewModel) {
     androidx.compose.runtime.LaunchedEffect(json) {
         if (json != null) jsonSaver.launch(json.first)
     }
+
+    /* putting a backup file back: the shop picks the file, the app reads it */
+    val restore = vm.restorePick
+    val opener = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        vm.restorePick = false
+        if (uri != null) {
+            runCatching {
+                ctx.contentResolver.openInputStream(uri)?.use { input ->
+                    vm.importBackup(input.readBytes().toString(Charsets.UTF_8))
+                }
+            }.onFailure { vm.toast("الملف مش مقروء") }
+        }
+    }
+    androidx.compose.runtime.LaunchedEffect(restore) {
+        if (restore) opener.launch(arrayOf("application/json", "text/plain", "*/*"))
+    }
 }
 
 @Composable
@@ -384,6 +402,7 @@ fun ToolsHost(vm: StoreViewModel) {
                 Btn("المستخدمين والصلاحيات", { vm.toolsOpen = false; vm.usersOpen = true; vm.loadUsers() }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = 1, fontSize = 16.sp)
             }
             Btn("نسخة احتياطية", { vm.toolsOpen = false; vm.exportBackup() }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = 1, fontSize = 16.sp)
+            Btn("استرجاع نسخة", { vm.toolsOpen = false; vm.restorePick = true }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = 1, fontSize = 16.sp)
             Btn("جرد المخزون", { vm.toolsOpen = false; vm.counted.clear(); vm.countOpen = true }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = 1, fontSize = 16.sp)
             Btn("تسجيل خروج", { vm.toolsOpen = false; vm.signOut() }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = 1, fontSize = 16.sp)
             Btn("إغلاق", { vm.toolsOpen = false }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = 1, fontSize = 14.sp)

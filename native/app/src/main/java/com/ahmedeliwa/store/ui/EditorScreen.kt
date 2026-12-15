@@ -228,7 +228,12 @@ fun EditorScreen(vm: StoreViewModel) {
                         d.colors.toList().chunked(2).forEach { pair ->
                             Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 pair.forEach { c ->
-                                    Field(c, r.cq[c] ?: "", { r.cq[c] = it }, Modifier.weight(1f), keyboard = KeyboardType.Number)
+                                    Column(Modifier.weight(1f)) {
+                                        Field(c, r.cq[c] ?: "", { r.cq[c] = it }, Modifier.fillMaxWidth(), keyboard = KeyboardType.Number)
+                                        if (d.cqP) {
+                                            Field("سعر", r.cqPr[c] ?: "", { r.cqPr[c] = it }, Modifier.fillMaxWidth(), placeholder = d.price, keyboard = KeyboardType.Decimal)
+                                        }
+                                    }
                                 }
                                 if (pair.size == 1) Spacer(Modifier.weight(1f))
                             }
@@ -242,6 +247,7 @@ fun EditorScreen(vm: StoreViewModel) {
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
+                Chip(if (d.cqP) "أسعار لكل لون ✓" else "سعر لكل لون", d.cqP, fontSize = 12.5.sp) { d.cqP = !d.cqP }
                 lists.sizes().forEach { s -> Chip("+ $s", fontSize = 12.5.sp) { vm.addPresetSize(s) } }
             }
             Btn("+ مقاس", { vm.addRow() }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = 1, fontSize = 14.sp)

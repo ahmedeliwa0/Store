@@ -42,6 +42,11 @@ import com.ahmedeliwa.store.data.stockFields
 import com.ahmedeliwa.store.data.saleFields
 import com.ahmedeliwa.store.data.dayFields
 import com.ahmedeliwa.store.data.expenseFields
+import com.ahmedeliwa.store.data.itemFromDoc
+import com.ahmedeliwa.store.data.stockFromDoc
+import com.ahmedeliwa.store.data.saleFromDoc
+import com.ahmedeliwa.store.data.expenseFromDoc
+import com.ahmedeliwa.store.data.dayFromDoc
 import com.ahmedeliwa.store.data.N
 import com.ahmedeliwa.store.data.StockEntity
 import com.ahmedeliwa.store.data.photosFromJson
@@ -92,6 +97,8 @@ class Draft(val id: String?, val fromStock: String? = null) {
     var price by mutableStateOf("")
     var cost by mutableStateOf("")
     var loc by mutableStateOf("")
+    /** the web's "سعر لكل لون": a different price for each colour */
+    var cqP by mutableStateOf(false)
     var grp by mutableStateOf("")
 
     class Row(
@@ -348,6 +355,7 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
     /* ---------- the backup: everything the shop has, in one file ---------- */
 
     var pendingJson by mutableStateOf<Pair<String, String>?>(null)
+    var restorePick by mutableStateOf(false)
 
     fun exportBackup() {
         viewModelScope.launch {
@@ -372,6 +380,64 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
             data.put("expenses", expArr)
             val name = "jard-backup-" + java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date()) + ".json"
             pendingJson = name to data.toString()
+        }
+    }
+
+    /** puts a backup file back into the shop, piece by piece, and lets the
+        normal save path carry each row up to the database */
+    fun importBackup(text: String) {
+        viewModelScope.launch {
+            busy = "بسترجع النسخة…"
+            try {
+                val o = JSONObject(text)
+                var n = 0
+                o.optJSONArray("items")?.let { arr ->
+                    for (i in 0 until arr.length()) {
+                        val d = arr.getJSONObject(i)
+                        val id = d.optString("id").ifEmpty { uid("i") }
+                        repo.save(itemFromDoc(id, d))
+                        n++
+                    }
+                }
+                o.optJSONArray("stock")?.let { arr ->
+                    for (i in 0 until arr.length()) {
+                        val d = arr.getJSONObject(i)
+                        val id = d.optString("id").ifEmpty { uid("k") }
+                        repo.saveStock(stockFromDoc(id, d))
+                        n++
+                    }
+                }
+                o.optJSONArray("sales")?.let { arr ->
+                    val rows = ArrayList<SaleEntity>()
+                    for (i in 0 until arr.length()) {
+                        val d = arr.getJSONObject(i)
+                        rows.add(saleFromDoc(d.optString("id").ifEmpty { uid("s") }, d))
+                    }
+                    if (rows.isNotEmpty()) repo.saveOrder(rows, emptyList())
+                    n += rows.size
+                }
+                o.optJSONArray("expenses")?.let { arr ->
+                    for (i in 0 until arr.length()) {
+                        val d = arr.getJSONObject(i)
+                        val id = d.optString("id").ifEmpty { uid("x") }
+                        repo.saveExpense(expenseFromDoc(id, d))
+                        n++
+                    }
+                }
+                o.optJSONArray("days")?.let { arr ->
+                    for (i in 0 until arr.length()) {
+                        val d = arr.getJSONObject(i)
+                        val id = d.optString("id").ifEmpty { uid("d") }
+                        repo.saveDay(dayFromDoc(id, d))
+                        n++
+                    }
+                }
+                toast("اترجع $n سطر")
+            } catch (e: Exception) {
+                toast("الملف مش مقروء")
+            } finally {
+                busy = null
+            }
         }
     }
 
