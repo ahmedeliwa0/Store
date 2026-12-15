@@ -22,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -76,25 +77,22 @@ fun SalesScreen(vm: StoreViewModel) {
                 .forEach { (k, label) -> Chip(label, range == k) { range = k } }
         }
 
-        Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(C.Card).border(1.dp, C.Bd, RoundedCornerShape(14.dp)).padding(14.dp)
-        ) {
-            Text("إجمالي المبيعات", color = C.Mut, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
-            Text("${N(sum)} ج", color = C.Tx, fontSize = 30.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 2.dp))
-            Text("خصم ${N(disc)} ج", color = C.Mut, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
-            Divider(Modifier.padding(vertical = 10.dp))
-            Row(Modifier.fillMaxWidth()) {
-                Cell("عدد القطع", "${sold.size}", Modifier.weight(1f))
-                Cell("المرتجعات", "${N(rtn)} ج", Modifier.weight(1f), C.Red)
+        /* the web app's own grid of boxes: the hero total, then two per row,
+           then the money box across the width */
+        Column(Modifier.fillMaxWidth().padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            ScBox("إجمالي المبيعات", "${N(sum)} ج", hero = true, note = "خصم ${N(disc)} ج")
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ScBox("الصافي بعد المصاريف", "${N(sum - rtn - exp)} ج", Modifier.weight(1f))
+                ScBox("إجمالي المرتجعات", "${N(rtn)} ج", Modifier.weight(1f), valueColor = Color(0xFFE9A6B3))
             }
-            Row(Modifier.fillMaxWidth().padding(top = 10.dp)) {
-                Cell("المصاريف", "${N(exp)} ج", Modifier.weight(1f), C.Amb)
-                Cell("الصافي بعد المصاريف", "${N(sum - rtn - exp)} ج", Modifier.weight(1f), C.Ok)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ScBox("عدد القطع", "${sold.size}", Modifier.weight(1f))
+                ScBox("المصاريف", "${N(exp)} ج", Modifier.weight(1f), valueColor = Color(0xFFE5A17A))
             }
-            Row(Modifier.fillMaxWidth().padding(top = 10.dp)) {
-                Cell("كاش", "${N(cash)} ج", Modifier.weight(1f))
-                Cell("محافظ", "${N(wallet)} ج", Modifier.weight(1f))
-            }
+            ScBox(
+                "الفلوس بعد المرتجعات", "${N(sum - rtn)} ج", wide = true,
+                extra = listOf("كاش" to "${N(cash)} ج", "محافظ" to "${N(wallet)} ج"),
+            )
         }
 
         Row(Modifier.fillMaxWidth().padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -141,11 +139,44 @@ fun SalesScreen(vm: StoreViewModel) {
     }
 }
 
+/** One box of the numbers, the shape the web app draws them in. */
 @Composable
-private fun Cell(label: String, value: String, modifier: Modifier = Modifier, color: androidx.compose.ui.graphics.Color = C.Tx) {
-    Column(modifier) {
-        Text(label, color = C.Mut, fontSize = 12.sp)
-        Text(value, color = color, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+private fun ScBox(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+    hero: Boolean = false,
+    wide: Boolean = false,
+    note: String = "",
+    valueColor: Color? = null,
+    extra: List<Pair<String, String>> = emptyList(),
+) {
+    val bg = if (hero) Color(0xFF181826) else Color(0xFF14141D)
+    val bd = if (hero) Color(0xFF2C2C42) else Color(0xFF26263A)
+    Column(
+        modifier.fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp)).background(bg).border(1.dp, bd, RoundedCornerShape(14.dp))
+            .padding(horizontal = 14.dp, vertical = if (hero) 16.dp else 12.dp)
+    ) {
+        Text(label, color = Color(0xFF8B8BA3), fontSize = if (hero) 13.sp else 12.5.sp, fontWeight = FontWeight.SemiBold)
+        Text(
+            value,
+            color = valueColor ?: if (hero) Color(0xFFE9E9F2) else Color(0xFFE9E9F2),
+            fontSize = if (hero) 26.sp else 17.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(top = if (hero) 4.dp else 6.dp),
+        )
+        if (note.isNotBlank()) Text(note, color = Color(0xFF8B8BA3), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+        if (extra.isNotEmpty()) {
+            Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                extra.forEach { (k, v) ->
+                    Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(k, color = Color(0xFF8B8BA3), fontSize = 13.sp)
+                        Text(v, color = Color(0xFFE9E9F2), fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
     }
 }
 
