@@ -140,7 +140,27 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
             else -> ""
         }
 
+    /* ---------- the theme ---------- */
+
+    var theme by mutableStateOf("dark")
+        private set
+
+    fun setTheme(t: String) {
+        theme = t
+        C.mode = t
+        viewModelScope.launch { runCatching { repo.saveCfg("theme", t) } }
+    }
+
     init {
+        C.mode = theme
+        viewModelScope.launch {
+            runCatching { repo.cfg("theme") }.getOrNull()?.let { v ->
+                if (v in listOf("dark", "light", "auto")) {
+                    theme = v
+                    C.mode = v
+                }
+            }
+        }
         val st = session.stored()
         if (st != null) {
             sess = st

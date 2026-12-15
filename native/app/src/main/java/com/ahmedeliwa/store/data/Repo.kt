@@ -34,6 +34,13 @@ class StoreRepo(private val db: AppDatabase) {
     /** Pieces with at least one picture that has not reached Drive yet. */
     suspend fun pendingPhotos(): List<Item> = db.items().pendingPhotos().map { it.toItem() }
 
+    /** a small setting the app keeps with the shop's data (the theme, today) */
+    suspend fun saveCfg(k: String, v: String) {
+        db.cfg().put(CfgEntity(k, v))
+    }
+
+    suspend fun cfg(k: String): String? = db.cfg().byId(k)?.v
+
     suspend fun saveLists(l: Lists) {
         db.cfg().put(CfgEntity(LISTS_KEY, listsToJson(l)))
         queued("cfg", LISTS_KEY)

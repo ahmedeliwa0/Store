@@ -67,7 +67,11 @@ class Sync(private val db: AppDatabase, private val scope: CoroutineScope) {
         "days" -> db.days().byId(doc)?.let { dayFields(it) }
         "expenses" -> db.expenses().byId(doc)?.let { expenseFields(it) }
         "stock" -> db.stock().byId(doc)?.let { stockFields(it) }
-        "cfg" -> if (doc == StoreRepo.LISTS_KEY) db.cfg().byId(doc)?.let { listsFields(listsFromJson(it.v)) } else null
+        "cfg" -> when (doc) {
+            StoreRepo.LISTS_KEY -> db.cfg().byId(doc)?.let { listsFields(listsFromJson(it.v)) }
+            "theme" -> db.cfg().byId("theme")?.let { mapOf("m" to it.v) }
+            else -> null
+        }
         else -> null
     }
 
@@ -114,6 +118,14 @@ class Sync(private val db: AppDatabase, private val scope: CoroutineScope) {
                 val id = o.optString("_id")
                 if (id.isEmpty() || out.has("days/$id") > 0) return@forEach
                 db.days().upsert(dayFromDoc(id, o))
+                n++
+            }
+        }
+        runCatching {
+            val th = Fs.get(s, "cfg", "theme")
+            val m = th?.optString("m") ?: ""
+            if (m in listOf("dark", "light", "auto") && out.has("cfg/theme") == 0) {
+                db.cfg().put(CfgEntity("theme", m))
                 n++
             }
         }
