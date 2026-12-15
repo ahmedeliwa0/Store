@@ -8,6 +8,7 @@ import android.graphics.Paint
 import android.util.Log
 import com.ahmedeliwa.store.photo.PhotoCodec
 import com.ahmedeliwa.store.photo.PhotoStore
+import kotlinx.coroutines.flow.first
 
 /** Demo pieces for a fresh install, used by the emulator build to photograph
     the screens. Never runs when the shop already has pieces. */
@@ -66,6 +67,35 @@ object Seed {
         }
         repo.saveLists(Lists(locs = listOf("رف ١", "رف ٢"), grps = listOf(Grp("c1", "صيف")), sz = listOf("S", "M", "L", "XL", "XXL")))
         seedStock(ctx, repo)
+        seedSales(repo)
+    }
+
+    /** Two orders and one expense, so the sales screens and the report have
+     *  something to show on a fresh install — the same shape the web's demo
+     *  data has. Debug builds only: nothing here runs on the shop's phone. */
+    private suspend fun seedSales(repo: StoreRepo) {
+        val now = System.currentTimeMillis()
+        val day = 86400000L
+        val items = repo.items.first()
+        val a = items.getOrNull(0) ?: return
+        val b = items.getOrNull(1) ?: a
+        fun row(it: Item, oid: String, ts: Long, price: Double, list: Double, pay: String, wal: Double?, size: String, color: String) =
+            SaleEntity(
+                id = uid("s"), oid = oid, itemId = it.id, name = it.name, color = color, code = it.code,
+                size = size, st = "size", list = list, price = price, cost = it.cost, ts = ts,
+                pay = pay, wal = wal, ret = 0L, refund = 0.0, exch = 0, cname = "", cphone = "",
+            )
+        val o1 = "o" + (now - day)
+        val o2 = "o" + now
+        repo.saveOrder(
+            listOf(
+                row(a, o1, now - day + 3600000L, a.price * 2, a.price * 2 + 10, "cash", null, a.sizes.firstOrNull()?.s ?: "M", "أسود"),
+                row(b, o2, now - 7200000L, b.price, b.price, "split", b.price / 2, b.sizes.firstOrNull()?.s ?: "42", "كحلي"),
+                row(b, o2, now - 7200000L, b.price, b.price, "split", b.price / 2, b.sizes.getOrNull(1)?.s ?: "44", "كحلي"),
+            ),
+            emptyList(),
+        )
+        repo.addExpense(120.0, "مواصلات", "توصيل", "")
     }
 
     /** Two boxes waiting in the stock, so the tab has something to show. */
