@@ -254,9 +254,12 @@ jobs:
             adb shell pm clear com.ahmedeliwa.store.native > /dev/null
             adb shell am start -W -n com.ahmedeliwa.store.native/com.ahmedeliwa.store.MainActivity --ez seed true
             sleep 10
-            adb shell input swipe 160 420 160 420 900
+            # the ring only exists while the finger is still down, so the press
+            # is held in the background and the photograph is taken inside it
+            adb shell "input swipe 160 420 160 432 4000 &" || true
             sleep 2
             adb exec-out screencap -p > shot-ring.png
+            sleep 3
 
             # and the signed release build, the one that gets installed: it has
             # to open and draw the shop's screens, not only compile
