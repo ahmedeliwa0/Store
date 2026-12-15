@@ -9,6 +9,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -130,7 +134,7 @@ fun Btn(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, kind: 
             .clip(RoundedCornerShape(9.dp)).background(bg)
             .border(1.dp, bd, RoundedCornerShape(9.dp))
             .clickable(enabled = enabled) { onClick() }
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = 14.dp, vertical = 7.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(text, color = fg, fontSize = fontSize, fontWeight = FontWeight.Bold, maxLines = 1)
@@ -142,18 +146,17 @@ fun Field(label: String, value: String, onChange: (String) -> Unit, modifier: Mo
           placeholder: String = "", keyboard: KeyboardType = KeyboardType.Text) {
     Column(modifier) {
         if (label.isNotEmpty()) {
-            Text(label, color = C.Mut, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(bottom = 4.dp))
+            Text(label, color = C.Mut, fontSize = 13.sp, modifier = Modifier.padding(top = 10.dp, bottom = 4.dp))
         }
         BasicTextField(
             value = value,
             onValueChange = onChange,
             singleLine = true,
-            textStyle = TextStyle(color = C.Tx, fontSize = 15.sp),
+            textStyle = TextStyle(color = C.Tx, fontSize = 16.sp),
             cursorBrush = SolidColor(C.Ac),
             keyboardOptions = KeyboardOptions(keyboardType = keyboard),
-            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(11.dp)).background(C.Card)
-                .border(1.dp, C.Bd, RoundedCornerShape(11.dp)).padding(horizontal = 10.dp, vertical = 12.dp),
+            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(9.dp)).background(C.Card)
+                .border(1.dp, C.Bd, RoundedCornerShape(9.dp)).padding(horizontal = 10.dp, vertical = 6.dp),
             decorationBox = { inner ->
                 Box {
                     if (value.isEmpty() && placeholder.isNotEmpty()) {
@@ -203,6 +206,32 @@ fun BackBar(onBack: () -> Unit) {
     }
 }
 
+/** A panel from the bottom of the screen, the way the web app opens every
+    sheet: dark scrim, rounded top corners, 16dp of padding, up to 92% tall. */
+@Composable
+fun Sheet(onDismiss: () -> Unit, tall: Boolean = false, content: @Composable () -> Unit) {
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        Box(Modifier.fillMaxSize()) {
+            Box(Modifier.fillMaxSize().background(Color(0xBB000000)).clickable(
+                interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                indication = null,
+            ) { onDismiss() })
+            Column(
+                Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                    .fillMaxHeight(if (tall) 0.97f else 0.92f)
+                    .clip(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
+                    .background(C.Bg)
+                    .verticalScroll(rememberScrollState())
+                    .navigationBarsPadding()
+                    .padding(16.dp),
+            ) { content() }
+        }
+    }
+}
+
 @Composable
 fun ToastHost(vm: StoreViewModel) {
     val msg = vm.toastText
@@ -238,8 +267,8 @@ fun BusyHost(vm: StoreViewModel) {
 @Composable
 fun ConfirmHost(vm: StoreViewModel) {
     val c = vm.confirm ?: return
-    Dialog(onDismissRequest = { vm.confirm = null }) {
-        Column(Modifier.clip(RoundedCornerShape(18.dp)).background(C.Bg).border(1.dp, C.Bd, RoundedCornerShape(18.dp)).padding(18.dp)) {
+    Sheet(onDismiss = { vm.confirm = null }) {
+        Column {
             Text(c.message, color = C.Tx, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
             Row(Modifier.padding(top = 16.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Btn(c.ok, {
@@ -255,8 +284,8 @@ fun ConfirmHost(vm: StoreViewModel) {
 
 @Composable
 fun ExitDialog(vm: StoreViewModel, onExit: () -> Unit) {
-    Dialog(onDismissRequest = { vm.askExit = false }) {
-        Column(Modifier.clip(RoundedCornerShape(18.dp)).background(C.Bg).border(1.dp, C.Bd, RoundedCornerShape(18.dp)).padding(18.dp)) {
+    Sheet(onDismiss = { vm.askExit = false }) {
+        Column {
             Text("تخرج من التطبيق؟", color = C.Tx, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
             Row(Modifier.padding(top = 16.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Btn("أيوه، اخرج", {
@@ -278,11 +307,8 @@ fun Divider(modifier: Modifier = Modifier) {
 @Composable
 fun ToolsHost(vm: StoreViewModel) {
     if (!vm.toolsOpen) return
-    Dialog(onDismissRequest = { vm.toolsOpen = false }) {
-        Column(
-            Modifier.clip(RoundedCornerShape(18.dp)).background(C.Bg)
-                .border(1.dp, C.Bd, RoundedCornerShape(18.dp)).padding(18.dp)
-        ) {
+    Sheet(onDismiss = { vm.toolsOpen = false }) {
+        Column {
             Text("الأدوات", color = C.Tx, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
             Text("صور القطع على السحابة، ونسخة على كل موبايل", color = C.Mut, fontSize = 13.sp, modifier = Modifier.padding(top = 10.dp))
             Btn("تسجيل خروج", { vm.toolsOpen = false; vm.signOut() }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = 1, fontSize = 16.sp)

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -64,24 +65,33 @@ private fun Header(vm: StoreViewModel) {
     Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
         Row(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(C.Card)
-                .border(1.dp, C.Bd, RoundedCornerShape(12.dp)).padding(4.dp)
+                .border(1.dp, C.Bd, RoundedCornerShape(12.dp)).padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             listOf("المعرض", "المعاملات", "المخزون").forEachIndexed { i, label ->
                 Box(
                     Modifier.weight(1f).clip(RoundedCornerShape(9.dp))
                         .background(if (vm.tab == i) Color(0x297466F7) else Color.Transparent)
+                        .border(1.dp, if (vm.tab == i) Color(0x807466F7) else Color.Transparent, RoundedCornerShape(9.dp))
                         .clickable { vm.tab = i }
                         .padding(vertical = 10.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(label, color = if (vm.tab == i) C.Ac else C.Mut, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                    Text(label, color = if (vm.tab == i) C.Ac else C.Mut, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                 }
             }
             Box(
-                Modifier.width(44.dp).clip(RoundedCornerShape(9.dp)).clickable { vm.toolsOpen = true }
+                Modifier.width(46.dp).clip(RoundedCornerShape(9.dp)).clickable { vm.toolsOpen = true }
                     .padding(vertical = 10.dp),
                 contentAlignment = Alignment.Center,
-            ) { Text("⚙", color = C.Mut, fontSize = 16.sp, maxLines = 1) }
+            ) {
+                androidx.compose.material3.Icon(
+                    androidx.compose.ui.res.painterResource(com.ahmedeliwa.store.R.drawable.ic_gear),
+                    contentDescription = "أدوات",
+                    tint = C.Mut,
+                    modifier = Modifier.size(22.dp),
+                )
+            }
         }
         Text("v${BuildConfig.VERSION_NAME}", color = C.Mut, fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp))
     }
@@ -106,6 +116,7 @@ private fun GalleryBody(vm: StoreViewModel, state: ItemsState, lists: Lists) {
         wasEmpty = visible.isEmpty()
     }
 
+    Box(Modifier.fillMaxSize()) {
     LazyVerticalGrid(
         state = gridState,
         columns = GridCells.Fixed(3),
@@ -118,10 +129,11 @@ private fun GalleryBody(vm: StoreViewModel, state: ItemsState, lists: Lists) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Field("", vm.query, { vm.query = it }, Modifier.weight(1f), placeholder = "ابحث بالاسم أو الكود أو اللون أو المقاس…")
                 Box(
-                    Modifier.height(46.dp).width(52.dp).clip(RoundedCornerShape(11.dp)).background(C.Card)
-                        .border(1.dp, C.Bd, RoundedCornerShape(11.dp)).clickable { vm.push(Route.Scan) },
+                    Modifier.clip(RoundedCornerShape(9.dp)).background(C.Card)
+                        .border(1.dp, C.Bd, RoundedCornerShape(9.dp)).clickable { vm.push(Route.Scan) }
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
                     contentAlignment = Alignment.Center,
-                ) { Text("📷", color = C.Tx, fontSize = 18.sp) }
+                ) { Text("📷", color = C.Tx, fontSize = 16.sp) }
             }
         }
         item(span = { GridItemSpan(maxLineSpan) }) {
@@ -132,23 +144,6 @@ private fun GalleryBody(vm: StoreViewModel, state: ItemsState, lists: Lists) {
                 Chip("الكل (${state.list.sumOf { it.total }})", vm.catFilter.isEmpty()) { vm.catFilter = "" }
                 cats.forEach { (cat, n) ->
                     Chip("$cat ($n)", vm.catFilter == cat) { vm.catFilter = if (vm.catFilter == cat) "" else cat }
-                }
-            }
-        }
-        item(span = { GridItemSpan(maxLineSpan) }) {
-            Row(Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
-                Btn("+ قطعة جديدة", { vm.openEditor(null) }, fontSize = 14.sp, modifier = Modifier.height(40.dp))
-            }
-        }
-        if (vm.ord.isNotEmpty()) {
-            item(span = { GridItemSpan(maxLineSpan) }) {
-                Box(Modifier.fillMaxWidth().padding(bottom = 4.dp), contentAlignment = Alignment.CenterEnd) {
-                    Btn(
-                        "أوردر (${vm.ord.sumOf { it.n }})",
-                        { vm.push(Route.Order) },
-                        fontSize = 14.sp,
-                        modifier = Modifier.height(40.dp),
-                    )
                 }
             }
         }
@@ -168,6 +163,37 @@ private fun GalleryBody(vm: StoreViewModel, state: ItemsState, lists: Lists) {
         } else {
             items(visible, key = { it.id }) { item ->
                 ItemCard(item) { vm.push(Route.Detail(item.id)) }
+            }
+        }
+    }
+
+        /* the two floating buttons the web app puts over the grid: the piece
+           button at the start edge and the order button at the end edge */
+        Box(
+            Modifier.align(Alignment.BottomEnd).padding(end = 18.dp, bottom = 18.dp)
+                .clip(RoundedCornerShape(28.dp)).background(C.Ac)
+                .clickable { vm.openEditor(null) }
+                .padding(horizontal = 22.dp, vertical = 14.dp)
+        ) {
+            Text("+ قطعة جديدة", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        }
+        if (vm.ord.isNotEmpty()) {
+            Row(
+                Modifier.align(Alignment.BottomStart).padding(start = 18.dp, bottom = 18.dp)
+                    .clip(RoundedCornerShape(22.dp)).background(C.Ac)
+                    .clickable { vm.push(Route.Order) }
+                    .padding(horizontal = 16.dp, vertical = 9.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                androidx.compose.material3.Icon(
+                    androidx.compose.ui.res.painterResource(com.ahmedeliwa.store.R.drawable.ic_rcpt),
+                    contentDescription = null, tint = Color.White, modifier = Modifier.size(17.dp),
+                )
+                Text(
+                    "أوردر (${vm.ord.sumOf { it.n }})",
+                    color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+                )
             }
         }
     }
