@@ -252,9 +252,10 @@ jobs:
             sleep 10
             adb exec-out screencap -p > shot-light.png
 
-            # the shortages list, from the banner right under the search box
-            adb shell input tap 160 190
-            sleep 3
+            # the shortages list, opened the way the banner opens it
+            adb shell am force-stop com.ahmedeliwa.store.native
+            adb shell am start -W -n com.ahmedeliwa.store.native/com.ahmedeliwa.store.MainActivity --ez seed true --es theme light --es screen shortages
+            sleep 10
             adb exec-out screencap -p > shot-shortages.png
             adb shell input keyevent 4
             sleep 2
@@ -273,9 +274,11 @@ jobs:
             adb shell pm clear com.ahmedeliwa.store.native > /dev/null
             adb shell am start -W -n com.ahmedeliwa.store.native/com.ahmedeliwa.store.MainActivity --ez seed true --es theme light
             sleep 9
+            adb shell am force-stop com.ahmedeliwa.store.native
             adb shell am start -W -n com.ahmedeliwa.store.native/com.ahmedeliwa.store.MainActivity --ez seed true --es theme light --es screen editor
             sleep 9
             adb exec-out screencap -p > shot-light-editor.png
+            adb shell am force-stop com.ahmedeliwa.store.native
             adb shell am force-stop com.ahmedeliwa.store.native
             adb shell am start -W -n com.ahmedeliwa.store.native/com.ahmedeliwa.store.MainActivity --ez seed true --es theme light --es screen order
             sleep 9
@@ -300,6 +303,15 @@ jobs:
             sleep 2
             adb exec-out screencap -p > shot-ring.png
             sleep 3
+            # and the ring drawn open, photographed without racing a gesture
+            adb shell am force-stop com.ahmedeliwa.store.native
+            adb shell am start -W -n com.ahmedeliwa.store.native/com.ahmedeliwa.store.MainActivity --ez seed true --es screen ring
+            sleep 10
+            adb exec-out screencap -p > shot-ring-open.png
+            adb shell am force-stop com.ahmedeliwa.store.native
+            adb shell am start -W -n com.ahmedeliwa.store.native/com.ahmedeliwa.store.MainActivity --ez seed true --es theme light --es screen users
+            sleep 10
+            adb exec-out screencap -p > shot-users.png
 
             # and the signed release build, the one that gets installed: it has
             # to open and draw the shop's screens, not only compile

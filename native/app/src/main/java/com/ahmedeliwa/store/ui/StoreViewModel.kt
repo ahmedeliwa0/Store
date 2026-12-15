@@ -1228,6 +1228,9 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
             p == "order" -> push(Route.Order)
             p == "stock" -> tab = 2
             p == "scan" -> push(Route.Scan)
+            p == "shortages" -> lowOpen = true
+            p == "users" -> usersOpen = true
+            p == "ring" -> list.firstOrNull()?.let { ringOpen(it.id, 160f, 300f) }
         }
     }
 }
