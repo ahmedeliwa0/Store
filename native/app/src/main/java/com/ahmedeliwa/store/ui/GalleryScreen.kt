@@ -4,7 +4,9 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitLongPressOrCancellation
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -363,6 +365,7 @@ private fun SearchRow(vm: StoreViewModel) {
     }
 }
 
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun ItemCard(item: Item, vm: StoreViewModel, onClick: () -> Unit) {
     var origin by remember { mutableStateOf(Offset.Zero) }
@@ -374,25 +377,33 @@ private fun ItemCard(item: Item, vm: StoreViewModel, onClick: () -> Unit) {
             .border(1.dp, C.Bd, RoundedCornerShape(12.dp))
             .onGloballyPositioned { origin = it.positionInRoot() }
             .pointerInput(item.id) {
-                detectDragGesturesAfterLongPress(
-                    onDragStart = { o ->
-                        with(dens) {
-                            vm.ringOpen(
-                                item.id,
-                                (origin.x + o.x).toDp().value, (origin.y + o.y).toDp().value,
-                                cfg.screenWidthDp.toFloat(), cfg.screenHeightDp.toFloat(),
-                            )
+                /* a real long press: the ring opens when the finger has rested,
+                   without having to drag first, and then follows it */
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    val held = awaitLongPressOrCancellation(down.id) ?: return@awaitEachGesture
+                    with(dens) {
+                        vm.ringOpen(
+                            item.id,
+                            (origin.x + held.position.x).toDp().value,
+                            (origin.y + held.position.y).toDp().value,
+                            cfg.screenWidthDp.toFloat(), cfg.screenHeightDp.toFloat(),
+                        )
+                    }
+                    while (true) {
+                        val ev = awaitPointerEvent()
+                        val ch = ev.changes.firstOrNull { it.id == down.id } ?: break
+                        if (ch.pressed) {
+                            with(dens) {
+                                vm.ringMove((origin.x + ch.position.x).toDp().value, (origin.y + ch.position.y).toDp().value)
+                            }
+                            ch.consume()
+                        } else {
+                            vm.ringPick()
+                            break
                         }
-                    },
-                    onDrag = { change, _ ->
-                        val p = change.position
-                        with(dens) {
-                            vm.ringMove((origin.x + p.x).toDp().value, (origin.y + p.y).toDp().value)
-                        }
-                    },
-                    onDragEnd = { vm.ringPick() },
-                    onDragCancel = { vm.ringClose() },
-                )
+                    }
+                }
             }
             .clickable { if (vm.ring == null) onClick() }
     ) {
