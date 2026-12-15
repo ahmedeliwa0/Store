@@ -220,7 +220,8 @@ private fun GalleryBody(vm: StoreViewModel, state: ItemsState, lists: Lists) {
            button at the start edge and the order button at the end edge */
         Box(
             Modifier.align(Alignment.BottomStart).padding(start = 18.dp, bottom = 18.dp)
-                .clip(RoundedCornerShape(28.dp)).background(C.Ac)
+                .clip(RoundedCornerShape(28.dp)).background(C.AddBg)
+                .border(1.dp, C.AddBd, RoundedCornerShape(28.dp))
                 .clickable { vm.openEditor(null) }
                 .padding(horizontal = 22.dp, vertical = 14.dp)
         ) {

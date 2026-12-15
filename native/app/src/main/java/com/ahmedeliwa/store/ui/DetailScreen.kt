@@ -119,6 +119,24 @@ fun DetailScreen(vm: StoreViewModel, id: String) {
                     Modifier.fillMaxWidth().padding(top = 8.dp),
                     kind = 1, fontSize = 14.sp,
                 )
+                val ctx = androidx.compose.ui.platform.LocalContext.current
+                Btn(
+                    "طباعة الملصق",
+                    {
+                        val code = item.sizes.firstOrNull { it.bc.isNotBlank() }?.bc ?: item.bc
+                        if (code.isBlank()) {
+                            vm.toast("مفيش كود للملصق")
+                        } else {
+                            val bmp = com.ahmedeliwa.store.photo.Labels.label(code, item.name, "${N(item.price)} ج")
+                            runCatching {
+                                androidx.print.PrintHelper(ctx).apply { scaleMode = androidx.print.PrintHelper.SCALE_MODE_FIT }
+                                    .printBitmap("ملصق ${item.name}", bmp)
+                            }.onFailure { vm.toast("الطباعة مش متاحة هنا") }
+                        }
+                    },
+                    Modifier.fillMaxWidth().padding(top = 8.dp),
+                    kind = 1, fontSize = 14.sp,
+                )
                 Btn(
                     "حذف",
                     { vm.askDelete(item.id) },
