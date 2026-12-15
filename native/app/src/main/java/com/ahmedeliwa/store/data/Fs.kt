@@ -23,13 +23,6 @@ object Fs {
     private const val DOCS = "https://firestore.googleapis.com/v1/projects/store-8d97b/databases/(default)/documents"
     private const val IDENT = "https://identitytoolkit.googleapis.com/v1/accounts"
     private const val TOKENS = "https://securetoken.googleapis.com/v1/token"
-    /* TEMPORARY. The shop's Firebase key is limited to the web app's own
-       address, so until the Android app's own key exists in the Firebase
-       console the phone says who it is the same way the page does. Remove this
-       the moment the Android key is added: an Android app gets its own key,
-       with its own package and signing fingerprint, and needs none of this. */
-    private const val ORIGIN = "https://ahmedeliwa0.github.io/"
-
     /** who this app is, for the Android key in the Firebase console: the
         package and the fingerprint of the certificate that signed it. */
     private var pkg: String = ""
@@ -145,8 +138,6 @@ object Fs {
             c.connectTimeout = 15000
             c.readTimeout = 20000
             if (token != null) c.setRequestProperty("Authorization", "Bearer $token")
-            c.setRequestProperty("Referer", ORIGIN)
-            c.setRequestProperty("Origin", ORIGIN.removeSuffix("/"))
             if (pkg.isNotEmpty()) {
                 c.setRequestProperty("X-Android-Package", pkg)
                 c.setRequestProperty("X-Android-Cert", cert)

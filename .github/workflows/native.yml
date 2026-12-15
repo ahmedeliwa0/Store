@@ -211,6 +211,26 @@ jobs:
             adb shell am start -W -n com.ahmedeliwa.store.native/com.ahmedeliwa.store.MainActivity
             sleep 8
             adb exec-out screencap -p > shot-login.png
+            # the sign-in really talks to the shop's Firebase: a wrong password
+            # has to come back as the shop's own Arabic sentence, not a generic
+            # failure and not a hang. Tapping the fields by the same positions
+            # the screenshot above shows, with the keyboard dismissed between
+            # them so the layout does not shift.
+            adb shell input tap 160 283
+            sleep 2
+            adb shell input text "test@example.com"
+            sleep 1
+            adb shell input keyevent 111
+            sleep 2
+            adb shell input tap 160 355
+            sleep 2
+            adb shell input text "wrongpass"
+            sleep 1
+            adb shell input keyevent 111
+            sleep 2
+            adb shell input tap 160 423
+            sleep 9
+            adb exec-out screencap -p > shot-login-error.png
             adb logcat -d -s StoreSeed:V > seed.txt || true
 
       - uses: actions/upload-artifact@v4
