@@ -60,7 +60,11 @@ jobs:
 
       - name: Unit tests
         working-directory: native
-        run: gradle --no-daemon --stacktrace :app:testDebugUnitTest
+        run: |
+          # the plugin portal drops a request now and then, and a build that
+          # failed to download a plugin says nothing about the app: try twice
+          gradle --no-daemon --stacktrace :app:testDebugUnitTest \
+            || gradle --no-daemon --stacktrace :app:testDebugUnitTest
 
       - name: Build debug APK
         working-directory: native
@@ -68,7 +72,9 @@ jobs:
           # the shop's photo worker wants this key for an upload; without it the
           # build still runs and keeps the pictures on the phone
           STORE_PHOTO_KEY: ${{ secrets.STORE_PHOTO_KEY }}
-        run: gradle --no-daemon --stacktrace :app:assembleDebug
+        run: |
+          gradle --no-daemon --stacktrace :app:assembleDebug \
+            || gradle --no-daemon --stacktrace :app:assembleDebug
 
       - uses: actions/upload-artifact@v4
         with:
@@ -120,7 +126,9 @@ jobs:
           STORE_KEYSTORE_PASS: ${{ secrets.STORE_KEYSTORE_PASS }}
           STORE_KEY_ALIAS: ${{ secrets.STORE_KEY_ALIAS }}
           STORE_PHOTO_KEY: ${{ secrets.STORE_PHOTO_KEY }}
-        run: gradle --no-daemon --stacktrace :app:assembleRelease
+        run: |
+          gradle --no-daemon --stacktrace :app:assembleRelease \
+            || gradle --no-daemon --stacktrace :app:assembleRelease
 
       # A release build that quietly fell back to the debug key would not update
       # over the shop's copy, so the certificate is checked, not assumed.
