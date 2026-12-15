@@ -371,6 +371,19 @@ jobs:
             adb shell am start -W -n com.ahmedeliwa.store.native/com.ahmedeliwa.store.MainActivity --ez seed true --es theme light --es screen sales
             sleep 10
             adb exec-out screencap -p > shot-sales-light.png
+
+            # الإعدادات: الدراور وقايمته وصفحاته
+            adb shell am force-stop com.ahmedeliwa.store.native
+            adb shell am start -W -n com.ahmedeliwa.store.native/com.ahmedeliwa.store.MainActivity --ez seed true --es theme dark --es screen tools
+            sleep 9
+            adb exec-out screencap -p > shot-settings.png
+            for sc in settings-account settings-data settings-theme settings-adv; do adb shell am force-stop com.ahmedeliwa.store.native; adb shell am start -W -n com.ahmedeliwa.store.native/com.ahmedeliwa.store.MainActivity --ez seed true --es theme dark --es screen "$sc" > /dev/null; sleep 7; adb exec-out screencap -p > "shot-$sc.png"; done
+
+            # أوامر الكارت بعد الضغط الطويل
+            adb shell am force-stop com.ahmedeliwa.store.native
+            adb shell am start -W -n com.ahmedeliwa.store.native/com.ahmedeliwa.store.MainActivity --ez seed true --es theme dark --es screen card-menu
+            sleep 9
+            adb exec-out screencap -p > shot-card-menu.png
             adb shell am start -W -n com.ahmedeliwa.store.native/com.ahmedeliwa.store.MainActivity --ez seed true --es theme light --es screen sales-orders
             sleep 8
             adb exec-out screencap -p > shot-sales-light-orders.png

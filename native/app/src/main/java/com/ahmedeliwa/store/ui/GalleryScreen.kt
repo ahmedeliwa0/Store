@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -69,6 +70,8 @@ fun GalleryScreen(vm: StoreViewModel) {
     val lists by vm.lists.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxSize().statusBarsPadding().background(C.Bg)) {
         Header(vm)
+        /* مساحة تحت شريط التابات عشان صف الفلاتر ما يتقطعش تحته */
+        androidx.compose.foundation.layout.Spacer(Modifier.height(6.dp))
         when (vm.tab) {
             0 -> GalleryBody(vm, state, lists)
             1 -> SalesScreen(vm)
@@ -136,7 +139,7 @@ private fun GalleryBody(vm: StoreViewModel, state: ItemsState, lists: Lists) {
             state = gridState,
             columns = GridCells.Fixed(3),
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 90.dp),
+            contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 14.dp, bottom = 90.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
@@ -261,61 +264,6 @@ private fun GalleryBody(vm: StoreViewModel, state: ItemsState, lists: Lists) {
             }
         }
 
-        val ring = vm.ring
-        if (ring != null) {
-            val dens = androidx.compose.ui.platform.LocalDensity.current
-            val piece = vm.item(ring.id)
-            /* the web dims the page behind the ring and puts the piece's own
-               picture in the middle of it */
-            Box(Modifier.fillMaxSize().background(Color(0xAD04040A)).clickable(
-                interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
-                indication = null,
-            ) { vm.ringClose() })
-            Box(
-                Modifier.offset {
-                    androidx.compose.ui.unit.IntOffset(
-                        with(dens) { (ring.cx - 27f).dp.roundToPx() },
-                        with(dens) { (ring.cy - 27f).dp.roundToPx() },
-                    )
-                }.size(54.dp).clip(CircleShape).background(C.ImgBg)
-                    .border(1.dp, C.Bd, CircleShape),
-            ) { Cover(piece?.photos ?: emptyList(), Modifier.fillMaxSize()) }
-            listOf(
-                com.ahmedeliwa.store.R.drawable.ic_cart to "بيع",
-                com.ahmedeliwa.store.R.drawable.ic_pen to "تعديل",
-                com.ahmedeliwa.store.R.drawable.ic_bar to "باركود",
-                com.ahmedeliwa.store.R.drawable.ic_copy to "كود",
-            ).forEachIndexed { i, (icon, label) ->
-                val a = Math.toRadians(ring.angs.getOrElse(i) { -90.0 + i * 90.0 })
-                val bx = ring.cx + (Math.cos(a) * ring.r).toFloat()
-                val by = ring.cy + (Math.sin(a) * ring.r).toFloat()
-                val on = ring.hot == i
-                Column(
-                    Modifier.offset {
-                        androidx.compose.ui.unit.IntOffset(
-                            with(dens) { (bx - 30f).dp.roundToPx() },
-                            with(dens) { (by - 30f).dp.roundToPx() },
-                        )
-                    }.size(60.dp).clip(CircleShape)
-                        .background(if (on) C.Ac else C.Card)
-                        .border(1.dp, if (on) C.Ac else C.Bd, CircleShape)
-                        .clickable {
-                            vm.ring = StoreViewModel.Ring(ring.id, ring.cx, ring.cy, i, ring.r, ring.angs)
-                            vm.ringPick()
-                        },
-                    verticalArrangement = Arrangement.Center,
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    androidx.compose.material3.Icon(
-                        androidx.compose.ui.res.painterResource(icon), contentDescription = label,
-                        tint = if (on) Color.White else C.Tx,
-                        modifier = Modifier.size(20.dp),
-                    )
-                    Text(label, color = if (on) Color.White else C.Tx, fontSize = 9.sp, maxLines = 1)
-                }
-            }
-        }
-
         /* the order button the web app floats over the grid, at the end edge */
         Row(
             Modifier.align(Alignment.BottomEnd).padding(end = 18.dp, bottom = 18.dp)
@@ -368,44 +316,18 @@ private fun SearchRow(vm: StoreViewModel) {
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun ItemCard(item: Item, vm: StoreViewModel, onClick: () -> Unit) {
-    var origin by remember { mutableStateOf(Offset.Zero) }
-    val dens = androidx.compose.ui.platform.LocalDensity.current
-    val cfg = androidx.compose.ui.platform.LocalConfiguration.current
+    val pressed = vm.cardMenu == item.id
     Column(
         Modifier.fillMaxWidth()
             .clip(RoundedCornerShape(12.dp)).background(C.Card)
-            .border(1.dp, C.Bd, RoundedCornerShape(12.dp))
-            .onGloballyPositioned { origin = it.positionInRoot() }
-            .pointerInput(item.id) {
-                /* a real long press: the ring opens when the finger has rested,
-                   without having to drag first, and then follows it */
-                awaitEachGesture {
-                    val down = awaitFirstDown(requireUnconsumed = false)
-                    val held = awaitLongPressOrCancellation(down.id) ?: return@awaitEachGesture
-                    with(dens) {
-                        vm.ringOpen(
-                            item.id,
-                            (origin.x + held.position.x).toDp().value,
-                            (origin.y + held.position.y).toDp().value,
-                            cfg.screenWidthDp.toFloat(), cfg.screenHeightDp.toFloat(),
-                        )
-                    }
-                    while (true) {
-                        val ev = awaitPointerEvent()
-                        val ch = ev.changes.firstOrNull { it.id == down.id } ?: break
-                        if (ch.pressed) {
-                            with(dens) {
-                                vm.ringMove((origin.x + ch.position.x).toDp().value, (origin.y + ch.position.y).toDp().value)
-                            }
-                            ch.consume()
-                        } else {
-                            vm.ringPick()
-                            break
-                        }
-                    }
-                }
-            }
-            .clickable { if (vm.ring == null) onClick() }
+            .then(
+                if (pressed) Modifier.border(2.dp, C.Ac, RoundedCornerShape(12.dp))
+                else Modifier.border(1.dp, C.Bd, RoundedCornerShape(12.dp))
+            )
+            .combinedClickable(
+                onClick = { if (vm.cardMenu == null) onClick() },
+                onLongClick = { vm.openCardMenu(item.id) },
+            )
     ) {
         Box(Modifier.fillMaxWidth().aspectRatio(1f)) {
             Cover(item.photos, Modifier.fillMaxSize())

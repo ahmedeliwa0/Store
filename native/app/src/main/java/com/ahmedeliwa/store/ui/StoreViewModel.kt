@@ -129,6 +129,7 @@ data class NavSnap(
     val reports: Boolean, val days: Boolean, val labels: Boolean, val csv: Boolean,
     val adv: Boolean, val rules: Boolean, val filters: Boolean, val exp: Boolean,
     val dayEnd: Boolean, val stockEdit: Boolean, val sizes: Boolean, val saleKey: String?,
+    val settingsPage: String = "", val cardMenu: String? = null,
 )
 
 sealed interface Route {
@@ -1059,6 +1060,18 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
         get() = _toolsOpen
         set(v) { if (v == _toolsOpen) return; navPush(); _toolsOpen = v }
 
+    /* أي صفحة جوه دراور الإعدادات: "" القايمة، أو account/data/theme/adv */
+    private var _settingsPage by mutableStateOf("")
+    var settingsPage: String
+        get() = _settingsPage
+        set(v) { if (v == _settingsPage) return; navPush(); _settingsPage = v }
+
+    /* الكارت اللي مضغوط عليه طويلًا، والأوامر بتطلع في شيت من تحت */
+    private var _cardMenu by mutableStateOf<String?>(null)
+    var cardMenu: String?
+        get() = _cardMenu
+        set(v) { if (v == _cardMenu) return; navPush(); _cardMenu = v }
+
     class Confirm(val message: String, val ok: String, val run: () -> Unit)
 
     var confirm by mutableStateOf<Confirm?>(null)
@@ -1076,7 +1089,7 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
         _tab, _stab, _sview, stack.toList(),
         _toolsOpen, _lowOpen, _countOpen, _usersOpen, _reportOpen, _daysOpen, _labelsOpen,
         _csvOpen, _advOpen, _rulesOpen, _filterSheetOpen, _expOpen, _dayEndSheet, _stockEditOpen,
-        _sizesEditOpen, _saleKey,
+        _sizesEditOpen, _saleKey, _settingsPage, _cardMenu,
     )
 
     /** بيتنادى قبل أي انتقال، وبيسجّل الشاشة اللي إحنا فيها دلوقتي */
@@ -1093,6 +1106,7 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
         _advOpen = n.adv; _rulesOpen = n.rules; _filterSheetOpen = n.filters; _expOpen = n.exp
         _dayEndSheet = n.dayEnd; _stockEditOpen = n.stockEdit; _sizesEditOpen = n.sizes
         _saleKey = n.saleKey
+        _settingsPage = n.settingsPage; _cardMenu = n.cardMenu
     }
 
     /** الرجوع: يرجع للشاشة اللي اتفتحنا منها، ولو مفيش سجل يقفل آخر مسار */
@@ -1315,6 +1329,13 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
         val id: String, val cx: Float, val cy: Float, val hot: Int = -1,
         val r: Float = 66f, val angs: List<Double> = listOf(225.0, 315.0, 45.0, 135.0),
     )
+
+    fun openSettings() {
+        settingsPage = ""
+        toolsOpen = true
+    }
+
+    fun openCardMenu(id: String) { cardMenu = id }
 
     fun ringOpen(id: String, x: Float, y: Float, w: Float, h: Float) {
         val cx = x.coerceIn(34f, maxOf(34f, w - 34f))
@@ -1742,6 +1763,11 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
             p == "day-end" -> dayEndOpen = true
             p == "edit-sales" -> { tab = 1; sview = "o"; editSales = true }
             p == "exit" -> askExit = true
+            p == "settings-data" -> { settingsPage = "data"; toolsOpen = true }
+            p == "settings-account" -> { settingsPage = "account"; toolsOpen = true }
+            p == "settings-theme" -> { settingsPage = "theme"; toolsOpen = true }
+            p == "settings-adv" -> { settingsPage = "adv"; toolsOpen = true }
+            p == "card-menu" -> list.firstOrNull()?.let { openCardMenu(it.id) }
         }
     }
 }

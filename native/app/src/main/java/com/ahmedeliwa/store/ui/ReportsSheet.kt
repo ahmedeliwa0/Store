@@ -215,53 +215,78 @@ fun SaleDetailSheet(vm: StoreViewModel) {
     val sum = mem.sumOf { it.price }
     val orig = mem.sumOf { it.list }
     val ref = mem.filter { it.ret > 0 }.sumOf { it.refund }
+    val groups = mem.groupBy { listOf(it.name, it.color, it.size, it.ret > 0).joinToString("|") }.values.toList()
     Sheet(onDismiss = { vm.saleKey = null }) {
         Column {
+            /* نفس ترتيب الويب (src/screens/sale-detail.ts): كل حاجة في سطر
+               لوحدها — العدد، المقاس، اللون، الكود — والكود بيظهر */
             Text("تفاصيل الأوردر ${nums[key] ?: ""}", color = C.Tx, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
             Text(Period.dy(mem.first().ts), color = C.Mut, fontSize = 13.sp)
-            val pay = mem.first().pay
-            Row(Modifier.fillMaxWidth().padding(top = 6.dp)) {
-                Text("طريقة الدفع", color = C.Mut, fontSize = 14.sp, modifier = Modifier.weight(1f))
-                Text(
-                    when (pay) { "wallet" -> "محفظة إلكترونية"; "split" -> "مقسّم"; else -> "كاش" },
-                    color = C.Tx, fontSize = 14.sp, fontWeight = FontWeight.Bold,
-                )
-            }
-            if (mem.first().cname.isNotBlank()) {
-                Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
-                    Text("اسم العميل", color = C.Mut, fontSize = 14.sp, modifier = Modifier.weight(1f))
-                    Text(mem.first().cname, color = C.Tx, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+
+            fun kv(label: String, value: String, top: Int = 4) {
+                Row(Modifier.fillMaxWidth().padding(top = top.dp)) {
+                    Text(label, color = C.Mut, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                    Text(value, color = C.Tx, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 }
             }
-            mem.groupBy { listOf(it.name, it.color, it.size, it.ret > 0).joinToString("|") }.forEach { (_, units) ->
+
+            val first = mem.first()
+            kv("طريقة الدفع", when (first.pay) {
+                "wallet" -> "محفظة إلكترونية"; "split" -> "مقسّم"; else -> "كاش"
+            }, top = 6)
+            if (first.cname.isNotBlank()) kv("اسم العميل", first.cname)
+            if (first.cphone.isNotBlank()) kv("رقم العميل", first.cphone)
+
+            groups.forEach { units ->
                 val u = units.first()
-                Row(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
-                    Text(
-                        "${u.name} • ${u.size}${if (u.color.isNotBlank()) " • " + u.color else ""}" +
-                            if (units.size > 1) " (${units.size})" else "",
-                        color = C.Mut, fontSize = 14.sp, modifier = Modifier.weight(1f),
-                    )
-                    Text("${N(units.sumOf { it.price })} ج", color = C.Tx, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Column(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 8.dp)) {
+                    Text(u.name, color = C.Tx, fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(bottom = 4.dp))
+                    kv("العدد", "${units.size} " + if (units.size == 1) "قطعة" else if (units.size <= 10) "قطع" else "قطعة", top = 5)
+                    if (u.size.isNotBlank()) kv("المقاس", u.size, top = 5)
+                    if (u.color.isNotBlank()) kv("اللون", u.color, top = 5)
+                    if (u.code.isNotBlank()) kv("الكود", u.code, top = 5)
+                    if (groups.size > 1) {
+                        val tp = units.sumOf { it.price }
+                        kv("السعر", if (units.size > 1) "${N(tp / units.size)} ج × ${units.size} = ${N(tp)} ج" else "${N(tp)} ج", top = 5)
+                    }
+                    if (u.ret > 0) {
+                        Text("مرتجع −${N(units.sumOf { it.refund })} ج • ${Period.dy(u.ret)}",
+                            color = C.Red, fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(top = 4.dp))
+                    }
+                    Divider(Modifier.padding(top = 10.dp))
                 }
             }
-            Divider(Modifier.padding(vertical = 8.dp))
-            Row(Modifier.fillMaxWidth()) {
-                Text("الإجمالي", color = C.Mut, fontSize = 14.sp, modifier = Modifier.weight(1f))
-                Text("${N(sum)} ج", color = C.Ac, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-            }
-            if (orig > sum) {
-                Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
-                    Text("الخصم", color = C.Mut, fontSize = 14.sp, modifier = Modifier.weight(1f))
-                    Text("${N(orig - sum)} ج", color = C.Amb, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+
+            Column(
+                Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(14.dp))
+                    .background(C.ScBg).border(1.dp, C.ScBd, RoundedCornerShape(14.dp))
+                    .padding(horizontal = 14.dp, vertical = 4.dp)
+            ) {
+                Row(Modifier.fillMaxWidth().padding(vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("عدد القطع", color = C.Mut, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                    Text("${mem.size}", color = C.ScTx, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                }
+                Divider()
+                Row(Modifier.fillMaxWidth().padding(vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("إجمالي الدفع", color = C.ScTx, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                    Text("${N(sum)} ج", color = C.Ac, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                }
+                if (orig > sum) {
+                    Row(Modifier.fillMaxWidth().padding(bottom = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text("الخصم", color = C.Mut, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                        Text("${N(orig - sum)} ج", color = C.Amb, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    }
                 }
             }
             if (ref > 0) {
-                Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
-                    Text("المرتجع", color = C.Mut, fontSize = 14.sp, modifier = Modifier.weight(1f))
-                    Text("${N(ref)} ج", color = C.Red, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("المرتجع (${mem.count { it.ret > 0 }} قطعة)", color = C.Mut, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                    Text("${N(ref)} ج", color = C.Red, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 }
             }
-            Btn("إغلاق", { vm.saleKey = null }, Modifier.fillMaxWidth().padding(top = 14.dp), kind = 1, fontSize = 16.sp)
+            Btn("رجوع", { vm.saleKey = null }, Modifier.fillMaxWidth().padding(top = 14.dp), kind = 1, fontSize = 16.sp)
         }
     }
 }

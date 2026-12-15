@@ -83,6 +83,7 @@ fun AppRoot(vm: StoreViewModel) {
                     ScanResultHost(vm)
                     ExpenseHost(vm)
                     ToolsHost(vm)
+                    CardActionsSheet(vm)
                     ToastHost(vm)
                     BusyHost(vm)
                     ConfirmHost(vm)

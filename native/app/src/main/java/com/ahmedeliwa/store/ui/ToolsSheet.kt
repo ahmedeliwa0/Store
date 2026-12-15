@@ -7,7 +7,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -20,10 +26,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.input.KeyboardType
@@ -76,100 +84,163 @@ fun DayBar(vm: StoreViewModel, flush: Boolean = false) {
     }
 }
 
-/** أدوات: one place for the day, the reports and files, the theme, the days
-    log, the backup and the sign-out — the same blocks the web sheet has. */
+/** الإعدادات: دراور بيتزحلق من يمين الشاشة بعرض ٦٠٪، صفوف نص بس على اليمين
+    من غير كروت ولا حدود ولا أسهم — نفس صفحة الويب (src/screens/settings.ts):
+    الحساب، البيانات والتقارير، المظهر، إعدادات متقدمة، وتسجيل خروج بالأحمر،
+    والإصدار آخر حاجة تحت. */
 @Composable
 fun ToolsHost(vm: StoreViewModel) {
     if (!vm.toolsOpen) return
     val days by vm.days.collectAsStateWithLifecycle()
-    /* an install that never managed to read the role shows the owner's tools
-       anyway once the sheet is opened and the read goes through */
-    androidx.compose.runtime.LaunchedEffect(Unit) { if (vm.role.isBlank()) vm.refreshRole() }
     val admin = vm.role == "admin"
-    Sheet(onDismiss = { vm.toolsOpen = false }) {
-        Column {
-            Text("أدوات", color = C.Tx, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-            FormLabel("اليوم")
-            DayBar(vm, flush = true)
-            FormLabel("التقارير والملفات")
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (admin) {
-                        ToolsBtn("📊 التقارير", Modifier.weight(1f)) { vm.toolsOpen = false; vm.reportOpen = true }
-                    }
-                    ToolsBtn("⚠️ النواقص", Modifier.weight(1f)) { vm.toolsOpen = false; vm.lowOpen = true }
+    androidx.compose.runtime.LaunchedEffect(Unit) { if (vm.role.isBlank()) vm.refreshRole() }
+    val widthDp = (androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp * 0.6f).dp
+    Box(Modifier.fillMaxSize()) {
+        Box(
+            Modifier.fillMaxSize().background(Color(0x73000000)).clickable(
+                interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                indication = null,
+            ) { vm.toolsOpen = false }
+        )
+        Column(
+            Modifier.align(Alignment.CenterStart).width(widthDp).fillMaxHeight()
+                .clip(RoundedCornerShape(topEnd = 20.dp, bottomEnd = 20.dp))
+                .background(C.Card)
+                .border(1.dp, C.Bd, RoundedCornerShape(topEnd = 20.dp, bottomEnd = 20.dp))
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp),
+        ) {
+            Spacer(Modifier.height(26.dp))
+            when (vm.settingsPage) {
+                "account" -> {
+                    SetHead("الحساب") { vm.settingsPage = "" }
+                    Text(
+                        vm.myEmail.ifBlank { "بدون إيميل" } +
+                            when (vm.role) { "admin" -> " • مسؤول"; "staff" -> " • موظف"; "pending" -> " • موقوف"; else -> "" },
+                        color = C.Mut, fontSize = 12.sp, textAlign = TextAlign.Start,
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
+                    )
+                    SetRow("حفظ نسخة احتياطية") { vm.toolsOpen = false; vm.exportBackup() }
+                    SetRow("استرجاع من نسخة") { vm.toolsOpen = false; vm.restorePick = true }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ToolsBtn("📄 تصدير CSV", Modifier.weight(1f)) { vm.toolsOpen = false; vm.csvOpen = true }
-                    ToolsBtn("🧮 جرد المخزون", Modifier.weight(1f)) {
-                        vm.toolsOpen = false; vm.counted.clear(); vm.countOpen = true
-                    }
+                "data" -> {
+                    SetHead("البيانات والتقارير") { vm.settingsPage = "" }
+                    if (admin) SetRow("التقارير") { vm.toolsOpen = false; vm.reportOpen = true }
+                    SetRow("النواقص") { vm.toolsOpen = false; vm.lowOpen = true }
+                    SetRow("تصدير CSV") { vm.toolsOpen = false; vm.csvOpen = true }
+                    SetRow("جرد المخزون") { vm.toolsOpen = false; vm.counted.clear(); vm.countOpen = true }
+                    SetRow("ملصقات باركود") { vm.toolsOpen = false; vm.labelsOpen = true }
+                    SetRow("سجل الأيام (${days.count { it.close > 0 }})") { vm.toolsOpen = false; vm.daysOpen = true }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ToolsBtn("🏷️ ملصقات باركود", Modifier.weight(1f)) { vm.toolsOpen = false; vm.labelsOpen = true }
-                    Box(Modifier.weight(1f))
-                }
-            }
-            FormLabel("المظهر")
-            Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(
-                    Triple("dark", com.ahmedeliwa.store.R.drawable.ic_moon, "داكن"),
-                    Triple("light", com.ahmedeliwa.store.R.drawable.ic_sun, "فاتح"),
-                    Triple("auto", com.ahmedeliwa.store.R.drawable.ic_auto, "تلقائي"),
-                ).forEach { (k, icon, label) ->
-                    val on = vm.theme == k
-                    Row(
-                        Modifier.weight(1f).clip(RoundedCornerShape(20.dp))
-                            .background(if (on) C.Ac2 else C.Card)
-                            .border(1.dp, if (on) C.Ac else C.Bd, RoundedCornerShape(20.dp))
-                            .clickable { vm.chooseTheme(k) }
-                            .padding(horizontal = 12.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center,
-                    ) {
-                        androidx.compose.material3.Icon(
-                            androidx.compose.ui.res.painterResource(icon), contentDescription = null,
-                            tint = if (on) C.Ac else C.Tx, modifier = Modifier.size(17.dp),
-                        )
-                        Text(label, color = if (on) C.Ac else C.Tx, fontSize = 16.sp,
-                            fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 6.dp), maxLines = 1)
+                "theme" -> {
+                    SetHead("المظهر") { vm.settingsPage = "" }
+                    listOf("dark" to "داكن", "light" to "فاتح", "auto" to "تلقائي").forEach { (k, lb) ->
+                        SetRow(lb, on = vm.theme == k) { vm.chooseTheme(k) }
                     }
                 }
-            }
-            ToolsBtn("سجل الأيام (${days.count { it.close > 0 }})", Modifier.fillMaxWidth().padding(top = 12.dp)) {
-                vm.toolsOpen = false; vm.daysOpen = true
-            }
-            if (admin) {
-                ToolsBtn("حفظ نسخة احتياطية", Modifier.fillMaxWidth().padding(top = 10.dp)) {
-                    vm.toolsOpen = false; vm.exportBackup()
+                "adv" -> {
+                    SetHead("إعدادات متقدمة") { vm.settingsPage = "" }
+                    SetRow("المستخدمين والصلاحيات") { vm.toolsOpen = false; vm.usersOpen = true }
                 }
-                ToolsBtn("استرجاع من نسخة", Modifier.fillMaxWidth().padding(top = 10.dp)) {
-                    vm.toolsOpen = false; vm.restorePick = true
+                else -> {
+                    SetRow("الحساب") { vm.settingsPage = "account" }
+                    SetRow("البيانات والتقارير") { vm.settingsPage = "data" }
+                    SetRow("المظهر") { vm.settingsPage = "theme" }
+                    if (admin) SetRow("إعدادات متقدمة", gear = true) { vm.settingsPage = "adv" }
+                    SetRow("تسجيل خروج", danger = true) { vm.toolsOpen = false; vm.signOut() }
+                    Spacer(Modifier.height(24.dp))
+                    Text(
+                        "الإصدار ${BuildConfig.VERSION_NAME}", color = C.Mut.copy(alpha = 0.65f),
+                        fontSize = 11.sp, textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp),
+                    )
                 }
             }
-            ToolsBtn("تسجيل خروج", Modifier.fillMaxWidth().padding(top = 10.dp)) {
-                vm.toolsOpen = false; vm.signOut()
-            }
-            /* the web's footer: the account and its role, then the version,
-               both centred, the version a touch smaller and dimmer */
-            Text(
-                vm.myEmail.ifBlank { "بدون إيميل" } +
-                    when (vm.role) { "admin" -> " • مسؤول"; "staff" -> " • موظف"; "pending" -> " • موقوف"; else -> "" },
-                color = C.Mut, fontSize = 12.sp, textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+        }
+    }
+}
+
+@Composable
+private fun SetHead(title: String, back: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(30.dp).clickable { back() }, contentAlignment = Alignment.Center) {
+            androidx.compose.material3.Icon(
+                androidx.compose.ui.res.painterResource(com.ahmedeliwa.store.R.drawable.ic_arrow),
+                contentDescription = "رجوع", tint = C.Tx,
+                modifier = Modifier.size(18.dp).graphicsLayer(rotationZ = 180f),
             )
-            Text("الإصدار ${BuildConfig.VERSION_NAME}", color = C.Mut.copy(alpha = 0.65f), fontSize = 11.5.sp,
-                textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 6.dp))
-            if (admin) {
-                Box(Modifier.fillMaxWidth().padding(top = 14.dp).border(width = 0.dp, color = Color.Transparent)) {
-                    Column {
-                        Divider()
-                        Box(Modifier.fillMaxWidth().padding(top = 10.dp), contentAlignment = Alignment.Center) {
-                            Text("إعدادات متقدمة", color = C.Mut, fontSize = 12.sp,
-                                textDecoration = TextDecoration.Underline,
-                                modifier = Modifier.clickable { vm.toolsOpen = false; vm.advOpen = true }.padding(8.dp))
+        }
+        Text(title, color = C.Tx, fontSize = 17.sp, fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(start = 6.dp))
+    }
+}
+
+/** صف نص في الدراور: مفيش كارت ولا إطار ولا سهم */
+@Composable
+private fun SetRow(text: String, danger: Boolean = false, on: Boolean = false, gear: Boolean = false, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable { onClick() }.padding(vertical = 19.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text,
+            color = if (danger) C.Red else if (on) C.Ac else C.Tx,
+            fontSize = 16.sp,
+            fontWeight = if (danger || on) FontWeight.Bold else FontWeight.Medium,
+            textAlign = TextAlign.Start,
+            modifier = Modifier.weight(1f),
+        )
+        if (gear) {
+            androidx.compose.material3.Icon(
+                androidx.compose.ui.res.painterResource(com.ahmedeliwa.store.R.drawable.ic_gear),
+                contentDescription = null, tint = C.Tx, modifier = Modifier.size(18.dp),
+            )
+        }
+        if (on) Text("✓", color = C.Ac, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+/** أوامر الكارت: الضغط الطويل بيحدد الكارت ويفتح الأربعة في شيت من تحت */
+@Composable
+fun CardActionsSheet(vm: StoreViewModel) {
+    val id = vm.cardMenu ?: return
+    val it = vm.item(id)
+    if (it == null) { vm.cardMenu = null; return }
+    Sheet(onDismiss = { vm.cardMenu = null }) {
+        Column {
+            Text(it.name, color = C.Tx, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+            val under = listOfNotNull(
+                it.code.takeIf { c -> c.isNotBlank() }?.let { c -> "كود $c" },
+                it.loc.takeIf { l -> l.isNotBlank() }?.let { l -> "القسم $l" },
+            ).joinToString(" • ")
+            if (under.isNotBlank()) Text(under, color = C.Mut, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
+            listOf(
+                Triple("بيع", com.ahmedeliwa.store.R.drawable.ic_cart, 0),
+                Triple("تعديل", com.ahmedeliwa.store.R.drawable.ic_pen, 1),
+                Triple("باركود", com.ahmedeliwa.store.R.drawable.ic_bar, 2),
+                Triple("كود", com.ahmedeliwa.store.R.drawable.ic_copy, 3),
+            ).forEach { (label, icon, k) ->
+                Row(
+                    Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(9.dp))
+                        .background(C.Card).border(1.dp, C.Bd, RoundedCornerShape(9.dp))
+                        .clickable {
+                            vm.cardMenu = null
+                            when (k) {
+                                0 -> { vm.push(Route.Detail(id)); vm.chooser = id }
+                                1 -> { vm.push(Route.Detail(id)); vm.openEditor(id) }
+                                2 -> { vm.push(Route.Detail(id)); vm.printLabels(listOf(it)) }
+                                else -> vm.copyCode(id)
+                            }
                         }
-                    }
+                        .padding(horizontal = 14.dp, vertical = 15.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    androidx.compose.material3.Icon(
+                        androidx.compose.ui.res.painterResource(icon), contentDescription = null,
+                        tint = C.Tx, modifier = Modifier.size(20.dp),
+                    )
+                    Text(label, color = C.Tx, fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(start = 10.dp))
                 }
             }
         }
