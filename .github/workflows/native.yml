@@ -268,6 +268,28 @@ jobs:
             adb exec-out screencap -p > shot-count.png
             adb shell am force-stop com.ahmedeliwa.store.native
 
+            # every inner screen in the light theme: the form, the order sheet,
+            # the count and the users panel
+            adb shell pm clear com.ahmedeliwa.store.native > /dev/null
+            adb shell am start -W -n com.ahmedeliwa.store.native/com.ahmedeliwa.store.MainActivity --ez seed true --es theme light
+            sleep 9
+            adb shell am start -W -n com.ahmedeliwa.store.native/com.ahmedeliwa.store.MainActivity --ez seed true --es theme light --es screen editor
+            sleep 9
+            adb exec-out screencap -p > shot-light-editor.png
+            adb shell am force-stop com.ahmedeliwa.store.native
+            adb shell am start -W -n com.ahmedeliwa.store.native/com.ahmedeliwa.store.MainActivity --ez seed true --es theme light --es screen order
+            sleep 9
+            adb exec-out screencap -p > shot-light-order.png
+            adb shell am force-stop com.ahmedeliwa.store.native
+            adb shell am start -W -n com.ahmedeliwa.store.native/com.ahmedeliwa.store.MainActivity --ez seed true --es theme light
+            sleep 9
+            adb shell input tap 44 62
+            sleep 3
+            adb shell input tap 160 409
+            sleep 4
+            adb exec-out screencap -p > shot-light-count.png
+            adb shell am force-stop com.ahmedeliwa.store.native
+
             # the ring: a long press on a piece card has to open the four buttons
             adb shell pm clear com.ahmedeliwa.store.native > /dev/null
             adb shell am start -W -n com.ahmedeliwa.store.native/com.ahmedeliwa.store.MainActivity --ez seed true
