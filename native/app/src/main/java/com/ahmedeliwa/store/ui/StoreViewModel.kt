@@ -1722,7 +1722,7 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
             p == "scan" -> push(Route.Scan)
             p == "shortages" -> lowOpen = true
             p == "users" -> usersOpen = true
-            p == "ring" -> list.firstOrNull()?.let { ringOpen(it.id, 160f, 300f) }
+            p == "ring" -> list.firstOrNull()?.let { ringOpen(it.id, 160f, 300f, 393f, 851f) }
             p == "tools" -> toolsOpen = true
             p == "reports" -> reportOpen = true
             p == "days" -> daysOpen = true
@@ -1739,6 +1739,7 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
             p == "return" -> { tab = 1; retOpen = sales.value.firstOrNull { it.ret == 0L }?.let { okey(it) } }
             p == "day-end" -> dayEndOpen = true
             p == "edit-sales" -> { tab = 1; sview = "o"; editSales = true }
+            p == "exit" -> askExit = true
         }
     }
 }

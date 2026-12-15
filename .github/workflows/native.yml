@@ -366,6 +366,37 @@ jobs:
             adb shell am start -W -n com.ahmedeliwa.store.native/com.ahmedeliwa.store.MainActivity --ez seed true --es screen ring
             sleep 10
             adb exec-out screencap -p > shot-ring-open.png
+            # the sales screen in the light theme, where each sub-tab has its own colour
+            adb shell am force-stop com.ahmedeliwa.store.native
+            adb shell am start -W -n com.ahmedeliwa.store.native/com.ahmedeliwa.store.MainActivity --ez seed true --es theme light --es screen sales
+            sleep 10
+            adb exec-out screencap -p > shot-sales-light.png
+            adb shell am start -W -n com.ahmedeliwa.store.native/com.ahmedeliwa.store.MainActivity --ez seed true --es theme light --es screen sales-orders
+            sleep 8
+            adb exec-out screencap -p > shot-sales-light-orders.png
+
+            # the back step: settings, then the shortage list from it, then back —
+            # the photograph has to show the settings sheet again
+            adb shell am force-stop com.ahmedeliwa.store.native
+            adb shell am start -W -n com.ahmedeliwa.store.native/com.ahmedeliwa.store.MainActivity --ez seed true --es theme light
+            sleep 10
+            adb shell input tap 44 62
+            sleep 3
+            adb shell input tap 240 277
+            sleep 4
+            adb exec-out screencap -p > shot-back-from.png
+            adb shell input keyevent 4
+            sleep 3
+            adb exec-out screencap -p > shot-back-to.png
+            adb shell input keyevent 4
+            sleep 2
+
+            # the question before leaving the app
+            adb shell am force-stop com.ahmedeliwa.store.native
+            adb shell am start -W -n com.ahmedeliwa.store.native/com.ahmedeliwa.store.MainActivity --ez seed true --es theme light --es screen exit
+            sleep 8
+            adb exec-out screencap -p > shot-exit.png
+
             adb shell am force-stop com.ahmedeliwa.store.native
             adb shell am start -W -n com.ahmedeliwa.store.native/com.ahmedeliwa.store.MainActivity --ez seed true --es theme light --es screen users
             sleep 10
