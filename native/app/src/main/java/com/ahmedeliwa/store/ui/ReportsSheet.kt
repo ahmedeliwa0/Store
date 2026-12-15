@@ -204,8 +204,7 @@ fun ReportsSheet(vm: StoreViewModel) {
     }
 }
 
-/** تفاصيل الأوردر: the pieces, the money and how it was paid. */
-@Composable
+/** سطر «عنوان — قيمة» في شيت تفاصيل الأوردر */
 @Composable
 private fun KvRow(label: String, value: String, top: Int = 4) {
     Row(Modifier.fillMaxWidth().padding(top = top.dp)) {
@@ -214,6 +213,7 @@ private fun KvRow(label: String, value: String, top: Int = 4) {
     }
 }
 
+@Composable
 fun SaleDetailSheet(vm: StoreViewModel) {
     val key = vm.saleKey ?: return
     val sales by vm.sales.collectAsStateWithLifecycle()
@@ -231,27 +231,25 @@ fun SaleDetailSheet(vm: StoreViewModel) {
             Text("تفاصيل الأوردر ${nums[key] ?: ""}", color = C.Tx, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
             Text(Period.dy(mem.first().ts), color = C.Mut, fontSize = 13.sp)
 
-            fun kv(label: String, value: String, top: Int = 4) = KvRow(label, value, top)
-
             val first = mem.first()
-            kv("طريقة الدفع", when (first.pay) {
+            KvRow("طريقة الدفع", when (first.pay) {
                 "wallet" -> "محفظة إلكترونية"; "split" -> "مقسّم"; else -> "كاش"
-            }, top = 6)
-            if (first.cname.isNotBlank()) kv("اسم العميل", first.cname)
-            if (first.cphone.isNotBlank()) kv("رقم العميل", first.cphone)
+            }, 6)
+            if (first.cname.isNotBlank()) KvRow("اسم العميل", first.cname)
+            if (first.cphone.isNotBlank()) KvRow("رقم العميل", first.cphone)
 
             groups.forEach { units ->
                 val u = units.first()
                 Column(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 8.dp)) {
                     Text(u.name, color = C.Tx, fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.padding(bottom = 4.dp))
-                    kv("العدد", "${units.size} " + if (units.size == 1) "قطعة" else if (units.size <= 10) "قطع" else "قطعة", top = 5)
-                    if (u.size.isNotBlank()) kv("المقاس", u.size, top = 5)
-                    if (u.color.isNotBlank()) kv("اللون", u.color, top = 5)
-                    if (u.code.isNotBlank()) kv("الكود", u.code, top = 5)
+                    KvRow("العدد", "${units.size} " + if (units.size == 1) "قطعة" else if (units.size <= 10) "قطع" else "قطعة", 5)
+                    if (u.size.isNotBlank()) KvRow("المقاس", u.size, 5)
+                    if (u.color.isNotBlank()) KvRow("اللون", u.color, 5)
+                    if (u.code.isNotBlank()) KvRow("الكود", u.code, 5)
                     if (groups.size > 1) {
                         val tp = units.sumOf { it.price }
-                        kv("السعر", if (units.size > 1) "${N(tp / units.size)} ج × ${units.size} = ${N(tp)} ج" else "${N(tp)} ج", top = 5)
+                        KvRow("السعر", if (units.size > 1) "${N(tp / units.size)} ج × ${units.size} = ${N(tp)} ج" else "${N(tp)} ج", 5)
                     }
                     if (u.ret > 0) {
                         Text("مرتجع −${N(units.sumOf { it.refund })} ج • ${Period.dy(u.ret)}",
