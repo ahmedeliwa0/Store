@@ -254,50 +254,63 @@ fun DayEndHost(vm: StoreViewModel) {
 @Composable
 fun ReturnHost(vm: StoreViewModel) {
     val oid = vm.retOpen ?: return
-    val lines = vm.orderLines(oid).filter { it.ret == 0L }
-    var picked by remember(oid) { mutableStateOf(setOf<String>()) }
-    var amount by remember(oid) { mutableStateOf("") }
-    val chosen = lines.filter { picked.contains(it.id) }
-    val suggested = chosen.sumOf { it.price }
+    val all = vm.orderLines(oid).filter { it.ret == 0L }
+    val lines = all.groupBy { listOf(it.name, it.size, it.color, it.price).joinToString("|") }
+    var qty by remember(oid) { mutableStateOf<Map<String, String>>(emptyMap()) }
+    val num = vm.orderNumbers(vm.sales.value, 0L, Long.MAX_VALUE)[oid] ?: 0
+    fun q(key: String): Int = qty[key]?.trim()?.toIntOrNull() ?: 0
+    val total = lines.entries.sumOf { (k, units) -> minOf(q(k), units.size) * units.first().price }
     Sheet(onDismiss = { vm.retOpen = null }) {
         Column {
-            Text("مرتجع", color = C.Tx, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+            Text("مرتجع أوردر $num", color = C.Tx, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
             if (lines.isEmpty()) {
                 Text("الأوردر ده كله اترجع", color = C.Mut, fontSize = 13.sp, modifier = Modifier.padding(top = 10.dp))
             }
-            lines.forEach { s ->
-                val on = picked.contains(s.id)
-                Row(
-                    Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(10.dp))
-                        .background(if (on) C.Ac2 else C.Card)
-                        .border(1.dp, if (on) C.Ac else C.Bd, RoundedCornerShape(10.dp))
-                        .clickable { picked = if (on) picked - s.id else picked + s.id }
-                        .padding(horizontal = 10.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+            lines.forEach { (key, units) ->
+                val u = units.first()
+                Column(
+                    Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(12.dp)).background(C.Card)
+                        .border(1.dp, C.Bd, RoundedCornerShape(12.dp)).padding(8.dp)
                 ) {
-                    Column(Modifier.weight(1f)) {
-                        Text(s.name, color = C.Tx, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                        Text(listOfNotNull(s.size, s.color.takeIf { c -> c.isNotBlank() }).joinToString(" • "), color = C.Mut, fontSize = 12.sp)
+                    Text(u.name, color = C.Tx, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        listOfNotNull(
+                            "مقاس ${u.size}".takeIf { u.size.isNotBlank() },
+                            u.color.takeIf { c -> c.isNotBlank() },
+                            "متاح للمرتجع ${units.size}",
+                        ).joinToString(" • "),
+                        color = C.Mut, fontSize = 13.sp,
+                    )
+                    Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text("العدد", color = C.Mut, fontSize = 13.sp)
+                        AmountField(
+                            qty[key] ?: "", { v ->
+                                qty = qty + (key to v)
+                            }, Modifier.width(64.dp).padding(start = 8.dp),
+                        )
+                        Text("المبلغ", color = C.Mut, fontSize = 13.sp, modifier = Modifier.padding(start = 10.dp))
+                        Text(
+                            N(minOf(q(key), units.size) * u.price) + " ج",
+                            color = C.Tx, fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(start = 6.dp),
+                        )
                     }
-                    Text("${N(s.price)} ج", color = C.Ac, fontSize = 13.5.sp, fontWeight = FontWeight.Bold)
                 }
             }
-            if (lines.isNotEmpty()) {
-                Field(
-                    "المبلغ اللي رجع للعميل", amount, { amount = it },
-                    Modifier.fillMaxWidth().padding(top = 12.dp),
-                    placeholder = "${N(suggested)}", keyboard = KeyboardType.Decimal,
-                )
-                Btn(
-                    "سجّل المرتجع • ${N(amount.trim().toDoubleOrNull() ?: suggested)} ج",
-                    { vm.saveReturn(chosen, amount) },
-                    Modifier.fillMaxWidth().padding(top = 12.dp),
-                    enabled = chosen.isNotEmpty(),
-                )
-            }
+            Text("إجمالي المرتجع: ${N(total)} ج", color = C.Tx, fontSize = 14.sp, fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(top = 10.dp))
+            Btn("تأكيد المرتجع", {
+                val picked = ArrayList<SaleEntity>()
+                lines.forEach { (key, units) ->
+                    val n = minOf(q(key), units.size)
+                    repeat(n) { picked.add(units[it]) }
+                }
+                vm.saveReturn(picked, N(total).replace(",", ""))
+            }, Modifier.fillMaxWidth().padding(top = 12.dp), enabled = total > 0)
             Btn("رجوع", { vm.retOpen = null }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = 1, fontSize = 14.sp)
         }
     }
+}
 }
 
 /** One expense: what it cost, what it was, and which kind. */
