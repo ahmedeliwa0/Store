@@ -145,7 +145,7 @@ fun ChooserHost(vm: StoreViewModel) {
     val colors = it.colors
     var si by remember(id) { mutableStateOf(it.sizes.indexOfFirst { r -> r.q > 0 }) }
     var ci by remember(id) { mutableStateOf(colors.firstOrNull { c -> avail(it, si, c) > 0 } ?: colors.firstOrNull() ?: "") }
-    Dialog(onDismissRequest = { vm.chooser = null }) {
+    Sheet(onDismiss = { vm.chooser = null }) {
         Column(
             Modifier.clip(RoundedCornerShape(18.dp)).background(C.Bg).border(1.dp, C.Bd, RoundedCornerShape(18.dp))
                 .padding(18.dp)
@@ -187,8 +187,8 @@ private fun avail(it: Item, si: Int, c: String): Int {
 fun DayHost(vm: StoreViewModel) {
     if (!vm.dayAsk) return
     var cash by remember { mutableStateOf("") }
-    Dialog(onDismissRequest = { vm.dayAsk = false }) {
-        Column(Modifier.clip(RoundedCornerShape(18.dp)).background(C.Bg).border(1.dp, C.Bd, RoundedCornerShape(18.dp)).padding(18.dp)) {
+    Sheet(onDismiss = { vm.dayAsk = false }) {
+        Column {
             Text("مفيش يوم مفتوح", color = C.Tx, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
             Field("النقدية في الدرج", cash, { cash = it }, Modifier.fillMaxWidth().padding(top = 12.dp), keyboard = KeyboardType.Decimal)
             Btn("بداية اليوم", { vm.startDay(cash) }, Modifier.fillMaxWidth().padding(top = 12.dp))
@@ -204,11 +204,8 @@ fun DayEndHost(vm: StoreViewModel) {
     if (!vm.dayEndOpen) return
     val n = vm.dayNumbers()
     var counted by remember { mutableStateOf("") }
-    Dialog(onDismissRequest = { vm.dayEndOpen = false }) {
-        Column(
-            Modifier.clip(RoundedCornerShape(18.dp)).background(C.Bg).border(1.dp, C.Bd, RoundedCornerShape(18.dp))
-                .padding(18.dp)
-        ) {
+    Sheet(onDismiss = { vm.dayEndOpen = false }) {
+        Column {
             Text("قفل اليوم", color = C.Tx, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
             Row(Modifier.fillMaxWidth().padding(top = 12.dp)) {
                 DayCell("مبيعات", "${N(n.sum)} ج", Modifier.weight(1f))
@@ -261,11 +258,8 @@ fun ReturnHost(vm: StoreViewModel) {
     var amount by remember(oid) { mutableStateOf("") }
     val chosen = lines.filter { picked.contains(it.id) }
     val suggested = chosen.sumOf { it.price }
-    Dialog(onDismissRequest = { vm.retOpen = null }) {
-        Column(
-            Modifier.clip(RoundedCornerShape(18.dp)).background(C.Bg).border(1.dp, C.Bd, RoundedCornerShape(18.dp))
-                .padding(18.dp)
-        ) {
+    Sheet(onDismiss = { vm.retOpen = null }) {
+        Column {
             Text("مرتجع", color = C.Tx, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
             if (lines.isEmpty()) {
                 Text("الأوردر ده كله اترجع", color = C.Mut, fontSize = 13.sp, modifier = Modifier.padding(top = 10.dp))
@@ -312,8 +306,8 @@ fun ExpenseHost(vm: StoreViewModel) {
     var amount by remember { mutableStateOf("") }
     var title by remember { mutableStateOf("") }
     var cat by remember { mutableStateOf("بضاعة") }
-    Dialog(onDismissRequest = { vm.expenseOpen = false }) {
-        Column(Modifier.clip(RoundedCornerShape(18.dp)).background(C.Bg).border(1.dp, C.Bd, RoundedCornerShape(18.dp)).padding(18.dp)) {
+    Sheet(onDismiss = { vm.expenseOpen = false }) {
+        Column {
             Text("مصروف جديد", color = C.Tx, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
             Field("المبلغ (ج)", amount, { amount = it }, Modifier.fillMaxWidth().padding(top = 12.dp), keyboard = KeyboardType.Decimal)
             Field("على إيه", title, { title = it }, Modifier.fillMaxWidth().padding(top = 8.dp))

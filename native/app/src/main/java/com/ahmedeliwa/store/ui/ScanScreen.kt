@@ -147,11 +147,8 @@ fun ScanResultHost(vm: StoreViewModel) {
     val hit: CodeHit? = vm.scanHit
     val miss: String? = vm.scanMiss
     if (hit == null && miss == null) return
-    Dialog(onDismissRequest = { vm.scanHit = null; vm.scanMiss = null }) {
-        Column(
-            Modifier.clip(RoundedCornerShape(18.dp)).background(C.Bg).border(1.dp, C.Bd, RoundedCornerShape(18.dp))
-                .padding(18.dp)
-        ) {
+    Sheet(onDismiss = { vm.scanHit = null; vm.scanMiss = null }) {
+        Column {
             if (hit != null) {
                 Text(hit.item.name, color = C.Tx, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                 val row = hit.item.sizes.getOrNull(hit.sizeIndex)

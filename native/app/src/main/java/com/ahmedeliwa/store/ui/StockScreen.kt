@@ -110,11 +110,8 @@ fun BoxHost(vm: StoreViewModel) {
     val box = boxes.firstOrNull { it.id == id } ?: return
     val photos = photosFromJson(box.photosJson)
     var note by remember(box.id) { mutableStateOf(box.note) }
-    Dialog(onDismissRequest = { vm.stockBoxOpen = null }) {
-        Column(
-            Modifier.clip(RoundedCornerShape(18.dp)).background(C.Bg).border(1.dp, C.Bd, RoundedCornerShape(18.dp))
-                .padding(18.dp)
-        ) {
+    Sheet(onDismiss = { vm.stockBoxOpen = null }) {
+        Column {
             Text("صندوق في المخزون", color = C.Tx, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
             LazyRow(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(photos) { ref ->
