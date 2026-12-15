@@ -62,9 +62,6 @@ fun LowHost(vm: StoreViewModel) {
     Sheet(onDismiss = { vm.lowOpen = false }, tall = true) {
         Column {
             Text("النواقص", color = C.Tx, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-            Box(Modifier.fillMaxWidth().padding(top = 8.dp)) {
-                Field("", vm.lowQuery, { vm.lowQuery = it }, Modifier.fillMaxWidth(), placeholder = "ابحث بالاسم أو الكود أو المقاس…")
-            }
             val zeros = all.count { it.q <= 0 }
             val ones = all.size - zeros
             val pieces = all.map { it.itemId }.distinct().size
