@@ -152,7 +152,9 @@ jobs:
 
   screens:
     name: emulator screenshots
-    needs: build
+    # both files: the debug build the screens are photographed from, and the
+    # signed release build that has to install and open as well
+    needs: [build, release]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
