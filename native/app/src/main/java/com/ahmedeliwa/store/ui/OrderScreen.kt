@@ -311,7 +311,6 @@ fun ReturnHost(vm: StoreViewModel) {
         }
     }
 }
-}
 
 /** One expense: what it cost, what it was, and which kind. */
 @Composable
