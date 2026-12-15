@@ -236,7 +236,7 @@ export async function boot(opts = {}) {
     ev,
     until,
     settle,
-    html: () => ev("document.getElementById('view').innerHTML + '\\n<!--MODAL-->\\n' + document.getElementById('modal').innerHTML"),
+    html: () => ev("document.getElementById('view').innerHTML + '\\n<!--MODAL-->\\n' + document.getElementById('modal').innerHTML + '\\n<!--SETTINGS-->\\n' + ((document.getElementById('setpg')||{}).outerHTML||'')"),
     click: sel => {
       const el = w.document.querySelector(sel);
       if (!el) throw new Error('no element for ' + sel);
