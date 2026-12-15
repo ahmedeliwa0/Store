@@ -40,6 +40,7 @@ import { downloadCSV as saveCsv } from './data/download';
 import { startLoginWatch } from './screens/login';
 import { registerServiceWorker } from './screens/service-worker';
 import { createTools } from './screens/tools';
+import { createSettings } from './screens/settings';
 import { createBackup } from './screens/backup';
 import { createSeed } from './screens/seed';
 import { createReports } from './screens/reports';
@@ -269,7 +270,20 @@ var TOOLS = createTools({
   openLabels: () => openLabels(), openReports: () => openReports(), openAdvanced: () => openAdvanced(),
   doBackup: () => doBackup(), doRestore: (f) => doRestore(f),
 });
-var toolsSheet = TOOLS.toolsSheet;
+/* الإعدادات بقت صفحة كاملة بقايمة رأسية. الشيت القديم لسه موجود في tools.ts
+   لأن الشاشات بتستعمله كرجوع، وكل استعمالاته بقت بتفتح صفحة الإعدادات. */
+var SETTINGS = createSettings({
+  ROLE: () => ROLE, APP_VER: () => APP_VER, EMAIL: () => window.USEREMAIL || '',
+  THM: () => THM(), setTheme: (t) => setTheme(t), days: () => days,
+  ic: (n) => ic(n), esc: (s) => esc(s), toast: (m) => toast(m),
+  doBackup: () => doBackup(), doRestore: (f) => doRestore(f),
+  openReports: () => openReports(), openReorder: () => openReorder(), openCsv: () => openCsv(),
+  openLabels: () => openLabels(), countSheet: () => countSheet(), daysSheet: () => daysSheet(),
+  openUsers: () => openUsers(), logout: () => { try { window.__logout && window.__logout() } catch (e) {} },
+  navPush: (up) => navPush(up),
+});
+var openSettings = SETTINGS.openSettings;
+var toolsSheet = () => SETTINGS.openSettings(SETTINGS.current());
 /* The days log, the backup and the restore. */
 var BACKUP = createBackup({
   $: (s) => $(s), items: () => items, sales: () => sales, stk: () => stk, days: () => days, expenses: () => expenses,
