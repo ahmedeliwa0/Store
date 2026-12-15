@@ -186,6 +186,9 @@ interface SaleDao {
 
     @Update
     suspend fun update(rows: List<SaleEntity>)
+
+    @Query("DELETE FROM sales WHERE id = :id")
+    suspend fun delete(id: String)
 }
 
 @Dao
@@ -198,6 +201,9 @@ interface ExpenseDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(e: ExpenseEntity)
+
+    @Query("DELETE FROM expenses WHERE id = :id")
+    suspend fun delete(id: String)
 }
 
 @Dao
@@ -213,6 +219,9 @@ interface DayDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(e: DayEntity)
+
+    @Query("DELETE FROM days WHERE close > 0")
+    suspend fun deleteClosed()
 }
 
 @Database(

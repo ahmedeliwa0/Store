@@ -619,6 +619,170 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
     var tab by mutableStateOf(0)
     var query by mutableStateOf("")
     var catFilter by mutableStateOf("")
+
+    /* ---------- the gallery's filters ---------- */
+    val filters = FilterState()
+    var filterSheetOpen by mutableStateOf(false)
+
+    /* ---------- the sales screen (المعاملات) ---------- */
+    var range by mutableStateOf("today")
+    var wday by mutableStateOf(-1)
+    var ywk by mutableStateOf(-1)
+    var stab by mutableStateOf("e")
+    var sview by mutableStateOf("n")
+    var payF by mutableStateOf("all")
+    var editSales by mutableStateOf(false)
+    var sq2 by mutableStateOf("")
+
+    /* ---------- the sheets the tools button opens ---------- */
+    var expOpen by mutableStateOf(false)
+    var expEditId by mutableStateOf<String?>(null)
+    var expAmount by mutableStateOf("")
+    var expCat by mutableStateOf("")
+    var expTitle by mutableStateOf("")
+    var expNote by mutableStateOf("")
+    var reportOpen by mutableStateOf(false)
+    var labelsOpen by mutableStateOf(false)
+    var daysOpen by mutableStateOf(false)
+    var csvOpen by mutableStateOf(false)
+    var advOpen by mutableStateOf(false)
+    var saleKey by mutableStateOf<String?>(null)
+    var dayEndSheet by mutableStateOf(false)
+    var stockEditOpen by mutableStateOf(false)
+    var stockSelMode by mutableStateOf(false)
+    val stockSel = mutableStateListOf<String>()
+
+    fun toggleStockSel(id: String) { if (!stockSel.remove(id)) stockSel.add(id) }
+
+    fun deleteStockSel() {
+        val ids = stockSel.toList()
+        viewModelScope.launch {
+            ids.forEach { repo.deleteStock(it) }
+            stockSel.clear()
+            stockSelMode = false
+            toast("اتحذف من المخزون")
+        }
+    }
+
+    /** The report text the sales screen copies, word for word from the web app. */
+    fun reportText(r: Pair<Long, Long>): String {
+        val (from, to) = r
+        val inR: (Long) -> Boolean = { it in from..to }
+        val S = sales.value.filter { inR(it.ts) }
+        val K = S.filter { it.ret == 0L }
+        val RT = sales.value.filter { it.ret > 0 && inR(it.ret) }
+        val sum = S.sumOf { it.price }
+        val rtn = RT.sumOf { it.refund }
+        val disc = K.sumOf { it.list - it.price }
+        val ex = expenses.value.filter { inR(it.ts) }.sumOf { it.amount }
+        val cash = S.sumOf { s -> if (s.pay == "wallet") 0.0 else s.price - (s.wal ?: 0.0) } -
+            RT.sumOf { s -> if (s.pay == "wallet") 0.0 else s.refund - (s.wal ?: 0.0) }
+        val wallet = S.sumOf { s -> if (s.pay == "wallet") s.price else (s.wal ?: 0.0) } -
+            RT.sumOf { s -> if (s.pay == "wallet") s.refund else (s.wal ?: 0.0) }
+        val label = when (range) {
+            "all" -> "كل الفترات"
+            "today" -> "النهارده " + Period.fd(from)
+            else -> if (to == Long.MAX_VALUE) "من " + Period.fd(from) + " لحد دلوقتي"
+            else if (to - from <= 90000000L) Period.fd(from) else "من " + Period.fd(from) + " إلى " + Period.fd(to - 1)
+        }
+        val L = ArrayList<String>()
+        L.add("تقرير جرد المحل"); L.add(label); L.add("")
+        L.add("الأوردرات: " + K.map { okey(it) }.toSet().size)
+        L.add("القطع: " + K.size)
+        L.add("إجمالي المبيعات: " + N(sum) + " ج")
+        if (rtn > 0) L.add("المرتجعات: " + N(rtn) + " ج")
+        L.add("الصافي بعد المرتجعات: " + N(sum - rtn) + " ج")
+        L.add("كاش: " + N(cash) + " ج")
+        if (wallet > 0) L.add("محافظ إلكترونية: " + N(wallet) + " ج")
+        if (disc > 0.004) L.add("الخصم: " + N(disc) + " ج")
+        L.add("المصاريف: " + N(ex) + " ج")
+        return L.joinToString("\n")
+    }
+
+    fun setRange(r: String) { range = r; wday = -1; ywk = -1 }
+
+    fun rng(): Pair<Long, Long> = Period.rng(range, wday, ywk, openDay.value?.open)
+
+    fun lowSizes(list: List<Item>): List<LowRow> = lowRows()
+
+    /** a new or an existing expense in the sheet */
+    fun openExpense(e: ExpenseEntity?) {
+        expEditId = e?.id
+        expAmount = if (e != null) trimNumber(e.amount) else ""
+        expCat = e?.cat ?: ""
+        expTitle = e?.title ?: ""
+        expNote = e?.note ?: ""
+        expOpen = true
+    }
+
+    fun saveExpense() {
+        val a = expAmount.trim().toDoubleOrNull() ?: 0.0
+        if (!(a > 0)) { toast("اكتب المبلغ"); return }
+        val id = expEditId
+        viewModelScope.launch {
+            if (id == null) repo.addExpense(a, expCat, expTitle.trim(), "")
+            else repo.saveExpense(ExpenseEntity(id, a, expCat, expTitle.trim(), expNote, System.currentTimeMillis()))
+            expOpen = false
+            toast(if (id == null) "اتسجل المصروف" else "اتعدل المصروف")
+        }
+    }
+
+    fun deleteExpense() {
+        val id = expEditId ?: return
+        viewModelScope.launch {
+            repo.deleteExpense(id)
+            expOpen = false
+            toast("اتحذف المصروف")
+        }
+    }
+
+    /** an order taken back out of the books: the pieces go back to the shelf */
+    fun cancelOrder(key: String) {
+        viewModelScope.launch {
+            sales.value.filter { okey(it) == key }.forEach { r ->
+                val it2 = item(r.itemId)
+                val idx = it2?.sizes?.indexOfFirst { x -> x.s == r.size && (r.st == "both" || x.t == r.st) } ?: -1
+                if (idx >= 0) repo.adjustStock(r.itemId, idx, r.color, 1)
+                repo.deleteSale(r.id)
+            }
+            editSales = false
+            toast("اتلغى الأوردر")
+        }
+    }
+
+    fun clearAllSales() {
+        viewModelScope.launch {
+            sales.value.forEach { repo.deleteSale(it.id) }
+            editSales = false
+            toast("اتمسحت كل المبيعات")
+        }
+    }
+
+    fun clearClosedDays() {
+        viewModelScope.launch {
+            repo.deleteClosedDays()
+            editSales = false
+            toast("اتمسح سجل الأيام")
+        }
+    }
+
+    /** the number the order carries on the sales screen, the way the web counts it */
+    fun orderNumbers(list: List<SaleEntity>, from: Long, to: Long): Map<String, Int> {
+        val inside = HashMap<String, Int>()
+        val perDay = HashMap<String, Int>()
+        val seen = HashSet<String>()
+        var c = 0
+        list.sortedBy { it.ts }.forEach { s ->
+            val k = okey(s)
+            if (seen.contains(k)) return@forEach
+            seen.add(k)
+            val dk = Period.startOfDay(s.ts).toString()
+            perDay[dk] = (perDay[dk] ?: 0) + 1
+            val fallback = perDay[dk] ?: 0
+            if (s.ts in from..to) inside[k] = ++c else inside[k] = fallback
+        }
+        return inside
+    }
     var toastText by mutableStateOf<String?>(null)
     var askExit by mutableStateOf(false)
     var draft by mutableStateOf<Draft?>(null)

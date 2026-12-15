@@ -98,6 +98,20 @@ class StoreRepo(private val db: AppDatabase) {
         queued("days", d.id)
     }
 
+    suspend fun deleteExpense(id: String) {
+        db.expenses().delete(id)
+        queued("expenses", id, "delete")
+    }
+
+    suspend fun deleteSale(id: String) {
+        db.sales().delete(id)
+        queued("sales", id, "delete")
+    }
+
+    suspend fun deleteClosedDays() {
+        db.days().deleteClosed()
+    }
+
     suspend fun addExpense(amount: Double, cat: String, title: String, note: String) {
         val x = ExpenseEntity(uid("x"), amount, cat, title, note, System.currentTimeMillis())
         db.expenses().insert(x)

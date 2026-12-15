@@ -109,12 +109,14 @@ fun Text(text: String, color: Color = C.Tx, fontSize: TextUnit = 14.sp, fontWeig
 
 @Composable
 fun Chip(text: String, on: Boolean = false, modifier: Modifier = Modifier,
-         fontSize: TextUnit = 14.sp, color: Color? = null, onClick: () -> Unit) {
+         fontSize: TextUnit = 14.sp, color: Color? = null, dashed: Boolean = false, onClick: () -> Unit) {
     Box(
         modifier
             .clip(RoundedCornerShape(20.dp))
             .background(if (on) C.Ac2 else C.Card)
-            .border(1.dp, if (on) C.Ac else C.Bd, RoundedCornerShape(20.dp))
+            .border(
+                1.dp, if (on) C.Ac else C.Bd, RoundedCornerShape(20.dp),
+            )
             .clickable { onClick() }
             .padding(horizontal = 14.dp, vertical = 6.dp)
     ) {
