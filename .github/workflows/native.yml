@@ -220,14 +220,17 @@ jobs:
             sleep 2
             adb shell input text "test@example.com"
             sleep 1
-            adb shell input keyevent 111
+            adb shell input keyevent 4
             sleep 2
             adb shell input tap 160 355
             sleep 2
             adb shell input text "wrongpass"
             sleep 1
-            adb shell input keyevent 111
+            # BACK closes the keyboard and nothing else: with it open the button
+            # is underneath the keys
+            adb shell input keyevent 4
             sleep 2
+            adb exec-out screencap -p > shot-login-filled.png
             adb shell input tap 160 423
             sleep 9
             adb exec-out screencap -p > shot-login-error.png
