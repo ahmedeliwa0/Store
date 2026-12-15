@@ -65,8 +65,10 @@ jobs:
         run: |
           # the plugin portal drops a request now and then, and a build that
           # failed to download a plugin says nothing about the app: try twice
-          gradle --no-daemon --stacktrace :app:testDebugUnitTest \
-            || gradle --no-daemon --stacktrace :app:testDebugUnitTest
+          for i in 1 2 3 4; do
+            gradle --no-daemon --stacktrace :app:testDebugUnitTest && exit 0
+            echo "attempt $i failed, retrying in 15s"; sleep 15
+          done; exit 1
 
       - name: Build debug APK
         working-directory: native
@@ -75,8 +77,10 @@ jobs:
           # build still runs and keeps the pictures on the phone
           STORE_PHOTO_KEY: ${{ secrets.STORE_PHOTO_KEY }}
         run: |
-          gradle --no-daemon --stacktrace :app:assembleDebug \
-            || gradle --no-daemon --stacktrace :app:assembleDebug
+          for i in 1 2 3 4; do
+            gradle --no-daemon --stacktrace :app:assembleDebug && exit 0
+            echo "attempt $i failed, retrying in 15s"; sleep 15
+          done; exit 1
 
       - uses: actions/upload-artifact@v4
         with:
@@ -123,8 +127,10 @@ jobs:
           STORE_KEY_ALIAS: ${{ secrets.STORE_KEY_ALIAS }}
           STORE_PHOTO_KEY: ${{ secrets.STORE_PHOTO_KEY }}
         run: |
-          gradle --no-daemon --stacktrace :app:assembleRelease \
-            || gradle --no-daemon --stacktrace :app:assembleRelease
+          for i in 1 2 3 4; do
+            gradle --no-daemon --stacktrace :app:assembleRelease && exit 0
+            echo "attempt $i failed, retrying in 15s"; sleep 15
+          done; exit 1
 
       # A release build that quietly fell back to the debug key would not update
       # over the shop's copy, so the certificate is checked, not assumed.
@@ -344,14 +350,10 @@ jobs:
             sleep 10
             adb exec-out screencap -p > shot-users.png
 
-            # every sheet the app opens, photographed one by one so the whole
-            # set can be held next to the web page
-            for sc in tools reports days labels csv advanced rules count expense filters sales-orders sales-profit sale-detail return day-end edit-sales; do
-              adb shell am force-stop com.ahmedeliwa.store.native
-              adb shell am start -W -n com.ahmedeliwa.store.native/com.ahmedeliwa.store.MainActivity --es screen "$sc" > /dev/null
-              sleep 7
-              adb exec-out screencap -p > "shot-$sc.png"
-            done
+            # every sheet the app opens, photographed one by one so the whole set
+            # can be held next to the web page. One line: the runner hands this
+            # script to sh a line at a time, so a multi-line loop never closes.
+            for sc in tools reports days labels csv advanced rules count expense filters sales-orders sales-profit sale-detail return day-end edit-sales; do adb shell am force-stop com.ahmedeliwa.store.native; adb shell am start -W -n com.ahmedeliwa.store.native/com.ahmedeliwa.store.MainActivity --es screen "$sc" > /dev/null; sleep 7; adb exec-out screencap -p > "shot-$sc.png"; done
 
             # and the signed release build, the one that gets installed: it has
             # to open and draw the shop's screens, not only compile
