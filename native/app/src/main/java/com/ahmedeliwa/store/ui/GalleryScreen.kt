@@ -172,7 +172,7 @@ private fun GalleryBody(vm: StoreViewModel, state: ItemsState, lists: Lists) {
         /* the two floating buttons the web app puts over the grid: the piece
            button at the start edge and the order button at the end edge */
         Box(
-            Modifier.align(Alignment.BottomEnd).padding(end = 18.dp, bottom = 18.dp)
+            Modifier.align(Alignment.BottomStart).padding(start = 18.dp, bottom = 18.dp)
                 .clip(RoundedCornerShape(28.dp)).background(C.Ac)
                 .clickable { vm.openEditor(null) }
                 .padding(horizontal = 22.dp, vertical = 14.dp)
@@ -181,7 +181,7 @@ private fun GalleryBody(vm: StoreViewModel, state: ItemsState, lists: Lists) {
         }
         if (vm.ord.isNotEmpty()) {
             Row(
-                Modifier.align(Alignment.BottomStart).padding(start = 18.dp, bottom = 18.dp)
+                Modifier.align(Alignment.BottomEnd).padding(end = 18.dp, bottom = 18.dp)
                     .clip(RoundedCornerShape(22.dp)).background(C.Ac)
                     .clickable { vm.push(Route.Order) }
                     .padding(horizontal = 16.dp, vertical = 9.dp),
