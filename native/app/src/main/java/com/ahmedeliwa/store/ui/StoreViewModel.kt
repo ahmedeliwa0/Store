@@ -208,6 +208,88 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
     private fun csv(v: String): String =
         if (v.contains(',') || v.contains('"') || v.contains('\n')) "\"" + v.replace("\"", "\"\"") + "\"" else v
 
+    /* ---------- the stock count: the shop types what it counted, the
+       difference goes back into the pieces ---------- */
+
+    var countOpen by mutableStateOf(false)
+    var countQuery by mutableStateOf("")
+    val counted = mutableStateMapOf<String, String>()
+
+    fun countKey(itemId: String, sizeIndex: Int, color: String) = "$itemId|$sizeIndex|$color"
+
+    fun countRecorded(item: Item, sizeIndex: Int, color: String): Int {
+        val row = item.sizes.getOrNull(sizeIndex) ?: return 0
+        return if (color.isNotEmpty()) row.cq.firstOrNull { it.c == color }?.q ?: 0 else row.q
+    }
+
+    /** every size and colour of every piece, as one row the shop can count */
+    class CountRow(val item: Item, val sizeIndex: Int, val color: String, val label: String, val recorded: Int)
+
+    fun countRows(): List<CountRow> {
+        val out = ArrayList<CountRow>()
+        items.value.list.forEach { it ->
+            it.sizes.forEachIndexed { i, row ->
+                val cols = if (row.cq.isNotEmpty()) row.cq.map { c -> c.c } else listOf("")
+                cols.forEach { c ->
+                    out.add(
+                        CountRow(
+                            item = it, sizeIndex = i, color = c,
+                            label = rowLabel(row) + if (c.isNotEmpty()) " • $c" else "",
+                            recorded = if (c.isNotEmpty()) row.cq.firstOrNull { e -> e.c == c }?.q ?: 0 else row.q,
+                        )
+                    )
+                }
+            }
+        }
+        return out
+    }
+
+    /** how many rows were counted, and how many of those differ */
+    fun countSummary(): Triple<Int, Int, Int> {
+        val rows = countRows().filter { counted[countKey(it.item.id, it.sizeIndex, it.color)]?.toIntOrNull() != null }
+        val diffs = rows.count { r ->
+            val v = counted[countKey(r.item.id, r.sizeIndex, r.color)]?.toIntOrNull()
+            v != null && v != r.recorded
+        }
+        return Triple(rows.size, diffs, rows.sumOf { r ->
+            val v = counted[countKey(r.item.id, r.sizeIndex, r.color)]?.toIntOrNull() ?: r.recorded
+            val d = v - r.recorded
+            if (d > 0) d else 0
+        })
+    }
+
+    fun applyCount() {
+        val changed = ArrayList<Item>()
+        items.value.list.forEach { it ->
+            var touched = false
+            val sizes = it.sizes.mapIndexed { i, row ->
+                var r = row
+                if (r.cq.isNotEmpty()) {
+                    val cq = r.cq.map { c ->
+                        val v = counted[countKey(it.id, i, c.c)]?.toIntOrNull()
+                        if (v != null && v != c.q) { touched = true; c.copy(q = v.coerceAtLeast(0)) } else c
+                    }
+                    if (touched) r = r.copy(cq = cq, q = cq.sumOf { c -> c.q })
+                } else {
+                    val v = counted[countKey(it.id, i, "")]?.toIntOrNull()
+                    if (v != null && v != r.q) { touched = true; r = r.copy(q = v.coerceAtLeast(0)) }
+                }
+                r
+            }
+            if (touched) changed.add(it.copy(sizes = sizes))
+        }
+        if (changed.isEmpty()) {
+            toast("مفيش فروق")
+            return
+        }
+        viewModelScope.launch {
+            changed.forEach { repo.save(it) }
+            toast("اتطبق الجرد على ${changed.size} قطعة")
+        }
+        counted.clear()
+        countOpen = false
+    }
+
     /* ---------- the theme ---------- */
 
     var theme by mutableStateOf("dark")
